@@ -1,0 +1,22 @@
+# Portable specification for a new Linux or Colab machine.
+# Do not copy the conda environment from the development laptop.
+#
+# PyTorch is installed from the CUDA 12.8 wheel index by scripts/setup.sh.
+# That wheel matches LeRobot's documented Linux default and runs on
+# driver 595 (maximum CUDA 13.2) and on an RTX A2000. A plain pip torch
+# dependency can resolve to a different build, so setup.sh installs torch
+# before LeRobot and refuses to replace a working CUDA build.
+
+name: robot-memory
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - ffmpeg=5.1.0
+  - pip
+  - pip:
+      - pandas>=2.2
+      - matplotlib>=3.9
+      - pyyaml>=6.0
+      - pytest>=8.0
+      - mujoco==3.3.0

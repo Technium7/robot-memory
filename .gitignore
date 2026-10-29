@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.*
+*.env
+
+# Caches
+.cache/
+.huggingface/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# Data and experiment outputs
+data/*
+checkpoints/*
+results/*
+outputs/
+videos/
+*.mp4
+*.avi
+*.webm
+*.gif
+
+# Keep directory placeholders
+!data/.gitkeep
+!checkpoints/.gitkeep
+!results/.gitkeep
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Secrets
+secrets/
+*.pem
+credentials.json
+token.json
+hf_token
+wandb/

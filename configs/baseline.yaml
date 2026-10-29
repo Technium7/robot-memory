@@ -1,0 +1,40 @@
+# Frozen SmolVLA + Meta-World baseline.
+# scripts/run_eval.sh reads these defaults. CLI flags override them.
+
+policy:
+  path: lerobot/smolvla_metaworld
+  device: cuda
+  # The checkpoint was trained with this camera name. Meta-World exposes
+  # observation.image. LeRobot validates the names before the saved preprocessor runs.
+  rename_map:
+    observation.image: observation.images.camera1
+  # Leave false unless a machine runs out of memory. AMP changes compute
+  # precision only; it does not change the action expert or action semantics.
+  use_amp: false
+
+env:
+  type: metaworld
+  # LeRobot's MetaworldEnv defaults to pixels plus a 4-D agent position.
+  obs_type: pixels_agent_pos
+
+eval:
+  batch_size: 1
+  n_episodes: 10
+  seed: 1000
+
+tasks:
+  - push-wall-v3
+  - peg-insert-side-v3
+  - bin-picking-v3
+
+rendering:
+  MUJOCO_GL: egl
+  PYOPENGL_PLATFORM: egl
+  TOKENIZERS_PARALLELISM: "false"
+
+# LeRobot constructs Meta-World MT1 with seed 42 and always calls
+# set_task(train_tasks[0]). Episode seeds are then passed to env.reset.
+# Whether those seeds move the object and goal is measured by
+# scripts/probe_scene_seeds.py and stored next to each evaluation.
+# Do not assume a new seed implies a new scene.
+scene_probe_seeds: [1000, 1001, 1002]

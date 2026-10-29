@@ -1,0 +1,3 @@
+task,n_episodes,n_success,success_rate,seed,seed_end,avg_episode_s,total_eval_s,policy,policy_revision,lerobot_commit,metaworld_version,torch_version,scene_positions_vary_with_seed,eval_dir
+push-wall-v3,1,1,1.0,1000,1000,2.2134926319122314,2.2134923934936523,lerobot/smolvla_metaworld,8d82bdf3487776404e5e863f585c9d5210b96d14,2b8aeee410753fcfaa44ec259707474bf6141b62,3.0.0,2.11.0+cu128,True,results/baseline/push_wall_v3/seed_1000/episodes_1
+push-wall-v3,10,8,0.8,1000,1009,1.7723232746124267,17.72323250770569,lerobot/smolvla_metaworld,8d82bdf3487776404e5e863f585c9d5210b96d14,2b8aeee410753fcfaa44ec259707474bf6141b62,3.0.0,2.11.0+cu128,True,results/baseline/push_wall_v3/seed_1000/episodes_10
