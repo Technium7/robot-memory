@@ -1,0 +1,17 @@
+{
+  "seed": 1002,
+  "success": true,
+  "n_steps": 81,
+  "sum_reward": 275.7654432117514,
+  "max_reward": 9.480011940002441,
+  "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/schedule_compare/square_beta_1/episode_2_seed_1002_noise_1/rollout.mp4",
+  "condition": "square_beta_1",
+  "schedule": "square",
+  "beta": 1.0,
+  "torch_seed": 1,
+  "episode_index": 2,
+  "expert_success": true,
+  "expert_steps": 81,
+  "action_mae_vs_expert": 0.1401667445898056,
+  "n_steered_chunks": 2
+}

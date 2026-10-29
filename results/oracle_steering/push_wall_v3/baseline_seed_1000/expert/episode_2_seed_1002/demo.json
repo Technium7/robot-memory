@@ -1,0 +1,38 @@
+{
+  "task": "push-wall-v3",
+  "seed": 1002,
+  "success": true,
+  "n_steps": 81,
+  "sum_reward": 275.5339333695665,
+  "max_reward": 9.480854988098145,
+  "scene": {
+    "obj_init_pos": [
+      -0.031278159833541916,
+      0.6059826189518439,
+      0.01940468384034252
+    ],
+    "_target_pos": [
+      -0.009729994253469675,
+      0.8964425726499131,
+      0.01940468384034252
+    ],
+    "goal": [
+      0.05,
+      0.8,
+      0.015
+    ],
+    "_last_rand_vec": [
+      -0.031278159833541916,
+      0.6059826189518439,
+      0.015,
+      -0.009729994253469675,
+      0.8964425726499131,
+      0.013479132017067148
+    ]
+  },
+  "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/expert/episode_2_seed_1002/demo.mp4",
+  "episode_index": 2,
+  "baseline_max_reward": 0.9273489692478171,
+  "scene_matches_probe": true,
+  "actions_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/expert/episode_2_seed_1002/actions.npy"
+}

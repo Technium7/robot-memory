@@ -1,0 +1,64 @@
+{
+  "per_task": [
+    {
+      "task_group": "push-wall-v3",
+      "task_id": 0,
+      "metrics": {
+        "sum_rewards": [
+          241.4813511667403
+        ],
+        "max_rewards": [
+          8.856425688127377
+        ],
+        "successes": [
+          true
+        ],
+        "video_paths": [
+          "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/baseline/push_wall_v3/seed_1000/episodes_1/videos/push-wall-v3_0/eval_episode_0.mp4"
+        ],
+        "predicted_video_paths": []
+      },
+      "n_episodes": 1,
+      "n_success": 1,
+      "pc_success": 100.0,
+      "pc_success_ci95": [
+        20.654931437723747,
+        100.0
+      ]
+    }
+  ],
+  "per_group": {
+    "push-wall-v3": {
+      "avg_sum_reward": 241.4813511667403,
+      "avg_max_reward": 8.856425688127377,
+      "pc_success": 100.0,
+      "n_episodes": 1,
+      "n_success": 1,
+      "pc_success_ci95": [
+        20.654931437723747,
+        100.0
+      ],
+      "video_paths": [
+        "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/baseline/push_wall_v3/seed_1000/episodes_1/videos/push-wall-v3_0/eval_episode_0.mp4"
+      ],
+      "predicted_video_paths": []
+    }
+  },
+  "overall": {
+    "avg_sum_reward": 241.4813511667403,
+    "avg_max_reward": 8.856425688127377,
+    "pc_success": 100.0,
+    "n_episodes": 1,
+    "n_success": 1,
+    "pc_success_ci95": [
+      20.654931437723747,
+      100.0
+    ],
+    "eval_s": 2.2134923934936523,
+    "eval_ep_s": 2.2134926319122314,
+    "video_paths": [
+      "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/baseline/push_wall_v3/seed_1000/episodes_1/videos/push-wall-v3_0/eval_episode_0.mp4"
+    ],
+    "predicted_video_paths": []
+  }
+}

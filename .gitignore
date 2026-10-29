@@ -38,10 +38,16 @@ videos/
 *.webm
 *.gif
 
-# Keep directory placeholders
+# Keep directory placeholders and the small initial idea tests.
 !data/.gitkeep
 !checkpoints/.gitkeep
 !results/.gitkeep
+!results/baseline/
+!results/baseline/**
+!results/oracle_steering/
+!results/oracle_steering/**
+!results/baseline/**/*.mp4
+!results/oracle_steering/**/*.mp4
 
 # Editors and OS
 .vscode/

@@ -1,0 +1,17 @@
+{
+  "seed": 1004,
+  "success": false,
+  "n_steps": 500,
+  "sum_reward": 35.95019361951369,
+  "max_reward": 0.8930506824454674,
+  "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/unsteered/episode_4_seed_1004_noise_3/rollout.mp4",
+  "condition": "unsteered",
+  "schedule": null,
+  "beta": null,
+  "torch_seed": 3,
+  "episode_index": 4,
+  "expert_success": true,
+  "expert_steps": 88,
+  "action_mae_vs_expert": 0.9225332140922546,
+  "n_steered_chunks": null
+}

@@ -1,0 +1,339 @@
+{
+  "task": "push-wall-v3",
+  "policy": "lerobot/smolvla_metaworld",
+  "beta": 1.0,
+  "baseline_eval": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/baseline/push_wall_v3/seed_1000/episodes_10",
+  "note": "Expert actions are the flow prior. early uses gamma(t)=beta*t. constant uses gamma(t)=beta. There is no retrieval compressor.",
+  "expert": [
+    {
+      "task": "push-wall-v3",
+      "seed": 1002,
+      "success": true,
+      "n_steps": 81,
+      "sum_reward": 275.5339333695665,
+      "max_reward": 9.480854988098145,
+      "scene": {
+        "obj_init_pos": [
+          -0.031278159833541916,
+          0.6059826189518439,
+          0.01940468384034252
+        ],
+        "_target_pos": [
+          -0.009729994253469675,
+          0.8964425726499131,
+          0.01940468384034252
+        ],
+        "goal": [
+          0.05,
+          0.8,
+          0.015
+        ],
+        "_last_rand_vec": [
+          -0.031278159833541916,
+          0.6059826189518439,
+          0.015,
+          -0.009729994253469675,
+          0.8964425726499131,
+          0.013479132017067148
+        ]
+      },
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/expert/episode_2_seed_1002/demo.mp4",
+      "episode_index": 2,
+      "baseline_max_reward": 0.9273489692478171,
+      "scene_matches_probe": true
+    },
+    {
+      "task": "push-wall-v3",
+      "seed": 1004,
+      "success": true,
+      "n_steps": 88,
+      "sum_reward": 269.6354347881976,
+      "max_reward": 9.50214672088623,
+      "scene": {
+        "obj_init_pos": [
+          -0.03745076599404269,
+          0.6280238333719221,
+          0.01940468384034252
+        ],
+        "_target_pos": [
+          0.03249869948303967,
+          0.8820875118775806,
+          0.01940468384034252
+        ],
+        "goal": [
+          0.05,
+          0.8,
+          0.015
+        ],
+        "_last_rand_vec": [
+          -0.03745076599404269,
+          0.6280238333719221,
+          0.015,
+          0.03249869948303967,
+          0.8820875118775806,
+          0.012147086462298886
+        ]
+      },
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/expert/episode_4_seed_1004/demo.mp4",
+      "episode_index": 4,
+      "baseline_max_reward": 0.8350176849503448,
+      "scene_matches_probe": null
+    }
+  ],
+  "rollouts": [
+    {
+      "seed": 1002,
+      "success": true,
+      "n_steps": 82,
+      "sum_reward": 290.33280583051584,
+      "max_reward": 9.489812850952148,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/unsteered/episode_2_seed_1002/rollout.mp4",
+      "condition": "unsteered",
+      "schedule": null,
+      "beta": null,
+      "episode_index": 2,
+      "expert_success": true,
+      "expert_steps": 81,
+      "action_mae_vs_expert": 0.7620533108711243,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 1004,
+      "success": true,
+      "n_steps": 90,
+      "sum_reward": 248.01111511369928,
+      "max_reward": 7.92933288471355,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/unsteered/episode_4_seed_1004/rollout.mp4",
+      "condition": "unsteered",
+      "schedule": null,
+      "beta": null,
+      "episode_index": 4,
+      "expert_success": true,
+      "expert_steps": 88,
+      "action_mae_vs_expert": 0.4387757182121277,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 1002,
+      "success": true,
+      "n_steps": 85,
+      "sum_reward": 283.16781789119335,
+      "max_reward": 9.476644515991211,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/early_beta_1/episode_2_seed_1002/rollout.mp4",
+      "condition": "early_beta_1",
+      "schedule": "early",
+      "beta": 1.0,
+      "episode_index": 2,
+      "expert_success": true,
+      "expert_steps": 81,
+      "action_mae_vs_expert": 0.08361057192087173,
+      "n_steered_chunks": 2
+    },
+    {
+      "seed": 1004,
+      "success": true,
+      "n_steps": 87,
+      "sum_reward": 288.0527374408588,
+      "max_reward": 8.86758662286821,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/early_beta_1/episode_4_seed_1004/rollout.mp4",
+      "condition": "early_beta_1",
+      "schedule": "early",
+      "beta": 1.0,
+      "episode_index": 4,
+      "expert_success": true,
+      "expert_steps": 88,
+      "action_mae_vs_expert": 0.0751408115029335,
+      "n_steered_chunks": 2
+    },
+    {
+      "seed": 1002,
+      "success": true,
+      "n_steps": 81,
+      "sum_reward": 275.53393269578584,
+      "max_reward": 9.480854988098145,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/constant_beta_1/episode_2_seed_1002/rollout.mp4",
+      "condition": "constant_beta_1",
+      "schedule": "constant",
+      "beta": 1.0,
+      "episode_index": 2,
+      "expert_success": true,
+      "expert_steps": 81,
+      "action_mae_vs_expert": 6.480362912952842e-09,
+      "n_steered_chunks": 2
+    },
+    {
+      "seed": 1004,
+      "success": true,
+      "n_steps": 88,
+      "sum_reward": 268.4769095872479,
+      "max_reward": 9.501321792602539,
+      "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/constant_beta_1/episode_4_seed_1004/rollout.mp4",
+      "condition": "constant_beta_1",
+      "schedule": "constant",
+      "beta": 1.0,
+      "episode_index": 4,
+      "expert_success": true,
+      "expert_steps": 88,
+      "action_mae_vs_expert": 8.919662342066204e-09,
+      "n_steered_chunks": 2
+    }
+  ],
+  "failure_search": [
+    {
+      "episode_index": 2,
+      "env_seed": 1002,
+      "attempts": [
+        {
+          "torch_seed": 0,
+          "success": true,
+          "n_steps": 79,
+          "max_reward": 3.2846839427948
+        },
+        {
+          "torch_seed": 1,
+          "success": false,
+          "n_steps": 500,
+          "max_reward": 0.9101400784057317
+        }
+      ],
+      "failing_torch_seed": 1,
+      "steered": [
+        {
+          "seed": 1002,
+          "success": false,
+          "n_steps": 500,
+          "sum_reward": 33.94944586126594,
+          "max_reward": 0.9101400784057317,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/unsteered/episode_2_seed_1002_noise_1/rollout.mp4",
+          "condition": "unsteered",
+          "schedule": null,
+          "beta": null,
+          "torch_seed": 1,
+          "episode_index": 2,
+          "expert_success": true,
+          "expert_steps": 81,
+          "action_mae_vs_expert": 0.7766438722610474,
+          "n_steered_chunks": null
+        },
+        {
+          "seed": 1002,
+          "success": true,
+          "n_steps": 82,
+          "sum_reward": 269.3310355018557,
+          "max_reward": 9.464749336242676,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/early_beta_1/episode_2_seed_1002_noise_1/rollout.mp4",
+          "condition": "early_beta_1",
+          "schedule": "early",
+          "beta": 1.0,
+          "torch_seed": 1,
+          "episode_index": 2,
+          "expert_success": true,
+          "expert_steps": 81,
+          "action_mae_vs_expert": 0.06424400210380554,
+          "n_steered_chunks": 2
+        },
+        {
+          "seed": 1002,
+          "success": true,
+          "n_steps": 81,
+          "sum_reward": 275.53393317655343,
+          "max_reward": 9.480854988098145,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/constant_beta_1/episode_2_seed_1002_noise_1/rollout.mp4",
+          "condition": "constant_beta_1",
+          "schedule": "constant",
+          "beta": 1.0,
+          "torch_seed": 1,
+          "episode_index": 2,
+          "expert_success": true,
+          "expert_steps": 81,
+          "action_mae_vs_expert": 6.1584244370749275e-09,
+          "n_steered_chunks": 2
+        }
+      ]
+    },
+    {
+      "episode_index": 4,
+      "env_seed": 1004,
+      "attempts": [
+        {
+          "torch_seed": 0,
+          "success": true,
+          "n_steps": 82,
+          "max_reward": 8.829900453493572
+        },
+        {
+          "torch_seed": 1,
+          "success": true,
+          "n_steps": 82,
+          "max_reward": 9.481111526489258
+        },
+        {
+          "torch_seed": 2,
+          "success": true,
+          "n_steps": 83,
+          "max_reward": 8.850513752049382
+        },
+        {
+          "torch_seed": 3,
+          "success": false,
+          "n_steps": 500,
+          "max_reward": 0.8889592579818884
+        }
+      ],
+      "failing_torch_seed": 3,
+      "steered": [
+        {
+          "seed": 1004,
+          "success": false,
+          "n_steps": 500,
+          "sum_reward": 35.95019361951369,
+          "max_reward": 0.8930506824454674,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/unsteered/episode_4_seed_1004_noise_3/rollout.mp4",
+          "condition": "unsteered",
+          "schedule": null,
+          "beta": null,
+          "torch_seed": 3,
+          "episode_index": 4,
+          "expert_success": true,
+          "expert_steps": 88,
+          "action_mae_vs_expert": 0.9225332140922546,
+          "n_steered_chunks": null
+        },
+        {
+          "seed": 1004,
+          "success": false,
+          "n_steps": 500,
+          "sum_reward": 88.89346521726299,
+          "max_reward": 3.2617037202076102,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/early_beta_1/episode_4_seed_1004_noise_3/rollout.mp4",
+          "condition": "early_beta_1",
+          "schedule": "early",
+          "beta": 1.0,
+          "torch_seed": 3,
+          "episode_index": 4,
+          "expert_success": true,
+          "expert_steps": 88,
+          "action_mae_vs_expert": 0.0623973049223423,
+          "n_steered_chunks": 10
+        },
+        {
+          "seed": 1004,
+          "success": true,
+          "n_steps": 88,
+          "sum_reward": 265.3625202454544,
+          "max_reward": 9.496761322021484,
+          "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/failure_search/constant_beta_1/episode_4_seed_1004_noise_3/rollout.mp4",
+          "condition": "constant_beta_1",
+          "schedule": "constant",
+          "beta": 1.0,
+          "torch_seed": 3,
+          "episode_index": 4,
+          "expert_success": true,
+          "expert_steps": 88,
+          "action_mae_vs_expert": 8.559833730714672e-09,
+          "n_steered_chunks": 2
+        }
+      ]
+    }
+  ]
+}

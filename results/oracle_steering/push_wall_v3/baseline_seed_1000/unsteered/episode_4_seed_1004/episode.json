@@ -1,0 +1,16 @@
+{
+  "seed": 1004,
+  "success": true,
+  "n_steps": 90,
+  "sum_reward": 248.01111511369928,
+  "max_reward": 7.92933288471355,
+  "video_path": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/oracle_steering/push_wall_v3/baseline_seed_1000/unsteered/episode_4_seed_1004/rollout.mp4",
+  "condition": "unsteered",
+  "schedule": null,
+  "beta": null,
+  "episode_index": 4,
+  "expert_success": true,
+  "expert_steps": 88,
+  "action_mae_vs_expert": 0.4387757182121277,
+  "n_steered_chunks": null
+}
