@@ -1,0 +1,69 @@
+import torch
+
+from robot_memory.flow_steering import action_chunk, guided_velocity, integrate_noise_at_one
+
+
+def test_constant_full_steering_lands_on_the_prior():
+    torch.manual_seed(0)
+    prior = torch.randn(2, 6, 4)
+    noise = torch.randn(2, 6, 4)
+
+    def denoise(x, _time):
+        return torch.randn_like(x)
+
+    cleaned = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=10, beta=1.0, schedule="constant"
+    )
+    assert torch.allclose(cleaned, prior, atol=1e-5)
+
+
+def test_zero_beta_ignores_the_prior():
+    noise = torch.zeros(1, 3, 2)
+    prior = torch.ones(1, 3, 2)
+
+    def denoise(x, _time):
+        return torch.ones_like(x)
+
+    guided = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=4, beta=0.0, schedule="constant"
+    )
+    unguided = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=4, beta=0.0, schedule="early"
+    )
+    assert torch.allclose(guided, unguided)
+    assert not torch.allclose(guided, prior)
+
+
+def test_early_schedule_scales_gamma_by_time():
+    x_t = torch.zeros(1, 1, 1)
+    prior = torch.ones(1, 1, 1)
+    v_base = torch.zeros(1, 1, 1)
+    time = torch.tensor([0.5])
+    mixed = guided_velocity(v_base, x_t, prior, time, beta=1.0, schedule="early")
+    # gamma = 0.5, v_c = (0 - 1) / 0.5 = -2, so v = 0.5 * -2 = -1
+    assert torch.allclose(mixed, torch.full_like(mixed, -1.0))
+
+
+def test_sqrt_schedule_lies_between_linear_and_constant():
+    x_t = torch.zeros(1, 1, 1)
+    prior = torch.ones(1, 1, 1)
+    v_base = torch.zeros(1, 1, 1)
+    time = torch.tensor([0.25])
+    kwargs = {"v_base": v_base, "x_t": x_t, "prior": prior, "time": time, "beta": 1.0}
+    square = guided_velocity(**kwargs, schedule="square")
+    early = guided_velocity(**kwargs, schedule="early")
+    sqrt = guided_velocity(**kwargs, schedule="sqrt")
+    constant = guided_velocity(**kwargs, schedule="constant")
+    # v_c = -4. gamma is 0.0625, 0.25, 0.5, and 1, so the mix is -0.25, -1, -2, and -4.
+    assert torch.allclose(square, torch.full_like(square, -0.25))
+    assert torch.allclose(early, torch.full_like(early, -1.0))
+    assert torch.allclose(sqrt, torch.full_like(sqrt, -2.0))
+    assert torch.allclose(constant, torch.full_like(constant, -4.0))
+
+
+def test_action_chunk_repeats_the_last_action():
+    actions = torch.arange(6, dtype=torch.float32).reshape(3, 2)
+    chunk = action_chunk(actions, start=2, chunk_size=4)
+    assert torch.equal(chunk[0], actions[2])
+    assert torch.equal(chunk[1], actions[2])
+    assert torch.equal(chunk[-1], actions[2])

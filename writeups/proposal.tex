@@ -1,0 +1,174 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+
+%\usepackage{corl_2024} % Use this for the initial submission.
+% \usepackage[final]{corl_2024} % Uncomment for the camera-ready ``final'' version.
+\usepackage[preprint]{corl_2024} % Uncomment for pre-prints (e.g., arxiv); This is like ``final'', but will remove the CORL footnote.
+
+\title{Memory-Augmented Vision-Language-Action Policies through Behavioral Retrieval and Flow Steering}
+
+\author{
+     Zhenzhong Xing, Nidhi Soma, Kiran Mitra, Siri Reddy \\
+    (zx296, ns848, km936, smr355) \\
+}
+
+
+
+\begin{document}
+\maketitle
+
+%===============================================================================
+
+\section{Motivation}
+
+Modern robot learning increasingly relies on large pretrained vision-language-action (VLA) models that map visual observations and language instructions to action sequences. While these models generalize broadly, they do not explicitly reuse past successful demonstrations at inference time. We propose a memory-augmented VLA policy that compresses and stores past robot demonstrations and uses retrieved experiences to guide policy rollout. Given a successful demonstration, we extract a hidden representation $H_i$ from a pretrained VLA and associate it with the local future action chunk
+\[
+A_i = [a_i, a_{i+1}, \ldots, a_{i+K}].
+\]
+Rather than training another model to predict actions directly from $H_i$, we train a lightweight compressor
+\[
+z_i = E_{\phi}(H_i),
+\]
+where $z_i \in \mathbb{R}^{d_z}$ is a compact behavioral representation used for retrieval. The memory database stores pairs
+\[
+\mathcal{M} = \{(z_i, A_i)\}_{i=1}^{N}.
+\]
+This allows the robot to efficiently search and cross-reference previous experiences while preserving demonstrated actions instead of learning a second action-generation policy. We extend the idea of inference-time flow steering~\citep{ning2026pps} by using retrieved behavioral memories as action priors rather than learned proxy policies.
+
+%===============================================================================
+
+\section{Problem Formulation}
+
+A central question is how to train the compressor $E_{\phi}$ such that closeness in latent space corresponds to behavioral compatibility rather than only visual similarity. We take inspiration from CLASS~\citep{class2025}, which uses similarity between future action sequences, including Dynamic Time Warping (DTW), as weak supervision for contrastive representation learning.
+
+For each pair of samples \(i\) and \(j\), we compute an action-space distance
+
+\[
+d_{ij} = D_{\mathrm{DTW}}(A_i, A_j).
+\]
+
+We convert this distance into a soft behavioral similarity using the hyperparameter \(\tau_A\):
+
+\[
+w_{ij} = \exp\!\left(-\frac{d_{ij}}{\tau_A}\right).
+\]
+
+The compressed representations are normalized as
+
+\[
+\bar{z}_i = \frac{z_i}{\|z_i\|},
+\]
+
+with latent similarity
+
+\[
+s_{ij} = \bar{z}_i^\top \bar{z}_j = \cos(z_i, z_j).
+\]
+
+We then define \(p_{ij}\) as the probability distribution induced by the latent similarities, with temperature \(\tau_z\), and \(q_{ij}\) as the target behavioral distribution derived from action similarity:
+
+\[
+p_{ij} =
+\frac{\exp(s_{ij}/\tau_z)}
+{\sum_{k \neq i} \exp(s_{ik}/\tau_z)},
+\qquad
+q_{ij} =
+\frac{w_{ij}}
+{\sum_{k \neq i} w_{ik}}.
+\]
+
+The compressor is trained using the cross-entropy objective
+
+\[
+\mathcal{L}_{\mathrm{contrastive}}
+=
+-\sum_i \sum_{j \neq i}
+q_{ij}\log p_{ij}.
+\]
+
+The goal is for the latent-space similarity distribution \(p_{ij}\) to match the behavioral similarity distribution \(q_{ij}\). Therefore, two latent representations are encouraged to be close when their associated future action sequences are behaviorally compatible and reusable across the two states, even if their visual observations differ.
+
+ %===============================================================================
+
+\section{Method Overview}
+
+\subsection*{Action-Invariant Behavioral Similarity}
+
+Direct action similarity may be overly restrictive because the same type of behavior may occur in different spatial directions. We therefore consider an extension in which action similarity is computed after finding the best simple geometric transformation between two action sequences:
+\[
+d_{ij}^{*} = \min_{s,\theta} D_{\mathrm{DTW}}\!\left(A_i, T_{s,\theta}(A_j)\right),
+\]
+where $s$ is a scale factor and $\theta$ is the rotation angle along $z$ in table frame. For Cartesian translation,
+\[
+\Delta p'_{j,k} = s R_z(\theta) \Delta p_{j,k}, \qquad
+R_z(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}.
+\]
+The optimal transformation $(s_{ij}^{*}, \theta_{ij}^{*})$ provides supervision for a small transformation network $(\hat{s}, \hat{\theta}) = G_{\psi}(z_i, z_j)$, trained with
+\[
+\mathcal{L}_{\mathrm{transform}} = \lambda_s (\hat{s} - s^{*})^2 + \lambda_{\theta} d_{\mathrm{angle}}(\hat{\theta}, \theta^{*})^2.
+\]
+The transformation network does not generate a new action; it only predicts how an already retrieved action should be transformed to better fit the current state. The total representation-training objective is
+\[
+\mathcal{L} = \mathcal{L}_{\mathrm{contrastive}} + \lambda_T \mathcal{L}_{\mathrm{transform}}.
+\]
+
+\subsection*{Retrieval and Flow Steering}
+
+At inference time, the current observation is passed through the frozen VLA and compressor to produce $z_{\mathrm{now}}$. We retrieve the most similar memory entry
+\[
+r = \arg\max_i \cos(z_{\mathrm{now}}, z_i),
+\]
+and optionally transform the retrieved action chunk $A_r$ using $G_\psi$ to obtain a coarse action prior $A_c$.
+
+For SmolVLA~\citep{smolvla}, the flow-matching convention is $x_t = t\epsilon + (1-t)A$, where $t=1$ is noise and $t=0$ is a clean action. A target-directed vector field toward $A_c$ is
+\[
+v_c(x_t, t) = \frac{x_t - A_c}{t}.
+\]
+We combine this with the frozen VLA's predicted vector field $v_{\mathrm{base}}$~\citep{ning2026pps} using
+\[
+v_{\mathrm{guided}} = (1 - \gamma(t))\, v_{\mathrm{base}} + \gamma(t)\, v_c,
+\]
+where the steering strengthen is
+\[
+\gamma(t) = \beta\, s_{\mathrm{flow}}(t), \qquad \beta = \max\!\left(0, \cos(z_{\mathrm{now}}, z_r)\right).
+\]
+We expect to tune time-dependent steering function $s_{\mathrm{flow}}(t)$ to apply stronger steering early in the flow process, when the main decision is which behavioral mode to enter, and progressively weaker steering later, allowing the pretrained VLA to perform fine-grained trajectory refinement. 
+%===============================================================================
+
+\section{Expected Results}
+
+We expect DTW-based action-supervised contrastive training to yield a latent space in which nearest neighbors have reusable future action chunks. 
+
+The rotation- and scale-aligned behavioral similarity should enable improved action retrieval across geometrically transformed instances of the same behavior, improving success rates on generalized object placement. 
+
+Together, the retrieved demonstrations, collected through few shot demonstrations, could potentially improve success rate of novel or long-horizon tasks without finetuning the model. This could demonstrate that the memory module can serve as a lightweight adaptation mechanism at inference time.
+
+%===============================================================================
+
+\section{Plan}
+
+We plan to evaluate the method using SmolVLA~\citep{smolvla} in simulation, initially on Meta-World~\citep{metaworld} and/or LIBERO. The core VLA remains frozen; only the compressor and, when used, the small geometric transformation module are trained.
+
+The experiments will proceed in the following order, if time permit:
+\begin{enumerate}
+    \item Verify that action-supervised contrastive training produces a latent space in which nearest neighbors have reusable future action chunks.
+    \item Compare DTW-based action similarity against simple Euclidean action distance for retrieval quality.
+    \item Test rotation/scale-aligned behavioral similarity for retrieval across geometrically transformed instances of the same behavior.
+    \item Evaluate whether retrieved action chunks improve the success rate of a frozen SmolVLA through early flow steering.
+    \item Assess whether retrieved demonstrations of novel or long-horizon tasks improve policy performance without updating the core VLA.
+    \item Run ablations comparing no action transformation, scalar scaling, planar rotation plus scaling, and learned confidence/steering strength.
+\end{enumerate}
+
+Specifically, Meta-World provides a particularly simple starting point because its action space is commonly represented as Cartesian end-effector deltas plus gripper control, making planar rotation and scaling straightforward. LIBERO is also suitable, but its higher-dimensional end-effector action representation makes full orientation transformation more involved.
+
+%===============================================================================
+
+\clearpage
+
+%===============================================================================
+
+% no \bibliographystyle is required, since the corl style is automatically used.
+\bibliography{RAG_VLA}  % .bib
+
+\end{document}
