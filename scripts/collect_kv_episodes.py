@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Collect disjoint push-wall datasets for the KV compressor.
+
+Demonstrations come from Meta-World's scripted expert. Roles are assigned by
+a fixed shuffle after collection, so seed order is not the split. Online
+evaluation entries are held-out reset configurations and do not store a trajectory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from robot_memory.paths import apply_default_env, project_root  # noqa: E402
+
+
+def _load_config(path: Path) -> dict:
+    import yaml
+
+    return yaml.safe_load(path.read_text())
+
+
+def _policy_revision(root: Path) -> str | None:
+    snapshots = root / ".cache" / "huggingface" / "hub" / "models--lerobot--smolvla_metaworld" / "snapshots"
+    if not snapshots.exists():
+        return None
+    names = sorted(path.name for path in snapshots.iterdir() if path.is_dir())
+    return names[-1] if names else None
+
+
+def _existing(output: Path) -> tuple[list[dict], list[dict], set[str], set[int]]:
+    demos = []
+    online = []
+    fingerprints: set[str] = set()
+    seeds: set[int] = set()
+    episodes = output / "episodes"
+    if not episodes.exists():
+        return demos, online, fingerprints, seeds
+    for directory in sorted(episodes.glob("pw-*")):
+        meta = json.loads((directory / "meta.json").read_text())
+        fingerprints.add(meta["config_fingerprint"])
+        seeds.add(int(meta["seed"]))
+        if (directory / "actions.npy").exists():
+            demos.append(meta)
+        else:
+            online.append(meta)
+    return demos, online, fingerprints, seeds
+
+
+def _rewrite_role(output: Path, episode_id: str, role: str) -> dict:
+    path = output / "episodes" / episode_id / "meta.json"
+    meta = json.loads(path.read_text())
+    meta["role"] = role
+    meta["has_demo"] = role != "online_eval"
+    path.write_text(json.dumps(meta, indent=2) + "\n")
+    return meta
+
+
+def collect(args: argparse.Namespace) -> None:
+    import numpy as np
+    from lerobot.envs.metaworld import TASK_POLICY_MAPPING, MetaworldEnv
+
+    from robot_memory.episodes import record_online_config, record_successful_demo, save_demo_episode, save_online_episode
+    from robot_memory.manifest import ALL_ROLES, validate_manifest, write_manifest
+    from robot_memory.scene import varying_fields
+    from robot_memory.versions import collect_versions
+
+    output = args.output
+    manifest_path = output / "manifest.json"
+    if manifest_path.exists() and not args.force:
+        raise SystemExit(f"{manifest_path} already exists. Refusing to change the split.")
+    if args.force and manifest_path.exists():
+        manifest_path.unlink()
+
+    sizes = {
+        "compressor_train": args.train,
+        "compressor_val": args.val,
+        "retrieval_test": args.test,
+        "memory_pool": args.memory,
+        "online_eval": args.online,
+    }
+    n_demo = sum(sizes[role] for role in ("compressor_train", "compressor_val", "retrieval_test", "memory_pool"))
+    demos, online, fingerprints, used_seeds = _existing(output)
+    versions = collect_versions(project_root())
+    revision = _policy_revision(project_root())
+    provenance = {
+        "task": args.task,
+        "policy_id": args.policy,
+        "policy_revision": revision,
+        "lerobot_commit": versions.get("lerobot_commit"),
+        "lerobot_version": (versions.get("packages") or {}).get("lerobot"),
+        "metaworld_version": (versions.get("packages") or {}).get("metaworld"),
+        "mujoco_version": (versions.get("packages") or {}).get("mujoco"),
+        "camera": "corner2",
+        "obs_type": "pixels_agent_pos",
+        "image_dtype": "uint8",
+        "expert": "metaworld.policies.TASK_POLICY_MAPPING",
+    }
+
+    env = MetaworldEnv(task=args.task, obs_type="pixels_agent_pos", render_mode="rgb_array")
+    seed = args.start_seed
+    attempts = 0
+    next_index = 0
+    for meta in demos + online:
+        next_index = max(next_index, int(meta["episode_id"].split("-")[1]) + 1)
+    reproduced = None
+    try:
+        while len(demos) < n_demo or len(online) < sizes["online_eval"]:
+            if attempts >= args.max_attempts:
+                raise SystemExit(f"stopped after {attempts} seeds with {len(demos)} demos and {len(online)} online configs")
+            attempts += 1
+            while seed in used_seeds:
+                seed += 1
+            current = seed
+            seed += 1
+            if len(demos) < n_demo:
+                expert = TASK_POLICY_MAPPING[args.task]()
+                demo = record_successful_demo(env, expert, seed=current)
+                if demo is None:
+                    print(f"seed {current}: expert failed")
+                    continue
+                if demo["config_fingerprint"] in fingerprints:
+                    print(f"seed {current}: duplicate configuration")
+                    continue
+                if reproduced is None:
+                    again = record_successful_demo(env, TASK_POLICY_MAPPING[args.task](), seed=current)
+                    reproduced = again is not None and again["config_fingerprint"] == demo["config_fingerprint"]
+                    if not reproduced:
+                        raise SystemExit(f"seed {current} did not reproduce its object/goal configuration")
+                episode_id = f"pw-{next_index:06d}"
+                next_index += 1
+                demo.update(provenance)
+                demo["episode_id"] = episode_id
+                demo["role"] = "unassigned"
+                save_demo_episode(output / "episodes" / episode_id, demo)
+                fingerprints.add(demo["config_fingerprint"])
+                used_seeds.add(current)
+                demos.append(json.loads((output / "episodes" / episode_id / "meta.json").read_text()))
+                print(f"demo {episode_id} seed {current} steps {demo['n_steps']} ({len(demos)}/{n_demo})")
+                continue
+            config = record_online_config(env, seed=current)
+            if config["config_fingerprint"] in fingerprints:
+                print(f"seed {current}: duplicate configuration")
+                continue
+            episode_id = f"pw-{next_index:06d}"
+            next_index += 1
+            config.update(provenance)
+            config["episode_id"] = episode_id
+            config["role"] = "online_eval"
+            save_online_episode(output / "episodes" / episode_id, config)
+            fingerprints.add(config["config_fingerprint"])
+            used_seeds.add(current)
+            online.append(config)
+            print(f"online {episode_id} seed {current} ({len(online)}/{sizes['online_eval']})")
+    finally:
+        env.close()
+
+    if len(demos) < n_demo or len(online) < sizes["online_eval"]:
+        raise SystemExit("collection finished short of the requested sizes")
+
+    generator = np.random.default_rng(args.seed)
+    order = list(range(len(demos)))
+    generator.shuffle(order)
+    # Extra demos beyond the requested pool stay out of every role.
+    chosen = [demos[index] for index in order[:n_demo]]
+    cursor = 0
+    roles: dict[str, list[str]] = {role: [] for role in ALL_ROLES}
+    episodes = {}
+    for role in ("compressor_train", "compressor_val", "retrieval_test", "memory_pool"):
+        for _ in range(sizes[role]):
+            meta = _rewrite_role(output, chosen[cursor]["episode_id"], role)
+            roles[role].append(meta["episode_id"])
+            episodes[meta["episode_id"]] = _manifest_record(meta)
+            cursor += 1
+    for meta in online[: sizes["online_eval"]]:
+        meta = _rewrite_role(output, meta["episode_id"], "online_eval")
+        roles["online_eval"].append(meta["episode_id"])
+        episodes[meta["episode_id"]] = _manifest_record(meta)
+
+    scenes = [episodes[episode_id]["scene"] for episode_id in episodes]
+    manifest = {
+        "task": args.task,
+        "policy": args.policy,
+        "policy_revision": revision,
+        "seed": args.seed,
+        "start_seed": args.start_seed,
+        "seed_reproduced_configuration": reproduced,
+        "fields_that_vary": varying_fields(scenes),
+        "expected_sizes": sizes,
+        "versions": versions,
+        "provenance": provenance,
+        "roles": roles,
+        "episodes": episodes,
+        "note": (
+            "Roles are a seeded shuffle of successful scripted demonstrations, plus held-out "
+            "online configurations that store no trajectory. Gradients may use compressor_train only."
+        ),
+    }
+    validate_manifest(manifest, output)
+    write_manifest(manifest_path, manifest)
+    print(f"Wrote {manifest_path}")
+
+
+def _manifest_record(meta: dict) -> dict:
+    return {
+        "episode_id": meta["episode_id"],
+        "role": meta["role"],
+        "seed": int(meta["seed"]),
+        "success": meta.get("success"),
+        "has_demo": bool(meta.get("has_demo", meta["role"] != "online_eval")),
+        "n_steps": int(meta.get("n_steps") or 0),
+        "config_fingerprint": meta["config_fingerprint"],
+        "scene": meta["scene"],
+        "task_description": meta.get("task_description"),
+    }
+
+
+def check(path: Path) -> None:
+    from robot_memory.manifest import load_manifest
+
+    manifest = load_manifest(path)
+    print(
+        f"OK {path}: "
+        + ", ".join(f"{role}={len(ids)}" for role, ids in manifest["roles"].items())
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--train", type=int, default=None)
+    parser.add_argument("--val", type=int, default=None)
+    parser.add_argument("--test", type=int, default=None)
+    parser.add_argument("--memory", type=int, default=None)
+    parser.add_argument("--online", type=int, default=None)
+    parser.add_argument("--start-seed", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--max-attempts", type=int, default=20000)
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--check", type=Path, default=None)
+    args = parser.parse_args()
+    apply_default_env()
+    if args.check is not None:
+        check(args.check)
+        return 0
+    config = _load_config(args.config)
+    sizes = config["dataset_sizes"]
+    args.task = config["task"]
+    args.policy = config["policy"]
+    args.train = sizes["compressor_train"] if args.train is None else args.train
+    args.val = sizes["compressor_val"] if args.val is None else args.val
+    args.test = sizes["retrieval_test"] if args.test is None else args.test
+    args.memory = sizes["memory_pool"] if args.memory is None else args.memory
+    args.online = sizes["online_eval"] if args.online is None else args.online
+    args.start_seed = config["start_seed"] if args.start_seed is None else args.start_seed
+    args.seed = config["seed"] if args.seed is None else args.seed
+    if args.output is None:
+        from robot_memory.paths import data_dir
+
+        args.output = data_dir() / "kv_push_wall"
+    collect(args)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

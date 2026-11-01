@@ -1,0 +1,315 @@
+import math
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
+from robot_memory.compressors import AllKVCompressor, LastKVCompressor, build_compressor
+from robot_memory.contrastive import action_contrastive_loss
+from robot_memory.dtw import pairwise_dtw
+from robot_memory.features import fit_standardizer, load_windows, save_episode_features, save_standardizer
+from robot_memory.kv_cache import freeze_module, pool_kv_tensors
+from robot_memory.manifest import (
+    assert_memory_episode_ids,
+    assert_roles_allowed,
+    config_fingerprint,
+    validate_manifest,
+    write_manifest,
+)
+from robot_memory.memory_bank import (
+    assert_same_memory_contents,
+    build_bank_arrays,
+    nested_episode_sets,
+)
+from robot_memory.train_loop import SplitTensors, TrainConfig, make_batches, train_compressor
+
+
+def _manifest(roles):
+    episodes = {}
+    role_ids = {role: [] for role in ("compressor_train", "compressor_val", "retrieval_test", "memory_pool", "online_eval")}
+    index = 0
+    for role, count in roles.items():
+        for _ in range(count):
+            episode_id = f"pw-{index:06d}"
+            index += 1
+            scene = {
+                "obj_init_pos": [float(index), 0.1, 0.02],
+                "_target_pos": [0.0, float(index) / 10.0, 0.02],
+                "goal": [0.05, 0.8, 0.015],
+            }
+            episodes[episode_id] = {
+                "episode_id": episode_id,
+                "role": role,
+                "seed": 10000 + index,
+                "success": True if role != "online_eval" else None,
+                "has_demo": role != "online_eval",
+                "n_steps": 20 if role != "online_eval" else 0,
+                "config_fingerprint": config_fingerprint(scene),
+                "scene": scene,
+            }
+            role_ids[role].append(episode_id)
+    return {
+        "roles": role_ids,
+        "episodes": episodes,
+        "expected_sizes": {role: len(ids) for role, ids in role_ids.items()},
+    }
+
+
+def test_manifest_rejects_shared_episode_ids():
+    manifest = _manifest(
+        {
+            "compressor_train": 2,
+            "compressor_val": 1,
+            "retrieval_test": 1,
+            "memory_pool": 1,
+            "online_eval": 1,
+        }
+    )
+    validate_manifest(manifest, None)
+    stolen = manifest["roles"]["compressor_train"][0]
+    manifest["roles"]["memory_pool"].append(stolen)
+    try:
+        validate_manifest(manifest, None)
+    except ValueError as exc:
+        assert "both" in str(exc)
+    else:
+        raise AssertionError("overlap was accepted")
+
+
+def test_manifest_rejects_shared_configurations():
+    manifest = _manifest(
+        {
+            "compressor_train": 2,
+            "compressor_val": 1,
+            "retrieval_test": 1,
+            "memory_pool": 1,
+            "online_eval": 1,
+        }
+    )
+    first = manifest["roles"]["compressor_train"][0]
+    other = manifest["roles"]["online_eval"][0]
+    manifest["episodes"][other]["config_fingerprint"] = manifest["episodes"][first]["config_fingerprint"]
+    manifest["episodes"][other]["scene"] = manifest["episodes"][first]["scene"]
+    try:
+        validate_manifest(manifest, None)
+    except ValueError as exc:
+        assert "configuration" in str(exc)
+    else:
+        raise AssertionError("shared configuration was accepted")
+
+
+def test_memory_bank_cannot_use_train_or_online_ids():
+    manifest = _manifest(
+        {
+            "compressor_train": 2,
+            "compressor_val": 1,
+            "retrieval_test": 1,
+            "memory_pool": 2,
+            "online_eval": 1,
+        }
+    )
+    assert_memory_episode_ids(manifest["roles"]["memory_pool"], manifest)
+    try:
+        assert_memory_episode_ids(manifest["roles"]["compressor_train"], manifest)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("train ids were accepted as memory")
+    try:
+        assert_roles_allowed(("memory_pool",), ("compressor_train",))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("memory_pool was readable as training data")
+
+
+def test_padding_is_excluded_and_suffix_is_rejected():
+    valid = torch.tensor([[1.0, 0.0, 0.0], [1.0, 1.0, 0.0]])
+    keys = []
+    values = []
+    for layer in range(2):
+        key = torch.zeros(2, 2, 3, 4)
+        key[0, :, 0, :] = layer + 1
+        key[0, :, 1, :] = 100
+        key[1, :, 0, :] = 3
+        key[1, :, 1, :] = 5
+        key[:, :, 2, :] = 100
+        value = key + 0.5
+        keys.append(key)
+        values.append(value)
+    pooled = pool_kv_tensors(keys, values, valid.bool())
+    # Row 0 keeps only token 0. Row 1 averages tokens 0 and 1. Token 2 is padding.
+    assert torch.allclose(pooled.features[0, 0, :8], torch.full((8,), 1.0))
+    assert torch.allclose(pooled.features[0, 1, :8], torch.full((8,), 2.0))
+    assert torch.allclose(pooled.features[1, 0, :8], torch.full((8,), 4.0))
+    keys[0] = torch.zeros(2, 2, 4, 4)
+    values[0] = torch.zeros(2, 2, 4, 4)
+    try:
+        pool_kv_tensors(keys, values, valid.bool())
+    except ValueError as exc:
+        assert "Suffix" in str(exc)
+    else:
+        raise AssertionError("longer-than-prefix cache was pooled")
+
+
+def test_identical_sequences_have_zero_dtw_and_uniform_loss():
+    actions = torch.tensor([[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]]] * 4)
+    distances = pairwise_dtw(actions)
+    assert torch.allclose(distances, torch.zeros_like(distances), atol=1e-5)
+    embeddings = torch.nn.functional.normalize(torch.ones(4, 8), dim=-1)
+    loss, _ = action_contrastive_loss(embeddings, actions, tau_z=0.1, tau_a=1.0, distances=distances)
+    assert torch.allclose(loss, torch.tensor(math.log(3.0)), atol=1e-5)
+
+
+def test_compressor_outputs_are_unit_vectors_and_receive_gradients():
+    last = LastKVCompressor(layer_dim=8, embedding_dim=4)
+    all_kv = AllKVCompressor(n_layers=2, layer_dim=8, embedding_dim=4)
+    assert torch.allclose(all_kv.layer_weights(), torch.full((2,), 0.5))
+    features = torch.randn(6, 2, 8)
+    last_z = last(features[:, -1])
+    all_z = all_kv(features)
+    assert last_z.shape == (6, 4)
+    assert all_z.shape == (6, 4)
+    assert torch.allclose(last_z.norm(dim=-1), torch.ones(6), atol=1e-5)
+    assert torch.allclose(all_z.norm(dim=-1), torch.ones(6), atol=1e-5)
+    actions = torch.randn(6, 4, 2)
+    loss, _ = action_contrastive_loss(last_z, actions, tau_z=0.1, tau_a=1.0)
+    loss.backward()
+    assert last.mlp.net[0].weight.grad.abs().sum() > 0
+    frozen = nn.Linear(4, 4)
+    freeze_module(frozen)
+    assert all(not parameter.requires_grad for parameter in frozen.parameters())
+
+
+def test_training_separates_action_clusters_without_collapse():
+    features = torch.zeros(8, 2, 8)
+    features[:4, -1] = torch.tensor([1.0, 0.0, 0.5, -0.5, 0.2, -0.2, 0.1, 0.3])
+    features[4:, -1] = torch.tensor([-1.0, 0.4, -0.6, 0.7, -0.2, 0.8, -0.4, 0.1])
+    actions = torch.zeros(8, 4, 2)
+    actions[4:] = 1
+    split_train = SplitTensors(features, actions, ["a", "a", "a", "a", "b", "b", "b", "b"], [0, 20, 40, 60, 0, 20, 40, 60])
+    module = build_compressor("last_kv", n_layers=2, layer_dim=8, embedding_dim=4)
+    result = train_compressor(
+        module,
+        "last_kv",
+        split_train,
+        split_train,
+        TrainConfig(
+            batch_size=8,
+            max_epochs=40,
+            early_stopping_patience=40,
+            seed=42,
+            tau_a=0.5,
+            tau_z=0.1,
+            min_timestep_gap=16,
+            device="cpu",
+            learning_rate=1e-2,
+        ),
+    )
+    assert result["history"][-1]["loss"] < result["history"][0]["loss"]
+    with torch.no_grad():
+        embedding = module(features[:, -1])
+    within = torch.dot(embedding[0], embedding[1]).item()
+    between = torch.dot(embedding[0], embedding[4]).item()
+    assert within > between
+    assert embedding.std() > 0.01
+
+
+def test_nested_banks_share_actions_and_do_not_train(tmp_path: Path):
+    sets = nested_episode_sets(["e0", "e1", "e2", "e3"], [1, 2, 4], seed=42)
+    assert sets["1"][0] in sets["2"]
+    assert set(sets["2"]) <= set(sets["4"])
+    module = LastKVCompressor(layer_dim=4, embedding_dim=4)
+    before = {name: parameter.detach().clone() for name, parameter in module.named_parameters()}
+    episodes = []
+    for episode_id in sets["2"]:
+        episodes.append(
+            {
+                "episode_id": episode_id,
+                "features": torch.randn(3, 2, 4),
+                "timesteps": [0, 4, 8],
+                "actions_padded": torch.randn(12, 6),
+            }
+        )
+    arrays = build_bank_arrays(module, "last_kv", episodes, chunk_size=6, device="cpu")
+    for name, parameter in module.named_parameters():
+        assert torch.equal(before[name], parameter.detach())
+    other = dict(arrays)
+    other["z"] = torch.randn_like(arrays["z"])
+    assert_same_memory_contents(arrays, other)
+    assert arrays["action_chunk"].shape[1:] == (6, 6)
+    manifest = _manifest(
+        {
+            "compressor_train": 1,
+            "compressor_val": 1,
+            "retrieval_test": 1,
+            "memory_pool": 2,
+            "online_eval": 1,
+        }
+    )
+    # The synthetic bank uses e* ids, so the assertion is exercised on the manifest helper above.
+    write_manifest(tmp_path / "manifest.json", manifest)
+
+
+def test_batches_keep_adjacent_windows_apart():
+    episodes = ["a", "a", "a", "b"]
+    timesteps = [0, 4, 20, 0]
+    batches = make_batches(episodes, timesteps, batch_size=4, rng=np.random.default_rng(0), min_timestep_gap=16)
+    for batch in batches:
+        chosen = [(episodes[index], timesteps[index]) for index in batch]
+        for left_index, left in enumerate(chosen):
+            for right in chosen[left_index + 1 :]:
+                if left[0] == right[0]:
+                    assert abs(left[1] - right[1]) >= 16
+
+
+def test_feature_loader_refuses_memory_pool(tmp_path: Path):
+    manifest = _manifest(
+        {
+            "compressor_train": 1,
+            "compressor_val": 1,
+            "retrieval_test": 1,
+            "memory_pool": 1,
+            "online_eval": 1,
+        }
+    )
+    (tmp_path / "episodes").mkdir()
+    for episode_id, record in manifest["episodes"].items():
+        directory = tmp_path / "episodes" / episode_id
+        directory.mkdir()
+        (directory / "meta.json").write_text(__import__("json").dumps(record))
+        if record["has_demo"]:
+            actions = np.zeros((20, 4), dtype=np.float32)
+            np.save(directory / "actions.npy", actions)
+            features = np.zeros((2, 2, 4), dtype=np.float16)
+            save_episode_features(
+                tmp_path / "features" / f"{episode_id}.npz",
+                pooled=features,
+                timesteps=np.asarray([0, 4], dtype=np.int32),
+                actions_norm=actions,
+                actions_padded=np.zeros((20, 8), dtype=np.float32),
+                action_horizon=16,
+            )
+    (tmp_path / "features" / "index.json").write_text('{"action_horizon": 16}')
+    stats = fit_standardizer(torch.zeros(2, 2, 4))
+    save_standardizer(tmp_path / "features" / "train_standardizer.npz", stats, source_role="compressor_train")
+    try:
+        save_standardizer(tmp_path / "features" / "bad.npz", stats, source_role="memory_pool")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("standardizer accepted memory_pool")
+    load_windows(tmp_path, manifest, "compressor_train", allowed=("compressor_train",))
+    try:
+        load_windows(tmp_path, manifest, "memory_pool", allowed=("compressor_train",))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("training loader read memory_pool")
+    try:
+        load_windows(tmp_path, manifest, "retrieval_test", allowed=("compressor_val",))
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("validation loader read retrieval_test")

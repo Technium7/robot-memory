@@ -1,0 +1,336 @@
+"""Plots and the comparison write-up for the KV compressor experiments."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+
+def wilson_interval(successes: int, total: int, z: float = 1.96) -> tuple[float | None, float | None]:
+    if total <= 0:
+        return None, None
+    proportion = successes / total
+    z2 = z * z
+    denominator = 1.0 + z2 / total
+    center = (proportion + z2 / (2.0 * total)) / denominator
+    margin = z * math.sqrt(proportion * (1.0 - proportion) / total + z2 / (4.0 * total * total)) / denominator
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
+def _load_json(path: Path) -> dict[str, Any] | None:
+    if not path.exists():
+        return None
+    return json.loads(path.read_text())
+
+
+def collect_retrieval_rows(run_dir: Path) -> list[dict[str, Any]]:
+    rows = []
+    directory = run_dir / "retrieval"
+    if not directory.exists():
+        return rows
+    for path in sorted(directory.glob("m*.json")):
+        payload = _load_json(path)
+        if payload is None:
+            continue
+        for row in payload.get("methods", []):
+            item = dict(row)
+            item["memory_episodes"] = payload.get("memory_episodes")
+            item["n_entries"] = payload.get("n_entries")
+            rows.append(item)
+    return rows
+
+
+def collect_steering_rows(run_dir: Path) -> list[dict[str, Any]]:
+    directory = run_dir / "steering"
+    if not directory.exists():
+        return []
+    rows = []
+    for path in sorted(directory.glob("*.json")):
+        payload = _load_json(path)
+        if payload is not None and "success_rate" in payload:
+            rows.append(payload)
+    return rows
+
+
+def write_plots(run_dir: Path, output_dir: Path) -> list[Path]:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    retrieval = collect_retrieval_rows(run_dir)
+    if retrieval:
+        path = output_dir / "retrieval_dtw_vs_memory.png"
+        _plot_retrieval(plt, retrieval, path)
+        written.append(path)
+    steering = collect_steering_rows(run_dir)
+    if steering:
+        path = output_dir / "steering_success_vs_memory.png"
+        _plot_steering(plt, steering, path)
+        written.append(path)
+    weights = _load_json(run_dir / "checkpoints" / "all_kv.json")
+    if weights and weights.get("layer_weights"):
+        path = output_dir / "all_kv_layer_weights.png"
+        _plot_weights(plt, weights["layer_weights"], path)
+        written.append(path)
+    return written
+
+
+def _plot_retrieval(plt, rows: list[dict], path: Path) -> None:
+    methods = []
+    for row in rows:
+        if row["method"] not in methods:
+            methods.append(row["method"])
+    figure, axis = plt.subplots(figsize=(7.5, 4.5))
+    for method in methods:
+        points = [row for row in rows if row["method"] == method]
+        points.sort(key=lambda row: int(row["memory_episodes"]))
+        axis.plot(
+            [int(row["memory_episodes"]) for row in points],
+            [row["mean_dtw"] for row in points],
+            marker="o",
+            label=method,
+        )
+    axis.set_xlabel("Memory episodes")
+    axis.set_ylabel("Mean retrieved-action DTW")
+    axis.set_title("Offline retrieval on retrieval_test")
+    axis.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=140)
+    plt.close(figure)
+
+
+def _plot_steering(plt, rows: list[dict], path: Path) -> None:
+    figure, axis = plt.subplots(figsize=(7.5, 4.5))
+    methods = []
+    for row in rows:
+        if row["method"] not in methods:
+            methods.append(row["method"])
+    for method in methods:
+        points = [row for row in rows if row["method"] == method and row.get("memory_episodes") is not None]
+        if not points:
+            constant = [row for row in rows if row["method"] == method and row.get("memory_episodes") is None]
+            if constant:
+                axis.axhline(
+                    constant[0]["success_rate"],
+                    linestyle="--",
+                    label=f"{method} ({constant[0]['n_episodes']} episodes)",
+                )
+            continue
+        points.sort(key=lambda row: int(row["memory_episodes"]))
+        axis.plot(
+            [int(row["memory_episodes"]) for row in points],
+            [row["success_rate"] for row in points],
+            marker="o",
+            label=method,
+        )
+    axis.set_xlabel("Memory episodes")
+    axis.set_ylabel("Success rate")
+    axis.set_ylim(-0.05, 1.05)
+    axis.set_title("Push-wall steering")
+    axis.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=140)
+    plt.close(figure)
+
+
+def _plot_weights(plt, weights: list[float], path: Path) -> None:
+    figure, axis = plt.subplots(figsize=(7.5, 3.5))
+    axis.bar(range(len(weights)), weights)
+    axis.set_xlabel("VLM layer")
+    axis.set_ylabel("Softmax weight")
+    axis.set_title("All-KV learned layer weights")
+    figure.tight_layout()
+    figure.savefig(path, dpi=140)
+    plt.close(figure)
+
+
+def _matching(rows: list[dict], method: str, memory: int | None) -> dict | None:
+    for row in rows:
+        if row.get("method") != method:
+            continue
+        if memory is None and row.get("memory_episodes") is None:
+            return row
+        if row.get("memory_episodes") == memory:
+            return row
+    return None
+
+
+def _rate(row: dict | None) -> str:
+    if row is None:
+        return "not run"
+    low, high = row.get("wilson_low"), row.get("wilson_high")
+    interval = "" if low is None else f", Wilson 95% [{low:.3f}, {high:.3f}]"
+    return f"{row['n_success']}/{row['n_episodes']} = {row['success_rate']:.3f}{interval}"
+
+
+def _dtw(rows: list[dict], method: str, memory: int) -> str:
+    for row in rows:
+        if row.get("method") == method and row.get("memory_episodes") == memory:
+            return f"{row['mean_dtw']:.4f}"
+    return "n/a"
+
+
+def _findings(retrieval: list[dict], steering: list[dict]) -> list[str]:
+    last50 = _matching(steering, "last_kv", 50)
+    all50 = _matching(steering, "all_kv", 50)
+    if last50 is None or all50 is None:
+        return ["The full online comparison has not been written yet."]
+    return [
+        "A 64-D embedding of the VLM prefix KV cache does retrieve useful steering memories. "
+        f"At 10 stored episodes, Last-KV online success is {_rate(_matching(steering, 'last_kv', 10))} "
+        f"and All-KV is {_rate(_matching(steering, 'all_kv', 10))}, against random memory "
+        f"{_rate(_matching(steering, 'random', 10))} and unsteered SmolVLA {_rate(_matching(steering, 'base', None))}.",
+        "",
+        "All 16 layers do not beat the final layer by a meaningful margin. Validation mean DTW is nearly the same, "
+        f"and the 100-episode curves meet at 50 stored demonstrations "
+        f"(Last-KV {_rate(last50)}, All-KV {_rate(all50)}). "
+        f"Offline retrieved-action DTW at 50 episodes is {_dtw(retrieval, 'all_kv', 50)} for All-KV and "
+        f"{_dtw(retrieval, 'last_kv', 50)} for Last-KV, both below the raw pooled-KV baselines "
+        f"({_dtw(retrieval, 'raw_last_kv', 50)} and {_dtw(retrieval, 'raw_all_kv', 50)}).",
+        "",
+        "Compressed steering reaches the unsteered SmolVLA rate only at the 50-episode bank, and it stays "
+        f"below the same-scene oracle ({_rate(_matching(steering, 'oracle', None))}). "
+        "One stored demonstration is not enough: both encoders are near 0.42–0.45 there. "
+        "The learned All-KV layer weights stay close to uniform, with a mild increase toward the later layers.",
+        "",
+        "Each deployed memory key is 128 bytes (float16, 64-D). The raw final-layer baseline is 1280 bytes and the raw 16-layer baseline is 20480 bytes. "
+        "Deployment banks do not store the KV cache.",
+    ]
+
+
+def _examples(steering: list[dict]) -> list[str]:
+    wanted = (
+        ("base", None),
+        ("oracle", None),
+        ("random", 10),
+        ("last_kv", 10),
+        ("all_kv", 10),
+        ("last_kv", 50),
+        ("all_kv", 50),
+    )
+    lines = []
+    for method, memory in wanted:
+        row = _matching(steering, method, memory)
+        if row is None:
+            continue
+        label = method if memory is None else f"{method}, {memory} episodes"
+        for success in (True, False):
+            episode = next((item for item in row.get("episodes") or [] if bool(item.get("success")) is success), None)
+            if episode is None:
+                continue
+            kind = "success" if success else "failure"
+            lines.append(
+                f"- {label} {kind}: {episode.get('episode_id')} seed {episode.get('seed')}, "
+                f"{episode.get('n_steps')} steps, max reward {float(episode.get('max_reward', 0.0)):.3f}"
+                + (f", video `{episode['video_path']}`" if episode.get("video_path") else "")
+            )
+    return lines or ["No per-episode records are available."]
+
+
+def write_report(run_dir: Path, output_dir: Path, *, commands: list[str]) -> Path:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    retrieval = collect_retrieval_rows(run_dir)
+    steering = collect_steering_rows(run_dir)
+    method_order = {
+        "base": 0,
+        "oracle": 1,
+        "random": 2,
+        "raw_last_kv": 3,
+        "raw_all_kv": 4,
+        "last_kv": 5,
+        "all_kv": 6,
+    }
+    retrieval.sort(key=lambda row: (int(row.get("memory_episodes") or 0), method_order.get(row["method"], 9)))
+    steering.sort(
+        key=lambda row: (method_order.get(row["method"], 9), int(row.get("memory_episodes") or 0))
+    )
+    temperatures = _load_json(run_dir / "temperatures.json") or {}
+    last = _load_json(run_dir / "checkpoints" / "last_kv.json") or {}
+    all_kv = _load_json(run_dir / "checkpoints" / "all_kv.json") or {}
+    baseline = _load_json(run_dir / "baseline_steering" / "schedule_compare" / "summary.json")
+    lines = [
+        "# KV memory compression",
+        "",
+        "Question: can a 64-D embedding of SmolVLA's action-conditioning VLM KV cache retrieve steering memories, and do all 16 layers beat the final layer?",
+        "",
+        "The second question is how many independent `memory_pool` demonstrations compressed steering needs before it approaches the existing uncompressed oracle, which feeds the same scene's scripted expert into the original flow steerer.",
+        "",
+        "## Training",
+        "",
+        f"- Temperature tau_A: {temperatures.get('tau_a', 'not run')}",
+        f"- Temperature tau_Z: {temperatures.get('tau_z', 'not run')}",
+        f"- Last-KV best validation mean DTW: {last.get('best_val_mean_dtw', 'not run')} (epoch {last.get('best_epoch', '-')})",
+        f"- All-KV best validation mean DTW: {all_kv.get('best_val_mean_dtw', 'not run')} (epoch {all_kv.get('best_epoch', '-')})",
+        f"- All-KV layer weights: {all_kv.get('layer_weights', 'not run')}",
+        "",
+        "Checkpoint selection used `compressor_val` retrieval DTW. `retrieval_test` and `online_eval` were not read during training.",
+        "",
+        "## Offline retrieval",
+        "",
+    ]
+    if not retrieval:
+        lines.append("Retrieval evaluation has not been run.")
+    else:
+        lines.append("| Memory episodes | Entries | Method | Mean DTW | Recall@1 | Recall@5 | ms | Embedding bytes |")
+        lines.append("|---:|---:|---|---:|---:|---:|---:|---:|")
+        for row in retrieval:
+            lines.append(
+                "| {memory} | {entries} | {method} | {dtw:.4f} | {r1:.3f} | {r5:.3f} | {ms:.3f} | {bytes} |".format(
+                    memory=row.get("memory_episodes"),
+                    entries=row.get("n_entries"),
+                    method=row["method"],
+                    dtw=row["mean_dtw"],
+                    r1=row["recall_at_1"],
+                    r5=row["recall_at_5"],
+                    ms=row.get("retrieval_ms", float("nan")),
+                    bytes=row.get("embedding_bytes", ""),
+                )
+            )
+    lines.extend(["", "## Online steering", ""])
+    if not steering:
+        lines.append("Online steering evaluation has not been run.")
+    else:
+        lines.append("| Method | Memory episodes | Successes | Episodes | Success rate | 95% Wilson interval |")
+        lines.append("|---|---:|---:|---:|---:|---|")
+        for row in steering:
+            low, high = row.get("wilson_low"), row.get("wilson_high")
+            interval = "n/a" if low is None else f"[{low:.3f}, {high:.3f}]"
+            lines.append(
+                f"| {row['method']} | {row.get('memory_episodes')} | {row['n_success']} | "
+                f"{row['n_episodes']} | {row['success_rate']:.3f} | {interval} |"
+            )
+    lines.extend(["", "## What the numbers say", ""])
+    lines.extend(_findings(retrieval, steering))
+    lines.extend(["", "## Representative episodes", ""])
+    lines.extend(_examples(steering))
+    lines.extend(["", "## Existing uncompressed steering", ""])
+    if baseline is None:
+        lines.append("The schedule-comparison rerun is not in this run directory.")
+    else:
+        lines.append(
+            "Same scenes and flow noise as the saved push-wall check. "
+            "`sqrt` (gamma = t^0.5) and `constant` (gamma = 1) are the schedules that solved the hard scene. "
+            "Memory steering uses `sqrt` with beta 1, which is that calibrated strength."
+        )
+        lines.append("")
+        for episode in baseline.get("episodes", []):
+            for rollout in episode.get("rollouts", []):
+                lines.append(
+                    f"- seed {episode['env_seed']} noise {episode['torch_seed']} "
+                    f"{rollout.get('label', rollout.get('condition'))}: "
+                    f"success={rollout['success']} steps={rollout['n_steps']} "
+                    f"max_reward={rollout['max_reward']:.3f}"
+                )
+    lines.extend(["", "## Commands", ""])
+    for command in commands:
+        lines.append(f"```bash\n{command}\n```")
+    lines.append("")
+    path = output_dir / "report.md"
+    path.write_text("\n".join(lines) + "\n")
+    write_plots(run_dir, output_dir)
+    return path

@@ -224,9 +224,45 @@ Record, for every experiment:
 
 `scripts/run_eval.sh` writes those fields into `run_metadata.json`.
 
+## KV memory compression
+
+SmolVLA stays frozen. A small encoder compresses the VLM prefix KV cache, after the prefill the action expert already uses, into a 64-D L2-normalized key. Retrieval returns a stored action chunk. That chunk is the prior for the existing flow-matching steerer (`sqrt` schedule, beta 1), which is the setting that solved the hard push-wall scene in the oracle comparison. There is no decoder, reconstruction loss, or policy fine-tune.
+
+Dataset roles are disjoint in episode id and in the measured object and goal positions:
+
+| Role | Episodes | Use |
+|---|---:|---|
+| `compressor_train` | 200 | Gradient updates |
+| `compressor_val` | 40 | Temperature choice, early stopping, checkpoint selection |
+| `retrieval_test` | 40 | Offline retrieval after the checkpoint is chosen |
+| `memory_pool` | 50 | Memory banks only |
+| `online_eval` | 100 | Held-out reset configurations, no stored trajectory |
+
+From the repository root, with `robot-memory` active:
+
+```bash
+export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl TOKENIZERS_PARALLELISM=false PYTHONPATH=src
+python scripts/check_environment.py --write-report
+python scripts/run_oracle_steering.py --schedule-compare --output results/kv_compression/baseline_steering
+python scripts/collect_kv_episodes.py --config configs/kv_compressor.yaml
+python scripts/collect_kv_episodes.py --check data/kv_push_wall/manifest.json
+python scripts/extract_kv_features.py --config configs/kv_compressor.yaml
+python scripts/train_kv_compressor.py --config configs/kv_compressor.yaml --encoder both
+python scripts/build_kv_memory_banks.py --config configs/kv_compressor.yaml
+python scripts/eval_kv_retrieval.py --config configs/kv_compressor.yaml
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods base oracle random last_kv all_kv --memory-sizes 10 --limit 20
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 1 5 10 20 50 --limit 100 --force
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods base oracle random --memory-sizes 10 --limit 100 --force
+python scripts/report_kv_compression.py --run results/kv_compression --output reports/kv_compression
+```
+
+`python scripts/smoke_kv_pipeline.py` runs the same scripts on 2/2/1/2/1 episodes and one online configuration. Large datasets, cached features, checkpoints, memory banks, and videos stay under `data/` and `results/` and are not committed.
+
+The rerun of the existing oracle comparison is `results/kv_compression/baseline_steering/schedule_compare/summary.json`. On seed 1004 with flow noise 3, unsteered SmolVLA, square steering, and early steering fail. `sqrt` and constant steering succeed. Memory methods use `sqrt` with beta 1 so the mixer matches that result. The oracle condition in the online comparison is still same-scene time indexing, not a lookup in `memory_pool`. Random, Last-KV, and All-KV all read the `memory_pool` banks.
+
 ## Future Research Extensions
 
-The baseline above stays frozen while the following are added:
+The baseline policy stays frozen. The KV compressor, DTW contrastive loss, and retrieval steering above are the first of these extensions:
 
 1. Extract SmolVLA hidden representations from the loaded policy during a rollout.
 2. Build a memory of action chunks from those rollouts.
@@ -235,4 +271,4 @@ The baseline above stays frozen while the following are added:
 5. Steer SmolVLA's flow-matching action expert with that transformed memory.
 6. Evaluate the steered policy with `scripts/run_eval.sh` on the same tasks, seeds, and frozen `lerobot/smolvla_metaworld` checkpoint used for this baseline.
 
-None of those components are implemented in this checkout.
+Items 1, 2, 3, and 5 are the KV pipeline in this checkout. The action-space transformation in item 4 is not implemented. Online scores come from `scripts/eval_kv_steering.py`, which calls the same LeRobot rollout loop as the oracle check.

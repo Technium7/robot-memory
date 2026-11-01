@@ -92,6 +92,27 @@ def probe_task(task: str, seeds: list[int]) -> dict[str, Any]:
     }
 
 
+def find_raw_env(env: Any) -> Any:
+    """Return the Meta-World env that exposes ``obj_init_pos``, searching wrappers."""
+    stack = [env]
+    seen: set[int] = set()
+    while stack:
+        current = stack.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        if hasattr(current, "obj_init_pos"):
+            return current
+        for name in ("env", "_env", "unwrapped"):
+            child = getattr(current, name, None)
+            if child is not None and child is not current:
+                stack.append(child)
+        envs = getattr(current, "envs", None)
+        if isinstance(envs, (list, tuple)):
+            stack.extend(envs)
+    raise RuntimeError("could not find a Meta-World env with obj_init_pos")
+
+
 def write_probe(path: Path, task: str, seeds: list[int]) -> dict[str, Any]:
     payload = probe_task(task, seeds)
     path.parent.mkdir(parents=True, exist_ok=True)

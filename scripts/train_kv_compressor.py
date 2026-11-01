@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Train Last-KV or All-KV on compressor_train and select with compressor_val.
+
+retrieval_test, memory_pool, and online_eval are not loaded.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
+
+
+def _config(path: Path) -> dict:
+    import yaml
+
+    return yaml.safe_load(path.read_text())
+
+
+def _split(dataset: Path, manifest: dict, role: str, allowed: tuple[str, ...]):
+    from robot_memory.features import load_windows
+
+    return load_windows(dataset, manifest, role, allowed=allowed)
+
+
+def select_temperatures(train, val, config, layer_dim: int, n_layers: int) -> dict:
+    from robot_memory.compressors import build_compressor
+    from robot_memory.train_loop import TrainConfig, median_dtw, train_compressor
+
+    tau_a = median_dtw(train.actions, sample=min(128, train.actions.shape[0]), seed=config.seed)
+    scores = {}
+    best_tau = None
+    best_score = float("inf")
+    for tau_z in config.tau_z_grid:
+        total = 0.0
+        for encoder in ("last_kv", "all_kv"):
+            module = build_compressor(
+                encoder, n_layers=n_layers, layer_dim=layer_dim, embedding_dim=config.embedding_dim
+            )
+            result = train_compressor(
+                module,
+                encoder,
+                train,
+                val,
+                TrainConfig(
+                    batch_size=config.batch_size,
+                    learning_rate=config.learning_rate,
+                    weight_decay=config.weight_decay,
+                    max_epochs=config.sweep_epochs,
+                    early_stopping_patience=config.sweep_epochs,
+                    embedding_dim=config.embedding_dim,
+                    seed=config.seed,
+                    tau_a=tau_a,
+                    tau_z=float(tau_z),
+                    min_timestep_gap=config.action_horizon,
+                    device=config.device,
+                ),
+            )
+            total += float(result["best_val_mean_dtw"])
+        mean_score = total / 2.0
+        scores[str(tau_z)] = mean_score
+        print(f"temperature sweep tau_z={tau_z} mean val DTW={mean_score:.4f}")
+        if mean_score < best_score:
+            best_score = mean_score
+            best_tau = float(tau_z)
+    return {"tau_a": tau_a, "tau_z": best_tau, "sweep": scores, "selection_role": "compressor_val"}
+
+
+def train_one(encoder: str, train, val, config, temperatures: dict, layer_dim: int, n_layers: int, output: Path, manifest_hash: str) -> None:
+    import torch
+
+    from robot_memory.compressors import build_compressor
+    from robot_memory.manifest import file_sha256
+    from robot_memory.train_loop import TrainConfig, train_compressor
+
+    module = build_compressor(encoder, n_layers=n_layers, layer_dim=layer_dim, embedding_dim=config.embedding_dim)
+    result = train_compressor(
+        module,
+        encoder,
+        train,
+        val,
+        TrainConfig(
+            batch_size=config.batch_size,
+            learning_rate=config.learning_rate,
+            weight_decay=config.weight_decay,
+            max_epochs=config.max_epochs,
+            early_stopping_patience=config.early_stopping_patience,
+            embedding_dim=config.embedding_dim,
+            seed=config.seed,
+            tau_a=float(temperatures["tau_a"]),
+            tau_z=float(temperatures["tau_z"]),
+            min_timestep_gap=config.action_horizon,
+            device=config.device,
+        ),
+    )
+    checkpoint_dir = output / "checkpoints"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    weights = module.layer_weights()
+    layer_weights = None if weights is None else [float(value) for value in weights.detach().cpu().tolist()]
+    payload = {
+        "encoder": encoder,
+        "state_dict": result["state_dict"],
+        "layer_dim": layer_dim,
+        "n_layers": n_layers,
+        "embedding_dim": config.embedding_dim,
+        "best_epoch": result["best_epoch"],
+        "best_val_mean_dtw": result["best_val_mean_dtw"],
+        "tau_a": result["tau_a"],
+        "tau_z": result["tau_z"],
+        "seed": result["seed"],
+        "layer_weights": layer_weights,
+        "manifest_sha256": manifest_hash,
+        "roles_used_for_updates": ["compressor_train"],
+        "roles_used_for_selection": ["compressor_val"],
+        "history": result["history"],
+    }
+    path = checkpoint_dir / f"{encoder}.pt"
+    torch.save(payload, path)
+    meta = {key: value for key, value in payload.items() if key not in {"state_dict", "history"}}
+    meta["sha256"] = file_sha256(path)
+    meta["n_parameters"] = sum(parameter.numel() for parameter in module.parameters())
+    (checkpoint_dir / f"{encoder}.json").write_text(json.dumps(meta, indent=2) + "\n")
+    log_dir = output / "train"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    with (log_dir / f"{encoder}.jsonl").open("w") as handle:
+        for row in result["history"]:
+            handle.write(json.dumps(row) + "\n")
+    print(
+        f"{encoder} best epoch {result['best_epoch']} "
+        f"val DTW {result['best_val_mean_dtw']:.4f} sha256 {meta['sha256'][:12]}"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
+    parser.add_argument("--dataset", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both"), default="both")
+    parser.add_argument("--device", default=None)
+    parser.add_argument("--max-epochs", type=int, default=None)
+    parser.add_argument("--sweep-epochs", type=int, default=None)
+    parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--tau-z", type=float, default=None)
+    parser.add_argument("--tau-a", type=float, default=None)
+    parser.add_argument("--reselect-temperature", action="store_true")
+    args = parser.parse_args()
+    apply_default_env()
+    config = _config(args.config)
+    from robot_memory.manifest import load_manifest, manifest_sha256
+    from robot_memory.paths import data_dir
+
+    dataset = args.dataset or (data_dir() / "kv_push_wall")
+    output = args.output or (results_dir() / "kv_compression")
+    output.mkdir(parents=True, exist_ok=True)
+    manifest = load_manifest(dataset / "manifest.json")
+    train = _split(dataset, manifest, "compressor_train", ("compressor_train",))
+    val = _split(dataset, manifest, "compressor_val", ("compressor_val",))
+    if train.features.shape[1] != 16 or train.features.shape[2] != 640:
+        raise SystemExit(f"expected pooled KV (16, 640), got {tuple(train.features.shape[1:])}")
+    namespace = argparse.Namespace(
+        batch_size=args.batch_size or int(config["batch_size"]),
+        learning_rate=float(config["learning_rate"]),
+        weight_decay=float(config["weight_decay"]),
+        max_epochs=args.max_epochs or int(config["max_epochs"]),
+        early_stopping_patience=int(config["early_stopping_patience"]),
+        embedding_dim=int(config["embedding_dim"]),
+        seed=int(config["seed"]),
+        action_horizon=int(config["action_horizon"]),
+        device=args.device or config["device"],
+        sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
+        tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
+    )
+    temperature_path = output / "temperatures.json"
+    if args.tau_z is not None and args.tau_a is not None:
+        temperatures = {"tau_a": args.tau_a, "tau_z": args.tau_z, "sweep": {}, "selection_role": "compressor_val"}
+    elif temperature_path.exists() and not args.reselect_temperature:
+        temperatures = json.loads(temperature_path.read_text())
+    else:
+        temperatures = select_temperatures(train, val, namespace, 640, 16)
+        temperature_path.write_text(json.dumps(temperatures, indent=2) + "\n")
+    encoders = ("last_kv", "all_kv") if args.encoder == "both" else (args.encoder,)
+    manifest_hash = manifest_sha256(dataset / "manifest.json")
+    for encoder in encoders:
+        train_one(encoder, train, val, namespace, temperatures, 640, 16, output, manifest_hash)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

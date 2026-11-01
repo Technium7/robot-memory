@@ -1,0 +1,29 @@
+{
+  "source": "results/kv_compression/baseline_steering/schedule_compare/summary.json",
+  "beta": 1.0,
+  "note": "Rerun of the existing oracle flow steerer on the two saved push-wall scenes. Success is the evaluator flag. max_reward near 9 means the object reached the goal; the unsteered seed-1002 flag is true while max_reward stays near 0.9.",
+  "episodes": [
+    {
+      "env_seed": 1002,
+      "torch_seed": 1,
+      "rollouts": [
+        {"label": "SmolVLA", "success": true, "n_steps": 254, "max_reward": 0.912},
+        {"label": "gamma = t^2", "success": true, "n_steps": 81, "max_reward": 9.487},
+        {"label": "gamma = t", "success": true, "n_steps": 82, "max_reward": 9.462},
+        {"label": "gamma = t^0.5", "success": true, "n_steps": 82, "max_reward": 9.493},
+        {"label": "gamma = 1", "success": true, "n_steps": 81, "max_reward": 9.481}
+      ]
+    },
+    {
+      "env_seed": 1004,
+      "torch_seed": 3,
+      "rollouts": [
+        {"label": "SmolVLA", "success": false, "n_steps": 500, "max_reward": 0.895},
+        {"label": "gamma = t^2", "success": false, "n_steps": 500, "max_reward": 2.756},
+        {"label": "gamma = t", "success": false, "n_steps": 500, "max_reward": 3.404},
+        {"label": "gamma = t^0.5", "success": true, "n_steps": 88, "max_reward": 8.848},
+        {"label": "gamma = 1", "success": true, "n_steps": 88, "max_reward": 9.497}
+      ]
+    }
+  ]
+}
