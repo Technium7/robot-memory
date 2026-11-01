@@ -104,6 +104,16 @@ Same scenes and flow noise as the saved push-wall check. `sqrt` (gamma = t^0.5) 
 - seed 1004 noise 3 γ = t^0.5: success=True steps=88 max_reward=8.848
 - seed 1004 noise 3 γ = 1: success=True steps=88 max_reward=9.497
 
+## Provenance
+
+- Git commit at report time: `4ce3001ee492f05edfba83fe6279168d90492f77` on `feature/kv-memory-compressor`
+- SmolVLA checkpoint: `lerobot/smolvla_metaworld` revision `8d82bdf3487776404e5e863f585c9d5210b96d14`
+- LeRobot: package 0.6.2, commit `2b8aeee410753fcfaa44ec259707474bf6141b62`
+- Meta-World 3.0.0, MuJoCo 3.3.0
+- Split seed 42, first environment seed 50000. Reset seeds reproduced object and goal positions: True. Fields that vary: obj_init_pos, _target_pos, _last_rand_vec.
+- Action normalization is the checkpoint MEAN_STD normalizer. Recorded signature: `{'mean': [0.2547329068183899, 0.509698212146759, -0.12689979374408722, 0.37601399421691895], 'std': [2.026134490966797, 2.0074992179870605, 3.3881943225860596, 0.7099483609199524]}`.
+- Steering schedule `sqrt`, beta 1. Compressor seed 42. Action horizon 16, sample stride 4.
+
 ## Commands
 
 ```bash

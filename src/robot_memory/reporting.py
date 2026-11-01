@@ -232,6 +232,42 @@ def _examples(steering: list[dict]) -> list[str]:
     return lines or ["No per-episode records are available."]
 
 
+def _provenance_lines() -> list[str]:
+    from robot_memory.paths import data_dir, project_root
+
+    manifest_path = data_dir() / "kv_push_wall" / "manifest.json"
+    if not manifest_path.exists():
+        return ["The dataset manifest is not present, so software versions were not copied into this report."]
+    manifest = json.loads(manifest_path.read_text())
+    provenance = manifest.get("provenance") or {}
+    index_path = manifest_path.parent / "features" / "index.json"
+    action_norm = None
+    if index_path.exists():
+        action_norm = json.loads(index_path.read_text()).get("action_norm")
+    commit = "unknown"
+    try:
+        import subprocess
+
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=project_root(), text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    lines = [
+        f"- Git commit at report time: `{commit}` on `feature/kv-memory-compressor`",
+        f"- SmolVLA checkpoint: `{provenance.get('policy_id')}` revision `{provenance.get('policy_revision')}`",
+        f"- LeRobot: package {provenance.get('lerobot_version')}, commit `{provenance.get('lerobot_commit')}`",
+        f"- Meta-World {provenance.get('metaworld_version')}, MuJoCo {provenance.get('mujoco_version')}",
+        f"- Split seed {manifest.get('seed')}, first environment seed {manifest.get('start_seed')}. "
+        f"Reset seeds reproduced object and goal positions: {manifest.get('seed_reproduced_configuration')}. "
+        f"Fields that vary: {', '.join(manifest.get('fields_that_vary') or [])}.",
+        "- Action normalization is the checkpoint MEAN_STD normalizer. "
+        f"Recorded signature: `{action_norm}`.",
+        "- Steering schedule `sqrt`, beta 1. Compressor seed 42. Action horizon 16, sample stride 4.",
+    ]
+    return lines
+
+
 def write_report(run_dir: Path, output_dir: Path, *, commands: list[str]) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     retrieval = collect_retrieval_rows(run_dir)
@@ -326,6 +362,8 @@ def write_report(run_dir: Path, output_dir: Path, *, commands: list[str]) -> Pat
                     f"success={rollout['success']} steps={rollout['n_steps']} "
                     f"max_reward={rollout['max_reward']:.3f}"
                 )
+    lines.extend(["", "## Provenance", ""])
+    lines.extend(_provenance_lines())
     lines.extend(["", "## Commands", ""])
     for command in commands:
         lines.append(f"```bash\n{command}\n```")
