@@ -1,0 +1,208 @@
+{
+  "dropped_failed_expert_scenes": [],
+  "conditions": {
+    "unsteered": {
+      "successes": 80,
+      "episodes": 100,
+      "ci95": [
+        0.7111690380734977,
+        0.8666340774409013
+      ],
+      "mean_steps": 165.31,
+      "mean_similarity": null
+    },
+    "raw_prefix": {
+      "successes": 86,
+      "episodes": 100,
+      "ci95": [
+        0.7786263961619276,
+        0.914737342455351
+      ],
+      "mean_steps": 140.1,
+      "mean_similarity": 0.9839507668737382
+    },
+    "raw_kv": {
+      "successes": 86,
+      "episodes": 100,
+      "ci95": [
+        0.7786263961619276,
+        0.914737342455351
+      ],
+      "mean_steps": 139.84,
+      "mean_similarity": 0.991322880337952
+    },
+    "ours": {
+      "successes": 86,
+      "episodes": 100,
+      "ci95": [
+        0.7786263961619276,
+        0.914737342455351
+      ],
+      "mean_steps": 140.21,
+      "mean_similarity": 0.8839718699455261
+    },
+    "xing_kv": {
+      "successes": 85,
+      "episodes": 100,
+      "ci95": [
+        0.7671626666784216,
+        0.906940968088377
+      ],
+      "mean_steps": 143.53,
+      "mean_similarity": 0.9708384599374689
+    },
+    "xing_prefix": {
+      "successes": 83,
+      "episodes": 100,
+      "ci95": [
+        0.7445181876635703,
+        0.8910652394022684
+      ],
+      "mean_steps": 151.37,
+      "mean_similarity": 0.9939235062116668
+    },
+    "random": {
+      "successes": 20,
+      "episodes": 100,
+      "ci95": [
+        0.1333659225590988,
+        0.28883096192650237
+      ],
+      "mean_steps": 417.69,
+      "mean_similarity": null
+    },
+    "oracle": {
+      "successes": 87,
+      "episodes": 100,
+      "ci95": [
+        0.7901947810519012,
+        0.9224290614158575
+      ],
+      "mean_steps": 136.52,
+      "mean_similarity": null
+    }
+  },
+  "paired": {
+    "xing_kv_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 85,
+      "gained": 7,
+      "lost": 2,
+      "p_value": 0.1796875
+    },
+    "ours_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 86,
+      "gained": 7,
+      "lost": 1,
+      "p_value": 0.0703125
+    },
+    "xing_prefix_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 83,
+      "gained": 6,
+      "lost": 3,
+      "p_value": 0.5078125
+    },
+    "raw_kv_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 86,
+      "gained": 7,
+      "lost": 1,
+      "p_value": 0.0703125
+    },
+    "raw_prefix_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 86,
+      "gained": 7,
+      "lost": 1,
+      "p_value": 0.0703125
+    },
+    "oracle_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 87,
+      "gained": 8,
+      "lost": 1,
+      "p_value": 0.0390625
+    },
+    "random_vs_unsteered": {
+      "episodes": 100,
+      "control_successes": 80,
+      "treatment_successes": 20,
+      "gained": 2,
+      "lost": 62,
+      "p_value": 2.2562247209423347e-16
+    },
+    "xing_kv_vs_raw_kv": {
+      "episodes": 100,
+      "control_successes": 86,
+      "treatment_successes": 85,
+      "gained": 0,
+      "lost": 1,
+      "p_value": 1.0
+    },
+    "ours_vs_raw_prefix": {
+      "episodes": 100,
+      "control_successes": 86,
+      "treatment_successes": 86,
+      "gained": 0,
+      "lost": 0,
+      "p_value": 1.0
+    },
+    "xing_prefix_vs_raw_prefix": {
+      "episodes": 100,
+      "control_successes": 86,
+      "treatment_successes": 83,
+      "gained": 0,
+      "lost": 3,
+      "p_value": 0.25
+    },
+    "xing_kv_vs_ours": {
+      "episodes": 100,
+      "control_successes": 86,
+      "treatment_successes": 85,
+      "gained": 0,
+      "lost": 1,
+      "p_value": 1.0
+    },
+    "xing_kv_vs_xing_prefix": {
+      "episodes": 100,
+      "control_successes": 83,
+      "treatment_successes": 85,
+      "gained": 3,
+      "lost": 1,
+      "p_value": 0.625
+    },
+    "raw_kv_vs_raw_prefix": {
+      "episodes": 100,
+      "control_successes": 86,
+      "treatment_successes": 86,
+      "gained": 0,
+      "lost": 0,
+      "p_value": 1.0
+    }
+  },
+  "settings": {
+    "stage": "run",
+    "data": "None",
+    "models": "/mnt/c/Users/kiran/DL4Robo/robot-memory/results/kiran_wsl/compressor_compare",
+    "seed": "42",
+    "seed_start": "60300",
+    "scenes": "100",
+    "beta": "1.0",
+    "schedule": "square",
+    "workers": "4",
+    "omp_threads": "2",
+    "render_threads": "4",
+    "policy": "lerobot/smolvla_metaworld",
+    "device": "cuda",
+    "output": "None",
+    "shard": "None"
+  }
+}

@@ -15,6 +15,7 @@ from torch import Tensor
 
 from robot_memory.flow_steering import OracleActionSteerer, integrate_noise_at_one
 from robot_memory.hidden_states import pool_prefix
+from robot_memory.kv_cache import pool_prefix_kv
 
 
 class ActionMemory:
@@ -45,9 +46,10 @@ class ActionMemory:
 class RetrievalSteerer(OracleActionSteerer):
     """Steer each plan toward the chunk chosen by ``select``.
 
-    ``select`` takes the pooled prefix output with shape (width,) and returns a
+    ``select`` takes the pooled query with shape (width,) and returns a
     (chunk, action_dim) prior in the policy's normalized action space, plus a
-    dict logged for that plan.
+    dict logged for that plan. ``query`` is "prefix" for the VLM prefix output or
+    "last_kv" for the final layer of the prefix KV cache.
     """
 
     def __init__(
@@ -57,9 +59,13 @@ class RetrievalSteerer(OracleActionSteerer):
         *,
         beta: float,
         schedule: str,
+        query: str = "prefix",
     ) -> None:
+        if query not in ("prefix", "last_kv"):
+            raise ValueError(f"query must be 'prefix' or 'last_kv', got {query!r}")
         super().__init__(policy, torch.zeros(1, 1), beta=beta, schedule=schedule)
         self.select = select
+        self.query = query
         self.plans: list[dict] = []
 
     def _reset(self) -> None:
@@ -93,7 +99,10 @@ class RetrievalSteerer(OracleActionSteerer):
             inputs_embeds=[prefix_embs, None],
             use_cache=model.config.use_cache,
         )
-        pooled = pool_prefix(outputs[0].detach().to(dtype=torch.float32), prefix_att_2d_masks)[0].cpu()
+        if self.query == "prefix":
+            pooled = pool_prefix(outputs[0].detach().to(dtype=torch.float32), prefix_att_2d_masks)[0].cpu()
+        else:
+            pooled = pool_prefix_kv(past_key_values, prefix_pad_masks).features[0, -1].cpu()
         chosen, info = self.select(pooled)
         self.plans.append(info)
         prior = chosen.to(device=device, dtype=noise.dtype).unsqueeze(0)

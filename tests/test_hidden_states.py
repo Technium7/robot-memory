@@ -1,5 +1,7 @@
 import pytest
 import torch
+from types import SimpleNamespace
+
 from torch import nn
 
 from robot_memory.hidden_states import HiddenStateRecorder, pool_prefix
@@ -37,6 +39,17 @@ def test_prefix_is_recorded_only_for_the_prefix_call():
     assert recorder.prefix == []
     model.vlm_with_expert.forward(attention_mask=mask, inputs_embeds=[prefix, None])
     assert recorder.prefix == []
+
+
+def test_last_kv_comes_from_the_final_layer_of_the_prefix_cache():
+    keys = torch.tensor([[[[1.0], [3.0], [100.0]]]])
+    cache = SimpleNamespace(layers=[SimpleNamespace(keys=keys * 9, values=keys * 9), SimpleNamespace(keys=keys, values=keys)])
+    model = _Model()
+    model.vlm_with_expert.forward = lambda attention_mask=None, inputs_embeds=None: (list(inputs_embeds), cache)
+    mask = torch.tensor([[[True, True, False], [True, True, False], [False, False, False]]])
+    with HiddenStateRecorder(model) as recorder:
+        model.vlm_with_expert.forward(attention_mask=mask, inputs_embeds=[torch.ones(1, 3, 6), None])
+    assert torch.equal(recorder.last_kv[0], torch.tensor([[2.0, 2.0]]))
 
 
 def test_records_projection_input_for_each_denoising_step():

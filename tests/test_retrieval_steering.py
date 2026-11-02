@@ -74,6 +74,22 @@ def test_constant_steering_lands_on_the_selected_prior_and_logs_the_plan():
     assert steerer.plans == []
 
 
+def test_last_kv_query_pools_the_final_cache_layer():
+    keys = torch.tensor([[[[1.0, 3.0], [3.0, 5.0], [100.0, 100.0]]]])
+    cache = SimpleNamespace(layers=[SimpleNamespace(keys=keys * 50, values=keys * 50), SimpleNamespace(keys=keys, values=keys + 1)])
+    policy = _policy()
+    policy.model.vlm_with_expert = SimpleNamespace(forward=lambda **kwargs: ([kwargs["inputs_embeds"][0], None], cache))
+    queries = []
+
+    def select(query):
+        queries.append(query)
+        return torch.zeros(4, 3), {}
+
+    steerer = RetrievalSteerer(policy, select, beta=1.0, schedule="early", query="last_kv")
+    steerer._sample_actions(None, None, None, None, torch.zeros(1, 2))
+    assert torch.equal(queries[0], torch.tensor([2.0, 4.0, 3.0, 5.0]))
+
+
 def test_batches_are_rejected():
     steerer = RetrievalSteerer(_policy(), lambda q: (torch.zeros(4, 3), {}), beta=1.0, schedule="early")
     with pytest.raises(ValueError):

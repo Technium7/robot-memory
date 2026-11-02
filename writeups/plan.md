@@ -86,6 +86,27 @@ Still to do:
 - Add the remaining controls: a memory from the wrong task, and open-loop replay of the retrieved chunk.
 - Fix schedules and settings on tuning seeds before running the fresh test seeds, and don't choose test episodes because they failed.
 
+#### Compressor comparison on `push-wall-v3`
+
+`scripts/compare_compressors.py` compared our compressor with the Last-KV compressor from `feature/kv-memory-compressor`, whose modules are copied here unchanged. It used the same 50 memory demos, 200 training demos, γ = t², β = 1, and 100 new scenes (seeds 60300-60399) with one noise seed each. Results are in `reports/kiran_wsl/compressor_compare/`.
+
+| Condition | Success /100 | Gained / lost against unsteered |
+|---|---:|---:|
+| Unsteered | 80 | |
+| Raw prefix | 86 | 7 / 1 |
+| Raw last-layer KV | 86 | 7 / 1 |
+| Our compressor (prefix) | 86 | 7 / 1 |
+| Last-KV compressor | 85 | 7 / 2 |
+| Last-KV recipe on prefix | 83 | 6 / 3 |
+| Random memory | 20 | 2 / 62 |
+| Same-scene expert demo | 87 | 8 / 1 |
+
+- Compressors did not beat raw features: our compressor matched raw prefix on all 100 scenes, and Last-KV differed from raw KV on 1. Use raw features unless a compressor shows a gain elsewhere.
+- Retrieval tends to help on this task, but not conclusively (7 gained, 1 lost, p = 0.07 before correcting for the 13 comparisons).
+- At γ = t², retrieval is already within 1-2 successes of the same-scene demo, so a better retriever has little left to gain at this schedule.
+- Offline DTW did not predict success. Each recipe won on its own metric, and online results were the same.
+- One compressor training seed and one task. Some successes have a low max reward (4 of 80 unsteered, 7 of 85 Last-KV), so the success flag needs checking.
+
 ### 6. Add geometric alignment (plan 3)
 
 - Search a coarse grid of `s` and `θ` for labels, then train `G_ψ`.

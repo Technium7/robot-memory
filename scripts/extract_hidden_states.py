@@ -44,7 +44,7 @@ def _plan_hidden_states(runtime, recorder, observation, task_text, noise):
         raise RuntimeError(f"expected {expected} denoising steps, captured {hidden.shape[0]}")
     if len(recorder.prefix) != 1:
         raise RuntimeError(f"expected 1 prefix output, captured {len(recorder.prefix)}")
-    return hidden[:, 0], recorder.prefix[0][0]
+    return hidden[:, 0], recorder.prefix[0][0], recorder.last_kv[0][0]
 
 
 def _extract_demo(runtime, recorder, task: str, seed: int, args) -> dict:
@@ -60,17 +60,19 @@ def _extract_demo(runtime, recorder, task: str, seed: int, args) -> dict:
     observation, _info = env.reset(seed=seed)
     runtime["policy"].reset()
     runtime["preprocessor"].reset()
-    hidden, prefix, steps, actions = [], [], [], []
+    scene = np.concatenate([env._env.obj_init_pos, env._env._target_pos])
+    hidden, prefix, last_kv, steps, actions = [], [], [], [], []
     success = False
     for step in range(int(env._max_episode_steps)):
         if step % args.stride == 0:
             generator = torch.Generator().manual_seed(args.noise_seed * 1_000_000_000 + seed * 1_000 + step)
             noise = torch.randn((1, config.chunk_size, config.max_action_dim), generator=generator)
-            all_steps, pooled_prefix = _plan_hidden_states(
+            all_steps, pooled_prefix, pooled_kv = _plan_hidden_states(
                 runtime, recorder, observation, env.task_description, noise
             )
             hidden.append(all_steps[args.denoise_steps].numpy())
             prefix.append(pooled_prefix.numpy())
+            last_kv.append(pooled_kv.numpy())
             steps.append(step)
         action = np.asarray(expert.get_action(np.asarray(env._env._get_obs())), dtype=np.float32)
         observation, _reward, terminated, truncated, info = env.step(action)
@@ -84,6 +86,8 @@ def _extract_demo(runtime, recorder, task: str, seed: int, args) -> dict:
     return {
         "hidden": np.stack(hidden, axis=0),
         "prefix": np.stack(prefix, axis=0),
+        "last_kv": np.stack(last_kv, axis=0),
+        "scene": scene,
         "action_chunks": np.stack(chunks, axis=0),
         "steps": np.asarray(steps),
         "flow_times": np.asarray([1.0 - index / num_steps for index in args.denoise_steps]),
@@ -99,7 +103,7 @@ def main() -> int:
     parser.add_argument("--stride", type=int, default=10)
     parser.add_argument(
         "--denoise-steps",
-        nargs="+",
+        nargs="*",
         type=int,
         default=[0, 9],
         help="Denoising steps to keep. 0 is t = 1, the only one available before steering starts.",

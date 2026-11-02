@@ -16,6 +16,8 @@ from __future__ import annotations
 import torch
 from torch import Tensor
 
+from robot_memory.kv_cache import pool_prefix_kv
+
 
 def pool_prefix(prefix_out: Tensor, attention_mask: Tensor) -> Tensor:
     """Mean-pool (batch, tokens, width) over tokens the 2-D mask keeps.
@@ -33,6 +35,7 @@ class HiddenStateRecorder:
         self.model = model
         self.captured: list[Tensor] = []
         self.prefix: list[Tensor] = []
+        self.last_kv: list[Tensor] = []
         self._handle = None
         self._original_forward = None
 
@@ -70,11 +73,15 @@ class HiddenStateRecorder:
         if prefix_out is not None:
             pooled = pool_prefix(prefix_out.detach().to(dtype=torch.float32), kwargs["attention_mask"])
             self.prefix.append(pooled.cpu())
+            if output[1] is not None:
+                pad_masks = kwargs["attention_mask"].any(dim=-1)
+                self.last_kv.append(pool_prefix_kv(output[1], pad_masks).features[:, -1].cpu())
         return output
 
     def clear(self) -> None:
         self.captured.clear()
         self.prefix.clear()
+        self.last_kv.clear()
 
     def stacked(self) -> Tensor:
         """Return (denoise_steps, batch, chunk, width), with t = 1 first."""
