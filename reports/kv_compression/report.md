@@ -14,6 +14,17 @@ The second question is how many independent `memory_pool` demonstrations compres
 
 Checkpoint selection used `compressor_val` retrieval DTW. `retrieval_test` and `online_eval` were not read during training.
 
+Both encoders train on `compressor_train` only. Early stopping watches validation retrieval DTW on `compressor_val`, with patience 15. Embeddings stay L2-normalized, so the embedding norm is 1 throughout.
+
+| Encoder | Epochs run | Best epoch | Best val DTW | Val DTW at stop | Train loss start | Train loss at stop | Val Recall@1 at best | Val Recall@5 at best | Parameters |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| all_kv | 52 | 36 | 0.0889 | 0.0938 | 3.992 | 3.906 | 0.138 | 0.379 | 201040 |
+| last_kv | 46 | 30 | 0.0894 | 0.0950 | 3.983 | 3.890 | 0.139 | 0.389 | 181824 |
+
+Validation DTW falls for the first 30–36 epochs and then stops improving, which is when the saved checkpoints are taken. The contrastive loss drops only slightly, from about 3.98 to about 3.89, while off-diagonal cosine similarity falls from about 0.87 toward 0.79. Gradients stay finite and the embeddings do not collapse to a single vector.
+
+The temperature sweep on `compressor_val` selected tau_Z = 0.2 and tau_A = 2.3408448696136475. Mean validation DTW over both encoders at each tau_Z was 0.05: 0.1134, 0.1: 0.1110, 0.2: 0.1071, 0.5: 0.1166.
+
 ## Offline retrieval
 
 | Memory episodes | Entries | Method | Mean DTW | Recall@1 | Recall@5 | ms | Embedding bytes |
@@ -62,11 +73,26 @@ Checkpoint selection used `compressor_val` retrieval DTW. `retrieval_test` and `
 | all_kv | 20 | 60 | 100 | 0.600 | [0.502, 0.691] |
 | all_kv | 50 | 77 | 100 | 0.770 | [0.678, 0.842] |
 
+## Schedule comparison at 50 stored demonstrations
+
+Same 100 held-out configurations, same 50-episode `memory_pool` banks, same cosine retrieval, beta 1. Only the flow schedule changes. `sqrt` is gamma = t^0.5, `early` is gamma = t, and `square` is gamma = t^2. t^2 is strong only while the sample is still mostly noise. t^0.5 keeps pulling toward the retrieved chunk later in the denoising.
+
+| Schedule | gamma | Method | Successes | Rate | 95% Wilson interval |
+|---|---|---|---:|---:|---|
+| sqrt | t^0.5 | last_kv | 78/100 | 0.780 | [0.689, 0.850] |
+| sqrt | t^0.5 | all_kv | 77/100 | 0.770 | [0.678, 0.842] |
+| early | t | last_kv | 81/100 | 0.810 | [0.722, 0.875] |
+| early | t | all_kv | 76/100 | 0.760 | [0.668, 0.833] |
+| square | t^2 | last_kv | 85/100 | 0.850 | [0.767, 0.907] |
+| square | t^2 | all_kv | 77/100 | 0.770 | [0.678, 0.842] |
+
+Last-KV with gamma = t^2 is the best compressed-memory result so far, at 85/100. All-KV stays between 76/100 and 77/100 for all three schedules, so the gain is specific to the final-layer embedding. The Wilson intervals still overlap, so 100 episodes do not separate 85 from 78 cleanly. This ordering is the reverse of the same-scene oracle, where t^0.5 and constant solved the hard scene and t^2 did not: a retrieved chunk from another demonstration is a weaker prior, and releasing it earlier helps. The sqrt numbers in this table are a fresh run with example videos off, so they can differ by one episode from the main steering table.
+
 ## What the numbers say
 
 A 64-D embedding of the VLM prefix KV cache does retrieve useful steering memories. At 10 stored episodes, Last-KV online success is 61/100 = 0.610, Wilson 95% [0.512, 0.700] and All-KV is 63/100 = 0.630, Wilson 95% [0.532, 0.718], against random memory 10/100 = 0.100, Wilson 95% [0.055, 0.174] and unsteered SmolVLA 75/100 = 0.750, Wilson 95% [0.657, 0.825].
 
-All 16 layers do not beat the final layer by a meaningful margin. Validation mean DTW is nearly the same, and the 100-episode curves meet at 50 stored demonstrations (Last-KV 77/100 = 0.770, Wilson 95% [0.678, 0.842], All-KV 77/100 = 0.770, Wilson 95% [0.678, 0.842]). Offline retrieved-action DTW at 50 episodes is 0.0975 for All-KV and 0.1005 for Last-KV, both below the raw pooled-KV baselines (0.1091 and 0.1153).
+All 16 layers do not beat the final layer. Validation mean DTW is nearly the same, and with the default `sqrt` schedule the 100-episode curves meet at 50 stored demonstrations (Last-KV 77/100 = 0.770, Wilson 95% [0.678, 0.842], All-KV 77/100 = 0.770, Wilson 95% [0.678, 0.842]). A follow-up on that same 50-episode bank, changing only gamma, makes Last-KV the best result so far: gamma = t^2 reaches 85/100, while All-KV stays at 76–77 across t^0.5, t, and t^2. Offline retrieved-action DTW at 50 episodes is 0.0975 for All-KV and 0.1005 for Last-KV, both below the raw pooled-KV baselines (0.1091 and 0.1153).
 
 Compressed steering reaches the unsteered SmolVLA rate only at the 50-episode bank, and it stays below the same-scene oracle (98/100 = 0.980, Wilson 95% [0.930, 0.994]). One stored demonstration is not enough: both encoders are near 0.42–0.45 there. The learned All-KV layer weights stay close to uniform, with a mild increase toward the later layers.
 
@@ -106,13 +132,13 @@ Same scenes and flow noise as the saved push-wall check. `sqrt` (gamma = t^0.5) 
 
 ## Provenance
 
-- Git commit at report time: `4ce3001ee492f05edfba83fe6279168d90492f77` on `feature/kv-memory-compressor`
+- Git commit at report time: `96887804b1a767d1b88ef442f16e90a03e8ccc35` on `feature/kv-memory-compressor`
 - SmolVLA checkpoint: `lerobot/smolvla_metaworld` revision `8d82bdf3487776404e5e863f585c9d5210b96d14`
 - LeRobot: package 0.6.2, commit `2b8aeee410753fcfaa44ec259707474bf6141b62`
 - Meta-World 3.0.0, MuJoCo 3.3.0
 - Split seed 42, first environment seed 50000. Reset seeds reproduced object and goal positions: True. Fields that vary: obj_init_pos, _target_pos, _last_rand_vec.
 - Action normalization is the checkpoint MEAN_STD normalizer. Recorded signature: `{'mean': [0.2547329068183899, 0.509698212146759, -0.12689979374408722, 0.37601399421691895], 'std': [2.026134490966797, 2.0074992179870605, 3.3881943225860596, 0.7099483609199524]}`.
-- Steering schedule `sqrt`, beta 1. Compressor seed 42. Action horizon 16, sample stride 4.
+- Default steering schedule `sqrt` (gamma = t^0.5), beta 1. The 50-episode follow-up also ran `early` (t) and `square` (t^2). Compressor seed 42. Action horizon 16, sample stride 4.
 
 ## Commands
 
@@ -154,6 +180,15 @@ python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods
 ```
 ```bash
 python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods base oracle random --memory-sizes 10 --limit 100 --force
+```
+```bash
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule sqrt
+```
+```bash
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule early
+```
+```bash
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule square
 ```
 ```bash
 python scripts/report_kv_compression.py --run results/kv_compression --output reports/kv_compression

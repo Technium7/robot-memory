@@ -150,6 +150,7 @@ def main() -> int:
     parser.add_argument("--memory-sizes", type=int, nargs="*", default=None)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--example-videos", type=int, default=1)
+    parser.add_argument("--schedule", choices=["square", "early", "sqrt", "constant"], default=None)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     apply_default_env()
@@ -174,9 +175,9 @@ def main() -> int:
     if args.limit is not None:
         online_ids = online_ids[: args.limit]
     beta = float(config["steering_beta"])
-    schedule = str(config["steering_schedule"])
+    schedule = args.schedule or str(config["steering_schedule"])
     runtime = load_runtime(config["task"], config["policy"], device)
-    out_dir = run / "steering"
+    out_dir = run / "steering" if args.schedule is None else run / "steering" / "by_schedule" / schedule
     out_dir.mkdir(parents=True, exist_ok=True)
     modules = {}
     # Record same-scene expert priors before the eval env renders. Opening

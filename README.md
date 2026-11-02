@@ -226,7 +226,7 @@ Record, for every experiment:
 
 ## KV memory compression
 
-SmolVLA stays frozen. A small encoder compresses the VLM prefix KV cache, after the prefill the action expert already uses, into a 64-D L2-normalized key. Retrieval returns a stored action chunk. That chunk is the prior for the existing flow-matching steerer (`sqrt` schedule, beta 1), which is the setting that solved the hard push-wall scene in the oracle comparison. There is no decoder, reconstruction loss, or policy fine-tune.
+SmolVLA stays frozen. A small encoder compresses the VLM prefix KV cache, after the prefill the action expert already uses, into a 64-D L2-normalized key. Retrieval returns a stored action chunk. That chunk is the prior for the existing flow-matching steerer. The first comparison used the `sqrt` schedule (gamma = t^0.5) and beta 1, which solved the hard push-wall scene in the oracle comparison. A follow-up on the 50-episode bank also ran gamma = t and gamma = t^2. Last-KV with gamma = t^2 is the best compressed-memory result so far (85/100). All-KV stays near 77/100 across those three schedules. There is no decoder, reconstruction loss, or policy fine-tune. Training curves and the schedule table are in `reports/kv_compression/report.md`.
 
 Dataset roles are disjoint in episode id and in the measured object and goal positions:
 
@@ -253,12 +253,15 @@ python scripts/eval_kv_retrieval.py --config configs/kv_compressor.yaml
 python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods base oracle random last_kv all_kv --memory-sizes 10 --limit 20
 python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 1 5 10 20 50 --limit 100 --force
 python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods base oracle random --memory-sizes 10 --limit 100 --force
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule sqrt
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule early
+python scripts/eval_kv_steering.py --config configs/kv_compressor.yaml --methods last_kv all_kv --memory-sizes 50 --limit 100 --example-videos 0 --schedule square
 python scripts/report_kv_compression.py --run results/kv_compression --output reports/kv_compression
 ```
 
 `python scripts/smoke_kv_pipeline.py` runs the same scripts on 2/2/1/2/1 episodes and one online configuration. Large datasets, cached features, checkpoints, memory banks, and videos stay under `data/` and `results/` and are not committed.
 
-The rerun of the existing oracle comparison is `results/kv_compression/baseline_steering/schedule_compare/summary.json`. On seed 1004 with flow noise 3, unsteered SmolVLA, square steering, and early steering fail. `sqrt` and constant steering succeed. Memory methods use `sqrt` with beta 1 so the mixer matches that result. The oracle condition in the online comparison is still same-scene time indexing, not a lookup in `memory_pool`. Random, Last-KV, and All-KV all read the `memory_pool` banks.
+The rerun of the existing oracle comparison is `results/kv_compression/baseline_steering/schedule_compare/summary.json`. On seed 1004 with flow noise 3, unsteered SmolVLA, square steering, and early steering fail. `sqrt` and constant steering succeed. The first memory comparison therefore used `sqrt` with beta 1. On the 50-episode bank, gamma = t^2 then did better for Last-KV than `sqrt` did, because a retrieved chunk is a weaker prior than the same-scene expert. The oracle condition in the online comparison is still same-scene time indexing, not a lookup in `memory_pool`. Random, Last-KV, and All-KV all read the `memory_pool` banks.
 
 ## Future Research Extensions
 

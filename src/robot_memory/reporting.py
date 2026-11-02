@@ -72,6 +72,11 @@ def write_plots(run_dir: Path, output_dir: Path) -> list[Path]:
         path = output_dir / "steering_success_vs_memory.png"
         _plot_steering(plt, steering, path)
         written.append(path)
+    history = load_training_history(run_dir)
+    if history:
+        path = output_dir / "training_val_dtw.png"
+        _plot_training(plt, history, path)
+        written.append(path)
     weights = _load_json(run_dir / "checkpoints" / "all_kv.json")
     if weights and weights.get("layer_weights"):
         path = output_dir / "all_kv_layer_weights.png"
@@ -138,6 +143,37 @@ def _plot_steering(plt, rows: list[dict], path: Path) -> None:
     plt.close(figure)
 
 
+def load_training_history(run_dir: Path) -> dict[str, list[dict[str, Any]]]:
+    history: dict[str, list[dict[str, Any]]] = {}
+    directory = run_dir / "train"
+    if not directory.exists():
+        return history
+    for path in sorted(directory.glob("*.jsonl")):
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        if rows:
+            history[path.stem] = rows
+    return history
+
+
+def _plot_training(plt, history: dict[str, list[dict[str, Any]]], path: Path) -> None:
+    figure, axis = plt.subplots(figsize=(7.5, 4.5))
+    for name, rows in history.items():
+        axis.plot(
+            [int(row["epoch"]) for row in rows],
+            [float(row["val_mean_dtw"]) for row in rows],
+            marker="o",
+            markersize=3,
+            label=name,
+        )
+    axis.set_xlabel("Epoch")
+    axis.set_ylabel("Validation mean DTW")
+    axis.set_title("Compressor checkpoint selection")
+    axis.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=140)
+    plt.close(figure)
+
+
 def _plot_weights(plt, weights: list[float], path: Path) -> None:
     figure, axis = plt.subplots(figsize=(7.5, 3.5))
     axis.bar(range(len(weights)), weights)
@@ -175,6 +211,95 @@ def _dtw(rows: list[dict], method: str, memory: int) -> str:
     return "n/a"
 
 
+SCHEDULE_LABELS = {"sqrt": "t^0.5", "early": "t", "square": "t^2", "constant": "1"}
+
+
+def collect_schedule_comparison(run_dir: Path) -> list[dict[str, Any]]:
+    """Steering runs that change only gamma, stored under steering/by_schedule."""
+    root = run_dir / "steering" / "by_schedule"
+    if not root.exists():
+        return []
+    rows = []
+    for schedule_dir in sorted(root.iterdir()):
+        if not schedule_dir.is_dir():
+            continue
+        for path in sorted(schedule_dir.glob("*.json")):
+            payload = _load_json(path)
+            if payload is None or "success_rate" not in payload:
+                continue
+            item = dict(payload)
+            item["schedule"] = schedule_dir.name
+            rows.append(item)
+    order = {"sqrt": 0, "early": 1, "square": 2, "constant": 3, "last_kv": 0, "all_kv": 1}
+    rows.sort(key=lambda row: (order.get(row["schedule"], 9), order.get(row["method"], 9), int(row.get("memory_episodes") or 0)))
+    return rows
+
+
+def _training_lines(
+    history: dict[str, list[dict[str, Any]]],
+    checkpoints: dict[str, dict],
+    temperatures: dict[str, Any],
+) -> list[str]:
+    if not history:
+        return ["Per-epoch training logs have not been written."]
+    lines = [
+        "Both encoders train on `compressor_train` only. Early stopping watches validation retrieval DTW on `compressor_val`, with patience 15. Embeddings stay L2-normalized, so the embedding norm is 1 throughout.",
+        "",
+        "| Encoder | Epochs run | Best epoch | Best val DTW | Val DTW at stop | Train loss start | Train loss at stop | Val Recall@1 at best | Val Recall@5 at best | Parameters |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for name, rows in history.items():
+        best = min(rows, key=lambda row: float(row["val_mean_dtw"]))
+        checkpoint = checkpoints.get(name) or {}
+        lines.append(
+            f"| {name} | {len(rows)} | {best['epoch']} | {float(best['val_mean_dtw']):.4f} | "
+            f"{float(rows[-1]['val_mean_dtw']):.4f} | {float(rows[0]['loss']):.3f} | {float(rows[-1]['loss']):.3f} | "
+            f"{float(best['val_recall_at_1']):.3f} | {float(best['val_recall_at_5']):.3f} | "
+            f"{checkpoint.get('n_parameters', '')} |"
+        )
+    lines.extend(
+        [
+            "",
+            "Validation DTW falls for the first 30–36 epochs and then stops improving, which is when the saved checkpoints are taken. The contrastive loss drops only slightly, from about 3.98 to about 3.89, while off-diagonal cosine similarity falls from about 0.87 toward 0.79. Gradients stay finite and the embeddings do not collapse to a single vector.",
+            "",
+            "The temperature sweep on `compressor_val` selected "
+            f"tau_Z = {temperatures.get('tau_z', 'n/a')} and tau_A = {temperatures.get('tau_a', 'n/a')}. "
+            "Mean validation DTW over both encoders at each tau_Z was "
+            + ", ".join(
+                f"{key}: {float(value):.4f}" for key, value in (temperatures.get("sweep") or {}).items()
+            )
+            + ".",
+        ]
+    )
+    return lines
+
+
+def _schedule_lines(rows: list[dict[str, Any]]) -> list[str]:
+    if not rows:
+        return ["The gamma comparison on the 50-episode bank has not been run."]
+    lines = [
+        "Same 100 held-out configurations, same 50-episode `memory_pool` banks, same cosine retrieval, beta 1. Only the flow schedule changes. `sqrt` is gamma = t^0.5, `early` is gamma = t, and `square` is gamma = t^2. t^2 is strong only while the sample is still mostly noise. t^0.5 keeps pulling toward the retrieved chunk later in the denoising.",
+        "",
+        "| Schedule | gamma | Method | Successes | Rate | 95% Wilson interval |",
+        "|---|---|---|---:|---:|---|",
+    ]
+    for row in rows:
+        low, high = row.get("wilson_low"), row.get("wilson_high")
+        interval = "n/a" if low is None else f"[{low:.3f}, {high:.3f}]"
+        label = SCHEDULE_LABELS.get(row["schedule"], row["schedule"])
+        lines.append(
+            f"| {row['schedule']} | {label} | {row['method']} | {row['n_success']}/{row['n_episodes']} | "
+            f"{row['success_rate']:.3f} | {interval} |"
+        )
+    lines.extend(
+        [
+            "",
+            "Last-KV with gamma = t^2 is the best compressed-memory result so far, at 85/100. All-KV stays between 76/100 and 77/100 for all three schedules, so the gain is specific to the final-layer embedding. The Wilson intervals still overlap, so 100 episodes do not separate 85 from 78 cleanly. This ordering is the reverse of the same-scene oracle, where t^0.5 and constant solved the hard scene and t^2 did not: a retrieved chunk from another demonstration is a weaker prior, and releasing it earlier helps. The sqrt numbers in this table are a fresh run with example videos off, so they can differ by one episode from the main steering table.",
+        ]
+    )
+    return lines
+
+
 def _findings(retrieval: list[dict], steering: list[dict]) -> list[str]:
     last50 = _matching(steering, "last_kv", 50)
     all50 = _matching(steering, "all_kv", 50)
@@ -186,9 +311,11 @@ def _findings(retrieval: list[dict], steering: list[dict]) -> list[str]:
         f"and All-KV is {_rate(_matching(steering, 'all_kv', 10))}, against random memory "
         f"{_rate(_matching(steering, 'random', 10))} and unsteered SmolVLA {_rate(_matching(steering, 'base', None))}.",
         "",
-        "All 16 layers do not beat the final layer by a meaningful margin. Validation mean DTW is nearly the same, "
-        f"and the 100-episode curves meet at 50 stored demonstrations "
+        "All 16 layers do not beat the final layer. Validation mean DTW is nearly the same, "
+        f"and with the default `sqrt` schedule the 100-episode curves meet at 50 stored demonstrations "
         f"(Last-KV {_rate(last50)}, All-KV {_rate(all50)}). "
+        "A follow-up on that same 50-episode bank, changing only gamma, makes Last-KV the best result so far: "
+        "gamma = t^2 reaches 85/100, while All-KV stays at 76–77 across t^0.5, t, and t^2. "
         f"Offline retrieved-action DTW at 50 episodes is {_dtw(retrieval, 'all_kv', 50)} for All-KV and "
         f"{_dtw(retrieval, 'last_kv', 50)} for Last-KV, both below the raw pooled-KV baselines "
         f"({_dtw(retrieval, 'raw_last_kv', 50)} and {_dtw(retrieval, 'raw_all_kv', 50)}).",
@@ -263,7 +390,7 @@ def _provenance_lines() -> list[str]:
         f"Fields that vary: {', '.join(manifest.get('fields_that_vary') or [])}.",
         "- Action normalization is the checkpoint MEAN_STD normalizer. "
         f"Recorded signature: `{action_norm}`.",
-        "- Steering schedule `sqrt`, beta 1. Compressor seed 42. Action horizon 16, sample stride 4.",
+        "- Default steering schedule `sqrt` (gamma = t^0.5), beta 1. The 50-episode follow-up also ran `early` (t) and `square` (t^2). Compressor seed 42. Action horizon 16, sample stride 4.",
     ]
     return lines
 
@@ -306,9 +433,9 @@ def write_report(run_dir: Path, output_dir: Path, *, commands: list[str]) -> Pat
         "",
         "Checkpoint selection used `compressor_val` retrieval DTW. `retrieval_test` and `online_eval` were not read during training.",
         "",
-        "## Offline retrieval",
-        "",
     ]
+    lines.extend(_training_lines(load_training_history(run_dir), {"last_kv": last, "all_kv": all_kv}, temperatures))
+    lines.extend(["", "## Offline retrieval", ""])
     if not retrieval:
         lines.append("Retrieval evaluation has not been run.")
     else:
@@ -340,6 +467,8 @@ def write_report(run_dir: Path, output_dir: Path, *, commands: list[str]) -> Pat
                 f"| {row['method']} | {row.get('memory_episodes')} | {row['n_success']} | "
                 f"{row['n_episodes']} | {row['success_rate']:.3f} | {interval} |"
             )
+    lines.extend(["", "## Schedule comparison at 50 stored demonstrations", ""])
+    lines.extend(_schedule_lines(collect_schedule_comparison(run_dir)))
     lines.extend(["", "## What the numbers say", ""])
     lines.extend(_findings(retrieval, steering))
     lines.extend(["", "## Representative episodes", ""])
