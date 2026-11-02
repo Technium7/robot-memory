@@ -222,6 +222,11 @@ def main() -> int:
         action="store_true",
         help="Set beta to max(0, cosine) of the retrieved memory, as in the proposal.",
     )
+    parser.add_argument(
+        "--cosine-gamma",
+        action="store_true",
+        help="Use gamma(t) = t ** (1 + max(0, cosine)) instead of beta times a fixed schedule.",
+    )
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     apply_default_env()
@@ -254,6 +259,8 @@ def main() -> int:
         raise SystemExit("top1 retrieval uses --retrieval-k 1")
     if retrieval_mode == "top1":
         retrieval_k = 1
+    if args.similarity_beta and args.cosine_gamma:
+        raise SystemExit("--similarity-beta and --cosine-gamma cannot be combined")
     if retrieval_mode == "softmax" and retrieval_temperature <= 0:
         raise SystemExit(f"--retrieval-temperature must be positive, got {retrieval_temperature}")
     retrieved_methods = {"last_kv", "all_kv", "last_h", "full_h"}
@@ -312,6 +319,8 @@ def main() -> int:
                 label = f"{label}_{retrieval_result_suffix(retrieval_k, retrieval_mode, retrieval_temperature)}"
             if args.similarity_beta and method in retrieved_methods:
                 label = f"{label}_simbeta"
+            if args.cosine_gamma and method in retrieved_methods:
+                label = f"{label}_cosgamma"
             path = out_dir / f"{label}.json"
             if path.exists() and not args.force:
                 print(f"skip {label}")
@@ -382,6 +391,7 @@ def main() -> int:
                         beta=beta,
                         schedule=schedule,
                         similarity_beta=args.similarity_beta,
+                        cosine_gamma=args.cosine_gamma,
                     )
                 elif method == "random":
                     steerer = RetrievedActionSteerer(
@@ -418,6 +428,7 @@ def main() -> int:
                         action_mean=action_mean,
                         action_std=action_std,
                         similarity_beta=args.similarity_beta,
+                        cosine_gamma=args.cosine_gamma,
                     )
                 if steerer is not None:
                     steerer.install()
@@ -452,8 +463,9 @@ def main() -> int:
                 episodes.append(episode)
                 print(f"{label} {episode_id} seed {seed}: success={episode['success']} steps={episode['n_steps']}")
             extra = {
-                "beta": None if method == "base" else beta,
-                "schedule": None if method == "base" else schedule,
+                "beta": None if method == "base" or args.cosine_gamma else beta,
+                "schedule": "cosine_power" if args.cosine_gamma and method in retrieved_methods else (None if method == "base" else schedule),
+                "gamma": "t^(1+max(0, cosine))" if args.cosine_gamma and method in retrieved_methods else None,
                 "n_entries": None if bank is None else len(bank["episode_id"]),
                 "bank_role": None if method in {"base", "oracle"} else "memory_pool",
                 "variant": args.variant,
@@ -483,6 +495,7 @@ def main() -> int:
                         "bank_path": None if bank_path is None else str(bank_path),
                         "torch_seed_equals_env_seed": True,
                         "similarity_beta": bool(args.similarity_beta),
+                        "cosine_gamma": bool(args.cosine_gamma),
                     }
                 )
                 extra.update(_condition_retrieval_stats(episodes))

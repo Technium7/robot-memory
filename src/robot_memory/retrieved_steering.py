@@ -17,7 +17,12 @@ import torch
 from torch import Tensor, nn
 
 from robot_memory.compressors import compressor_input
-from robot_memory.flow_steering import SCHEDULES, integrate_noise_at_one, similarity_steering_beta
+from robot_memory.flow_steering import (
+    SCHEDULES,
+    cosine_gamma_exponent,
+    integrate_noise_at_one,
+    similarity_steering_beta,
+)
 from robot_memory.kv_cache import pool_prefix_kv, prefill_prefix
 
 RETRIEVAL_MODES = ("top1", "uniform", "softmax")
@@ -197,6 +202,7 @@ class RetrievedActionSteerer:
         action_mean: Tensor | None = None,
         action_std: Tensor | None = None,
         similarity_beta: bool = False,
+        cosine_gamma: bool = False,
     ) -> None:
         if schedule not in SCHEDULES:
             raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
@@ -212,6 +218,9 @@ class RetrievedActionSteerer:
         self.retriever = retriever
         self.beta = float(beta)
         self.similarity_beta = bool(similarity_beta)
+        self.cosine_gamma = bool(cosine_gamma)
+        if self.similarity_beta and self.cosine_gamma:
+            raise ValueError("similarity beta and cosine gamma cannot both be used")
         self.schedule = schedule
         self.transform = transform
         self.action_mean = None if action_mean is None else action_mean.float()
@@ -331,12 +340,17 @@ class RetrievedActionSteerer:
         prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
         diagnostics = getattr(self.retriever, "last_diagnostics", None)
         beta = self.beta
-        if self.similarity_beta:
+        cosine = None
+        if self.similarity_beta or self.cosine_gamma:
             if not diagnostics or not diagnostics.get("scores"):
-                raise RuntimeError("similarity steering needs the retrieved cosine")
-            beta = similarity_steering_beta(diagnostics["scores"][0])
+                raise RuntimeError("cosine steering needs the retrieved cosine")
             diagnostics = dict(diagnostics)
-            diagnostics["steering_beta"] = beta
+            if self.similarity_beta:
+                beta = similarity_steering_beta(diagnostics["scores"][0])
+                diagnostics["steering_beta"] = beta
+            else:
+                cosine = float(diagnostics["scores"][0])
+                diagnostics["gamma_exponent"] = cosine_gamma_exponent(cosine)
         if diagnostics is not None:
             self.retrieval_log.append(diagnostics)
         if self.transform is not None:
@@ -369,6 +383,7 @@ class RetrievedActionSteerer:
             model.config.num_steps,
             beta=beta,
             schedule=self.schedule,
+            cosine=cosine,
         )
         self.n_chunks += 1
         return actions

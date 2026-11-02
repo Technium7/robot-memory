@@ -1,6 +1,12 @@
 import torch
 
-from robot_memory.flow_steering import action_chunk, guided_velocity, integrate_noise_at_one, similarity_steering_beta
+from robot_memory.flow_steering import (
+    action_chunk,
+    cosine_gamma_exponent,
+    guided_velocity,
+    integrate_noise_at_one,
+    similarity_steering_beta,
+)
 
 
 def test_constant_full_steering_lands_on_the_prior():
@@ -59,6 +65,25 @@ def test_sqrt_schedule_lies_between_linear_and_constant():
     assert torch.allclose(early, torch.full_like(early, -1.0))
     assert torch.allclose(sqrt, torch.full_like(sqrt, -2.0))
     assert torch.allclose(constant, torch.full_like(constant, -4.0))
+
+
+def test_cosine_gamma_matches_square_at_one_and_linear_at_zero():
+    x_t = torch.zeros(1, 1, 1)
+    prior = torch.ones(1, 1, 1)
+    v_base = torch.zeros(1, 1, 1)
+    time = torch.tensor([0.25])
+    kwargs = {"v_base": v_base, "x_t": x_t, "prior": prior, "time": time, "beta": 1.0, "schedule": "constant"}
+    confident = guided_velocity(**kwargs, cosine=1.0)
+    unsure = guided_velocity(**kwargs, cosine=0.0)
+    negative = guided_velocity(**kwargs, cosine=-0.3)
+    square = guided_velocity(v_base, x_t, prior, time, beta=1.0, schedule="square")
+    early = guided_velocity(v_base, x_t, prior, time, beta=1.0, schedule="early")
+    # v_c = -4. gamma(0.25) is 0.25^2 = 0.0625 when cosine is 1, and 0.25 when cosine is 0.
+    assert cosine_gamma_exponent(1.0) == 2.0
+    assert cosine_gamma_exponent(-0.3) == 1.0
+    assert torch.allclose(confident, square)
+    assert torch.allclose(unsure, early)
+    assert torch.allclose(negative, early)
 
 
 def test_similarity_beta_is_the_positive_part_of_the_retrieved_cosine():

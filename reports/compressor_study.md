@@ -2,7 +2,16 @@
 
 Question: what should the memory compressor learn, and is a 64-D embedding the limit on `push-wall-v3` steering?
 
-SmolVLA stays frozen. The compressor maps one pooled visual-language state to an L2-normalized embedding. At inference that embedding retrieves one stored action chunk, and the flow mixer steers toward it. Training and checkpoint selection use `compressor_train` and `compressor_val` only. The 50-episode `memory_pool` bank and the 100 `online_eval` episodes are held out. Unless a row says otherwise, steering is top-1 cosine retrieval, `gamma(t) = t^2`, and `beta = 1`.
+SmolVLA stays frozen. The compressor maps one pooled visual-language state to an L2-normalized embedding. At inference that embedding retrieves one stored action chunk, and the flow mixer steers toward it. Training and checkpoint selection use `compressor_train` and `compressor_val` only. The 50-episode `memory_pool` bank and the 100 `online_eval` episodes are held out.
+
+Later comparisons use two Last-H top-1 baselines, both on that same bank and those same episodes:
+
+| Baseline | Steering | Successes |
+|---|---|---:|
+| Fixed square | `beta = 1`, `gamma(t) = t^2` | 85/100 |
+| Cosine exponent | `gamma(t) = t^(1 + max(0, cosine))`, no extra `beta` | 84/100 |
+
+The cosine in the second baseline is the top-1 retrieval score. A cosine of 1 reproduces `t^2`. A cosine of 0 reproduces `t`. The fixed-square numbers in the older tables below are the first of these two baselines.
 
 A later rerun of the same Last-H checkpoint scored 85/100 where the first square-schedule table scored 84/100. Last-KV moved from 85/100 to 87/100. Those one- and two-episode shifts are the GPU rerun noise measured earlier. Comparisons below use runs that share a session when that session exists.
 

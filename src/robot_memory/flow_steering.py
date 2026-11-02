@@ -47,6 +47,11 @@ def similarity_steering_beta(cosine: float) -> float:
     return max(0.0, float(cosine))
 
 
+def cosine_gamma_exponent(cosine: float) -> float:
+    """Exponent in ``gamma(t) = t ** (1 + max(0, cosine))``."""
+    return 1.0 + max(0.0, float(cosine))
+
+
 def guided_velocity(
     v_base: Tensor,
     x_t: Tensor,
@@ -55,11 +60,13 @@ def guided_velocity(
     *,
     beta: float,
     schedule: str,
+    cosine: float | None = None,
 ) -> Tensor:
     """Mix the policy velocity with the field pointing at ``prior``.
 
     ``time`` has shape (batch,). ``x_t``, ``v_base``, and ``prior`` share
-    (batch, chunk, action_dim).
+    (batch, chunk, action_dim). When ``cosine`` is set, ``gamma(t) = t **
+    (1 + max(0, cosine))`` and ``beta`` is not applied.
     """
     if beta < 0:
         raise ValueError(f"beta must be >= 0, got {beta}")
@@ -67,7 +74,10 @@ def guided_velocity(
         raise ValueError(f"time must have shape ({x_t.shape[0]},), got {tuple(time.shape)}")
     safe_time = time.clamp_min(1e-5)
     v_prior = (x_t - prior) / safe_time[:, None, None]
-    gamma = (beta * steering_strength(time, schedule)).clamp(0, 1)
+    if cosine is None:
+        gamma = (beta * steering_strength(time, schedule)).clamp(0, 1)
+    else:
+        gamma = time.clamp(min=0).pow(cosine_gamma_exponent(cosine)).clamp(0, 1)
     gamma = gamma[:, None, None]
     return (1.0 - gamma) * v_base + gamma * v_prior
 
@@ -80,6 +90,7 @@ def integrate_noise_at_one(
     *,
     beta: float,
     schedule: str,
+    cosine: float | None = None,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
@@ -99,7 +110,9 @@ def integrate_noise_at_one(
     for step in range(num_steps):
         time = torch.full((bsize,), 1.0 + step * dt, dtype=torch.float32, device=device)
         v_base = denoise_fn(x_t, time)
-        v_guided = guided_velocity(v_base, x_t, prior, time, beta=beta, schedule=schedule)
+        v_guided = guided_velocity(
+            v_base, x_t, prior, time, beta=beta, schedule=schedule, cosine=cosine
+        )
         x_t = x_t + dt * v_guided
     return x_t
 
