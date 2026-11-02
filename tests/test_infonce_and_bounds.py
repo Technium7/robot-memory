@@ -7,6 +7,47 @@ from robot_memory.flow_steering import nearest_action_index
 from robot_memory.memory_bank import raw_hidden_bank
 
 
+def test_cross_episode_loss_drops_same_episode_pairs():
+    actions = torch.tensor(
+        [
+            [[0.0], [0.0]],
+            [[0.2], [0.0]],
+            [[3.0], [0.0]],
+        ]
+    )
+    embeddings = torch.nn.functional.normalize(
+        torch.tensor([[1.0, 0.0], [0.2, 1.0], [0.0, 1.0]]),
+        dim=-1,
+    )
+    loss, distances = action_contrastive_loss(
+        embeddings,
+        actions,
+        tau_z=0.2,
+        tau_a=0.5,
+        episode_ids=["a", "a", "b"],
+    )
+    blocked = torch.tensor([[1, 1, 0], [1, 1, 0], [0, 0, 1]], dtype=torch.bool)
+    target_logits = (-distances / 0.5).masked_fill(blocked, float("-inf"))
+    finite = torch.isfinite(target_logits)
+    safe = target_logits.masked_fill(~finite, 0.0)
+    targets = torch.softmax(safe, dim=-1) * finite
+    targets = targets / targets.sum(dim=-1, keepdim=True)
+    logits = (embeddings @ embeddings.T / 0.2).masked_fill(blocked, float("-inf"))
+    log_probs = torch.log_softmax(logits, dim=-1).masked_fill(blocked, 0.0)
+    manual = -(targets * log_probs).sum(dim=-1).mean()
+    assert torch.allclose(loss, manual)
+    assert targets[0, 1] == 0
+    assert torch.allclose(targets[0, 2], torch.tensor(1.0))
+    try:
+        action_contrastive_loss(
+            embeddings, actions, tau_z=0.2, tau_a=0.5, episode_ids=["a", "a", "a"]
+        )
+    except ValueError as exc:
+        assert "cross-episode" in str(exc)
+    else:
+        raise AssertionError("a single-episode batch should not train")
+
+
 def test_single_positive_is_the_nearest_action_and_matches_infonce():
     actions = torch.tensor(
         [

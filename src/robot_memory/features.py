@@ -52,8 +52,13 @@ def load_windows(
     *,
     allowed: tuple[str, ...],
     feature_dirname: str = "features",
+    action_horizon: int | None = None,
 ) -> SplitTensors:
-    """Load one role. ``allowed`` is the only legal role for the caller."""
+    """Load one role. ``allowed`` is the only legal role for the caller.
+
+    ``action_horizon`` overrides the horizon stored with the features. A longer
+    horizon drops windows that do not have that many future actions.
+    """
     if role not in ALL_ROLES:
         raise KeyError(role)
     assert_roles_allowed((role,), allowed)
@@ -64,7 +69,11 @@ def load_windows(
     episode_labels: list[str] = []
     timesteps: list[int] = []
     index = json.loads((dataset / feature_dirname / "index.json").read_text())
-    horizon = int(index["action_horizon"])
+    stored_horizon = int(index["action_horizon"])
+    horizon = stored_horizon if action_horizon is None else int(action_horizon)
+    if horizon < 1:
+        raise ValueError(f"action horizon must be positive, got {horizon}")
+    dropped = 0
     for episode_id in episode_ids(manifest, role):
         path = dataset / feature_dirname / f"{episode_id}.npz"
         if not path.exists():
@@ -76,13 +85,18 @@ def load_windows(
         for row, timestep in enumerate(times.tolist()):
             chunk = normalized[int(timestep) : int(timestep) + horizon]
             if chunk.shape[0] != horizon:
-                raise ValueError(f"{episode_id} timestep {timestep} is short of the action horizon")
+                if horizon <= stored_horizon:
+                    raise ValueError(f"{episode_id} timestep {timestep} is short of the action horizon")
+                dropped += 1
+                continue
             features.append(pooled[row])
             actions.append(torch.from_numpy(chunk))
             episode_labels.append(episode_id)
             timesteps.append(int(timestep))
     if not features:
         raise ValueError(f"{role} has no feature windows")
+    if dropped:
+        print(f"{role}: kept {len(features)} windows at horizon {horizon}, dropped {dropped}")
     return SplitTensors(
         features=torch.stack(features, dim=0),
         actions=torch.stack(actions, dim=0),

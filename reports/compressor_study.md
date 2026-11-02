@@ -4,7 +4,7 @@ Question: what should the memory compressor learn, and is a 64-D embedding the l
 
 SmolVLA stays frozen. The compressor maps one pooled visual-language state to an L2-normalized embedding. At inference that embedding retrieves one stored action chunk, and the flow mixer steers toward it. Training and checkpoint selection use `compressor_train` and `compressor_val` only. The 50-episode `memory_pool` bank and the 100 `online_eval` episodes are held out.
 
-Later comparisons use two Last-H top-1 baselines, both on that same bank and those same episodes:
+The training base is the 16-step DTW window with same-episode pairs allowed in the batch. Horizon 20, horizon 50, and a cross-episode-only loss were lower or tied, so they are not the base. Later comparisons use two Last-H top-1 steering baselines on that training base, both on the same bank and the same episodes:
 
 | Baseline | Steering | Successes |
 |---|---|---:|

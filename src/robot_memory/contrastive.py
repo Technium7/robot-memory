@@ -30,6 +30,27 @@ def embedding_probs(embeddings: Tensor, temperature: float) -> Tensor:
     return torch.softmax(logits, dim=-1)
 
 
+def _finite_softmax(logits: Tensor) -> Tensor:
+    finite = torch.isfinite(logits)
+    safe = logits.masked_fill(~finite, 0.0)
+    weights = torch.softmax(safe, dim=-1) * finite.to(dtype=logits.dtype)
+    return weights / weights.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+
+
+def _blocked_pairs(count: int, episode_ids: list[str] | None, device: torch.device) -> Tensor:
+    blocked = torch.eye(count, dtype=torch.bool, device=device)
+    if episode_ids is None:
+        return blocked
+    if len(episode_ids) != count:
+        raise ValueError("episode ids and embeddings have different lengths")
+    for left, episode in enumerate(episode_ids):
+        for right in range(left + 1, count):
+            if episode_ids[right] == episode:
+                blocked[left, right] = True
+                blocked[right, left] = True
+    return blocked
+
+
 def action_contrastive_loss(
     embeddings: Tensor,
     actions: Tensor,
@@ -37,12 +58,15 @@ def action_contrastive_loss(
     tau_z: float,
     tau_a: float,
     distances: Tensor | None = None,
+    episode_ids: list[str] | None = None,
 ) -> tuple[Tensor, Tensor]:
     """Return the soft contrastive loss and the DTW matrix.
 
     ``embeddings`` is ``(batch, dim)`` and L2-normalized. ``actions`` is
     ``(batch, horizon, action_dim)``. The diagonal is excluded from both
-    distributions. The only objective is cross-entropy of ``p`` under ``q``.
+    distributions. When ``episode_ids`` is set, same-episode pairs are excluded
+    too, so every term in the loss compares different episodes. The only
+    objective is cross-entropy of ``p`` under ``q``.
     """
     if embeddings.ndim != 2:
         raise ValueError(f"embeddings must be (batch, dim), got {tuple(embeddings.shape)}")
@@ -50,15 +74,19 @@ def action_contrastive_loss(
         raise ValueError("actions and embeddings have different batch sizes")
     if distances is None:
         distances = pairwise_dtw(actions)
-    targets = soft_targets(distances, tau_a)
+    blocked = _blocked_pairs(embeddings.shape[0], episode_ids, embeddings.device)
+    target_logits = (-distances / tau_a).masked_fill(blocked, float("-inf"))
+    valid = torch.isfinite(target_logits).any(dim=-1)
+    if not bool(valid.any()):
+        raise ValueError("contrastive batch has no cross-episode pairs")
+    targets = _finite_softmax(target_logits)
     logits = embeddings @ embeddings.transpose(0, 1) / tau_z
-    eye = torch.eye(logits.shape[0], dtype=torch.bool, device=logits.device)
-    logits = logits.masked_fill(eye, float("-inf"))
+    logits = logits.masked_fill(blocked, float("-inf"))
     log_probs = torch.log_softmax(logits, dim=-1)
-    # The diagonal target is zero. Zero times -inf from log_softmax would be NaN.
-    log_probs = log_probs.masked_fill(eye, 0.0)
-    targets = targets.masked_fill(eye, 0.0)
-    loss = -(targets * log_probs).sum(dim=-1).mean()
+    # Excluded pairs are zero in the target. Zero times -inf from log_softmax would be NaN.
+    log_probs = log_probs.masked_fill(blocked, 0.0)
+    targets = targets.masked_fill(blocked, 0.0)
+    loss = -(targets * log_probs).sum(dim=-1)[valid].mean()
     return loss, distances.detach()
 
 

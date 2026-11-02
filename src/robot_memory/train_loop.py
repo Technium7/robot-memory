@@ -53,6 +53,7 @@ class TrainConfig:
     sweep_epochs: int = 5
     tau_z_grid: tuple[float, ...] = (0.05, 0.1, 0.2, 0.5)
     loss_name: str = "soft"
+    cross_episode: bool = False
 
 
 def set_seed(seed: int) -> None:
@@ -201,9 +202,20 @@ def train_compressor(
                     embeddings, actions, tau_z=config.tau_z, distances=distances
                 )
             elif config.loss_name == "soft":
-                loss, _distances = action_contrastive_loss(
-                    embeddings, actions, tau_z=config.tau_z, tau_a=config.tau_a, distances=distances
-                )
+                batch_episodes = [train.episode_ids[index] for index in indexes] if config.cross_episode else None
+                try:
+                    loss, _distances = action_contrastive_loss(
+                        embeddings,
+                        actions,
+                        tau_z=config.tau_z,
+                        tau_a=config.tau_a,
+                        distances=distances,
+                        episode_ids=batch_episodes,
+                    )
+                except ValueError as exc:
+                    if "no cross-episode pairs" not in str(exc):
+                        raise
+                    continue
             else:
                 raise ValueError(f"loss_name must be 'soft' or 'infonce', got {config.loss_name!r}")
             transform_value = None

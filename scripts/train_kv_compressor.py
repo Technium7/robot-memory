@@ -23,10 +23,24 @@ def _config(path: Path) -> dict:
     return yaml.safe_load(path.read_text())
 
 
-def _split(dataset: Path, manifest: dict, role: str, allowed: tuple[str, ...], feature_dirname: str = "features"):
+def _split(
+    dataset: Path,
+    manifest: dict,
+    role: str,
+    allowed: tuple[str, ...],
+    feature_dirname: str = "features",
+    action_horizon: int | None = None,
+):
     from robot_memory.features import load_windows
 
-    return load_windows(dataset, manifest, role, allowed=allowed, feature_dirname=feature_dirname)
+    return load_windows(
+        dataset,
+        manifest,
+        role,
+        allowed=allowed,
+        feature_dirname=feature_dirname,
+        action_horizon=action_horizon,
+    )
 
 
 def select_temperatures(train, val, config, layer_dim: int, n_layers: int) -> dict:
@@ -116,6 +130,7 @@ def train_one(
             action_mean=getattr(config, "action_mean", None),
             action_std=getattr(config, "action_std", None),
             loss_name=getattr(config, "loss_name", "soft"),
+            cross_episode=bool(getattr(config, "cross_episode", False)),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -188,6 +203,12 @@ def main() -> int:
         default="soft",
         help="soft is the DTW mixture. infonce keeps only the nearest action as the positive.",
     )
+    parser.add_argument("--action-horizon", type=int, default=None)
+    parser.add_argument(
+        "--cross-episode",
+        action="store_true",
+        help="Drop same-episode pairs from the soft DTW loss. Independent of --action-horizon.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -198,8 +219,16 @@ def main() -> int:
     output = args.output or (results_dir() / "kv_compression")
     output.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest(dataset / "manifest.json")
-    train = _split(dataset, manifest, "compressor_train", ("compressor_train",), args.feature_dir)
-    val = _split(dataset, manifest, "compressor_val", ("compressor_val",), args.feature_dir)
+    if args.cross_episode and args.action_horizon is not None:
+        raise SystemExit("run --action-horizon and --cross-episode as separate trainings")
+    if args.action_horizon is not None and args.action_horizon < 1:
+        raise SystemExit(f"--action-horizon must be positive, got {args.action_horizon}")
+    train = _split(
+        dataset, manifest, "compressor_train", ("compressor_train",), args.feature_dir, args.action_horizon
+    )
+    val = _split(
+        dataset, manifest, "compressor_val", ("compressor_val",), args.feature_dir, args.action_horizon
+    )
     if args.encoder == "last_h":
         if train.features.shape[1] != 1:
             raise SystemExit(f"last-H features must be (n, 1, dim), got {tuple(train.features.shape)}")
@@ -218,7 +247,8 @@ def main() -> int:
         early_stopping_patience=int(config["early_stopping_patience"]),
         embedding_dim=int(config["embedding_dim"]),
         seed=int(config["seed"]),
-        action_horizon=int(config["action_horizon"]),
+        action_horizon=args.action_horizon or int(config["action_horizon"]),
+        cross_episode=bool(args.cross_episode),
         device=args.device or config["device"],
         sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
         tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
@@ -282,10 +312,25 @@ def main() -> int:
         if args.invariant:
             raise SystemExit("--loss infonce does not combine with the invariant transform")
         objective = "single_positive_infonce"
+    elif args.cross_episode:
+        objective = "action_dtw_cross_episode"
+    elif args.action_horizon is not None:
+        objective = f"action_dtw_horizon_{args.action_horizon}"
+        from robot_memory.train_loop import median_dtw
+
+        temperatures = dict(temperatures)
+        temperatures["tau_a"] = median_dtw(
+            train.actions, sample=min(128, train.actions.shape[0]), seed=int(namespace.seed)
+        )
+        print(f"horizon {args.action_horizon} tau_A={temperatures['tau_a']:.4f} tau_Z={temperatures['tau_z']}")
     for encoder in encoders:
         this_name = checkpoint_name
         if args.loss == "infonce" and this_name is None:
             this_name = f"{encoder}_infonce"
+        elif args.cross_episode and this_name is None:
+            this_name = f"{encoder}_crossepi"
+        elif args.action_horizon is not None and this_name is None:
+            this_name = f"{encoder}_h{args.action_horizon}"
         train_one(
             encoder,
             train,
