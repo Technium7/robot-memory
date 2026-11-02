@@ -1,0 +1,10 @@
+# Package versions from reports/environment_versions.md, the stack behind the
+# committed baseline. setup.sh leaves these unpinned, so a later install can
+# resolve newer releases. Applied through PIP_CONSTRAINT in scripts/wsl_env.sh.
+torch==2.11.0
+torchvision==0.26.0
+transformers==5.5.4
+numpy==2.2.6
+gymnasium==1.4.0
+metaworld==3.0.0
+mujoco==3.3.0
