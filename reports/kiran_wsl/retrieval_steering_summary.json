@@ -1,119 +1,129 @@
 {
   "note": "Noise seeds on one scene are not independent, so p-values and intervals are optimistic.",
+  "dropped_failed_expert_scenes": [
+    [
+      "shelf-place-v3",
+      3001
+    ],
+    [
+      "shelf-place-v3",
+      3004
+    ]
+  ],
   "overall": {
     "conditions": {
       "unsteered": {
-        "episodes": 80,
-        "successes": 38,
-        "success_rate": 0.475,
+        "episodes": 76,
+        "successes": 37,
+        "success_rate": 0.4868421052631579,
         "ci95": [
-          0.3692454986165162,
-          0.5830454881967124
+          0.377835392150506,
+          0.5971150096450492
         ],
-        "mean_steps": 303.85,
+        "mean_steps": 298.7368421052632,
         "mean_similarity": null,
         "same_task_rate": null
       },
       "raw": {
-        "episodes": 80,
+        "episodes": 76,
         "successes": 36,
-        "success_rate": 0.45,
+        "success_rate": 0.47368421052631576,
         "ci95": [
-          0.3457751037437976,
-          0.5588068698826599
+          0.36541913011833066,
+          0.5844816734727798
         ],
-        "mean_steps": 310.1125,
-        "mean_similarity": 0.9771950306603685,
-        "same_task_rate": 0.99609375
+        "mean_steps": 300.11842105263156,
+        "mean_similarity": 0.9759512869483333,
+        "same_task_rate": 0.9957627118644068
       },
       "compressor": {
-        "episodes": 80,
-        "successes": 37,
-        "success_rate": 0.4625,
+        "episodes": 76,
+        "successes": 35,
+        "success_rate": 0.4605263157894737,
         "ci95": [
-          0.3574781238878701,
-          0.5709583563319731
+          0.3530754655326989,
+          0.5717757398539667
         ],
-        "mean_steps": 307.8375,
-        "mean_similarity": 0.8841468580360488,
-        "same_task_rate": 0.9960629921259843
+        "mean_steps": 305.7368421052632,
+        "mean_similarity": 0.8804948440442483,
+        "same_task_rate": 0.9958333333333333
       },
       "random": {
-        "episodes": 80,
+        "episodes": 76,
         "successes": 5,
-        "success_rate": 0.0625,
+        "success_rate": 0.06578947368421052,
         "ci95": [
-          0.026988977697985535,
-          0.1381032915335177
+          0.02842611306337576,
+          0.1449371461899458
         ],
-        "mean_steps": 473.6875,
+        "mean_steps": 472.30263157894734,
         "mean_similarity": null,
         "same_task_rate": 1.0
       },
       "oracle": {
-        "episodes": 80,
-        "successes": 44,
-        "success_rate": 0.55,
+        "episodes": 76,
+        "successes": 41,
+        "success_rate": 0.5394736842105263,
         "ci95": [
-          0.4411931301173402,
-          0.6542248962562025
+          0.4282242601460334,
+          0.6469245344673011
         ],
-        "mean_steps": 268.5625,
+        "mean_steps": 271.8421052631579,
         "mean_similarity": null,
         "same_task_rate": null
       }
     },
     "paired": {
       "raw_vs_unsteered": {
-        "episodes": 80,
-        "control_successes": 38,
+        "episodes": 76,
+        "control_successes": 37,
         "treatment_successes": 36,
         "gained": 5,
-        "lost": 7,
-        "p_value": 0.7744140625
-      },
-      "compressor_vs_unsteered": {
-        "episodes": 80,
-        "control_successes": 38,
-        "treatment_successes": 37,
-        "gained": 6,
-        "lost": 7,
+        "lost": 6,
         "p_value": 1.0
       },
+      "compressor_vs_unsteered": {
+        "episodes": 76,
+        "control_successes": 37,
+        "treatment_successes": 35,
+        "gained": 4,
+        "lost": 6,
+        "p_value": 0.75390625
+      },
       "random_vs_unsteered": {
-        "episodes": 80,
-        "control_successes": 38,
+        "episodes": 76,
+        "control_successes": 37,
         "treatment_successes": 5,
         "gained": 1,
-        "lost": 34,
-        "p_value": 2.0954757928848267e-09
+        "lost": 33,
+        "p_value": 4.0745362639427185e-09
       },
       "oracle_vs_unsteered": {
-        "episodes": 80,
-        "control_successes": 38,
-        "treatment_successes": 44,
-        "gained": 7,
+        "episodes": 76,
+        "control_successes": 37,
+        "treatment_successes": 41,
+        "gained": 5,
         "lost": 1,
-        "p_value": 0.0703125
+        "p_value": 0.21875
       },
       "compressor_vs_raw": {
-        "episodes": 80,
+        "episodes": 76,
         "control_successes": 36,
-        "treatment_successes": 37,
-        "gained": 2,
+        "treatment_successes": 35,
+        "gained": 0,
         "lost": 1,
         "p_value": 1.0
       },
       "compressor_vs_random": {
-        "episodes": 80,
+        "episodes": 76,
         "control_successes": 5,
-        "treatment_successes": 37,
-        "gained": 32,
+        "treatment_successes": 35,
+        "gained": 30,
         "lost": 0,
-        "p_value": 4.656612873077393e-10
+        "p_value": 1.862645149230957e-09
       },
       "raw_vs_random": {
-        "episodes": 80,
+        "episodes": 76,
         "control_successes": 5,
         "treatment_successes": 36,
         "gained": 31,
@@ -370,117 +380,117 @@
     "shelf-place-v3": {
       "conditions": {
         "unsteered": {
-          "episodes": 20,
-          "successes": 7,
-          "success_rate": 0.35,
+          "episodes": 16,
+          "successes": 6,
+          "success_rate": 0.375,
           "ci95": [
-            0.18118954786794464,
-            0.5671494897805354
+            0.18480982554752806,
+            0.613593529020652
           ],
-          "mean_steps": 357.7,
+          "mean_steps": 346.875,
           "mean_similarity": null,
           "same_task_rate": null
         },
         "raw": {
-          "episodes": 20,
+          "episodes": 16,
           "successes": 3,
-          "success_rate": 0.15,
+          "success_rate": 0.1875,
           "ci95": [
-            0.05236779195949584,
-            0.36042329588695743
+            0.06591478773586765,
+            0.4300935986845823
           ],
-          "mean_steps": 437.25,
-          "mean_similarity": 0.9887911921197717,
+          "mean_steps": 421.5625,
+          "mean_similarity": 0.9878853055484155,
           "same_task_rate": 1.0
         },
         "compressor": {
-          "episodes": 20,
-          "successes": 5,
-          "success_rate": 0.25,
+          "episodes": 16,
+          "successes": 3,
+          "success_rate": 0.1875,
           "ci95": [
-            0.11186005278940309,
-            0.4687050099580636
+            0.06591478773586765,
+            0.4300935986845823
           ],
-          "mean_steps": 407.05,
-          "mean_similarity": 0.9219205034215275,
+          "mean_steps": 421.875,
+          "mean_similarity": 0.9168079692651244,
           "same_task_rate": 1.0
         },
         "random": {
-          "episodes": 20,
+          "episodes": 16,
           "successes": 0,
           "success_rate": 0.0,
           "ci95": [
             0.0,
-            0.16113012549493322
+            0.19361341827271994
           ],
           "mean_steps": 500.0,
           "mean_similarity": null,
           "same_task_rate": 1.0
         },
         "oracle": {
-          "episodes": 20,
-          "successes": 9,
-          "success_rate": 0.45,
+          "episodes": 16,
+          "successes": 6,
+          "success_rate": 0.375,
           "ci95": [
-            0.25819502085709295,
-            0.6579179916924003
+            0.18480982554752806,
+            0.613593529020652
           ],
-          "mean_steps": 317.2,
+          "mean_steps": 344.9375,
           "mean_similarity": null,
           "same_task_rate": null
         }
       },
       "paired": {
         "raw_vs_unsteered": {
-          "episodes": 20,
-          "control_successes": 7,
+          "episodes": 16,
+          "control_successes": 6,
           "treatment_successes": 3,
           "gained": 1,
-          "lost": 5,
-          "p_value": 0.21875
+          "lost": 4,
+          "p_value": 0.375
         },
         "compressor_vs_unsteered": {
-          "episodes": 20,
-          "control_successes": 7,
-          "treatment_successes": 5,
-          "gained": 3,
-          "lost": 5,
-          "p_value": 0.7265625
+          "episodes": 16,
+          "control_successes": 6,
+          "treatment_successes": 3,
+          "gained": 1,
+          "lost": 4,
+          "p_value": 0.375
         },
         "random_vs_unsteered": {
-          "episodes": 20,
-          "control_successes": 7,
+          "episodes": 16,
+          "control_successes": 6,
           "treatment_successes": 0,
           "gained": 0,
-          "lost": 7,
-          "p_value": 0.015625
+          "lost": 6,
+          "p_value": 0.03125
         },
         "oracle_vs_unsteered": {
-          "episodes": 20,
-          "control_successes": 7,
-          "treatment_successes": 9,
-          "gained": 3,
+          "episodes": 16,
+          "control_successes": 6,
+          "treatment_successes": 6,
+          "gained": 1,
           "lost": 1,
-          "p_value": 0.625
+          "p_value": 1.0
         },
         "compressor_vs_raw": {
-          "episodes": 20,
+          "episodes": 16,
           "control_successes": 3,
-          "treatment_successes": 5,
-          "gained": 2,
+          "treatment_successes": 3,
+          "gained": 0,
           "lost": 0,
-          "p_value": 0.5
+          "p_value": 1.0
         },
         "compressor_vs_random": {
-          "episodes": 20,
+          "episodes": 16,
           "control_successes": 0,
-          "treatment_successes": 5,
-          "gained": 5,
+          "treatment_successes": 3,
+          "gained": 3,
           "lost": 0,
-          "p_value": 0.0625
+          "p_value": 0.25
         },
         "raw_vs_random": {
-          "episodes": 20,
+          "episodes": 16,
           "control_successes": 0,
           "treatment_successes": 3,
           "gained": 3,

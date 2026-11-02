@@ -11,6 +11,8 @@ Conditions, with one schedule and beta fixed for all, so only the prior differs:
 
 Raw and compressor search the whole bank and can return another task. Scene
 seeds must not appear in the bank. Finished episodes are skipped on restart.
+Scenes where the expert fails are dropped from the summary for every condition,
+so the comparison stays paired and the oracle is always a successful demo.
 
 Example:
     python scripts/run_retrieval_steering.py \
@@ -167,7 +169,14 @@ def _run_worker(args, task: str, output: Path) -> int:
     return 0
 
 
+def _drop_failed_expert_scenes(records: list[dict]) -> tuple[list[dict], list[list]]:
+    failed = {(r["task"], r["seed"]) for r in records if r["condition"] == "oracle" and not r["expert_success"]}
+    return [r for r in records if (r["task"], r["seed"]) not in failed], sorted(list(scene) for scene in failed)
+
+
 def _summarize(records: list[dict]) -> dict:
+    records, dropped = _drop_failed_expert_scenes(records)
+
     def outcomes(rows, condition):
         return {(r["task"], r["seed"], r["noise"]): r["success"] for r in rows if r["condition"] == condition}
 
@@ -212,6 +221,7 @@ def _summarize(records: list[dict]) -> dict:
     tasks = sorted({r["task"] for r in records})
     return {
         "note": "Noise seeds on one scene are not independent, so p-values and intervals are optimistic.",
+        "dropped_failed_expert_scenes": dropped,
         "overall": group(records),
         "per_task": {task: group([r for r in records if r["task"] == task]) for task in tasks},
     }

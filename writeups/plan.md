@@ -64,19 +64,19 @@ First results, as mean within-task DTW to the retrieved chunk on held-out scenes
 
 ### 5. Connect retrieval to steering (plan 4)
 
-Done: `RetrievalSteerer` in `src/robot_memory/retrieval_steering.py` and `scripts/run_retrieval_steering.py`. Pilot with no transforms, γ = t, β = 1, 50-step replanning, on scene seeds 3000-3009 x 2 noise seeds, in `reports/kiran_wsl/retrieval_steering_summary.json`:
+Done: `RetrievalSteerer` in `src/robot_memory/retrieval_steering.py` and `scripts/run_retrieval_steering.py`. Pilot with no transforms, γ = t, β = 1, 50-step replanning, on scene seeds 3000-3009 x 2 noise seeds, excluding the 2 `shelf-place-v3` scenes where the expert failed (3001 and 3004), in `reports/kiran_wsl/retrieval_steering_summary.json`:
 
-| Condition | stick-push | hand-insert | drawer-open | shelf-place | Total /80 |
+| Condition | stick-push /20 | hand-insert /20 | drawer-open /20 | shelf-place /16 | Total /76 |
 |---|---|---|---|---|---|
-| Unsteered | 10 | 8 | 13 | 7 | 38 |
+| Unsteered | 10 | 8 | 13 | 6 | 37 |
 | Raw prefix retrieval | 9 | 10 | 14 | 3 | 36 |
-| Compressor retrieval | 9 | 9 | 14 | 5 | 37 |
+| Compressor retrieval | 9 | 9 | 14 | 3 | 35 |
 | Random memory, same task | 0 | 3 | 2 | 0 | 5 |
-| Same-scene expert demo | 10 | 11 | 14 | 9 | 44 |
+| Same-scene expert demo | 10 | 11 | 14 | 6 | 41 |
 
-- The compressor did not beat raw features on success: only 3 of 80 paired episodes differed (2 gained, 1 lost). This is too few to rule out a small effect.
-- Neither retrieval method beat unsteered (raw 5 gained, 7 lost; compressor 6 gained, 7 lost). Both beat random by a wide margin, so a badly chosen memory is very harmful and retrieval avoids that.
-- The same-scene demo gained 7 and lost 1 (p = 0.07), so even the upper limit is small at these settings. The expert itself failed on 2 of the 10 `shelf-place-v3` scenes.
+- The compressor did not beat raw features on success: only 1 of 76 paired episodes differed (raw won it). This is too few to rule out a small effect.
+- Neither retrieval method beat unsteered (raw 5 gained, 6 lost; compressor 4 gained, 6 lost). Both beat random by a wide margin, so a badly chosen memory is very harmful and retrieval avoids that.
+- The same-scene demo gained 5 and lost 1 (p = 0.22), so even the upper limit is small at these settings. This may be specific to γ = t or to these tasks.
 - Noise seeds on a scene are not independent, so the p-values are optimistic. These seeds have now been looked at, so use new ones for final results.
 
 Still to do:
