@@ -166,6 +166,32 @@ def reembed_bank(
     }
 
 
+def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """L2-normalized pooled hidden states for the reference bank's rows.
+
+    The action chunks, episodes, and timesteps stay exactly the reference bank.
+    No compressor is applied. Each feature row is the same tensor the Last-H
+    compressor would have received, ``(dim,)`` after dropping the layer axis.
+    """
+    vectors = []
+    for episode_id, timestep in zip(reference["episode_id"], reference["timestep"].tolist(), strict=True):
+        episode = episodes[episode_id]
+        row = episode["timesteps"].index(int(timestep))
+        feature = episode["features"][row].float()
+        if feature.ndim == 2:
+            feature = feature[-1]
+        if feature.ndim != 1:
+            raise ValueError(f"pooled hidden row must be (dim,) or (layers, dim), got {tuple(feature.shape)}")
+        vectors.append(feature)
+    hidden = torch.stack(vectors, dim=0)
+    return {
+        "z": torch.nn.functional.normalize(hidden, dim=-1).contiguous(),
+        "action_chunk": reference["action_chunk"].float().contiguous(),
+        "episode_id": list(reference["episode_id"]),
+        "timestep": [int(value) for value in reference["timestep"].tolist()],
+    }
+
+
 def assert_same_memory_contents(left: dict[str, Any], right: dict[str, Any]) -> None:
     """Both encoders must store the same episodes, timesteps, and action chunks."""
     if left["episode_id"] != right["episode_id"]:

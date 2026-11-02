@@ -3,7 +3,12 @@
 
 ``oracle`` is the existing uncompressed steerer: the scripted expert for that
 same reset, indexed by time. It is not a memory_pool lookup. ``random``,
-``last_kv``, and ``all_kv`` retrieve action chunks from the memory_pool bank.
+``last_kv``, ``all_kv``, and ``last_h`` retrieve action chunks from the
+memory_pool bank.
+
+Top-1 cosine retrieval is the default and keeps the historical result names.
+Passing ``--retrieval-k`` or ``--retrieval-mode`` writes a separate ``topk``
+result whose prior is the weighted aggregate of the retrieved chunks.
 """
 
 from __future__ import annotations
@@ -131,6 +136,52 @@ def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = N
     return module
 
 
+def _retrieval_summary(log: list[dict] | None) -> dict | None:
+    if not log:
+        return None
+    disagreements = [float(row["disagreement"]) for row in log]
+    distinct = [float(row["n_distinct_episodes"]) for row in log if row.get("n_distinct_episodes") is not None]
+    top_scores = [float(row["scores"][0]) for row in log if row.get("scores")]
+    steering_betas = [float(row["steering_beta"]) for row in log if row.get("steering_beta") is not None]
+    return {
+        "n_queries": len(log),
+        "mean_disagreement": sum(disagreements) / len(disagreements),
+        "mean_distinct_source_episodes": (sum(distinct) / len(distinct)) if distinct else None,
+        "mean_top_score": (sum(top_scores) / len(top_scores)) if top_scores else None,
+        "mean_steering_beta": (sum(steering_betas) / len(steering_betas)) if steering_betas else None,
+        "queries": list(log),
+    }
+
+
+def _mean(values: list[float]) -> float | None:
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+
+def _condition_retrieval_stats(episodes: list[dict]) -> dict:
+    disagreements = []
+    distinct = []
+    top_scores = []
+    steering_betas = []
+    for episode in episodes:
+        retrieval = episode.get("retrieval") or {}
+        if retrieval.get("mean_disagreement") is not None:
+            disagreements.append(float(retrieval["mean_disagreement"]))
+        if retrieval.get("mean_distinct_source_episodes") is not None:
+            distinct.append(float(retrieval["mean_distinct_source_episodes"]))
+        if retrieval.get("mean_top_score") is not None:
+            top_scores.append(float(retrieval["mean_top_score"]))
+        if retrieval.get("mean_steering_beta") is not None:
+            steering_betas.append(float(retrieval["mean_steering_beta"]))
+    return {
+        "mean_action_disagreement": _mean(disagreements),
+        "mean_distinct_source_episodes": _mean(distinct),
+        "mean_top_score": _mean(top_scores),
+        "mean_steering_beta": _mean(steering_betas),
+    }
+
+
 def _summarize(method: str, memory_episodes, episodes: list[dict], extra: dict) -> dict:
     from robot_memory.reporting import wilson_interval
 
@@ -162,6 +213,15 @@ def main() -> int:
     parser.add_argument("--example-videos", type=int, default=1)
     parser.add_argument("--schedule", choices=["square", "early", "sqrt", "constant"], default=None)
     parser.add_argument("--variant", default=None)
+    parser.add_argument("--retrieval-k", type=int, default=None)
+    parser.add_argument("--retrieval-mode", choices=["top1", "uniform", "softmax"], default=None)
+    parser.add_argument("--retrieval-temperature", type=float, default=None)
+    parser.add_argument("--result-dir", type=Path, default=None)
+    parser.add_argument(
+        "--similarity-beta",
+        action="store_true",
+        help="Set beta to max(0, cosine) of the retrieved memory, as in the proposal.",
+    )
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     apply_default_env()
@@ -170,12 +230,33 @@ def main() -> int:
 
     from lerobot.envs import close_envs
 
-    from robot_memory.flow_steering import OracleActionSteerer
+    from robot_memory.flow_steering import ClosestActionSteerer, OracleActionSteerer
     from robot_memory.manifest import assert_memory_episode_ids, load_manifest
     from robot_memory.memory_bank import load_bank
     from robot_memory.paths import data_dir
     from robot_memory.policy_runtime import load_runtime
-    from robot_memory.retrieved_steering import CosineRetriever, RandomRetriever, RetrievedActionSteerer
+    from robot_memory.retrieved_steering import (
+        CosineRetriever,
+        RandomRetriever,
+        RetrievedActionSteerer,
+        retrieval_result_suffix,
+    )
+
+    retrieval_explicit = (
+        args.retrieval_k is not None or args.retrieval_mode is not None or args.retrieval_temperature is not None
+    )
+    retrieval_k = 1 if args.retrieval_k is None else int(args.retrieval_k)
+    retrieval_mode = "top1" if args.retrieval_mode is None else args.retrieval_mode
+    retrieval_temperature = 0.05 if args.retrieval_temperature is None else float(args.retrieval_temperature)
+    if retrieval_k < 1:
+        raise SystemExit(f"--retrieval-k must be positive, got {retrieval_k}")
+    if retrieval_mode == "top1" and args.retrieval_k not in (None, 1):
+        raise SystemExit("top1 retrieval uses --retrieval-k 1")
+    if retrieval_mode == "top1":
+        retrieval_k = 1
+    if retrieval_mode == "softmax" and retrieval_temperature <= 0:
+        raise SystemExit(f"--retrieval-temperature must be positive, got {retrieval_temperature}")
+    retrieved_methods = {"last_kv", "all_kv", "last_h", "full_h"}
 
     dataset = args.dataset or (data_dir() / "kv_push_wall")
     run = args.run or (results_dir() / "kv_compression")
@@ -193,14 +274,21 @@ def main() -> int:
     beta = float(config["steering_beta"])
     schedule = args.schedule or str(config["steering_schedule"])
     runtime = load_runtime(config["task"], config["policy"], device)
-    out_dir = run / "steering" if args.schedule is None else run / "steering" / "by_schedule" / schedule
+    if args.result_dir is not None:
+        out_dir = args.result_dir
+    elif retrieval_explicit:
+        out_dir = run / "topk"
+    elif args.schedule is None:
+        out_dir = run / "steering"
+    else:
+        out_dir = run / "steering" / "by_schedule" / schedule
     out_dir.mkdir(parents=True, exist_ok=True)
     modules = {}
     # Record same-scene expert priors before the eval env renders. Opening
     # another MuJoCo env after that env has started changes the images the
     # next steered rollout sees, while the object pose stays the same.
     oracle_priors: dict[int, tuple] = {}
-    if "oracle" in args.methods:
+    if "oracle" in args.methods or "closest_action" in args.methods:
         for episode_id in online_ids:
             seed = int(manifest["episodes"][episode_id]["seed"])
             oracle_priors[seed] = _oracle_prior(runtime, config["task"], seed)
@@ -211,28 +299,45 @@ def main() -> int:
         if "oracle" in args.methods:
             conditions.append(("oracle", None, None))
         for size in sizes:
-            for method in ("random", "last_kv", "all_kv", "last_h"):
+            for method in ("random", "last_kv", "all_kv", "last_h", "full_h", "closest_action"):
                 if method in args.methods:
                     conditions.append((method, size, None))
         for method, size, _ in conditions:
             label = method if size is None else f"{method}_m{size}"
-            if args.variant and method in {"last_kv", "all_kv"}:
+            if args.variant and method == "last_h" and size is not None:
+                label = f"last_h_{args.variant}_m{size}"
+            elif args.variant and method in {"last_kv", "all_kv"}:
                 label = f"{label}_{args.variant}"
+            if retrieval_explicit and method in retrieved_methods:
+                label = f"{label}_{retrieval_result_suffix(retrieval_k, retrieval_mode, retrieval_temperature)}"
+            if args.similarity_beta and method in retrieved_methods:
+                label = f"{label}_simbeta"
             path = out_dir / f"{label}.json"
             if path.exists() and not args.force:
                 print(f"skip {label}")
                 continue
             bank = None
+            bank_path = None
             module = None
-            if method in {"random", "last_kv", "all_kv", "last_h"}:
-                encoder = "last_kv" if method == "random" else method
-                bank_name = f"{encoder}_{args.variant}" if args.variant and method != "random" else encoder
-                bank = load_bank(run / "banks" / bank_name / f"m{size}.npz")
+            checkpoint_sha = None
+            if method in {"random", "last_kv", "all_kv", "last_h", "full_h", "closest_action"}:
+                if method == "closest_action":
+                    bank_name = "last_h"
+                elif method == "full_h":
+                    bank_name = "full_h"
+                else:
+                    encoder = "last_kv" if method == "random" else method
+                    bank_name = f"{encoder}_{args.variant}" if args.variant and method != "random" else encoder
+                bank_path = run / "banks" / bank_name / f"m{size}.npz"
+                bank = load_bank(bank_path)
                 assert_memory_episode_ids(set(bank["episode_id"]), manifest)
-                if method != "random":
+                if method in {"last_kv", "all_kv", "last_h"}:
                     filename = f"{method}_{args.variant}" if args.variant else method
                     modules[method] = modules.get(method) or _load_encoder(run, method, device, filename=filename)
                     module = modules[method]
+                    sidecar = run / "checkpoints" / f"{filename}.json"
+                    if sidecar.exists():
+                        checkpoint_sha = json.loads(sidecar.read_text()).get("sha256")
             saved_success = 0
             saved_failure = 0
             episodes = []
@@ -251,6 +356,33 @@ def main() -> int:
                 if method == "oracle":
                     prior, expert_success = oracle_priors[seed]
                     steerer = OracleActionSteerer(runtime["policy"], prior, beta=beta, schedule=schedule)
+                elif method == "closest_action":
+                    prior, expert_success = oracle_priors[seed]
+                    steerer = ClosestActionSteerer(
+                        runtime["policy"],
+                        prior,
+                        bank["action_chunk"],
+                        beta=beta,
+                        schedule=schedule,
+                        episode_ids=list(bank["episode_id"]),
+                    )
+                elif method == "full_h":
+                    steerer = RetrievedActionSteerer(
+                        runtime["policy"],
+                        None,
+                        "full_h",
+                        CosineRetriever(
+                            bank["z"],
+                            bank["action_chunk"],
+                            episode_ids=list(bank["episode_id"]),
+                            top_k=retrieval_k if retrieval_explicit else 1,
+                            mode=retrieval_mode if retrieval_explicit else "top1",
+                            temperature=retrieval_temperature,
+                        ),
+                        beta=beta,
+                        schedule=schedule,
+                        similarity_beta=args.similarity_beta,
+                    )
                 elif method == "random":
                     steerer = RetrievedActionSteerer(
                         runtime["policy"],
@@ -260,20 +392,32 @@ def main() -> int:
                         beta=beta,
                         schedule=schedule,
                     )
-                elif method in {"last_kv", "all_kv", "last_h"}:
+                elif method in retrieved_methods:
                     transform = getattr(module, "transform_net", None)
                     if args.variant == "invariant" and transform is None:
                         raise SystemExit("invariant checkpoint has no learned scale/rotation network")
+                    if retrieval_explicit:
+                        retriever = CosineRetriever(
+                            bank["z"],
+                            bank["action_chunk"],
+                            episode_ids=list(bank["episode_id"]),
+                            top_k=retrieval_k,
+                            mode=retrieval_mode,
+                            temperature=retrieval_temperature,
+                        )
+                    else:
+                        retriever = CosineRetriever(bank["z"], bank["action_chunk"])
                     steerer = RetrievedActionSteerer(
                         runtime["policy"],
                         module,
                         method,
-                        CosineRetriever(bank["z"], bank["action_chunk"]),
+                        retriever,
                         beta=beta,
                         schedule=schedule,
                         transform=transform,
                         action_mean=action_mean,
                         action_std=action_std,
+                        similarity_beta=args.similarity_beta,
                     )
                 if steerer is not None:
                     steerer.install()
@@ -302,22 +446,59 @@ def main() -> int:
                 episode["episode_id"] = episode_id
                 episode["expert_success"] = expert_success
                 episode["n_steered_chunks"] = None if steerer is None else steerer.n_chunks
+                retrieval = _retrieval_summary(None if steerer is None else getattr(steerer, "retrieval_log", None))
+                if retrieval is not None:
+                    episode["retrieval"] = retrieval
                 episodes.append(episode)
                 print(f"{label} {episode_id} seed {seed}: success={episode['success']} steps={episode['n_steps']}")
+            extra = {
+                "beta": None if method == "base" else beta,
+                "schedule": None if method == "base" else schedule,
+                "n_entries": None if bank is None else len(bank["episode_id"]),
+                "bank_role": None if method in {"base", "oracle"} else "memory_pool",
+                "variant": args.variant,
+                "task": config["task"],
+                "policy": config["policy"],
+            }
+            if method == "closest_action":
+                extra.update(
+                    {
+                        "retrieval_k": 1,
+                        "retrieval_mode": "closest_action",
+                        "retrieval_temperature": None,
+                        "checkpoint_sha256": None,
+                        "bank_path": None if bank_path is None else str(bank_path),
+                        "privileged_query": "expert_chunk_l2",
+                        "torch_seed_equals_env_seed": True,
+                    }
+                )
+                extra.update(_condition_retrieval_stats(episodes))
+            elif method in retrieved_methods:
+                extra.update(
+                    {
+                        "retrieval_k": retrieval_k if retrieval_explicit else 1,
+                        "retrieval_mode": retrieval_mode if retrieval_explicit else "top1",
+                        "retrieval_temperature": retrieval_temperature if retrieval_explicit and retrieval_mode == "softmax" else None,
+                        "checkpoint_sha256": checkpoint_sha,
+                        "bank_path": None if bank_path is None else str(bank_path),
+                        "torch_seed_equals_env_seed": True,
+                        "similarity_beta": bool(args.similarity_beta),
+                    }
+                )
+                extra.update(_condition_retrieval_stats(episodes))
             payload = _summarize(
                 method,
                 size,
                 episodes,
-                {
-                    "beta": None if method == "base" else beta,
-                    "schedule": None if method == "base" else schedule,
-                    "n_entries": None if bank is None else len(bank["episode_id"]),
-                    "bank_role": None if method in {"base", "oracle"} else "memory_pool",
-                    "variant": args.variant,
-                },
+                extra,
             )
             path.write_text(json.dumps(payload, indent=2) + "\n")
             print(f"{label}: {payload['n_success']}/{payload['n_episodes']} = {payload['success_rate']}")
+            if retrieval_explicit and args.result_dir is None:
+                from robot_memory.paths import reports_dir
+                from robot_memory.topk_report import write_topk_report
+
+                write_topk_report(out_dir, reports_dir() / "topk_steering.md")
     finally:
         close_envs(runtime["envs"])
     return 0

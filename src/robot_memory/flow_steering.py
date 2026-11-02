@@ -42,6 +42,11 @@ def steering_strength(time: Tensor, schedule: str) -> Tensor:
     raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
 
 
+def similarity_steering_beta(cosine: float) -> float:
+    """Proposal steering strength: ``beta = max(0, cos(z_now, z_r))``."""
+    return max(0.0, float(cosine))
+
+
 def guided_velocity(
     v_base: Tensor,
     x_t: Tensor,
@@ -209,7 +214,7 @@ class OracleActionSteerer:
             noise = model.sample_noise((bsize, chunk_size, action_dim), device)
         else:
             noise = noise.to(device=device, dtype=torch.float32)
-        prior = action_chunk(self.demo_actions, self.cursor, chunk_size)
+        prior = self._prior_chunk(chunk_size)
         prior = prior.to(device=device, dtype=noise.dtype).unsqueeze(0).expand(bsize, -1, -1)
 
         prefix_embs, prefix_pad_masks, prefix_att_masks = model.embed_prefix(
@@ -244,3 +249,70 @@ class OracleActionSteerer:
         self.cursor += self.policy.config.n_action_steps
         self.n_chunks += 1
         return actions
+
+    def _prior_chunk(self, chunk_size: int) -> Tensor:
+        return action_chunk(self.demo_actions, self.cursor, chunk_size)
+
+
+def nearest_action_index(bank: Tensor, query: Tensor) -> tuple[int, Tensor]:
+    """Index of the stored chunk with the smallest squared distance to ``query``."""
+    if bank.ndim != 3 or query.shape != bank.shape[1:]:
+        raise ValueError(f"query shape {tuple(query.shape)} does not match bank rows {tuple(bank.shape[1:])}")
+    distance = (bank - query.unsqueeze(0)).flatten(1).square().sum(dim=-1)
+    return int(distance.argmin().item()), distance
+
+
+class ClosestActionSteerer(OracleActionSteerer):
+    """Steer with the memory chunk nearest the expert chunk at this cursor.
+
+    The expert trajectory is privileged. It is used only to choose which stored
+    chunk is closest. The flow field still targets that stored chunk, not the
+    expert chunk itself.
+    """
+
+    def __init__(
+        self,
+        policy,
+        demo_actions: Tensor,
+        bank_chunks: Tensor,
+        *,
+        beta: float,
+        schedule: str,
+        episode_ids: list[str] | None = None,
+    ) -> None:
+        super().__init__(policy, demo_actions, beta=beta, schedule=schedule)
+        if bank_chunks.ndim != 3 or bank_chunks.shape[0] < 1:
+            raise ValueError(f"bank chunks must be (n, time, dim), got {tuple(bank_chunks.shape)}")
+        if episode_ids is not None and len(episode_ids) != bank_chunks.shape[0]:
+            raise ValueError("episode ids and bank chunks have different lengths")
+        self.bank = bank_chunks.detach().to(dtype=torch.float32, device="cpu").contiguous()
+        self.episode_ids = None if episode_ids is None else [str(value) for value in episode_ids]
+        self.retrieval_log: list[dict] = []
+
+    def set_episode(self, demo_actions: Tensor) -> None:
+        super().set_episode(demo_actions)
+        self.retrieval_log = []
+
+    def _reset(self) -> None:
+        super()._reset()
+        self.retrieval_log = []
+
+    def _prior_chunk(self, chunk_size: int) -> Tensor:
+        query = action_chunk(self.demo_actions, self.cursor, chunk_size)
+        index, distance = nearest_action_index(self.bank, query)
+        episode_id = None if self.episode_ids is None else self.episode_ids[index]
+        self.retrieval_log.append(
+            {
+                "scores": [float(-distance[index].item())],
+                "indices": [index],
+                "episode_ids": None if episode_id is None else [episode_id],
+                "weights": [1.0],
+                "disagreement": 0.0,
+                "n_distinct_episodes": None if episode_id is None else 1,
+                "mode": "closest_action",
+                "top_k": 1,
+                "temperature": None,
+                "l2": float(distance[index].sqrt().item()),
+            }
+        )
+        return self.bank[index]

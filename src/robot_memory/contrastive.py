@@ -60,3 +60,38 @@ def action_contrastive_loss(
     targets = targets.masked_fill(eye, 0.0)
     loss = -(targets * log_probs).sum(dim=-1).mean()
     return loss, distances.detach()
+
+
+def single_positive_infonce_loss(
+    embeddings: Tensor,
+    actions: Tensor,
+    *,
+    tau_z: float,
+    distances: Tensor | None = None,
+) -> tuple[Tensor, Tensor]:
+    """InfoNCE with one positive: the other row whose action DTW is smallest.
+
+    The soft loss puts mass on every other action. This loss gives the whole
+    positive mass to ``argmin`` DTW, excluding the row itself. Ties keep the
+    lowest index. ``tau_z`` is the cosine temperature.
+    """
+    if embeddings.ndim != 2:
+        raise ValueError(f"embeddings must be (batch, dim), got {tuple(embeddings.shape)}")
+    if actions.shape[0] != embeddings.shape[0]:
+        raise ValueError("actions and embeddings have different batch sizes")
+    if tau_z <= 0:
+        raise ValueError(f"temperature must be positive, got {tau_z}")
+    if embeddings.shape[0] < 2:
+        raise ValueError("InfoNCE needs at least two samples")
+    if distances is None:
+        distances = pairwise_dtw(actions)
+    if distances.shape != (embeddings.shape[0], embeddings.shape[0]):
+        raise ValueError(f"distances must be {(embeddings.shape[0], embeddings.shape[0])}, got {tuple(distances.shape)}")
+    eye = torch.eye(distances.shape[0], dtype=torch.bool, device=distances.device)
+    positive = distances.masked_fill(eye, float("inf")).argmin(dim=-1)
+    logits = embeddings @ embeddings.transpose(0, 1) / tau_z
+    logits = logits.masked_fill(eye, float("-inf"))
+    log_probs = torch.log_softmax(logits, dim=-1)
+    index = torch.arange(logits.shape[0], device=logits.device)
+    loss = -log_probs[index, positive].mean()
+    return loss, distances.detach()

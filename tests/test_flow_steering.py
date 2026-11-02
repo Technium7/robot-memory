@@ -1,6 +1,6 @@
 import torch
 
-from robot_memory.flow_steering import action_chunk, guided_velocity, integrate_noise_at_one
+from robot_memory.flow_steering import action_chunk, guided_velocity, integrate_noise_at_one, similarity_steering_beta
 
 
 def test_constant_full_steering_lands_on_the_prior():
@@ -59,6 +59,12 @@ def test_sqrt_schedule_lies_between_linear_and_constant():
     assert torch.allclose(early, torch.full_like(early, -1.0))
     assert torch.allclose(sqrt, torch.full_like(sqrt, -2.0))
     assert torch.allclose(constant, torch.full_like(constant, -4.0))
+
+
+def test_similarity_beta_is_the_positive_part_of_the_retrieved_cosine():
+    assert similarity_steering_beta(0.87) == 0.87
+    assert similarity_steering_beta(0.0) == 0.0
+    assert similarity_steering_beta(-0.4) == 0.0
 
 
 def test_action_chunk_repeats_the_last_action():

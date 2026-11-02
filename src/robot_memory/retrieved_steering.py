@@ -4,6 +4,10 @@ The velocity mix is ``guided_velocity`` / ``integrate_noise_at_one``. The
 VLM prefix cache that conditions the action expert is the ordinary prefill.
 Pooling that cache for retrieval does not crop it and does not run a second
 prefill.
+
+``CosineRetriever`` is shared by Last-H, Last-KV, and All-KV. The default
+is the single nearest chunk. ``uniform`` and ``softmax`` replace that chunk
+with a weighted aggregate of the same shape.
 """
 
 from __future__ import annotations
@@ -13,27 +17,153 @@ import torch
 from torch import Tensor, nn
 
 from robot_memory.compressors import compressor_input
-from robot_memory.flow_steering import SCHEDULES, integrate_noise_at_one
+from robot_memory.flow_steering import SCHEDULES, integrate_noise_at_one, similarity_steering_beta
 from robot_memory.kv_cache import pool_prefix_kv, prefill_prefix
+
+RETRIEVAL_MODES = ("top1", "uniform", "softmax")
+
+
+def retrieval_result_suffix(top_k: int, mode: str, temperature: float) -> str:
+    """File tag such as ``k1_top1`` or ``k5_softmax_t0p05``."""
+    if mode not in RETRIEVAL_MODES:
+        raise ValueError(f"retrieval mode must be one of {RETRIEVAL_MODES}, got {mode!r}")
+    if mode == "top1":
+        return f"k{int(top_k)}_top1"
+    if mode == "uniform":
+        return f"k{int(top_k)}_uniform"
+    formatted = f"{float(temperature):.2f}".replace(".", "p")
+    return f"k{int(top_k)}_softmax_t{formatted}"
+
+
+def retrieval_weights(scores: Tensor, mode: str, temperature: float) -> Tensor:
+    """Weights over an already selected neighbor set. ``scores`` is ``(K,)``."""
+    if scores.ndim != 1 or scores.numel() < 1:
+        raise ValueError(f"scores must be a non-empty vector, got {tuple(scores.shape)}")
+    if mode == "top1":
+        weights = torch.zeros_like(scores, dtype=torch.float32)
+        weights[int(scores.argmax().item())] = 1.0
+        return weights
+    if mode == "uniform":
+        return torch.full((scores.numel(),), 1.0 / scores.numel(), dtype=torch.float32)
+    if mode == "softmax":
+        if temperature <= 0:
+            raise ValueError(f"retrieval temperature must be positive, got {temperature}")
+        return torch.softmax(scores.float() / float(temperature), dim=0)
+    raise ValueError(f"retrieval mode must be one of {RETRIEVAL_MODES}, got {mode!r}")
+
+
+def aggregate_chunks(chunks: Tensor, weights: Tensor) -> Tensor:
+    """Weighted sum of ``(K, time, dim)`` chunks. The result is ``(time, dim)``."""
+    if chunks.ndim != 3:
+        raise ValueError(f"chunks must be (K, time, dim), got {tuple(chunks.shape)}")
+    if weights.ndim != 1 or weights.shape[0] != chunks.shape[0]:
+        raise ValueError(f"weights must be ({chunks.shape[0]},), got {tuple(weights.shape)}")
+    return (weights.to(dtype=chunks.dtype, device=chunks.device)[:, None, None] * chunks).sum(dim=0)
+
+
+def action_disagreement(chunks: Tensor, weights: Tensor, aggregate: Tensor | None = None) -> Tensor:
+    """``sum_j w_j ||A_j - A_c||_F^2`` for chunks ``(K, time, dim)``."""
+    if aggregate is None:
+        aggregate = aggregate_chunks(chunks, weights)
+    if aggregate.shape != chunks.shape[1:]:
+        raise ValueError(f"aggregate shape {tuple(aggregate.shape)} != chunk shape {tuple(chunks.shape[1:])}")
+    residual = (chunks - aggregate.unsqueeze(0)).square().sum(dim=(1, 2))
+    return (weights.to(dtype=residual.dtype, device=residual.device) * residual).sum()
 
 
 class CosineRetriever:
-    """Nearest memory entry by cosine similarity of 64-D embeddings."""
+    """Cosine retrieval over one memory bank.
 
-    def __init__(self, embeddings: Tensor, action_chunks: Tensor) -> None:
+    ``mode='top1'`` returns the argmax chunk and is the historical behavior.
+    ``uniform`` averages the top ``top_k`` chunks. ``softmax`` weights those
+    same chunks by ``exp(score / temperature)``.
+    """
+
+    def __init__(
+        self,
+        embeddings: Tensor,
+        action_chunks: Tensor,
+        *,
+        episode_ids: list[str] | None = None,
+        top_k: int = 1,
+        mode: str = "top1",
+        temperature: float = 0.05,
+    ) -> None:
         if embeddings.ndim != 2:
             raise ValueError(f"embeddings must be (n, dim), got {tuple(embeddings.shape)}")
         if action_chunks.shape[0] != embeddings.shape[0]:
             raise ValueError("action chunks and embeddings have different lengths")
+        if action_chunks.ndim != 3:
+            raise ValueError(f"action chunks must be (n, time, dim), got {tuple(action_chunks.shape)}")
+        if mode not in RETRIEVAL_MODES:
+            raise ValueError(f"retrieval mode must be one of {RETRIEVAL_MODES}, got {mode!r}")
+        if int(top_k) < 1:
+            raise ValueError(f"top_k must be positive, got {top_k}")
+        if mode == "top1" and int(top_k) != 1:
+            raise ValueError("top1 retrieval returns one chunk; top_k must be 1")
+        if mode == "softmax" and float(temperature) <= 0:
+            raise ValueError(f"retrieval temperature must be positive, got {temperature}")
+        if episode_ids is not None and len(episode_ids) != embeddings.shape[0]:
+            raise ValueError("episode ids and embeddings have different lengths")
         self.embeddings = torch.nn.functional.normalize(embeddings.float(), dim=-1)
         self.action_chunks = action_chunks.float()
+        self.episode_ids = None if episode_ids is None else [str(episode_id) for episode_id in episode_ids]
+        self.top_k = int(top_k)
+        self.mode = mode
+        self.temperature = float(temperature)
+        self.last_embedding: Tensor | None = None
+        self.last_diagnostics: dict | None = None
+        self.last_selected_chunks: Tensor | None = None
+        self.last_selected_embeddings: Tensor | None = None
+        self.last_weights: Tensor | None = None
 
     def retrieve(self, embedding: Tensor) -> Tensor:
         query = torch.nn.functional.normalize(embedding.float().reshape(1, -1), dim=-1)
         scores = query @ self.embeddings.to(device=query.device).transpose(0, 1)
-        index = int(scores.argmax(dim=-1).item())
-        self.last_embedding = self.embeddings[index]
-        return self.action_chunks[index]
+        flat_scores = scores.reshape(-1)
+        if self.mode == "top1":
+            index = int(flat_scores.argmax(dim=-1).item())
+            self.last_embedding = self.embeddings[index]
+            prior = self.action_chunks[index]
+            chosen_index = torch.tensor([index], dtype=torch.long)
+            chosen_scores = flat_scores[index].detach().float().cpu().reshape(1)
+            weights = torch.ones(1, dtype=torch.float32)
+        else:
+            k = min(self.top_k, int(flat_scores.numel()))
+            chosen_scores, chosen_index = torch.topk(flat_scores, k=k, largest=True, sorted=True)
+            chosen_index = chosen_index.detach().cpu().long()
+            chosen_scores = chosen_scores.detach().float().cpu()
+            weights = retrieval_weights(chosen_scores, self.mode, self.temperature)
+            chunks = self.action_chunks[chosen_index]
+            prior = aggregate_chunks(chunks, weights)
+            self.last_embedding = self.embeddings[int(chosen_index[0].item())]
+        self._remember(chosen_index, chosen_scores, weights, prior)
+        return prior
+
+    def _remember(self, indices: Tensor, scores: Tensor, weights: Tensor, prior: Tensor) -> None:
+        selected = indices.detach().cpu().long().reshape(-1)
+        chunks = self.action_chunks[selected]
+        selected_embeddings = self.embeddings[selected]
+        disagreement = float(action_disagreement(chunks, weights, prior.detach().cpu()).item())
+        episode_ids = None
+        n_distinct = None
+        if self.episode_ids is not None:
+            episode_ids = [self.episode_ids[int(index)] for index in selected.tolist()]
+            n_distinct = len(set(episode_ids))
+        self.last_selected_chunks = chunks
+        self.last_selected_embeddings = selected_embeddings
+        self.last_weights = weights.detach().cpu().float()
+        self.last_diagnostics = {
+            "scores": [float(value) for value in scores.detach().cpu().reshape(-1).tolist()],
+            "indices": [int(value) for value in selected.tolist()],
+            "episode_ids": episode_ids,
+            "weights": [float(value) for value in self.last_weights.tolist()],
+            "disagreement": disagreement,
+            "n_distinct_episodes": n_distinct,
+            "mode": self.mode,
+            "top_k": int(selected.numel()),
+            "temperature": None if self.mode != "softmax" else self.temperature,
+        }
 
 
 class RandomRetriever:
@@ -66,16 +196,22 @@ class RetrievedActionSteerer:
         transform: nn.Module | None = None,
         action_mean: Tensor | None = None,
         action_std: Tensor | None = None,
+        similarity_beta: bool = False,
     ) -> None:
         if schedule not in SCHEDULES:
             raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
-        if encoder not in ("last_kv", "all_kv", "last_h"):
-            raise ValueError(f"encoder must be last_kv, all_kv, or last_h, got {encoder!r}")
+        if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
+            raise ValueError(f"encoder must be last_kv, all_kv, last_h, or full_h, got {encoder!r}")
+        if encoder == "full_h" and compressor is not None:
+            raise ValueError("full_h retrieval uses the pooled hidden state and no compressor")
+        if encoder != "full_h" and compressor is None:
+            raise ValueError("a compressor is required unless the encoder is full_h")
         self.policy = policy
         self.compressor = compressor
         self.encoder = encoder
         self.retriever = retriever
         self.beta = float(beta)
+        self.similarity_beta = bool(similarity_beta)
         self.schedule = schedule
         self.transform = transform
         self.action_mean = None if action_mean is None else action_mean.float()
@@ -83,6 +219,7 @@ class RetrievedActionSteerer:
         if self.transform is not None and (self.action_mean is None or self.action_std is None):
             raise ValueError("applying the action transform requires the action mean and std")
         self.n_chunks = 0
+        self.retrieval_log: list[dict] = []
         self._installed = False
         self._original_sample = None
         self._original_reset = None
@@ -94,10 +231,11 @@ class RetrievedActionSteerer:
         if model._rtc_enabled():
             raise RuntimeError("retrieved steering does not support real-time chunking")
         device = next(self.policy.parameters()).device
-        self.compressor.to(device)
-        self.compressor.eval()
-        for parameter in self.compressor.parameters():
-            parameter.requires_grad_(False)
+        if self.compressor is not None:
+            self.compressor.to(device)
+            self.compressor.eval()
+            for parameter in self.compressor.parameters():
+                parameter.requires_grad_(False)
         if self.transform is not None:
             self.transform.to(device)
             self.transform.eval()
@@ -126,6 +264,31 @@ class RetrievedActionSteerer:
     def _reset(self) -> None:
         self._original_reset()
         self.n_chunks = 0
+        self.retrieval_log = []
+
+    def _transform_neighbors(self, query: Tensor, device, dtype) -> Tensor:
+        """Apply the learned scale and rotation to each neighbor, then recombine."""
+        from robot_memory.action_invariant import apply_padded_prior
+
+        weights = self.retriever.last_weights.to(device=device, dtype=dtype)
+        transformed = []
+        for chunk, memory in zip(
+            self.retriever.last_selected_chunks,
+            self.retriever.last_selected_embeddings,
+            strict=True,
+        ):
+            scale, theta = self.transform(query.detach(), memory.to(device=device).detach())
+            transformed.append(
+                apply_padded_prior(
+                    chunk.to(device=device, dtype=dtype),
+                    scale.reshape(()),
+                    theta.reshape(()),
+                    self.action_mean,
+                    self.action_std,
+                )
+            )
+        stacked = torch.stack(transformed, dim=0)
+        return (weights[:, None, None] * stacked).sum(dim=0)
 
     def _sample_actions(
         self,
@@ -148,14 +311,17 @@ class RetrievedActionSteerer:
         else:
             noise = noise.to(device=device, dtype=torch.float32)
 
-        if self.encoder == "last_h":
+        if self.encoder in {"last_h", "full_h"}:
             from robot_memory.kv_cache import pool_hidden, prefill_last_attention
 
             past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
                 model, images, img_masks, lang_tokens, lang_masks, state
             )
-            pooled_h = pool_hidden(hidden, prefix_pad_masks).unsqueeze(1)
-            embedding = self.compressor(compressor_input(pooled_h, self.encoder))
+            pooled_h = pool_hidden(hidden, prefix_pad_masks)
+            if self.encoder == "full_h":
+                embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
+            else:
+                embedding = self.compressor(compressor_input(pooled_h.unsqueeze(1), self.encoder))
         else:
             past_key_values, prefix_pad_masks = prefill_prefix(
                 model, images, img_masks, lang_tokens, lang_masks, state
@@ -163,13 +329,27 @@ class RetrievedActionSteerer:
             pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
             embedding = self.compressor(compressor_input(pooled.features, self.encoder))
         prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
+        diagnostics = getattr(self.retriever, "last_diagnostics", None)
+        beta = self.beta
+        if self.similarity_beta:
+            if not diagnostics or not diagnostics.get("scores"):
+                raise RuntimeError("similarity steering needs the retrieved cosine")
+            beta = similarity_steering_beta(diagnostics["scores"][0])
+            diagnostics = dict(diagnostics)
+            diagnostics["steering_beta"] = beta
+        if diagnostics is not None:
+            self.retrieval_log.append(diagnostics)
         if self.transform is not None:
             from robot_memory.action_invariant import apply_padded_prior
 
-            memory = self.retriever.last_embedding.to(device=device)
-            scale, theta = self.transform(embedding[0].detach(), memory.detach())
-            prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
-            prior = prior.to(dtype=noise.dtype)
+            selected = getattr(self.retriever, "last_weights", None)
+            if selected is not None and int(selected.shape[0]) > 1:
+                prior = self._transform_neighbors(embedding[0], device, noise.dtype)
+            else:
+                memory = self.retriever.last_embedding.to(device=device)
+                scale, theta = self.transform(embedding[0].detach(), memory.detach())
+                prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
+                prior = prior.to(dtype=noise.dtype)
         if prior.shape != noise.shape[1:]:
             raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
         prior = prior.unsqueeze(0).expand(bsize, -1, -1)
@@ -187,7 +367,7 @@ class RetrievedActionSteerer:
             noise,
             prior,
             model.config.num_steps,
-            beta=self.beta,
+            beta=beta,
             schedule=self.schedule,
         )
         self.n_chunks += 1

@@ -115,6 +115,7 @@ def train_one(
             transform_module=getattr(config, "transform_module", None),
             action_mean=getattr(config, "action_mean", None),
             action_std=getattr(config, "action_std", None),
+            loss_name=getattr(config, "loss_name", "soft"),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -181,6 +182,12 @@ def main() -> int:
         action="store_true",
         help="Train Last-KV with scale/rotation-invariant action DTW targets.",
     )
+    parser.add_argument(
+        "--loss",
+        choices=("soft", "infonce"),
+        default="soft",
+        help="soft is the DTW mixture. infonce keeps only the nearest action as the positive.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -215,6 +222,7 @@ def main() -> int:
         device=args.device or config["device"],
         sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
         tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
+        loss_name=args.loss,
     )
     temperature_path = output / "temperatures.json"
     if args.tau_z is not None and args.tau_a is not None:
@@ -270,7 +278,14 @@ def main() -> int:
         print(f"invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
         objective = "invariant_action_dtw_with_transform"
         checkpoint_name = "last_kv_invariant"
+    if args.loss == "infonce":
+        if args.invariant:
+            raise SystemExit("--loss infonce does not combine with the invariant transform")
+        objective = "single_positive_infonce"
     for encoder in encoders:
+        this_name = checkpoint_name
+        if args.loss == "infonce" and this_name is None:
+            this_name = f"{encoder}_infonce"
         train_one(
             encoder,
             train,
@@ -282,7 +297,7 @@ def main() -> int:
             output,
             manifest_hash,
             distance_fn=distance_fn,
-            checkpoint_name=checkpoint_name,
+            checkpoint_name=this_name,
             objective=objective,
         )
     return 0

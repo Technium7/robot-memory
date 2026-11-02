@@ -11,7 +11,7 @@ import torch
 from torch import Tensor, nn
 
 from robot_memory.compressors import compressor_input
-from robot_memory.contrastive import action_contrastive_loss
+from robot_memory.contrastive import action_contrastive_loss, single_positive_infonce_loss
 from robot_memory.dtw import dtw_between, pairwise_dtw
 
 
@@ -52,6 +52,7 @@ class TrainConfig:
     action_std: Tensor | None = None
     sweep_epochs: int = 5
     tau_z_grid: tuple[float, ...] = (0.05, 0.1, 0.2, 0.5)
+    loss_name: str = "soft"
 
 
 def set_seed(seed: int) -> None:
@@ -195,9 +196,16 @@ def train_compressor(
             features, actions = _move_batch(train, indexes, encoder, device)
             embeddings = module(features)
             distances, scale_star, theta_star = _unpack_distance(config.distance_fn, actions)
-            loss, _distances = action_contrastive_loss(
-                embeddings, actions, tau_z=config.tau_z, tau_a=config.tau_a, distances=distances
-            )
+            if config.loss_name == "infonce":
+                loss, _distances = single_positive_infonce_loss(
+                    embeddings, actions, tau_z=config.tau_z, distances=distances
+                )
+            elif config.loss_name == "soft":
+                loss, _distances = action_contrastive_loss(
+                    embeddings, actions, tau_z=config.tau_z, tau_a=config.tau_a, distances=distances
+                )
+            else:
+                raise ValueError(f"loss_name must be 'soft' or 'infonce', got {config.loss_name!r}")
             transform_value = None
             if config.transform_module is not None:
                 from robot_memory.action_invariant import transformation_loss

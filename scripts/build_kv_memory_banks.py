@@ -51,6 +51,11 @@ def main() -> int:
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--tag", default=None)
     parser.add_argument("--feature-dir", default="features")
+    parser.add_argument(
+        "--raw-hidden",
+        action="store_true",
+        help="Store L2-normalized pooled hidden states for the reference bank. No compressor.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -68,6 +73,46 @@ def main() -> int:
     dataset = args.dataset or (data_dir() / "kv_push_wall")
     run = args.run or (results_dir() / "kv_compression")
     device = args.device or config["device"]
+    if args.raw_hidden:
+        if args.from_bank is None or args.tag is None:
+            raise SystemExit("--raw-hidden requires --from-bank and --tag")
+        import numpy as np
+
+        from robot_memory.features import load_episode_arrays
+        from robot_memory.manifest import load_manifest
+        from robot_memory.memory_bank import assert_same_memory_contents, load_bank, raw_hidden_bank, save_bank
+
+        manifest = load_manifest(dataset / "manifest.json")
+        reference = load_bank(args.from_bank)
+        needed = {
+            episode_id: load_episode_arrays(dataset, episode_id, args.feature_dir)
+            for episode_id in sorted(set(reference["episode_id"]))
+        }
+        arrays = raw_hidden_bank(reference, needed)
+        assert_same_memory_contents(
+            {
+                "episode_id": arrays["episode_id"],
+                "timestep": np.asarray(arrays["timestep"]),
+                "action_chunk": arrays["action_chunk"],
+            },
+            reference,
+        )
+        destination = run / "banks" / args.tag / args.from_bank.name
+        save_bank(
+            destination,
+            arrays,
+            {
+                "encoder": "full_h",
+                "tag": args.tag,
+                "objective": "raw_pooled_hidden",
+                "reference_bank": str(args.from_bank),
+                "role": "memory_pool",
+                "hidden_dim": int(arrays["z"].shape[-1]),
+            },
+            manifest,
+        )
+        print(f"{args.tag}: {len(arrays['episode_id'])} raw hidden entries, dim {arrays['z'].shape[-1]}")
+        return 0
     if args.from_bank is not None:
         if args.checkpoint is None or args.tag is None:
             raise SystemExit("--from-bank requires --checkpoint and --tag")
