@@ -1,6 +1,6 @@
 # Project plan: memory-augmented SmolVLA
 
-Status as of 2026-11-01. This tracks the remaining work against `writeups/proposal.tex`. Steering and `H_i` work so far covers one task, `push-wall-v3`.
+Status as of 2026-11-02. This tracks the remaining work against `writeups/proposal.tex`. Steering and `H_i` work so far covers one task, `push-wall-v3`.
 
 ## Where things stand
 
@@ -12,9 +12,9 @@ Status as of 2026-11-01. This tracks the remaining work against `writeups/propos
 | Extracting `H_i` | Done for `suffix_out` and the VLM prefix output |
 | β from cosine similarity | Not started. Fixed at 1 |
 | Memory dataset `M` | 198 demos across 4 proposed tasks, kept locally in `data/hidden_states/` |
-| DTW and compressor `E_φ` (plan 1-2) | First results on expert-state queries. Not yet tested on policy states |
+| DTW and compressor `E_φ` (plan 1-2) | Tested on expert-state queries and in a pilot on policy rollouts |
 | Geometric alignment and `G_ψ` (plan 3) | Not started |
-| Retrieved chunks improving success (plan 4) | Not started. Oracle test only |
+| Retrieved chunks improving success (plan 4) | Pilot done on 4 tasks. No gain over unsteered yet |
 | Novel or long-horizon tasks (plan 5) | Not started |
 | Ablations (plan 6) | Not started |
 
@@ -59,14 +59,31 @@ First results, as mean within-task DTW to the retrieved chunk on held-out scenes
 - A median-based `τ_A` left the loss almost flat. Smaller values fixed this, and the default is now 0.1.
 - The gain comes mostly from `shelf-place-v3` and `hand-insert-v3`. On `drawer-open-v3` and `stick-push-v3`, raw features are already about as good.
 - `τ_A` was chosen on the same held-out scenes it is scored on, so these numbers are slightly optimistic.
+- Raw and compressor chose the same memory on only 71 of 500 aligned plans in the retrieval pilot, yet success barely changed.
 - Still to do: repeat with several training seeds and separate tuning scenes, and score queries from real SmolVLA rollouts.
 
 ### 5. Connect retrieval to steering (plan 4)
 
-- Add a `RetrievalSteerer` alongside `OracleActionSteerer`. Inside `_sample_actions`, it computes `z_now`, finds the nearest memory, and sets `A_c` and `β = max(0, cos)`.
+Done: `RetrievalSteerer` in `src/robot_memory/retrieval_steering.py` and `scripts/run_retrieval_steering.py`. Pilot with no transforms, γ = t, β = 1, 50-step replanning, on scene seeds 3000-3009 x 2 noise seeds, in `reports/kiran_wsl/retrieval_steering_summary.json`:
+
+| Condition | stick-push | hand-insert | drawer-open | shelf-place | Total /80 |
+|---|---|---|---|---|---|
+| Unsteered | 10 | 8 | 13 | 7 | 38 |
+| Raw prefix retrieval | 9 | 10 | 14 | 3 | 36 |
+| Compressor retrieval | 9 | 9 | 14 | 5 | 37 |
+| Random memory, same task | 0 | 3 | 2 | 0 | 5 |
+| Same-scene expert demo | 10 | 11 | 14 | 9 | 44 |
+
+- The compressor did not beat raw features on success: only 3 of 80 paired episodes differed (2 gained, 1 lost). This is too few to rule out a small effect.
+- Neither retrieval method beat unsteered (raw 5 gained, 7 lost; compressor 6 gained, 7 lost). Both beat random by a wide margin, so a badly chosen memory is very harmful and retrieval avoids that.
+- The same-scene demo gained 7 and lost 1 (p = 0.07), so even the upper limit is small at these settings. The expert itself failed on 2 of the 10 `shelf-place-v3` scenes.
+- Noise seeds on a scene are not independent, so the p-values are optimistic. These seeds have now been looked at, so use new ones for final results.
+
+Still to do:
+
 - Make the replanning interval a setting, and compare 50 and 20 steps.
-- Run without transforms first, comparing against unsteered and oracle runs.
-- Add controls: a random memory from the same task, a memory from the wrong task, and open-loop replay of the retrieved chunk. Retrieval has to beat these, not only unsteered SmolVLA.
+- Try `β = max(0, cos)` and other schedules on tuning seeds. Find out why the same-scene demo adds so little.
+- Add the remaining controls: a memory from the wrong task, and open-loop replay of the retrieved chunk.
 - Fix schedules and settings on tuning seeds before running the fresh test seeds, and don't choose test episodes because they failed.
 
 ### 6. Add geometric alignment (plan 3)
@@ -122,4 +139,5 @@ python scripts/compare_replication.py   # compare local results with the committ
 python scripts/run_replan_sweep.py      # replanning sweep on the committed episodes
 python scripts/run_task_survey.py       # baseline across all 50 tasks; rerun to resume
 python scripts/extract_hidden_states.py --tasks push-wall-v3 --seeds 1002 1004
+python scripts/run_retrieval_steering.py --compressor results/kiran_wsl/compressor/prefix_dtw_tau0.1/compressor.pt
 ```
