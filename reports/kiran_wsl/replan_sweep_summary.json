@@ -1,0 +1,123 @@
+[
+  {
+    "group": "failure_noise",
+    "n_action_steps": 50,
+    "episodes": 2,
+    "successes": 0,
+    "failed_seeds": [
+      1002,
+      1004
+    ],
+    "sum_rewards": [
+      34.1,
+      36.2
+    ],
+    "mean_steps": 500.0,
+    "mean_plans": 10.0,
+    "mean_wall_s": 24.867521963999934
+  },
+  {
+    "group": "failure_noise",
+    "n_action_steps": 20,
+    "episodes": 2,
+    "successes": 2,
+    "failed_seeds": [],
+    "sum_rewards": [
+      247.7,
+      218.6
+    ],
+    "mean_steps": 78.5,
+    "mean_plans": 4.0,
+    "mean_wall_s": 5.1262370075000945
+  },
+  {
+    "group": "failure_noise",
+    "n_action_steps": 10,
+    "episodes": 2,
+    "successes": 1,
+    "failed_seeds": [
+      1002
+    ],
+    "sum_rewards": [
+      48.2,
+      244.6
+    ],
+    "mean_steps": 289.5,
+    "mean_plans": 29.0,
+    "mean_wall_s": 22.355129496500012
+  },
+  {
+    "group": "baseline",
+    "n_action_steps": 50,
+    "episodes": 10,
+    "successes": 8,
+    "failed_seeds": [
+      1002,
+      1004
+    ],
+    "sum_rewards": [
+      254.4,
+      228.4,
+      24.0,
+      244.0,
+      22.3,
+      280.7,
+      262.4,
+      204.1,
+      56.9,
+      234.0
+    ],
+    "mean_steps": 160.4,
+    "mean_plans": 3.6,
+    "mean_wall_s": 8.261513673500122
+  },
+  {
+    "group": "baseline",
+    "n_action_steps": 20,
+    "episodes": 10,
+    "successes": 8,
+    "failed_seeds": [
+      1005,
+      1006
+    ],
+    "sum_rewards": [
+      266.8,
+      75.8,
+      242.1,
+      291.9,
+      277.9,
+      22.1,
+      36.5,
+      224.4,
+      238.6,
+      247.9
+    ],
+    "mean_steps": 160.3,
+    "mean_plans": 8.4,
+    "mean_wall_s": 9.723656576999929
+  },
+  {
+    "group": "baseline",
+    "n_action_steps": 10,
+    "episodes": 10,
+    "successes": 9,
+    "failed_seeds": [
+      1004
+    ],
+    "sum_rewards": [
+      310.2,
+      221.0,
+      234.9,
+      195.2,
+      23.2,
+      260.7,
+      55.1,
+      219.3,
+      69.0,
+      208.2
+    ],
+    "mean_steps": 118.8,
+    "mean_plans": 12.1,
+    "mean_wall_s": 9.230143752999902
+  }
+]
