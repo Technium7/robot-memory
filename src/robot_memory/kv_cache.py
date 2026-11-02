@@ -141,6 +141,57 @@ def pool_kv_tensors(
     )
 
 
+def prefill_last_attention(
+    model,
+    images,
+    img_masks,
+    lang_tokens,
+    lang_masks,
+    state,
+) -> tuple[object, Tensor, Tensor]:
+    """Prefill once and return the cache plus the last layer's attention output.
+
+    The extra tensor is the QKV attention output of the final VLM layer, the
+    input of that layer's ``o_proj``, before the output projection, residual,
+    and MLP. It covers prefix tokens only. The hook is removed before the
+    caller denoises, so suffix tokens are not included.
+    """
+    vlm = model.vlm_with_expert
+    layer = vlm.get_vlm_model().text_model.layers[vlm.num_vlm_layers - 1]
+    captured: dict[str, Tensor] = {}
+
+    def _capture(_module, inputs, _output) -> None:
+        captured["h"] = inputs[0].detach()
+
+    handle = layer.self_attn.o_proj.register_forward_hook(_capture)
+    try:
+        cache, mask = prefill_prefix(model, images, img_masks, lang_tokens, lang_masks, state)
+    finally:
+        handle.remove()
+    if "h" not in captured:
+        raise RuntimeError("last-layer attention output was not captured")
+    hidden = captured["h"]
+    if hidden.shape[1] != mask.shape[1]:
+        raise RuntimeError(
+            f"last attention output length {hidden.shape[1]} != prefix mask length {mask.shape[1]}"
+        )
+    return cache, mask, hidden
+
+
+def pool_hidden(hidden: Tensor, prefix_pad_masks: Tensor) -> Tensor:
+    """Masked mean of ``(batch, seq, dim)`` attention outputs over valid tokens."""
+    if hidden.ndim != 3:
+        raise ValueError(f"attention output must be (batch, seq, dim), got {tuple(hidden.shape)}")
+    mask = prefix_pad_masks.bool()
+    if hidden.shape[:2] != mask.shape:
+        raise ValueError(f"attention output {tuple(hidden.shape)} does not match mask {tuple(mask.shape)}")
+    weights = mask.to(dtype=hidden.dtype)[:, :, None]
+    counts = weights.sum(dim=1).clamp_min(1.0)
+    if bool((mask.sum(dim=1) == 0).any().item()):
+        raise ValueError("prefix mask has a row with no valid tokens")
+    return (hidden.float() * weights).sum(dim=1) / counts
+
+
 def pool_prefix_kv(past_key_values, prefix_pad_masks: Tensor, *, expect_smolvla: bool = False) -> PooledKV:
     """Pool ``past_key_values.layers[i].keys`` and ``.values``."""
     layers = getattr(past_key_values, "layers", None)

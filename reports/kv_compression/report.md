@@ -19,7 +19,9 @@ Both encoders train on `compressor_train` only. Early stopping watches validatio
 | Encoder | Epochs run | Best epoch | Best val DTW | Val DTW at stop | Train loss start | Train loss at stop | Val Recall@1 at best | Val Recall@5 at best | Parameters |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | all_kv | 52 | 36 | 0.0889 | 0.0938 | 3.992 | 3.906 | 0.138 | 0.379 | 201040 |
+| last_h | 61 | 45 | 0.0880 | 0.0887 | 3.991 | 3.856 | 0.174 | 0.424 |  |
 | last_kv | 46 | 30 | 0.0894 | 0.0950 | 3.983 | 3.890 | 0.139 | 0.389 | 181824 |
+| last_kv_invariant | 50 | 42 | 0.1045 | 0.1121 | 5.330 | 4.447 | 0.176 | 0.418 |  |
 
 Validation DTW falls for the first 30–36 epochs and then stops improving, which is when the saved checkpoints are taken. The contrastive loss drops only slightly, from about 3.98 to about 3.89, while off-diagonal cosine similarity falls from about 0.87 toward 0.79. Gradients stay finite and the embeddings do not collapse to a single vector.
 
@@ -84,9 +86,15 @@ Same 100 held-out configurations, same 50-episode `memory_pool` banks, same cosi
 | early | t | last_kv | 81/100 | 0.810 | [0.722, 0.875] |
 | early | t | all_kv | 76/100 | 0.760 | [0.668, 0.833] |
 | square | t^2 | last_kv | 85/100 | 0.850 | [0.767, 0.907] |
+| square | t^2 | last_kv (invariant) | 83/100 | 0.830 | [0.745, 0.891] |
 | square | t^2 | all_kv | 77/100 | 0.770 | [0.678, 0.842] |
+| square | t^2 | last_h | 84/100 | 0.840 | [0.756, 0.899] |
 
 Last-KV with gamma = t^2 is the best compressed-memory result so far, at 85/100. All-KV stays between 76/100 and 77/100 for all three schedules, so the gain is specific to the final-layer embedding. The Wilson intervals still overlap, so 100 episodes do not separate 85 from 78 cleanly. This ordering is the reverse of the same-scene oracle, where t^0.5 and constant solved the hard scene and t^2 did not: a retrieved chunk from another demonstration is a weaker prior, and releasing it earlier helps. The sqrt numbers in this table are a fresh run with example videos off, so they can differ by one episode from the main steering table.
+
+The default comparison is Last-H, the last layer's QKV attention output, steered with gamma = t^2 on the 50-episode bank (84/100). Last-KV without the invariant, on that same setting, scores 85/100. Last-H replaces that KV average with the last VLM layer's QKV attention output, the tensor passed into `o_proj`, mean-pooled over the same valid prefix tokens and trained with the same action-DTW loss. It scores 84/100 (Wilson 95% [0.756, 0.899]) on the same episodes, timesteps, action chunks, and schedule.
+
+The invariant Last-KV keeps the same 50-episode entries, timesteps, and stored chunks. Training uses the minimum DTW after a table-plane rotation and a positive scale of the other chunk's Cartesian deltas, and a small network predicts that scale and rotation from the query and memory embeddings. Steering applies the prediction to the retrieved chunk in raw xyz, then normalizes it again before the flow mixer. The gripper is not transformed. On the 50-episode bank with gamma = t^2 this scores 83/100 (Wilson 95% [0.745, 0.891]). Plain Last-KV with the same schedule and bank, and no transform, scores 85/100.
 
 ## What the numbers say
 
@@ -132,7 +140,7 @@ Same scenes and flow noise as the saved push-wall check. `sqrt` (gamma = t^0.5) 
 
 ## Provenance
 
-- Git commit at report time: `96887804b1a767d1b88ef442f16e90a03e8ccc35` on `feature/kv-memory-compressor`
+- Git commit at report time: `c9c07084534e8c492f04889d2c708c4ed892bd8c` on `feature/kv-memory-compressor`
 - SmolVLA checkpoint: `lerobot/smolvla_metaworld` revision `8d82bdf3487776404e5e863f585c9d5210b96d14`
 - LeRobot: package 0.6.2, commit `2b8aeee410753fcfaa44ec259707474bf6141b62`
 - Meta-World 3.0.0, MuJoCo 3.3.0

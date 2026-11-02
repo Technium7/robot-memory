@@ -102,13 +102,13 @@ def _oracle_prior(runtime, task: str, seed: int):
     return pad_vector(normalized, runtime["policy"].config.max_action_dim).cpu(), bool(demo["success"])
 
 
-def _load_encoder(run: Path, encoder: str, device: str):
+def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = None):
     import torch
 
     from robot_memory.compressors import build_compressor
     from robot_memory.kv_cache import freeze_module
 
-    checkpoint = torch.load(run / "checkpoints" / f"{encoder}.pt", map_location="cpu", weights_only=False)
+    checkpoint = torch.load(run / "checkpoints" / f"{filename or encoder}.pt", map_location="cpu", weights_only=False)
     module = build_compressor(
         encoder,
         n_layers=checkpoint["n_layers"],
@@ -118,6 +118,16 @@ def _load_encoder(run: Path, encoder: str, device: str):
     module.load_state_dict(checkpoint["state_dict"])
     freeze_module(module)
     module.to(device)
+    transform_state = checkpoint.get("transform_state_dict")
+    module.transform_net = None
+    if transform_state:
+        from robot_memory.action_invariant import ActionTransformNet
+
+        transform = ActionTransformNet(int(checkpoint["embedding_dim"]))
+        transform.load_state_dict(transform_state)
+        freeze_module(transform)
+        transform.to(device)
+        module.transform_net = transform
     return module
 
 
@@ -151,6 +161,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--example-videos", type=int, default=1)
     parser.add_argument("--schedule", choices=["square", "early", "sqrt", "constant"], default=None)
+    parser.add_argument("--variant", default=None)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     apply_default_env()
@@ -171,6 +182,11 @@ def main() -> int:
     device = args.device or config["device"]
     sizes = args.memory_sizes or [int(size) for size in config["memory_sizes"]]
     manifest = load_manifest(dataset / "manifest.json")
+    import torch
+
+    signature = json.loads((dataset / "features" / "index.json").read_text())["action_norm"]
+    action_mean = torch.tensor(signature["mean"], dtype=torch.float32)
+    action_std = torch.tensor(signature["std"], dtype=torch.float32)
     online_ids = list(manifest["roles"]["online_eval"])
     if args.limit is not None:
         online_ids = online_ids[: args.limit]
@@ -195,23 +211,27 @@ def main() -> int:
         if "oracle" in args.methods:
             conditions.append(("oracle", None, None))
         for size in sizes:
-            for method in ("random", "last_kv", "all_kv"):
+            for method in ("random", "last_kv", "all_kv", "last_h"):
                 if method in args.methods:
                     conditions.append((method, size, None))
         for method, size, _ in conditions:
             label = method if size is None else f"{method}_m{size}"
+            if args.variant and method in {"last_kv", "all_kv"}:
+                label = f"{label}_{args.variant}"
             path = out_dir / f"{label}.json"
             if path.exists() and not args.force:
                 print(f"skip {label}")
                 continue
             bank = None
             module = None
-            if method in {"random", "last_kv", "all_kv"}:
+            if method in {"random", "last_kv", "all_kv", "last_h"}:
                 encoder = "last_kv" if method == "random" else method
-                bank = load_bank(run / "banks" / encoder / f"m{size}.npz")
+                bank_name = f"{encoder}_{args.variant}" if args.variant and method != "random" else encoder
+                bank = load_bank(run / "banks" / bank_name / f"m{size}.npz")
                 assert_memory_episode_ids(set(bank["episode_id"]), manifest)
                 if method != "random":
-                    modules[method] = modules.get(method) or _load_encoder(run, method, device)
+                    filename = f"{method}_{args.variant}" if args.variant else method
+                    modules[method] = modules.get(method) or _load_encoder(run, method, device, filename=filename)
                     module = modules[method]
             saved_success = 0
             saved_failure = 0
@@ -240,7 +260,10 @@ def main() -> int:
                         beta=beta,
                         schedule=schedule,
                     )
-                elif method in {"last_kv", "all_kv"}:
+                elif method in {"last_kv", "all_kv", "last_h"}:
+                    transform = getattr(module, "transform_net", None)
+                    if args.variant == "invariant" and transform is None:
+                        raise SystemExit("invariant checkpoint has no learned scale/rotation network")
                     steerer = RetrievedActionSteerer(
                         runtime["policy"],
                         module,
@@ -248,6 +271,9 @@ def main() -> int:
                         CosineRetriever(bank["z"], bank["action_chunk"]),
                         beta=beta,
                         schedule=schedule,
+                        transform=transform,
+                        action_mean=action_mean,
+                        action_std=action_std,
                     )
                 if steerer is not None:
                     steerer.install()
@@ -287,6 +313,7 @@ def main() -> int:
                     "schedule": None if method == "base" else schedule,
                     "n_entries": None if bank is None else len(bank["episode_id"]),
                     "bank_role": None if method in {"base", "oracle"} else "memory_pool",
+                    "variant": args.variant,
                 },
             )
             path.write_text(json.dumps(payload, indent=2) + "\n")

@@ -45,7 +45,14 @@ def save_episode_features(
     )
 
 
-def load_windows(dataset: Path, manifest: dict[str, Any], role: str, *, allowed: tuple[str, ...]) -> SplitTensors:
+def load_windows(
+    dataset: Path,
+    manifest: dict[str, Any],
+    role: str,
+    *,
+    allowed: tuple[str, ...],
+    feature_dirname: str = "features",
+) -> SplitTensors:
     """Load one role. ``allowed`` is the only legal role for the caller."""
     if role not in ALL_ROLES:
         raise KeyError(role)
@@ -56,10 +63,10 @@ def load_windows(dataset: Path, manifest: dict[str, Any], role: str, *, allowed:
     actions = []
     episode_labels: list[str] = []
     timesteps: list[int] = []
-    index = json.loads((dataset / "features" / "index.json").read_text())
+    index = json.loads((dataset / feature_dirname / "index.json").read_text())
     horizon = int(index["action_horizon"])
     for episode_id in episode_ids(manifest, role):
-        path = feature_path(dataset, episode_id)
+        path = dataset / feature_dirname / f"{episode_id}.npz"
         if not path.exists():
             raise FileNotFoundError(path)
         data = np.load(path)
@@ -84,8 +91,8 @@ def load_windows(dataset: Path, manifest: dict[str, Any], role: str, *, allowed:
     )
 
 
-def load_episode_arrays(dataset: Path, episode_id: str) -> dict[str, Any]:
-    data = np.load(feature_path(dataset, episode_id))
+def load_episode_arrays(dataset: Path, episode_id: str, feature_dirname: str = "features") -> dict[str, Any]:
+    data = np.load(dataset / feature_dirname / f"{episode_id}.npz")
     return {
         "features": torch.from_numpy(data["u"].astype(np.float32)),
         "timesteps": [int(value) for value in data["timestep"].tolist()],

@@ -45,6 +45,11 @@ class TrainConfig:
     tau_z: float = 0.1
     min_timestep_gap: int = 16
     device: str = "cpu"
+    distance_fn: object | None = None
+    transform_module: nn.Module | None = None
+    lambda_transform: float = 1.0
+    action_mean: Tensor | None = None
+    action_std: Tensor | None = None
     sweep_epochs: int = 5
     tau_z_grid: tuple[float, ...] = (0.05, 0.1, 0.2, 0.5)
 
@@ -146,8 +151,9 @@ def train_compressor(
 ) -> dict:
     """Train ``module`` on ``train`` and keep the weights with the best validation DTW.
 
-    ``module`` is the only optimized network. Validation retrieval never reads
-    a test split; the caller passes ``compressor_val`` tensors.
+    The compressor is optimized. When ``config.transform_module`` is set, that
+    network is optimized too and the checkpoint is chosen by retrieval DTW
+    after its predicted scale and rotation. Validation never reads a test split.
     """
     if train.features.shape[0] < 2 or val.features.shape[0] < 2:
         raise ValueError("train and val each need at least two windows")
@@ -155,13 +161,19 @@ def train_compressor(
     device = config.device
     module.to(device)
     module.train()
-    optimizer = torch.optim.AdamW(module.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
-    trainable = [parameter for parameter in module.parameters() if parameter.requires_grad]
+    parameters = list(module.parameters())
+    if config.transform_module is not None:
+        config.transform_module.to(device)
+        config.transform_module.train()
+        parameters.extend(config.transform_module.parameters())
+    optimizer = torch.optim.AdamW(parameters, lr=config.learning_rate, weight_decay=config.weight_decay)
+    trainable = [parameter for parameter in parameters if parameter.requires_grad]
     if not trainable:
         raise RuntimeError("compressor has no trainable parameters")
     val_dtw = pairwise_dtw(val.actions.to(device))
     best_score = math.inf
     best_state = {key: value.detach().cpu().clone() for key, value in module.state_dict().items()}
+    best_transform = _transform_state(config.transform_module)
     best_epoch = -1
     patience = 0
     history: list[dict] = []
@@ -169,24 +181,40 @@ def train_compressor(
 
     for epoch in range(config.max_epochs):
         module.train()
+        if config.transform_module is not None:
+            config.transform_module.train()
         batches = make_batches(
             train.episode_ids, train.timesteps, config.batch_size, rng, config.min_timestep_gap
         )
         losses = []
+        transform_losses = []
         grad_norms = []
         embed_norms = []
         cosines = []
         for indexes in batches:
             features, actions = _move_batch(train, indexes, encoder, device)
             embeddings = module(features)
+            distances, scale_star, theta_star = _unpack_distance(config.distance_fn, actions)
             loss, _distances = action_contrastive_loss(
-                embeddings, actions, tau_z=config.tau_z, tau_a=config.tau_a
+                embeddings, actions, tau_z=config.tau_z, tau_a=config.tau_a, distances=distances
             )
+            transform_value = None
+            if config.transform_module is not None:
+                from robot_memory.action_invariant import transformation_loss
+
+                predicted_scale, predicted_theta = config.transform_module(
+                    embeddings[:, None, :].expand(-1, embeddings.shape[0], -1),
+                    embeddings[None, :, :].expand(embeddings.shape[0], -1, -1),
+                )
+                transform_value = transformation_loss(predicted_scale, predicted_theta, scale_star, theta_star)
+                loss = loss + config.lambda_transform * transform_value
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             grad_norm = torch.nn.utils.clip_grad_norm_(trainable, max_norm=float("inf"))
             optimizer.step()
             losses.append(float(loss.item()))
+            if transform_value is not None:
+                transform_losses.append(float(transform_value.detach().item()))
             grad_norms.append(float(grad_norm))
             embed_norms.append(float(embeddings.detach().norm(dim=-1).mean().item()))
             with torch.no_grad():
@@ -197,9 +225,14 @@ def train_compressor(
         with torch.no_grad():
             val_embeddings = module(compressor_input(val.features.to(device), encoder))
             metrics = evaluate_retrieval(val_embeddings, val.actions.to(device), val.episode_ids, val_dtw)
+            if config.transform_module is not None:
+                metrics["val_transformed_dtw"] = _transformed_val_dtw(
+                    val_embeddings, val.actions.to(device), val.episode_ids, config
+                )
         row = {
             "epoch": epoch,
             "loss": float(np.mean(losses)) if losses else None,
+            "transform_loss": float(np.mean(transform_losses)) if transform_losses else None,
             "grad_norm": float(np.mean(grad_norms)) if grad_norms else None,
             "embedding_norm": float(np.mean(embed_norms)) if embed_norms else None,
             "batch_offdiag_cosine": float(np.mean(cosines)) if cosines else None,
@@ -209,12 +242,13 @@ def train_compressor(
         if weights is not None:
             row["layer_weights"] = [float(value) for value in weights.detach().cpu().tolist()]
         history.append(row)
-        score = metrics["val_mean_dtw"]
+        score = metrics.get("val_transformed_dtw", metrics["val_mean_dtw"])
         if score + 1e-6 < best_score:
             best_score = score
             best_epoch = epoch
             patience = 0
             best_state = {key: value.detach().cpu().clone() for key, value in module.state_dict().items()}
+            best_transform = _transform_state(config.transform_module)
         else:
             patience += 1
             if patience >= config.early_stopping_patience:
@@ -223,15 +257,56 @@ def train_compressor(
     module.load_state_dict(best_state)
     module.to(device)
     module.eval()
+    if best_transform is not None and config.transform_module is not None:
+        config.transform_module.load_state_dict(best_transform)
+        config.transform_module.to(device)
+        config.transform_module.eval()
     return {
         "best_epoch": best_epoch,
         "best_val_mean_dtw": best_score,
         "history": history,
         "state_dict": best_state,
+        "transform_state_dict": best_transform,
         "tau_a": config.tau_a,
         "tau_z": config.tau_z,
         "seed": config.seed,
     }
+
+
+def _transform_state(module: nn.Module | None) -> dict | None:
+    if module is None:
+        return None
+    return {key: value.detach().cpu().clone() for key, value in module.state_dict().items()}
+
+
+def _unpack_distance(distance_fn, actions: Tensor) -> tuple[Tensor | None, Tensor | None, Tensor | None]:
+    if distance_fn is None:
+        return None, None, None
+    produced = distance_fn(actions)
+    if isinstance(produced, tuple):
+        distances, scale, theta = produced
+        return distances, scale, theta
+    return produced, None, None
+
+
+def _transformed_val_dtw(embeddings: Tensor, actions: Tensor, episode_ids: list[str], config: TrainConfig) -> float:
+    """DTW after applying the predicted scale and rotation to the retrieved chunk."""
+    from robot_memory.action_invariant import apply_normalized_transform
+    from robot_memory.dtw import paired_dtw
+
+    cosine = embeddings @ embeddings.transpose(0, 1)
+    ids = np.asarray(episode_ids)
+    same = torch.tensor(ids[:, None] == ids[None, :], device=embeddings.device)
+    retrieved = cosine.masked_fill(same, float("-inf")).argmax(dim=-1)
+    scale, theta = config.transform_module(embeddings, embeddings[retrieved])
+    neighbor = apply_normalized_transform(
+        actions[retrieved],
+        scale,
+        theta,
+        config.action_mean.to(actions.device),
+        config.action_std.to(actions.device),
+    )
+    return float(paired_dtw(actions, neighbor).mean().item())
 
 
 def median_dtw(actions: Tensor, sample: int, seed: int) -> float:

@@ -46,6 +46,40 @@ def dtw_between(left: Tensor, right: Tensor, *, block: int = 64) -> Tensor:
     return torch.cat(rows, dim=0).to(device=device)
 
 
+def paired_dtw(left: Tensor, right: Tensor) -> Tensor:
+    """DTW between ``left[i]`` and ``right[i]`` only. Both are ``(n, time, dim)``."""
+    if left.shape != right.shape or left.ndim != 3:
+        raise ValueError(f"paired DTW expects matching (n, time, dim), got {tuple(left.shape)} and {tuple(right.shape)}")
+    cost = (left[:, :, None, :] - right[:, None, :, :]).pow(2).sum(dim=-1).sqrt()
+    count, time, _ = cost.shape
+    dist = cost.new_full((count, time, time), float("inf"))
+    length = cost.new_zeros((count, time, time))
+    dist[:, 0, 0] = cost[:, 0, 0]
+    length[:, 0, 0] = 1
+    for i in range(time):
+        for j in range(time):
+            if i == 0 and j == 0:
+                continue
+            choices_d = []
+            choices_l = []
+            if i > 0:
+                choices_d.append(dist[:, i - 1, j])
+                choices_l.append(length[:, i - 1, j])
+            if j > 0:
+                choices_d.append(dist[:, i, j - 1])
+                choices_l.append(length[:, i, j - 1])
+            if i > 0 and j > 0:
+                choices_d.append(dist[:, i - 1, j - 1])
+                choices_l.append(length[:, i - 1, j - 1])
+            stacked_d = torch.stack(choices_d, dim=0)
+            choice = stacked_d.argmin(dim=0)
+            chosen_d = stacked_d.gather(0, choice.unsqueeze(0)).squeeze(0)
+            chosen_l = torch.stack(choices_l, dim=0).gather(0, choice.unsqueeze(0)).squeeze(0)
+            dist[:, i, j] = cost[:, i, j] + chosen_d
+            length[:, i, j] = chosen_l + 1
+    return dist[:, -1, -1] / length[:, -1, -1].clamp_min(1)
+
+
 def _dtw_block(left: Tensor, right: Tensor) -> Tensor:
     # cost[n, m, i, j] = ||left[n, i] - right[m, j]||_2
     difference = left[:, None, :, None, :] - right[None, :, None, :, :]

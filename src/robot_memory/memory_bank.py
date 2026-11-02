@@ -131,6 +131,41 @@ def load_bank(path: Path) -> dict[str, Any]:
     }
 
 
+@torch.no_grad()
+def reembed_bank(
+    module: nn.Module,
+    encoder: str,
+    reference: dict[str, Any],
+    episodes: dict[str, dict[str, Any]],
+    *,
+    device: str,
+) -> dict[str, Any]:
+    """Replace embeddings, keeping the reference bank's episodes, times, and chunks."""
+    before = {name: parameter.detach().cpu().clone() for name, parameter in module.named_parameters()}
+    grouped: dict[str, list[int]] = {}
+    order: list[tuple[str, int]] = []
+    for episode_id, timestep in zip(reference["episode_id"], reference["timestep"].tolist(), strict=True):
+        episode = episodes[episode_id]
+        row = episode["timesteps"].index(int(timestep))
+        grouped.setdefault(episode_id, []).append(row)
+        order.append((episode_id, len(grouped[episode_id]) - 1))
+    embedded_by_episode = {
+        episode_id: embed_rows(module, encoder, episodes[episode_id]["features"][rows], device)
+        for episode_id, rows in grouped.items()
+    }
+    embeddings = [embedded_by_episode[episode_id][position] for episode_id, position in order]
+    after = {name: parameter.detach().cpu().clone() for name, parameter in module.named_parameters()}
+    for name, value in before.items():
+        if not torch.equal(value, after[name]):
+            raise AssertionError(f"reembedding changed compressor parameter {name}")
+    return {
+        "z": torch.stack(embeddings, dim=0).contiguous(),
+        "action_chunk": reference["action_chunk"].float().contiguous(),
+        "episode_id": list(reference["episode_id"]),
+        "timestep": [int(value) for value in reference["timestep"].tolist()],
+    }
+
+
 def assert_same_memory_contents(left: dict[str, Any], right: dict[str, Any]) -> None:
     """Both encoders must store the same episodes, timesteps, and action chunks."""
     if left["episode_id"] != right["episode_id"]:

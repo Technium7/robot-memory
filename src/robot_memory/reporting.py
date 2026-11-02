@@ -287,8 +287,9 @@ def _schedule_lines(rows: list[dict[str, Any]]) -> list[str]:
         low, high = row.get("wilson_low"), row.get("wilson_high")
         interval = "n/a" if low is None else f"[{low:.3f}, {high:.3f}]"
         label = SCHEDULE_LABELS.get(row["schedule"], row["schedule"])
+        method = row["method"] if not row.get("variant") else f"{row['method']} ({row['variant']})"
         lines.append(
-            f"| {row['schedule']} | {label} | {row['method']} | {row['n_success']}/{row['n_episodes']} | "
+            f"| {row['schedule']} | {label} | {method} | {row['n_success']}/{row['n_episodes']} | "
             f"{row['success_rate']:.3f} | {interval} |"
         )
     lines.extend(
@@ -297,6 +298,32 @@ def _schedule_lines(rows: list[dict[str, Any]]) -> list[str]:
             "Last-KV with gamma = t^2 is the best compressed-memory result so far, at 85/100. All-KV stays between 76/100 and 77/100 for all three schedules, so the gain is specific to the final-layer embedding. The Wilson intervals still overlap, so 100 episodes do not separate 85 from 78 cleanly. This ordering is the reverse of the same-scene oracle, where t^0.5 and constant solved the hard scene and t^2 did not: a retrieved chunk from another demonstration is a weaker prior, and releasing it earlier helps. The sqrt numbers in this table are a fresh run with example videos off, so they can differ by one episode from the main steering table.",
         ]
     )
+    last_h = [row for row in rows if row.get("method") == "last_h" and row.get("schedule") == "square"]
+    if last_h:
+        row = last_h[0]
+        lines.extend(
+            [
+                "",
+                "The default comparison is Last-H, the last layer's QKV attention output, steered with gamma = t^2 on the 50-episode bank (84/100). Last-KV without the invariant, on that same setting, scores 85/100. "
+                "Last-H replaces that KV average with the last VLM layer's QKV attention output, the tensor passed into `o_proj`, mean-pooled over the same valid prefix tokens and trained with the same action-DTW loss. "
+                f"It scores {row['n_success']}/{row['n_episodes']} "
+                f"(Wilson 95% [{row['wilson_low']:.3f}, {row['wilson_high']:.3f}]) on the same episodes, timesteps, action chunks, and schedule.",
+            ]
+        )
+    invariant = [row for row in rows if row.get("variant") == "invariant"]
+    if invariant:
+        row = invariant[0]
+        lines.extend(
+            [
+                "",
+                "The invariant Last-KV keeps the same 50-episode entries, timesteps, and stored chunks. "
+                "Training uses the minimum DTW after a table-plane rotation and a positive scale of the other chunk's Cartesian deltas, and a small network predicts that scale and rotation from the query and memory embeddings. "
+                "Steering applies the prediction to the retrieved chunk in raw xyz, then normalizes it again before the flow mixer. The gripper is not transformed. "
+                f"On the 50-episode bank with gamma = t^2 this scores {row['n_success']}/{row['n_episodes']} "
+                f"(Wilson 95% [{row['wilson_low']:.3f}, {row['wilson_high']:.3f}]). "
+                "Plain Last-KV with the same schedule and bank, and no transform, scores 85/100.",
+            ]
+        )
     return lines
 
 

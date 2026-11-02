@@ -88,7 +88,7 @@ class AllKVCompressor(nn.Module):
 
 
 def build_compressor(encoder: str, *, n_layers: int = 16, layer_dim: int = 640, embedding_dim: int = 64) -> nn.Module:
-    if encoder == "last_kv":
+    if encoder in {"last_kv", "last_h"}:
         return LastKVCompressor(layer_dim=layer_dim, embedding_dim=embedding_dim)
     if encoder == "all_kv":
         return AllKVCompressor(n_layers=n_layers, layer_dim=layer_dim, embedding_dim=embedding_dim)
@@ -99,7 +99,7 @@ def compressor_input(features: Tensor, encoder: str) -> Tensor:
     """Slice a ``(batch, layers, dim)`` tensor into the encoder's input."""
     if features.ndim != 3:
         raise ValueError(f"pooled features must be (batch, layers, dim), got {tuple(features.shape)}")
-    if encoder == "last_kv":
+    if encoder in {"last_kv", "last_h"}:
         return features[:, -1, :]
     if encoder == "all_kv":
         return features

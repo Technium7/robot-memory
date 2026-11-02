@@ -23,10 +23,10 @@ def _config(path: Path) -> dict:
     return yaml.safe_load(path.read_text())
 
 
-def _split(dataset: Path, manifest: dict, role: str, allowed: tuple[str, ...]):
+def _split(dataset: Path, manifest: dict, role: str, allowed: tuple[str, ...], feature_dirname: str = "features"):
     from robot_memory.features import load_windows
 
-    return load_windows(dataset, manifest, role, allowed=allowed)
+    return load_windows(dataset, manifest, role, allowed=allowed, feature_dirname=feature_dirname)
 
 
 def select_temperatures(train, val, config, layer_dim: int, n_layers: int) -> dict:
@@ -72,7 +72,21 @@ def select_temperatures(train, val, config, layer_dim: int, n_layers: int) -> di
     return {"tau_a": tau_a, "tau_z": best_tau, "sweep": scores, "selection_role": "compressor_val"}
 
 
-def train_one(encoder: str, train, val, config, temperatures: dict, layer_dim: int, n_layers: int, output: Path, manifest_hash: str) -> None:
+def train_one(
+    encoder: str,
+    train,
+    val,
+    config,
+    temperatures: dict,
+    layer_dim: int,
+    n_layers: int,
+    output: Path,
+    manifest_hash: str,
+    *,
+    distance_fn=None,
+    checkpoint_name: str | None = None,
+    objective: str = "action_dtw",
+) -> None:
     import torch
 
     from robot_memory.compressors import build_compressor
@@ -97,6 +111,10 @@ def train_one(encoder: str, train, val, config, temperatures: dict, layer_dim: i
             tau_z=float(temperatures["tau_z"]),
             min_timestep_gap=config.action_horizon,
             device=config.device,
+            distance_fn=distance_fn,
+            transform_module=getattr(config, "transform_module", None),
+            action_mean=getattr(config, "action_mean", None),
+            action_std=getattr(config, "action_std", None),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -114,21 +132,28 @@ def train_one(encoder: str, train, val, config, temperatures: dict, layer_dim: i
         "tau_a": result["tau_a"],
         "tau_z": result["tau_z"],
         "seed": result["seed"],
+        "objective": objective,
+        "transform_state_dict": result.get("transform_state_dict"),
         "layer_weights": layer_weights,
         "manifest_sha256": manifest_hash,
         "roles_used_for_updates": ["compressor_train"],
         "roles_used_for_selection": ["compressor_val"],
         "history": result["history"],
     }
-    path = checkpoint_dir / f"{encoder}.pt"
+    path = checkpoint_dir / f"{checkpoint_name or encoder}.pt"
     torch.save(payload, path)
-    meta = {key: value for key, value in payload.items() if key not in {"state_dict", "history"}}
+    meta = {
+        key: value
+        for key, value in payload.items()
+        if key not in {"state_dict", "history", "transform_state_dict"}
+    }
+    meta["has_transform"] = result.get("transform_state_dict") is not None
     meta["sha256"] = file_sha256(path)
     meta["n_parameters"] = sum(parameter.numel() for parameter in module.parameters())
-    (checkpoint_dir / f"{encoder}.json").write_text(json.dumps(meta, indent=2) + "\n")
+    path.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
     log_dir = output / "train"
     log_dir.mkdir(parents=True, exist_ok=True)
-    with (log_dir / f"{encoder}.jsonl").open("w") as handle:
+    with (log_dir / f"{checkpoint_name or encoder}.jsonl").open("w") as handle:
         for row in result["history"]:
             handle.write(json.dumps(row) + "\n")
     print(
@@ -142,7 +167,8 @@ def main() -> int:
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
     parser.add_argument("--dataset", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both"), default="both")
+    parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both", "last_h"), default="both")
+    parser.add_argument("--feature-dir", default="features")
     parser.add_argument("--device", default=None)
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--sweep-epochs", type=int, default=None)
@@ -150,6 +176,11 @@ def main() -> int:
     parser.add_argument("--tau-z", type=float, default=None)
     parser.add_argument("--tau-a", type=float, default=None)
     parser.add_argument("--reselect-temperature", action="store_true")
+    parser.add_argument(
+        "--invariant",
+        action="store_true",
+        help="Train Last-KV with scale/rotation-invariant action DTW targets.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -160,10 +191,18 @@ def main() -> int:
     output = args.output or (results_dir() / "kv_compression")
     output.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest(dataset / "manifest.json")
-    train = _split(dataset, manifest, "compressor_train", ("compressor_train",))
-    val = _split(dataset, manifest, "compressor_val", ("compressor_val",))
-    if train.features.shape[1] != 16 or train.features.shape[2] != 640:
+    train = _split(dataset, manifest, "compressor_train", ("compressor_train",), args.feature_dir)
+    val = _split(dataset, manifest, "compressor_val", ("compressor_val",), args.feature_dir)
+    if args.encoder == "last_h":
+        if train.features.shape[1] != 1:
+            raise SystemExit(f"last-H features must be (n, 1, dim), got {tuple(train.features.shape)}")
+        layer_dim = int(train.features.shape[2])
+        n_layers = 1
+    elif train.features.shape[1] != 16 or train.features.shape[2] != 640:
         raise SystemExit(f"expected pooled KV (16, 640), got {tuple(train.features.shape[1:])}")
+    else:
+        layer_dim = 640
+        n_layers = 16
     namespace = argparse.Namespace(
         batch_size=args.batch_size or int(config["batch_size"]),
         learning_rate=float(config["learning_rate"]),
@@ -187,8 +226,65 @@ def main() -> int:
         temperature_path.write_text(json.dumps(temperatures, indent=2) + "\n")
     encoders = ("last_kv", "all_kv") if args.encoder == "both" else (args.encoder,)
     manifest_hash = manifest_sha256(dataset / "manifest.json")
+    distance_fn = None
+    objective = "action_dtw"
+    checkpoint_name = None
+    if args.invariant:
+        if encoders != ("last_kv",):
+            raise SystemExit("--invariant trains last_kv only")
+        import torch
+
+        from robot_memory.action_invariant import ActionTransformNet, invariant_alignment
+
+        index = json.loads((dataset / "features" / "index.json").read_text())
+        signature = index["action_norm"]
+        mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
+        std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
+        namespace.action_mean = mean
+        namespace.action_std = std
+        namespace.transform_module = ActionTransformNet(int(namespace.embedding_dim))
+
+        def distance_fn(actions):
+            raw = actions * std + mean
+            distances, scale, theta = invariant_alignment(raw)
+            distances = distances.masked_fill(
+                torch.eye(distances.shape[0], dtype=torch.bool, device=distances.device), 0.0
+            )
+            return distances, scale.detach(), theta.detach()
+
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(int(namespace.seed))
+        take = min(128, train.actions.shape[0])
+        choice = torch.randperm(train.actions.shape[0], generator=generator)[:take]
+        sample = distance_fn(train.actions[choice].to(namespace.device))[0]
+        eye = torch.eye(take, dtype=torch.bool, device=sample.device)
+        tau_a = float(sample[~eye].median().item())
+        temperatures = dict(temperatures)
+        temperatures["tau_a"] = tau_a
+        temperatures["invariant"] = {
+            "scales": [0.5, 0.75, 1.0, 1.5, 2.0],
+            "angles": 8,
+            "action_space": "unnormalized_xyz_plus_gripper",
+        }
+        (output / "temperatures_invariant.json").write_text(json.dumps(temperatures, indent=2) + "\n")
+        print(f"invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
+        objective = "invariant_action_dtw_with_transform"
+        checkpoint_name = "last_kv_invariant"
     for encoder in encoders:
-        train_one(encoder, train, val, namespace, temperatures, 640, 16, output, manifest_hash)
+        train_one(
+            encoder,
+            train,
+            val,
+            namespace,
+            temperatures,
+            layer_dim,
+            n_layers,
+            output,
+            manifest_hash,
+            distance_fn=distance_fn,
+            checkpoint_name=checkpoint_name,
+            objective=objective,
+        )
     return 0
 
 

@@ -32,6 +32,7 @@ class CosineRetriever:
         query = torch.nn.functional.normalize(embedding.float().reshape(1, -1), dim=-1)
         scores = query @ self.embeddings.to(device=query.device).transpose(0, 1)
         index = int(scores.argmax(dim=-1).item())
+        self.last_embedding = self.embeddings[index]
         return self.action_chunks[index]
 
 
@@ -62,17 +63,25 @@ class RetrievedActionSteerer:
         *,
         beta: float,
         schedule: str,
+        transform: nn.Module | None = None,
+        action_mean: Tensor | None = None,
+        action_std: Tensor | None = None,
     ) -> None:
         if schedule not in SCHEDULES:
             raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
-        if encoder not in ("last_kv", "all_kv"):
-            raise ValueError(f"encoder must be last_kv or all_kv, got {encoder!r}")
+        if encoder not in ("last_kv", "all_kv", "last_h"):
+            raise ValueError(f"encoder must be last_kv, all_kv, or last_h, got {encoder!r}")
         self.policy = policy
         self.compressor = compressor
         self.encoder = encoder
         self.retriever = retriever
         self.beta = float(beta)
         self.schedule = schedule
+        self.transform = transform
+        self.action_mean = None if action_mean is None else action_mean.float()
+        self.action_std = None if action_std is None else action_std.float()
+        if self.transform is not None and (self.action_mean is None or self.action_std is None):
+            raise ValueError("applying the action transform requires the action mean and std")
         self.n_chunks = 0
         self._installed = False
         self._original_sample = None
@@ -89,6 +98,11 @@ class RetrievedActionSteerer:
         self.compressor.eval()
         for parameter in self.compressor.parameters():
             parameter.requires_grad_(False)
+        if self.transform is not None:
+            self.transform.to(device)
+            self.transform.eval()
+            for parameter in self.transform.parameters():
+                parameter.requires_grad_(False)
         self._original_sample = model.sample_actions
         self._original_reset = self.policy.reset
         model.sample_actions = self._sample_actions
@@ -134,12 +148,28 @@ class RetrievedActionSteerer:
         else:
             noise = noise.to(device=device, dtype=torch.float32)
 
-        past_key_values, prefix_pad_masks = prefill_prefix(
-            model, images, img_masks, lang_tokens, lang_masks, state
-        )
-        pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
-        embedding = self.compressor(compressor_input(pooled.features, self.encoder))
+        if self.encoder == "last_h":
+            from robot_memory.kv_cache import pool_hidden, prefill_last_attention
+
+            past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
+                model, images, img_masks, lang_tokens, lang_masks, state
+            )
+            pooled_h = pool_hidden(hidden, prefix_pad_masks).unsqueeze(1)
+            embedding = self.compressor(compressor_input(pooled_h, self.encoder))
+        else:
+            past_key_values, prefix_pad_masks = prefill_prefix(
+                model, images, img_masks, lang_tokens, lang_masks, state
+            )
+            pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
+            embedding = self.compressor(compressor_input(pooled.features, self.encoder))
         prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
+        if self.transform is not None:
+            from robot_memory.action_invariant import apply_padded_prior
+
+            memory = self.retriever.last_embedding.to(device=device)
+            scale, theta = self.transform(embedding[0].detach(), memory.detach())
+            prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
+            prior = prior.to(dtype=noise.dtype)
         if prior.shape != noise.shape[1:]:
             raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
         prior = prior.unsqueeze(0).expand(bsize, -1, -1)

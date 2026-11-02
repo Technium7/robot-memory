@@ -313,3 +313,68 @@ def test_feature_loader_refuses_memory_pool(tmp_path: Path):
         pass
     else:
         raise AssertionError("validation loader read retrieval_test")
+
+
+def test_transform_network_starts_at_identity_and_rotates_the_prior():
+    import math
+
+    from robot_memory.action_invariant import (
+        ActionTransformNet,
+        apply_normalized_transform,
+        invariant_alignment,
+        transformation_loss,
+    )
+
+    network = ActionTransformNet(8)
+    z = torch.zeros(2, 2, 8)
+    scale, theta = network(z, z)
+    assert torch.allclose(scale, torch.ones_like(scale), atol=1e-5)
+    assert torch.allclose(theta, torch.zeros_like(theta), atol=1e-5)
+    assert float(transformation_loss(scale, theta, scale, theta)) == 0.0
+
+    step = torch.tensor([[1.0, 0.0, 0.0, 0.5]])
+    rotated = apply_normalized_transform(
+        step,
+        torch.tensor(2.0),
+        torch.tensor(math.pi / 2),
+        mean=torch.zeros(4),
+        std=torch.ones(4),
+    )
+    assert torch.allclose(rotated, torch.tensor([[0.0, 2.0, 0.0, 0.5]]), atol=1e-5)
+
+    forward = torch.zeros(4, 4)
+    forward[:, 0] = 0.2
+    sideways = torch.zeros(4, 4)
+    sideways[:, 1] = 0.2
+    _distance, chosen_scale, chosen_theta = invariant_alignment(torch.stack([forward, sideways]))
+    assert abs(float(chosen_scale[0, 1]) - 1.0) < 1e-5
+    wrapped = math.atan2(math.sin(float(chosen_theta[0, 1]) + math.pi / 2), math.cos(float(chosen_theta[0, 1]) + math.pi / 2))
+    assert abs(wrapped) < 1e-4
+
+
+def test_hidden_mean_excludes_padding_tokens():
+    from robot_memory.kv_cache import pool_hidden
+
+    hidden = torch.tensor([[[1.0, 10.0], [3.0, 30.0], [100.0, 1000.0]]])
+    mask = torch.tensor([[True, True, False]])
+    pooled = pool_hidden(hidden, mask)
+    assert torch.allclose(pooled, torch.tensor([[2.0, 20.0]]))
+
+
+def test_invariant_dtw_matches_a_rotated_chunk_and_keeps_gripper():
+    from robot_memory.action_invariant import invariant_pairwise_dtw
+
+    forward = torch.zeros(4, 4)
+    forward[:, 0] = 0.2
+    sideways = torch.zeros(4, 4)
+    sideways[:, 1] = 0.2
+    actions = torch.stack([forward, sideways], dim=0)
+    raw = pairwise_dtw(actions)[0, 1]
+    invariant = invariant_pairwise_dtw(actions)[0, 1]
+    assert float(invariant) < float(raw) * 0.05
+    assert float(invariant) <= float(raw) + 1e-5
+
+    closed = forward.clone()
+    closed[:, 3] = 1.0
+    gripper = torch.stack([forward, closed], dim=0)
+    assert float(invariant_pairwise_dtw(gripper)[0, 1]) > 0.5

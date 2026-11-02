@@ -47,6 +47,10 @@ def main() -> int:
     parser.add_argument("--run", type=Path, default=None)
     parser.add_argument("--device", default=None)
     parser.add_argument("--sizes", type=int, nargs="*", default=None)
+    parser.add_argument("--from-bank", type=Path, default=None)
+    parser.add_argument("--checkpoint", type=Path, default=None)
+    parser.add_argument("--tag", default=None)
+    parser.add_argument("--feature-dir", default="features")
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -64,6 +68,44 @@ def main() -> int:
     dataset = args.dataset or (data_dir() / "kv_push_wall")
     run = args.run or (results_dir() / "kv_compression")
     device = args.device or config["device"]
+    if args.from_bank is not None:
+        if args.checkpoint is None or args.tag is None:
+            raise SystemExit("--from-bank requires --checkpoint and --tag")
+        from robot_memory.features import load_episode_arrays
+        from robot_memory.manifest import file_sha256, load_manifest
+        import numpy as np
+
+        from robot_memory.memory_bank import assert_same_memory_contents, load_bank, reembed_bank, save_bank
+
+        manifest = load_manifest(dataset / "manifest.json")
+        reference = load_bank(args.from_bank)
+        module, checkpoint = _load_module(args.checkpoint, device)
+        needed = {}
+        for episode_id in sorted(set(reference["episode_id"])):
+            needed[episode_id] = load_episode_arrays(dataset, episode_id, args.feature_dir)
+        arrays = reembed_bank(module, checkpoint["encoder"], reference, needed, device=device)
+        assert_same_memory_contents(
+            {"episode_id": arrays["episode_id"], "timestep": np.asarray(arrays["timestep"]), "action_chunk": arrays["action_chunk"]},
+            reference,
+        )
+        destination = run / "banks" / args.tag / args.from_bank.name
+        save_bank(
+            destination,
+            arrays,
+            {
+                "encoder": checkpoint["encoder"],
+                "tag": args.tag,
+                "objective": checkpoint.get("objective", "action_dtw"),
+                "checkpoint_sha256": file_sha256(args.checkpoint),
+                "reference_bank": str(args.from_bank),
+                "role": "memory_pool",
+            },
+            manifest,
+        )
+        print(f"{args.tag}: {len(arrays['episode_id'])} entries matching {args.from_bank.name}")
+        return 0
+    import numpy as np
+
     sizes = args.sizes or [int(size) for size in config["memory_sizes"]]
     manifest = load_manifest(dataset / "manifest.json")
     pool = list(manifest["roles"]["memory_pool"])
