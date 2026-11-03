@@ -1,0 +1,50 @@
+# Multi-task Last-H compressor. Same architecture as the push-wall run:
+# 64-D L2-normalized embedding, soft-DTW, horizon 16, AdamW, frozen SmolVLA.
+# Steering is gamma = t^2 and beta = 1. It is not scaled by cosine similarity.
+
+tasks:
+  - push-wall-v3
+  - peg-insert-side-v3
+  - bin-picking-v3
+task: push-wall-v3
+policy: lerobot/smolvla_metaworld
+device: cuda
+seed: 42
+
+dataset_sizes:
+  compressor_train: 200
+  compressor_val: 40
+  retrieval_test: 40
+  memory_pool: 50
+  online_eval: 100
+start_seed: 50000
+
+action_horizon: 16
+sample_stride: 4
+embedding_dim: 64
+chunk_size: 50
+max_action_dim: 32
+
+batch_size: 64
+learning_rate: 0.001
+weight_decay: 0.0001
+optimizer: AdamW
+max_epochs: 100
+early_stopping_patience: 15
+sweep_epochs: 5
+tau_z_grid: [0.05, 0.1, 0.2, 0.5]
+
+steering_beta: 1.0
+steering_schedule: square
+# Insertion is precise. t^0.5 keeps an expert prior through later denoising
+# steps. Push-wall memory steering keeps the square schedule.
+task_schedules:
+  peg-insert-side-v3: sqrt
+memory_sizes: [50]
+extract_batch_size: 4
+
+checkpoints:
+  push-wall-v3: compressor_push_wall
+  peg-insert-side-v3: compressor_peg_insert_side
+  bin-picking-v3: compressor_bin_picking
+shared_checkpoint: shared_last_h_64d

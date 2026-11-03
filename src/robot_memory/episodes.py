@@ -1,7 +1,9 @@
-"""Save and load push-wall demonstrations with observation-action alignment.
+"""Save and load scripted demonstrations with observation-action alignment.
 
 ``images[t]`` and ``agent_pos[t]`` are the observation before ``actions[t]``.
 Online-evaluation entries store the reset configuration and no trajectory.
+The task name is stored with the episode. Fingerprint version 1 keeps the
+historical object/target string.
 """
 
 from __future__ import annotations
@@ -50,7 +52,15 @@ def load_meta(directory: Path) -> dict[str, Any]:
     return json.loads((directory / "meta.json").read_text())
 
 
-def record_successful_demo(env, expert, *, seed: int, max_steps: int | None = None) -> dict[str, Any] | None:
+def record_successful_demo(
+    env,
+    expert,
+    *,
+    seed: int,
+    max_steps: int | None = None,
+    task: str | None = None,
+    fingerprint_version: int = 1,
+) -> dict[str, Any] | None:
     """Roll the scripted expert out from ``reset(seed)``.
 
     Returns None when the episode does not succeed. The reset that produced
@@ -93,19 +103,29 @@ def record_successful_demo(env, expert, *, seed: int, max_steps: int | None = No
         "agent_pos": state_array,
         "images": image_array,
         "scene": scene,
-        "config_fingerprint": config_fingerprint(scene),
+        "config_fingerprint": config_fingerprint(scene, version=fingerprint_version, task=task),
         "task_description": str(env.task_description),
+        "task": task,
+        "fingerprint_version": int(fingerprint_version),
     }
 
 
-def record_online_config(env, *, seed: int) -> dict[str, Any]:
+def record_online_config(
+    env,
+    *,
+    seed: int,
+    task: str | None = None,
+    fingerprint_version: int = 1,
+) -> dict[str, Any]:
     env.reset(seed=int(seed))
     scene = snapshot_raw_env(env._env)
     return {
         "seed": int(seed),
         "scene": scene,
-        "config_fingerprint": config_fingerprint(scene),
+        "config_fingerprint": config_fingerprint(scene, version=fingerprint_version, task=task),
         "task_description": str(env.task_description),
+        "task": task,
+        "fingerprint_version": int(fingerprint_version),
         "has_demo": False,
         "success": None,
         "n_steps": 0,

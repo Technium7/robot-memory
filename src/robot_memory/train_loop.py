@@ -30,6 +30,7 @@ class SplitTensors:
     actions: Tensor  # (n, horizon, action_dim) float32
     episode_ids: list[str]
     timesteps: list[int]
+    tasks: list[str] | None = None
 
 
 @dataclass
@@ -54,6 +55,8 @@ class TrainConfig:
     tau_z_grid: tuple[float, ...] = (0.05, 0.1, 0.2, 0.5)
     loss_name: str = "soft"
     cross_episode: bool = False
+    balance_tasks: bool = False
+    correction_mode: str | None = None
 
 
 def set_seed(seed: int) -> None:
@@ -111,6 +114,114 @@ def make_batches(
     if len(current) >= 2:
         batches.append(current)
     return batches
+
+
+def make_task_balanced_batches(
+    episode_ids: list[str],
+    timesteps: list[int],
+    tasks: list[str],
+    batch_size: int,
+    rng: np.random.Generator,
+    min_timestep_gap: int,
+) -> list[list[int]]:
+    """Each batch draws the same number of windows from every task.
+
+    Longer demonstrations are subsampled down to the shortest task for this
+    epoch, so a task does not contribute more gradient steps only because it
+    produced more action windows. The draw is redone every epoch.
+    """
+    if len(tasks) != len(episode_ids):
+        raise ValueError("task labels and windows have different lengths")
+    names = sorted(set(tasks))
+    if len(names) < 2:
+        return make_batches(episode_ids, timesteps, batch_size, rng, min_timestep_gap)
+    per_task = batch_size // len(names)
+    if per_task < 1:
+        raise ValueError(f"batch size {batch_size} is smaller than the task count {len(names)}")
+    groups: dict[str, list[int]] = {name: [] for name in names}
+    for index, task in enumerate(tasks):
+        groups[task].append(index)
+    quota = min(len(groups[name]) for name in names)
+    n_batches = quota // per_task
+    if n_batches < 1:
+        raise ValueError(f"shortest task has {quota} windows, which is below {per_task} per batch")
+    pools: dict[str, list[int]] = {}
+    for name in names:
+        order = groups[name][:]
+        rng.shuffle(order)
+        pools[name] = order[: n_batches * per_task]
+    batches: list[list[int]] = []
+    for batch_index in range(n_batches):
+        batch: list[int] = []
+        for name in names:
+            start = batch_index * per_task
+            placed = []
+            for offset in range(per_task):
+                slot = start + offset
+                index = pools[name][slot]
+                if _window_conflicts(batch + placed, index, episode_ids, timesteps, min_timestep_gap):
+                    replacement_at = _replacement_index(
+                        pools[name],
+                        start + per_task,
+                        batch + placed,
+                        episode_ids,
+                        timesteps,
+                        min_timestep_gap,
+                    )
+                    if replacement_at is None:
+                        continue
+                    pools[name][slot], pools[name][replacement_at] = pools[name][replacement_at], pools[name][slot]
+                    index = pools[name][slot]
+                placed.append(index)
+            batch.extend(placed)
+        if len(batch) >= 2:
+            batches.append(batch)
+    if not batches:
+        raise ValueError("task-balanced sampling produced no batches")
+    return batches
+
+
+def _window_conflicts(
+    batch: list[int],
+    index: int,
+    episode_ids: list[str],
+    timesteps: list[int],
+    min_timestep_gap: int,
+) -> bool:
+    for other in batch:
+        if episode_ids[other] != episode_ids[index]:
+            continue
+        if abs(int(timesteps[other]) - int(timesteps[index])) < min_timestep_gap:
+            return True
+    return False
+
+
+def _replacement_index(
+    pool: list[int],
+    start: int,
+    batch: list[int],
+    episode_ids: list[str],
+    timesteps: list[int],
+    min_timestep_gap: int,
+) -> int | None:
+    for cursor in range(start, len(pool)):
+        if not _window_conflicts(batch, pool[cursor], episode_ids, timesteps, min_timestep_gap):
+            return cursor
+    return None
+
+
+def _correction_mask(indexes: list[int], split: SplitTensors, count: int, device: str) -> Tensor:
+    """Same-task, off-diagonal pairs. Without task labels, every off-diagonal pair."""
+    eye = torch.eye(count, dtype=torch.bool, device=device)
+    if not split.tasks:
+        return ~eye
+    tasks = [split.tasks[index] for index in indexes]
+    same = torch.tensor(
+        [[left == right for right in tasks] for left in tasks],
+        dtype=torch.bool,
+        device=device,
+    )
+    return same & ~eye
 
 
 def _move_batch(split: SplitTensors, indexes: list[int], encoder: str, device: str) -> tuple[Tensor, Tensor]:
@@ -185,9 +296,21 @@ def train_compressor(
         module.train()
         if config.transform_module is not None:
             config.transform_module.train()
-        batches = make_batches(
-            train.episode_ids, train.timesteps, config.batch_size, rng, config.min_timestep_gap
-        )
+        if config.balance_tasks:
+            if not train.tasks:
+                raise ValueError("task-balanced sampling requires a task label on every window")
+            batches = make_task_balanced_batches(
+                train.episode_ids,
+                train.timesteps,
+                list(train.tasks),
+                config.batch_size,
+                rng,
+                config.min_timestep_gap,
+            )
+        else:
+            batches = make_batches(
+                train.episode_ids, train.timesteps, config.batch_size, rng, config.min_timestep_gap
+            )
         losses = []
         transform_losses = []
         grad_norms = []
@@ -219,7 +342,33 @@ def train_compressor(
             else:
                 raise ValueError(f"loss_name must be 'soft' or 'infonce', got {config.loss_name!r}")
             transform_value = None
-            if config.transform_module is not None:
+            if config.correction_mode:
+                from robot_memory.command_correction import best_command_correction, correction_regression_loss
+
+                if config.action_mean is None or config.action_std is None:
+                    raise ValueError("command correction needs the action mean and std")
+                raw_actions = actions * config.action_std.to(actions.device) + config.action_mean.to(actions.device)
+                target_c, target_theta, target_scale = best_command_correction(
+                    raw_actions.detach(),
+                    with_scale=config.correction_mode == "similarity",
+                )
+                predicted_c, predicted_theta, predicted_scale = config.transform_module(
+                    embeddings[:, None, :].expand(-1, embeddings.shape[0], -1),
+                    embeddings[None, :, :].expand(embeddings.shape[0], -1, -1),
+                )
+                mask = _correction_mask(indexes, train, embeddings.shape[0], embeddings.device)
+                if bool(mask.any()):
+                    transform_value = correction_regression_loss(
+                        predicted_c,
+                        predicted_theta,
+                        predicted_scale,
+                        target_c,
+                        target_theta,
+                        target_scale,
+                        mask,
+                    )
+                    loss = loss + config.lambda_transform * transform_value
+            elif config.transform_module is not None:
                 from robot_memory.action_invariant import transformation_loss
 
                 predicted_scale, predicted_theta = config.transform_module(
@@ -245,7 +394,7 @@ def train_compressor(
         with torch.no_grad():
             val_embeddings = module(compressor_input(val.features.to(device), encoder))
             metrics = evaluate_retrieval(val_embeddings, val.actions.to(device), val.episode_ids, val_dtw)
-            if config.transform_module is not None:
+            if config.transform_module is not None and not config.correction_mode:
                 metrics["val_transformed_dtw"] = _transformed_val_dtw(
                     val_embeddings, val.actions.to(device), val.episode_ids, config
                 )

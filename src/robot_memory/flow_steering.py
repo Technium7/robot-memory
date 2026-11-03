@@ -29,8 +29,21 @@ DenoiseFn = Callable[[Tensor, Tensor], Tensor]
 SCHEDULES = ("square", "early", "sqrt", "constant")
 
 
+def require_schedule(schedule: str) -> str:
+    """Accept a named schedule or ``pow:<exponent>`` for ``gamma(t) = t^exponent``."""
+    if schedule in SCHEDULES:
+        return schedule
+    if schedule.startswith("pow:"):
+        exponent = float(schedule.split(":", 1)[1])
+        if exponent <= 0:
+            raise ValueError(f"power schedule exponent must be positive, got {exponent}")
+        return f"pow:{exponent:g}"
+    raise ValueError(f"schedule must be one of {SCHEDULES} or pow:<exponent>, got {schedule!r}")
+
+
 def steering_strength(time: Tensor, schedule: str) -> Tensor:
     """Return s_flow(t) with the same shape as ``time``."""
+    schedule = require_schedule(schedule)
     if schedule == "square":
         return time.square()
     if schedule == "early":
@@ -39,7 +52,8 @@ def steering_strength(time: Tensor, schedule: str) -> Tensor:
         return time.clamp(min=0).sqrt()
     if schedule == "constant":
         return torch.ones_like(time)
-    raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
+    exponent = float(schedule.split(":", 1)[1])
+    return time.clamp(min=0).pow(exponent)
 
 
 def similarity_steering_beta(cosine: float) -> float:
@@ -151,11 +165,9 @@ class OracleActionSteerer:
     """
 
     def __init__(self, policy, demo_actions: Tensor, *, beta: float, schedule: str) -> None:
-        if schedule not in SCHEDULES:
-            raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
         self.policy = policy
         self.beta = float(beta)
-        self.schedule = schedule
+        self.schedule = require_schedule(schedule)
         self.demo_actions = self._as_demo(demo_actions)
         self.cursor = 0
         self.n_chunks = 0

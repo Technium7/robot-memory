@@ -51,6 +51,9 @@ def main() -> int:
     parser.add_argument("--checkpoint", type=Path, default=None)
     parser.add_argument("--tag", default=None)
     parser.add_argument("--feature-dir", default="features")
+    parser.add_argument("--encoder", choices=("both", "last_kv", "all_kv", "last_h"), default="both")
+    parser.add_argument("--checkpoint-name", default=None)
+    parser.add_argument("--bank-name", default=None, help="Directory name under banks/. Defaults to the checkpoint name.")
     parser.add_argument(
         "--raw-hidden",
         action="store_true",
@@ -68,9 +71,14 @@ def main() -> int:
         nested_episode_sets,
         save_bank,
     )
-    from robot_memory.paths import data_dir
+    from robot_memory.tasks import dataset_dir_for, episode_task
 
-    dataset = args.dataset or (data_dir() / "kv_push_wall")
+    config_task = config["task"]
+    if isinstance(config_task, list):
+        if args.dataset is None:
+            raise SystemExit("a multi-task config needs --dataset")
+        config_task = config_task[0]
+    dataset = args.dataset or dataset_dir_for(str(config_task))
     run = args.run or (results_dir() / "kv_compression")
     device = args.device or config["device"]
     if args.raw_hidden:
@@ -160,15 +168,22 @@ def main() -> int:
     selection_path.write_text(json.dumps({"seed": int(config["seed"]), "sizes": selection}, indent=2) + "\n")
     chunk_size = int(config["chunk_size"])
     banks = {}
-    for encoder in ("last_kv", "all_kv"):
-        checkpoint_path = run / "checkpoints" / f"{encoder}.pt"
+    encoders = ("last_kv", "all_kv") if args.encoder == "both" else (args.encoder,)
+    for encoder in encoders:
+        filename = args.checkpoint_name or encoder
+        checkpoint_path = run / "checkpoints" / f"{filename}.pt"
         module, checkpoint = _load_module(checkpoint_path, device)
         digest = file_sha256(checkpoint_path)
         for size in sizes:
             episode_ids = selection[str(size)]
-            episodes = [load_episode_arrays(dataset, episode_id) for episode_id in episode_ids]
-            arrays = build_bank_arrays(module, encoder, episodes, chunk_size=chunk_size, device=device)
-            path = run / "banks" / encoder / f"m{size}.npz"
+            episodes = []
+            for episode_id in episode_ids:
+                episode = load_episode_arrays(dataset, episode_id, args.feature_dir)
+                episode["task"] = episode_task(manifest, episode_id)
+                episodes.append(episode)
+            arrays = build_bank_arrays(module, checkpoint["encoder"], episodes, chunk_size=chunk_size, device=device)
+            bank_dir = args.bank_name or args.checkpoint_name or encoder
+            path = run / "banks" / bank_dir / f"m{size}.npz"
             save_bank(
                 path,
                 arrays,
@@ -179,6 +194,9 @@ def main() -> int:
                     "compressor_sha256": digest,
                     "manifest_sha256": file_sha256(dataset / "manifest.json"),
                     "source_role": "memory_pool",
+                    "task": manifest.get("task"),
+                    "n_source_demonstrations": len(episode_ids),
+                    "n_stored_windows": len(arrays["episode_id"]),
                     "selection_seed": int(config["seed"]),
                     "chunk_size": chunk_size,
                     "best_val_mean_dtw": checkpoint.get("best_val_mean_dtw"),
@@ -187,10 +205,14 @@ def main() -> int:
                 manifest,
             )
             banks[(encoder, size)] = load_bank(path)
-            print(f"{encoder} m{size}: {len(arrays['episode_id'])} entries from {episode_ids}")
-    for size in sizes:
-        assert_same_memory_contents(banks[("last_kv", size)], banks[("all_kv", size)])
-    print("Last-KV and All-KV banks share episodes, timesteps, and action chunks.")
+            print(
+                f"{encoder} m{size}: {len(arrays['episode_id'])} windows "
+                f"from {len(episode_ids)} demonstrations"
+            )
+    if set(encoders) == {"last_kv", "all_kv"}:
+        for size in sizes:
+            assert_same_memory_contents(banks[("last_kv", size)], banks[("all_kv", size)])
+        print("Last-KV and All-KV banks share episodes, timesteps, and action chunks.")
     return 0
 
 

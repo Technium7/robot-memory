@@ -36,7 +36,11 @@ def _rollout(
     torch_seed: int,
     video_path: Path | None,
     expected_fingerprint: str | None = None,
+    fingerprint_version: int = 1,
+    task: str | None = None,
 ) -> dict:
+    import time
+
     import numpy as np
     import torch
     from lerobot.scripts.lerobot_eval import rollout
@@ -57,11 +61,16 @@ def _rollout(
             from robot_memory.manifest import config_fingerprint
             from robot_memory.scene import find_raw_env, snapshot_raw_env
 
-            seen["fingerprint"] = config_fingerprint(snapshot_raw_env(find_raw_env(runtime["env"])))
+            seen["fingerprint"] = config_fingerprint(
+                snapshot_raw_env(find_raw_env(runtime["env"])),
+                version=fingerprint_version,
+                task=task if fingerprint_version >= 2 else None,
+            )
         if video_path is not None:
             frames.append(np.asarray(runtime["env"].envs[0].render()).copy())
 
     runtime["policy"].eval()
+    started = time.perf_counter()
     data = rollout(
         env=runtime["env"],
         policy=runtime["policy"],
@@ -91,6 +100,7 @@ def _rollout(
         "n_steps": int(keep),
         "sum_reward": float(rewards.sum().item()),
         "max_reward": float(rewards.max().item()),
+        "wall_seconds": time.perf_counter() - started,
         "video_path": None if video_path is None else str(video_path),
     }
 
@@ -107,13 +117,14 @@ def _oracle_prior(runtime, task: str, seed: int):
     return pad_vector(normalized, runtime["policy"].config.max_action_dim).cpu(), bool(demo["success"])
 
 
-def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = None):
+def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = None, checkpoint_path: Path | None = None):
     import torch
 
     from robot_memory.compressors import build_compressor
     from robot_memory.kv_cache import freeze_module
 
-    checkpoint = torch.load(run / "checkpoints" / f"{filename or encoder}.pt", map_location="cpu", weights_only=False)
+    path = checkpoint_path or (run / "checkpoints" / f"{filename or encoder}.pt")
+    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
     module = build_compressor(
         encoder,
         n_layers=checkpoint["n_layers"],
@@ -126,9 +137,18 @@ def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = N
     transform_state = checkpoint.get("transform_state_dict")
     module.transform_net = None
     if transform_state:
-        from robot_memory.action_invariant import ActionTransformNet
+        kind = checkpoint.get("transform_kind")
+        if kind in {"command_rigid", "command_similarity"}:
+            from robot_memory.command_correction import CommandCorrectionNet
 
-        transform = ActionTransformNet(int(checkpoint["embedding_dim"]))
+            transform = CommandCorrectionNet(
+                int(checkpoint["embedding_dim"]),
+                with_scale=kind == "command_similarity",
+            )
+        else:
+            from robot_memory.action_invariant import ActionTransformNet
+
+            transform = ActionTransformNet(int(checkpoint["embedding_dim"]))
         transform.load_state_dict(transform_state)
         freeze_module(transform)
         transform.to(device)
@@ -136,19 +156,30 @@ def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = N
     return module
 
 
-def _retrieval_summary(log: list[dict] | None) -> dict | None:
+def _retrieval_summary(log: list[dict] | None, query_task: str | None = None) -> dict | None:
     if not log:
         return None
-    disagreements = [float(row["disagreement"]) for row in log]
+    disagreements = [float(row["disagreement"]) for row in log if row.get("disagreement") is not None]
     distinct = [float(row["n_distinct_episodes"]) for row in log if row.get("n_distinct_episodes") is not None]
-    top_scores = [float(row["scores"][0]) for row in log if row.get("scores")]
+    top_scores = [float(row["scores"][0]) for row in log if row.get("scores") and row["scores"][0] is not None]
     steering_betas = [float(row["steering_beta"]) for row in log if row.get("steering_beta") is not None]
+    sources = []
+    for row in log:
+        row_sources = row.get("source_tasks") or []
+        if row_sources:
+            sources.append(str(row_sources[0]))
+    correct = None
+    if query_task is not None and sources:
+        correct = sum(source == query_task for source in sources) / len(sources)
     return {
         "n_queries": len(log),
-        "mean_disagreement": sum(disagreements) / len(disagreements),
+        "mean_disagreement": (sum(disagreements) / len(disagreements)) if disagreements else None,
         "mean_distinct_source_episodes": (sum(distinct) / len(distinct)) if distinct else None,
         "mean_top_score": (sum(top_scores) / len(top_scores)) if top_scores else None,
         "mean_steering_beta": (sum(steering_betas) / len(steering_betas)) if steering_betas else None,
+        "query_task": query_task,
+        "source_tasks": sources,
+        "fraction_correct_task": correct,
         "queries": list(log),
     }
 
@@ -174,11 +205,19 @@ def _condition_retrieval_stats(episodes: list[dict]) -> dict:
             top_scores.append(float(retrieval["mean_top_score"]))
         if retrieval.get("mean_steering_beta") is not None:
             steering_betas.append(float(retrieval["mean_steering_beta"]))
+    correct = [
+        float(episode["retrieval"]["fraction_correct_task"])
+        for episode in episodes
+        if (episode.get("retrieval") or {}).get("fraction_correct_task") is not None
+    ]
+    walls = [float(episode["wall_seconds"]) for episode in episodes if episode.get("wall_seconds") is not None]
     return {
         "mean_action_disagreement": _mean(disagreements),
         "mean_distinct_source_episodes": _mean(distinct),
         "mean_top_score": _mean(top_scores),
         "mean_steering_beta": _mean(steering_betas),
+        "fraction_correct_task": _mean(correct),
+        "mean_wall_seconds": _mean(walls),
     }
 
 
@@ -205,6 +244,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
     parser.add_argument("--dataset", type=Path, default=None)
+    parser.add_argument("--task", default=None)
+    parser.add_argument("--checkpoint", type=Path, default=None)
+    parser.add_argument("--bank", type=Path, default=None)
+    parser.add_argument("--allowed-tasks", nargs="*", default=None)
     parser.add_argument("--run", type=Path, default=None)
     parser.add_argument("--device", default=None)
     parser.add_argument("--methods", nargs="+", default=["base", "oracle", "random", "last_kv", "all_kv"])
@@ -212,6 +255,12 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--example-videos", type=int, default=1)
     parser.add_argument("--schedule", choices=["square", "early", "sqrt", "constant"], default=None)
+    parser.add_argument(
+        "--gamma-power",
+        type=float,
+        default=None,
+        help="Use gamma(t) = t^power with beta 1. Overrides --schedule.",
+    )
     parser.add_argument("--variant", default=None)
     parser.add_argument("--retrieval-k", type=int, default=None)
     parser.add_argument("--retrieval-mode", choices=["top1", "uniform", "softmax"], default=None)
@@ -238,7 +287,7 @@ def main() -> int:
     from robot_memory.flow_steering import ClosestActionSteerer, OracleActionSteerer
     from robot_memory.manifest import assert_memory_episode_ids, load_manifest
     from robot_memory.memory_bank import load_bank
-    from robot_memory.paths import data_dir
+    from robot_memory.tasks import dataset_dir_for
     from robot_memory.policy_runtime import load_runtime
     from robot_memory.retrieved_steering import (
         CosineRetriever,
@@ -265,22 +314,38 @@ def main() -> int:
         raise SystemExit(f"--retrieval-temperature must be positive, got {retrieval_temperature}")
     retrieved_methods = {"last_kv", "all_kv", "last_h", "full_h"}
 
-    dataset = args.dataset or (data_dir() / "kv_push_wall")
+    task = args.task or config["task"]
+    if isinstance(task, list):
+        raise SystemExit("pass one task with --task")
+    dataset = args.dataset or dataset_dir_for(str(task))
     run = args.run or (results_dir() / "kv_compression")
     device = args.device or config["device"]
     sizes = args.memory_sizes or [int(size) for size in config["memory_sizes"]]
     manifest = load_manifest(dataset / "manifest.json")
+    if manifest.get("task") and str(manifest["task"]) != str(task):
+        raise SystemExit(f"manifest task is {manifest['task']}, requested {task}")
+    fingerprint_version = int(manifest.get("fingerprint_version", 1))
     import torch
 
-    signature = json.loads((dataset / "features" / "index.json").read_text())["action_norm"]
+    norm_index = dataset / "features" / "index.json"
+    if not norm_index.exists():
+        norm_index = dataset / "features_last_h" / "index.json"
+    signature = json.loads(norm_index.read_text())["action_norm"]
     action_mean = torch.tensor(signature["mean"], dtype=torch.float32)
     action_std = torch.tensor(signature["std"], dtype=torch.float32)
     online_ids = list(manifest["roles"]["online_eval"])
     if args.limit is not None:
         online_ids = online_ids[: args.limit]
     beta = float(config["steering_beta"])
-    schedule = args.schedule or str(config["steering_schedule"])
-    runtime = load_runtime(config["task"], config["policy"], device)
+    if args.gamma_power is not None and args.gamma_power <= 0:
+        raise SystemExit(f"--gamma-power must be positive, got {args.gamma_power}")
+    task_schedule = (config.get("task_schedules") or {}).get(str(task))
+    schedule = (
+        f"pow:{args.gamma_power:g}"
+        if args.gamma_power is not None
+        else (args.schedule or task_schedule or str(config["steering_schedule"]))
+    )
+    runtime = load_runtime(str(task), config["policy"], device)
     if args.result_dir is not None:
         out_dir = args.result_dir
     elif retrieval_explicit:
@@ -298,7 +363,7 @@ def main() -> int:
     if "oracle" in args.methods or "closest_action" in args.methods:
         for episode_id in online_ids:
             seed = int(manifest["episodes"][episode_id]["seed"])
-            oracle_priors[seed] = _oracle_prior(runtime, config["task"], seed)
+            oracle_priors[seed] = _oracle_prior(runtime, str(task), seed)
     try:
         conditions = []
         if "base" in args.methods:
@@ -330,21 +395,37 @@ def main() -> int:
             module = None
             checkpoint_sha = None
             if method in {"random", "last_kv", "all_kv", "last_h", "full_h", "closest_action"}:
-                if method == "closest_action":
+                if args.bank is not None:
+                    bank_path = args.bank
+                elif method == "closest_action":
                     bank_name = "last_h"
+                    bank_path = run / "banks" / bank_name / f"m{size}.npz"
                 elif method == "full_h":
                     bank_name = "full_h"
+                    bank_path = run / "banks" / bank_name / f"m{size}.npz"
                 else:
                     encoder = "last_kv" if method == "random" else method
                     bank_name = f"{encoder}_{args.variant}" if args.variant and method != "random" else encoder
-                bank_path = run / "banks" / bank_name / f"m{size}.npz"
+                    bank_path = run / "banks" / bank_name / f"m{size}.npz"
                 bank = load_bank(bank_path)
-                assert_memory_episode_ids(set(bank["episode_id"]), manifest)
+                if bank.get("task_id"):
+                    from robot_memory.multitask import assert_bank_sources
+                    from robot_memory.tasks import dataset_dir_for
+
+                    manifests = {}
+                    for task_name in sorted(set(bank["task_id"])):
+                        manifest_path = dataset_dir_for(task_name) / "manifest.json"
+                        manifests[task_name] = load_manifest(manifest_path)
+                    assert_bank_sources(bank, manifests)
+                else:
+                    assert_memory_episode_ids(set(bank["episode_id"]), manifest)
                 if method in {"last_kv", "all_kv", "last_h"}:
                     filename = f"{method}_{args.variant}" if args.variant else method
-                    modules[method] = modules.get(method) or _load_encoder(run, method, device, filename=filename)
+                    modules[method] = modules.get(method) or _load_encoder(
+                        run, method, device, filename=filename, checkpoint_path=args.checkpoint
+                    )
                     module = modules[method]
-                    sidecar = run / "checkpoints" / f"{filename}.json"
+                    sidecar = (args.checkpoint.with_suffix(".json") if args.checkpoint is not None else run / "checkpoints" / f"{filename}.json")
                     if sidecar.exists():
                         checkpoint_sha = json.loads(sidecar.read_text()).get("sha256")
             saved_success = 0
@@ -380,13 +461,12 @@ def main() -> int:
                         runtime["policy"],
                         None,
                         "full_h",
-                        CosineRetriever(
-                            bank["z"],
-                            bank["action_chunk"],
-                            episode_ids=list(bank["episode_id"]),
-                            top_k=retrieval_k if retrieval_explicit else 1,
-                            mode=retrieval_mode if retrieval_explicit else "top1",
-                            temperature=retrieval_temperature,
+                        _bank_retriever(
+                            bank,
+                            retrieval_k=retrieval_k if retrieval_explicit else 1,
+                            retrieval_mode=retrieval_mode if retrieval_explicit else "top1",
+                            retrieval_temperature=retrieval_temperature,
+                            allowed_tasks=args.allowed_tasks,
                         ),
                         beta=beta,
                         schedule=schedule,
@@ -398,7 +478,13 @@ def main() -> int:
                         runtime["policy"],
                         module if module is not None else _identity_module(device),
                         "last_kv",
-                        RandomRetriever(bank["action_chunk"], np.random.default_rng(torch_seed + 17)),
+                        RandomRetriever(
+                            bank["action_chunk"],
+                            np.random.default_rng(torch_seed + 17),
+                            episode_ids=list(bank["episode_id"]),
+                            task_ids=list(bank["task_id"]) if bank.get("task_id") else None,
+                            timesteps=[int(value) for value in bank["timestep"].tolist()],
+                        ),
                         beta=beta,
                         schedule=schedule,
                     )
@@ -406,17 +492,13 @@ def main() -> int:
                     transform = getattr(module, "transform_net", None)
                     if args.variant == "invariant" and transform is None:
                         raise SystemExit("invariant checkpoint has no learned scale/rotation network")
-                    if retrieval_explicit:
-                        retriever = CosineRetriever(
-                            bank["z"],
-                            bank["action_chunk"],
-                            episode_ids=list(bank["episode_id"]),
-                            top_k=retrieval_k,
-                            mode=retrieval_mode,
-                            temperature=retrieval_temperature,
-                        )
-                    else:
-                        retriever = CosineRetriever(bank["z"], bank["action_chunk"])
+                    retriever = _bank_retriever(
+                        bank,
+                        retrieval_k=retrieval_k if retrieval_explicit else 1,
+                        retrieval_mode=retrieval_mode if retrieval_explicit else "top1",
+                        retrieval_temperature=retrieval_temperature,
+                        allowed_tasks=args.allowed_tasks,
+                    )
                     steerer = RetrievedActionSteerer(
                         runtime["policy"],
                         module,
@@ -439,6 +521,8 @@ def main() -> int:
                         torch_seed,
                         video,
                         expected_fingerprint=str(record["config_fingerprint"]),
+                        fingerprint_version=int(record.get("fingerprint_version") or fingerprint_version),
+                        task=str(task),
                     )
                 finally:
                     if steerer is not None:
@@ -457,7 +541,10 @@ def main() -> int:
                 episode["episode_id"] = episode_id
                 episode["expert_success"] = expert_success
                 episode["n_steered_chunks"] = None if steerer is None else steerer.n_chunks
-                retrieval = _retrieval_summary(None if steerer is None else getattr(steerer, "retrieval_log", None))
+                retrieval = _retrieval_summary(
+                    None if steerer is None else getattr(steerer, "retrieval_log", None),
+                    query_task=str(task),
+                )
                 if retrieval is not None:
                     episode["retrieval"] = retrieval
                 episodes.append(episode)
@@ -469,7 +556,11 @@ def main() -> int:
                 "n_entries": None if bank is None else len(bank["episode_id"]),
                 "bank_role": None if method in {"base", "oracle"} else "memory_pool",
                 "variant": args.variant,
-                "task": config["task"],
+                "task": str(task),
+                "allowed_tasks": args.allowed_tasks,
+                "mean_wall_seconds": _mean(
+                    [float(episode["wall_seconds"]) for episode in episodes if episode.get("wall_seconds") is not None]
+                ),
                 "policy": config["policy"],
             }
             if method == "closest_action":
@@ -515,6 +606,22 @@ def main() -> int:
     finally:
         close_envs(runtime["envs"])
     return 0
+
+
+def _bank_retriever(bank: dict, *, retrieval_k: int, retrieval_mode: str, retrieval_temperature: float, allowed_tasks):
+    from robot_memory.retrieved_steering import CosineRetriever
+
+    return CosineRetriever(
+        bank["z"],
+        bank["action_chunk"],
+        episode_ids=list(bank["episode_id"]),
+        task_ids=list(bank["task_id"]) if bank.get("task_id") else None,
+        timesteps=[int(value) for value in bank["timestep"].tolist()],
+        allowed_tasks=allowed_tasks,
+        top_k=retrieval_k,
+        mode=retrieval_mode,
+        temperature=retrieval_temperature,
+    )
 
 
 def _identity_module(device: str):

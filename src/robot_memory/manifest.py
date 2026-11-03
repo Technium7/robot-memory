@@ -1,8 +1,11 @@
-"""Dataset roles for the push-wall KV compressor.
+"""Dataset roles for one task's compressor split.
 
 The five roles are disjoint in episode id and in the measured Meta-World
 object/goal configuration. Compressor gradients read ``compressor_train``
-only. Checkpoint selection reads ``compressor_val`` only.
+only. Checkpoint selection reads ``compressor_val`` only. A manifest may
+describe any supported task. Push-wall still requires both object and target
+to vary. Tasks such as bin-picking keep a fixed goal, so any one of the
+object position, target, or goal is enough there.
 """
 
 from __future__ import annotations
@@ -19,19 +22,32 @@ SELECTION_ROLES = ("compressor_val",)
 FORBIDDEN_IN_MEMORY = ("compressor_train", "compressor_val", "retrieval_test", "online_eval")
 
 
-def config_fingerprint(scene: dict[str, Any]) -> str:
-    """Fingerprint the fields that actually move across Meta-World reset seeds.
+def _rounded(values: Any) -> tuple[float, ...]:
+    return tuple(round(float(value), 6) for value in values)
+
+
+def config_fingerprint(scene: dict[str, Any], *, version: int = 1, task: str | None = None) -> str:
+    """Fingerprint the reset. Version 1 is the historical push-wall string.
 
     ``goal`` on push-wall stays fixed. ``obj_init_pos`` and ``_target_pos``
     are the fields the scene probe records as varying, so those are the
     configuration identity. Rounding keeps float noise from splitting one
-    reset into two ids.
+    reset into two ids. Version 2 adds the task name and the goal so a fixed
+    target on one task cannot collide with another task's reset.
     """
     if "obj_init_pos" not in scene or "_target_pos" not in scene:
         raise ValueError("scene is missing obj_init_pos or _target_pos")
-    obj = tuple(round(float(value), 6) for value in scene["obj_init_pos"])
-    target = tuple(round(float(value), 6) for value in scene["_target_pos"])
-    return f"obj={obj}|target={target}"
+    parts = [f"obj={_rounded(scene['obj_init_pos'])}", f"target={_rounded(scene['_target_pos'])}"]
+    if int(version) <= 1:
+        return "|".join(parts)
+    if int(version) != 2:
+        raise ValueError(f"fingerprint version must be 1 or 2, got {version}")
+    if not task:
+        raise ValueError("fingerprint version 2 requires a task name")
+    parts.insert(0, f"task={task}")
+    if "goal" in scene and scene["goal"] is not None:
+        parts.append(f"goal={_rounded(scene['goal'])}")
+    return "|".join(parts)
 
 
 def episode_ids(manifest: dict[str, Any], role: str) -> list[str]:
@@ -68,6 +84,10 @@ def validate_manifest(manifest: dict[str, Any], root: Path | None = None) -> Non
             if seed in seen_seeds:
                 raise ValueError(f"seed {seed} is in both {seen_seeds[seed]} and {role}")
             seen_seeds[seed] = role
+            record_task = record.get("task")
+            manifest_task = manifest.get("task")
+            if record_task is not None and manifest_task is not None and record_task != manifest_task:
+                raise ValueError(f"{episode_id} task {record_task} does not match manifest task {manifest_task}")
             if role in DEMO_ROLES and not record.get("success", False):
                 raise ValueError(f"demo episode {episode_id} is not successful")
             if role == "online_eval" and record.get("has_demo", False):
@@ -83,9 +103,16 @@ def validate_manifest(manifest: dict[str, Any], root: Path | None = None) -> Non
         from robot_memory.scene import varying_fields
 
         changed = varying_fields(positions)
-        if "obj_init_pos" not in changed or "_target_pos" not in changed:
+        task = manifest.get("task")
+        if task in (None, "push-wall-v3"):
+            if "obj_init_pos" not in changed or "_target_pos" not in changed:
+                raise ValueError(
+                    "reset configurations do not vary in obj_init_pos and _target_pos; "
+                    f"fields that vary: {changed}"
+                )
+        elif "obj_init_pos" not in changed and "_target_pos" not in changed and "goal" not in changed:
             raise ValueError(
-                "reset configurations do not vary in obj_init_pos and _target_pos; "
+                "reset configurations do not vary in object or goal position; "
                 f"fields that vary: {changed}"
             )
 
@@ -101,6 +128,20 @@ def assert_memory_episode_ids(memory_ids: set[str] | list[str], manifest: dict[s
         overlap = bank & set(episode_ids(manifest, role))
         if overlap:
             raise AssertionError(f"memory bank overlaps {role}: {sorted(overlap)[:8]}")
+
+
+def assert_memory_entries_by_task(
+    entries: list[tuple[str, str]],
+    manifests: dict[str, dict[str, Any]],
+) -> None:
+    """Each ``(task, episode_id)`` must come from that task's memory pool."""
+    grouped: dict[str, set[str]] = {}
+    for task, episode_id in entries:
+        grouped.setdefault(str(task), set()).add(str(episode_id))
+    for task, episode_ids in grouped.items():
+        if task not in manifests:
+            raise AssertionError(f"memory entry task {task} has no manifest")
+        assert_memory_episode_ids(episode_ids, manifests[task])
 
 
 def assert_roles_allowed(roles: list[str] | tuple[str, ...], allowed: tuple[str, ...]) -> None:
@@ -146,6 +187,8 @@ def _check_episode_files(root: Path, episode_id: str, record: dict[str, Any]) ->
         raise ValueError(f"{episode_id} meta.json does not match the manifest")
     if meta.get("config_fingerprint") != record["config_fingerprint"]:
         raise ValueError(f"{episode_id} fingerprint does not match the manifest")
+    if meta.get("task") is not None and record.get("task") is not None and meta.get("task") != record.get("task"):
+        raise ValueError(f"{episode_id} task does not match the manifest")
     actions = directory / "actions.npy"
     if record["role"] in DEMO_ROLES and not actions.exists():
         raise ValueError(f"demo episode {episode_id} is missing actions.npy")

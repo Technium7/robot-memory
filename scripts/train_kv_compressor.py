@@ -100,6 +100,7 @@ def train_one(
     distance_fn=None,
     checkpoint_name: str | None = None,
     objective: str = "action_dtw",
+    extra_meta: dict | None = None,
 ) -> None:
     import torch
 
@@ -131,6 +132,8 @@ def train_one(
             action_std=getattr(config, "action_std", None),
             loss_name=getattr(config, "loss_name", "soft"),
             cross_episode=bool(getattr(config, "cross_episode", False)),
+            balance_tasks=bool(getattr(config, "balance_tasks", False)),
+            correction_mode=getattr(config, "correction_mode", None),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -156,6 +159,8 @@ def train_one(
         "roles_used_for_selection": ["compressor_val"],
         "history": result["history"],
     }
+    if extra_meta:
+        payload.update(extra_meta)
     path = checkpoint_dir / f"{checkpoint_name or encoder}.pt"
     torch.save(payload, path)
     meta = {
@@ -182,6 +187,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
     parser.add_argument("--dataset", type=Path, default=None)
+    parser.add_argument("--datasets", type=Path, nargs="*", default=None)
+    parser.add_argument("--checkpoint-name", default=None)
+    parser.add_argument(
+        "--balance-tasks",
+        action="store_true",
+        help="Draw an equal number of windows from each task in every batch.",
+    )
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both", "last_h"), default="both")
     parser.add_argument("--feature-dir", default="features")
@@ -205,6 +217,12 @@ def main() -> int:
     )
     parser.add_argument("--action-horizon", type=int, default=None)
     parser.add_argument(
+        "--command-correction",
+        choices=("rigid", "similarity"),
+        default=None,
+        help="Also learn an xyz command correction and z rotation. similarity adds a scale.",
+    )
+    parser.add_argument(
         "--cross-episode",
         action="store_true",
         help="Drop same-episode pairs from the soft DTW loss. Independent of --action-horizon.",
@@ -213,22 +231,39 @@ def main() -> int:
     apply_default_env()
     config = _config(args.config)
     from robot_memory.manifest import load_manifest, manifest_sha256
-    from robot_memory.paths import data_dir
+    from robot_memory.multitask import assert_disjoint_episode_ids, concat_splits
+    from robot_memory.tasks import dataset_dir_for
 
-    dataset = args.dataset or (data_dir() / "kv_push_wall")
+    if args.datasets:
+        dataset_paths = list(args.datasets)
+    else:
+        config_task = config["task"]
+        if isinstance(config_task, list):
+            raise SystemExit("a multi-task config needs --dataset or --datasets")
+        dataset_paths = [args.dataset or dataset_dir_for(str(config_task))]
     output = args.output or (results_dir() / "kv_compression")
     output.mkdir(parents=True, exist_ok=True)
-    manifest = load_manifest(dataset / "manifest.json")
+    manifests = [load_manifest(path / "manifest.json") for path in dataset_paths]
+    if len(manifests) > 1:
+        assert_disjoint_episode_ids(manifests)
+    manifest = manifests[0]
+    dataset = dataset_paths[0]
     if args.cross_episode and args.action_horizon is not None:
         raise SystemExit("run --action-horizon and --cross-episode as separate trainings")
     if args.action_horizon is not None and args.action_horizon < 1:
         raise SystemExit(f"--action-horizon must be positive, got {args.action_horizon}")
-    train = _split(
-        dataset, manifest, "compressor_train", ("compressor_train",), args.feature_dir, args.action_horizon
-    )
-    val = _split(
-        dataset, manifest, "compressor_val", ("compressor_val",), args.feature_dir, args.action_horizon
-    )
+    train_parts = [
+        _split(path, item, "compressor_train", ("compressor_train",), args.feature_dir, args.action_horizon)
+        for path, item in zip(dataset_paths, manifests, strict=True)
+    ]
+    val_parts = [
+        _split(path, item, "compressor_val", ("compressor_val",), args.feature_dir, args.action_horizon)
+        for path, item in zip(dataset_paths, manifests, strict=True)
+    ]
+    train = train_parts[0] if len(train_parts) == 1 else concat_splits(train_parts)
+    val = val_parts[0] if len(val_parts) == 1 else concat_splits(val_parts)
+    if len(dataset_paths) > 1 and not args.balance_tasks:
+        args.balance_tasks = True
     if args.encoder == "last_h":
         if train.features.shape[1] != 1:
             raise SystemExit(f"last-H features must be (n, 1, dim), got {tuple(train.features.shape)}")
@@ -249,6 +284,7 @@ def main() -> int:
         seed=int(config["seed"]),
         action_horizon=args.action_horizon or int(config["action_horizon"]),
         cross_episode=bool(args.cross_episode),
+        balance_tasks=bool(args.balance_tasks),
         device=args.device or config["device"],
         sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
         tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
@@ -259,14 +295,100 @@ def main() -> int:
         temperatures = {"tau_a": args.tau_a, "tau_z": args.tau_z, "sweep": {}, "selection_role": "compressor_val"}
     elif temperature_path.exists() and not args.reselect_temperature:
         temperatures = json.loads(temperature_path.read_text())
+    elif args.encoder == "last_h":
+        from robot_memory.train_loop import median_dtw
+
+        # The established soft-DTW run selected tau_z = 0.2. Last-H keeps that
+        # temperature. tau_A is the median training DTW on this split only.
+        tau_a = (
+            float(args.tau_a)
+            if args.tau_a is not None
+            else median_dtw(train.actions, sample=min(128, train.actions.shape[0]), seed=int(namespace.seed))
+        )
+        tau_z = 0.2 if args.tau_z is None else float(args.tau_z)
+        temperatures = {
+            "tau_a": tau_a,
+            "tau_z": tau_z,
+            "sweep": {},
+            "selection_role": "compressor_val",
+            "tau_z_source": "established_last_h_default" if args.tau_z is None else "cli",
+        }
+        temperature_path.write_text(json.dumps(temperatures, indent=2) + "\n")
+        print(f"last_h tau_A={tau_a:.4f} tau_Z={tau_z:.4f}")
     else:
         temperatures = select_temperatures(train, val, namespace, 640, 16)
         temperature_path.write_text(json.dumps(temperatures, indent=2) + "\n")
     encoders = ("last_kv", "all_kv") if args.encoder == "both" else (args.encoder,)
-    manifest_hash = manifest_sha256(dataset / "manifest.json")
+    manifest_hashes = {
+        str(item.get("task")): manifest_sha256(path / "manifest.json")
+        for path, item in zip(dataset_paths, manifests, strict=True)
+    }
+    manifest_hash = manifest_hashes[str(manifest.get("task"))] if len(manifest_hashes) == 1 else json.dumps(manifest_hashes, sort_keys=True)
+    from robot_memory.features import fit_standardizer, save_standardizer
+
+    task_names = sorted({task for task in (train.tasks or []) })
+    standardizer_path = output / "train_standardizer.npz"
+    save_standardizer(
+        standardizer_path,
+        fit_standardizer(train.features),
+        source_role="compressor_train",
+        tasks=task_names or None,
+    )
+    from robot_memory.manifest import file_sha256
+
+    train_counts: dict[str, int] = {}
+    for _episode_id, task_name in zip(train.episode_ids, train.tasks or [], strict=False):
+        train_counts[task_name] = train_counts.get(task_name, 0) + 1
+    # Window counts are not episode counts. Episode counts are the role sizes.
+    episode_counts = {
+        str(item.get("task")): len(item["roles"]["compressor_train"]) for item in manifests
+    }
+    extra_meta = {
+        "tasks": [str(item.get("task")) for item in manifests],
+        "dataset_paths": [str(path) for path in dataset_paths],
+        "manifest_hashes": manifest_hashes,
+        "balance_tasks": bool(args.balance_tasks),
+        "train_episodes_per_task": episode_counts,
+        "train_windows_per_task": train_counts,
+        "standardizer_sha256": file_sha256(standardizer_path),
+        "standardizer_source_role": "compressor_train",
+        "feature_normalization": "compressor_layernorm_fit_by_training",
+        "external_standardizer_applied_to_last_h": False,
+    }
     distance_fn = None
     objective = "action_dtw"
     checkpoint_name = None
+    if args.command_correction and args.invariant:
+        raise SystemExit("--command-correction does not combine with --invariant")
+    if args.command_correction:
+        if encoders != ("last_h",):
+            raise SystemExit("--command-correction trains last_h only")
+        import torch
+
+        from robot_memory.command_correction import CommandCorrectionNet
+
+        feature_index = dataset_paths[0] / args.feature_dir / "index.json"
+        signature = json.loads(feature_index.read_text())["action_norm"]
+        namespace.action_mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
+        namespace.action_std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
+        namespace.correction_mode = args.command_correction
+        namespace.transform_module = CommandCorrectionNet(
+            int(namespace.embedding_dim),
+            with_scale=args.command_correction == "similarity",
+        )
+        objective = f"action_dtw_command_{args.command_correction}"
+        extra_meta = dict(extra_meta)
+        extra_meta["transform_kind"] = (
+            "command_similarity" if args.command_correction == "similarity" else "command_rigid"
+        )
+        extra_meta["command_correction"] = {
+            "mode": args.command_correction,
+            "xyz_correction": "added to every raw xyz command after z rotation and scale",
+            "gripper": "unchanged",
+            "angles": 16,
+            "scales": [0.5, 0.75, 1.0, 1.5, 2.0] if args.command_correction == "similarity" else [1.0],
+            "supervised_pairs": "same task, off diagonal",
+        }
     if args.invariant:
         if encoders != ("last_kv",):
             raise SystemExit("--invariant trains last_kv only")
@@ -325,7 +447,11 @@ def main() -> int:
         print(f"horizon {args.action_horizon} tau_A={temperatures['tau_a']:.4f} tau_Z={temperatures['tau_z']}")
     for encoder in encoders:
         this_name = checkpoint_name
-        if args.loss == "infonce" and this_name is None:
+        if args.checkpoint_name:
+            if len(encoders) != 1:
+                raise SystemExit("--checkpoint-name requires a single --encoder")
+            this_name = args.checkpoint_name
+        elif args.loss == "infonce" and this_name is None:
             this_name = f"{encoder}_infonce"
         elif args.cross_episode and this_name is None:
             this_name = f"{encoder}_crossepi"
@@ -344,6 +470,7 @@ def main() -> int:
             distance_fn=distance_fn,
             checkpoint_name=this_name,
             objective=objective,
+            extra_meta=extra_meta,
         )
     return 0
 

@@ -18,9 +18,9 @@ from torch import Tensor, nn
 
 from robot_memory.compressors import compressor_input
 from robot_memory.flow_steering import (
-    SCHEDULES,
     cosine_gamma_exponent,
     integrate_noise_at_one,
+    require_schedule,
     similarity_steering_beta,
 )
 from robot_memory.kv_cache import pool_prefix_kv, prefill_prefix
@@ -90,6 +90,9 @@ class CosineRetriever:
         action_chunks: Tensor,
         *,
         episode_ids: list[str] | None = None,
+        task_ids: list[str] | None = None,
+        timesteps: list[int] | None = None,
+        allowed_tasks: set[str] | list[str] | None = None,
         top_k: int = 1,
         mode: str = "top1",
         temperature: float = 0.05,
@@ -110,9 +113,20 @@ class CosineRetriever:
             raise ValueError(f"retrieval temperature must be positive, got {temperature}")
         if episode_ids is not None and len(episode_ids) != embeddings.shape[0]:
             raise ValueError("episode ids and embeddings have different lengths")
+        if task_ids is not None and len(task_ids) != embeddings.shape[0]:
+            raise ValueError("task ids and embeddings have different lengths")
+        if timesteps is not None and len(timesteps) != embeddings.shape[0]:
+            raise ValueError("timesteps and embeddings have different lengths")
         self.embeddings = torch.nn.functional.normalize(embeddings.float(), dim=-1)
         self.action_chunks = action_chunks.float()
         self.episode_ids = None if episode_ids is None else [str(episode_id) for episode_id in episode_ids]
+        self.task_ids = None if task_ids is None else [str(task) for task in task_ids]
+        self.timesteps = None if timesteps is None else [int(value) for value in timesteps]
+        self.allowed_tasks = None if allowed_tasks is None else {str(task) for task in allowed_tasks}
+        if self.allowed_tasks is not None and self.task_ids is None:
+            raise ValueError("a task filter requires a task id on every memory entry")
+        if self.allowed_tasks is not None and not any(task in self.allowed_tasks for task in self.task_ids or []):
+            raise ValueError(f"task filter {sorted(self.allowed_tasks)} matches no memory entries")
         self.top_k = int(top_k)
         self.mode = mode
         self.temperature = float(temperature)
@@ -126,6 +140,12 @@ class CosineRetriever:
         query = torch.nn.functional.normalize(embedding.float().reshape(1, -1), dim=-1)
         scores = query @ self.embeddings.to(device=query.device).transpose(0, 1)
         flat_scores = scores.reshape(-1)
+        if self.allowed_tasks is not None:
+            keep = torch.tensor(
+                [task in self.allowed_tasks for task in self.task_ids or []],
+                device=flat_scores.device,
+            )
+            flat_scores = flat_scores.masked_fill(~keep, float("-inf"))
         if self.mode == "top1":
             index = int(flat_scores.argmax(dim=-1).item())
             self.last_embedding = self.embeddings[index]
@@ -155,6 +175,12 @@ class CosineRetriever:
         if self.episode_ids is not None:
             episode_ids = [self.episode_ids[int(index)] for index in selected.tolist()]
             n_distinct = len(set(episode_ids))
+        source_tasks = None
+        if self.task_ids is not None:
+            source_tasks = [self.task_ids[int(index)] for index in selected.tolist()]
+        chosen_times = None
+        if self.timesteps is not None:
+            chosen_times = [self.timesteps[int(index)] for index in selected.tolist()]
         self.last_selected_chunks = chunks
         self.last_selected_embeddings = selected_embeddings
         self.last_weights = weights.detach().cpu().float()
@@ -162,6 +188,8 @@ class CosineRetriever:
             "scores": [float(value) for value in scores.detach().cpu().reshape(-1).tolist()],
             "indices": [int(value) for value in selected.tolist()],
             "episode_ids": episode_ids,
+            "source_tasks": source_tasks,
+            "timesteps": chosen_times,
             "weights": [float(value) for value in self.last_weights.tolist()],
             "disagreement": disagreement,
             "n_distinct_episodes": n_distinct,
@@ -174,15 +202,44 @@ class CosineRetriever:
 class RandomRetriever:
     """Uniform draw over stored action chunks. Uses NumPy so the flow noise is unchanged."""
 
-    def __init__(self, action_chunks: Tensor, rng: np.random.Generator) -> None:
+    def __init__(
+        self,
+        action_chunks: Tensor,
+        rng: np.random.Generator,
+        *,
+        episode_ids: list[str] | None = None,
+        task_ids: list[str] | None = None,
+        timesteps: list[int] | None = None,
+    ) -> None:
         if action_chunks.shape[0] < 1:
             raise ValueError("random retrieval needs at least one memory entry")
+        if episode_ids is not None and len(episode_ids) != action_chunks.shape[0]:
+            raise ValueError("episode ids and action chunks have different lengths")
+        if task_ids is not None and len(task_ids) != action_chunks.shape[0]:
+            raise ValueError("task ids and action chunks have different lengths")
         self.action_chunks = action_chunks.float()
         self.rng = rng
+        self.episode_ids = None if episode_ids is None else [str(episode_id) for episode_id in episode_ids]
+        self.task_ids = None if task_ids is None else [str(task) for task in task_ids]
+        self.timesteps = None if timesteps is None else [int(value) for value in timesteps]
+        self.last_diagnostics: dict | None = None
 
     def retrieve(self, embedding: Tensor) -> Tensor:
         del embedding
         index = int(self.rng.integers(0, self.action_chunks.shape[0]))
+        self.last_diagnostics = {
+            "scores": [None],
+            "indices": [index],
+            "episode_ids": None if self.episode_ids is None else [self.episode_ids[index]],
+            "source_tasks": None if self.task_ids is None else [self.task_ids[index]],
+            "timesteps": None if self.timesteps is None else [self.timesteps[index]],
+            "weights": [1.0],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1 if self.episode_ids is not None else None,
+            "mode": "random",
+            "top_k": 1,
+            "temperature": None,
+        }
         return self.action_chunks[index]
 
 
@@ -204,8 +261,7 @@ class RetrievedActionSteerer:
         similarity_beta: bool = False,
         cosine_gamma: bool = False,
     ) -> None:
-        if schedule not in SCHEDULES:
-            raise ValueError(f"schedule must be one of {SCHEDULES}, got {schedule!r}")
+        schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
             raise ValueError(f"encoder must be last_kv, all_kv, last_h, or full_h, got {encoder!r}")
         if encoder == "full_h" and compressor is not None:
@@ -355,14 +411,33 @@ class RetrievedActionSteerer:
             self.retrieval_log.append(diagnostics)
         if self.transform is not None:
             from robot_memory.action_invariant import apply_padded_prior
+            from robot_memory.command_correction import apply_padded_command_correction
 
             selected = getattr(self.retriever, "last_weights", None)
-            if selected is not None and int(selected.shape[0]) > 1:
+            if selected is not None and int(selected.shape[0]) > 1 and not getattr(self.transform, "predicts_command_correction", False):
                 prior = self._transform_neighbors(embedding[0], device, noise.dtype)
             else:
                 memory = self.retriever.last_embedding.to(device=device)
-                scale, theta = self.transform(embedding[0].detach(), memory.detach())
-                prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
+                predicted = self.transform(embedding[0].detach(), memory.detach())
+                if getattr(self.transform, "predicts_command_correction", False):
+                    correction, theta, scale = predicted
+                    prior = apply_padded_command_correction(
+                        prior,
+                        correction.reshape(3),
+                        theta.reshape(()),
+                        scale.reshape(()),
+                        self.action_mean,
+                        self.action_std,
+                    )
+                    if diagnostics is not None:
+                        diagnostics = dict(diagnostics)
+                        diagnostics["command_correction"] = [float(value) for value in correction.detach().cpu().reshape(-1).tolist()]
+                        diagnostics["command_theta"] = float(theta.detach().cpu())
+                        diagnostics["command_scale"] = float(scale.detach().cpu())
+                        self.retrieval_log[-1] = diagnostics
+                else:
+                    scale, theta = predicted
+                    prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
                 prior = prior.to(dtype=noise.dtype)
         if prior.shape != noise.shape[1:]:
             raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")

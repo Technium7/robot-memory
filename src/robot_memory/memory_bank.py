@@ -75,41 +75,70 @@ def build_bank_arrays(
     chunks = []
     episode_ids: list[str] = []
     timesteps: list[int] = []
+    task_ids: list[str] = []
     for episode in episodes:
         features = episode["features"]
         if features.shape[0] == 0:
             continue
         embedded = embed_rows(module, encoder, features, device)
         padded = episode["actions_padded"]
+        task = episode.get("task")
         for row, timestep in enumerate(episode["timesteps"]):
             embeddings.append(embedded[row])
             chunks.append(future_action_chunk(padded, int(timestep), chunk_size))
             episode_ids.append(episode["episode_id"])
             timesteps.append(int(timestep))
+            if task is not None:
+                task_ids.append(str(task))
     after = {name: parameter.detach().cpu().clone() for name, parameter in module.named_parameters()}
     for name, value in before.items():
         if not torch.equal(value, after[name]):
             raise AssertionError(f"building a memory bank changed compressor parameter {name}")
     if not embeddings:
         raise ValueError("memory bank has no entries")
-    return {
+    arrays: dict[str, Any] = {
         "z": torch.stack(embeddings, dim=0).contiguous(),
         "action_chunk": torch.stack(chunks, dim=0).contiguous(),
         "episode_id": episode_ids,
         "timestep": timesteps,
     }
+    if len(task_ids) == len(episode_ids):
+        arrays["task_id"] = task_ids
+    elif task_ids:
+        raise ValueError("some memory episodes are missing a task id")
+    return arrays
 
 
-def save_bank(path: Path, arrays: dict[str, Any], metadata: dict[str, Any], manifest: dict) -> None:
-    assert_memory_episode_ids(set(arrays["episode_id"]), manifest)
+def save_bank(
+    path: Path,
+    arrays: dict[str, Any],
+    metadata: dict[str, Any],
+    manifest: dict | None = None,
+    manifests_by_task: dict[str, dict] | None = None,
+) -> None:
+    if manifests_by_task is not None:
+        if not arrays.get("task_id"):
+            raise AssertionError("a multi-task bank requires task ids")
+        from robot_memory.manifest import assert_memory_entries_by_task
+
+        assert_memory_entries_by_task(
+            list(zip(arrays["task_id"], arrays["episode_id"], strict=True)),
+            manifests_by_task,
+        )
+    else:
+        if manifest is None:
+            raise ValueError("save_bank requires a manifest or manifests_by_task")
+        assert_memory_episode_ids(set(arrays["episode_id"]), manifest)
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        path,
-        z=arrays["z"].numpy().astype(np.float16),
-        action_chunk=arrays["action_chunk"].numpy().astype(np.float32),
-        timestep=np.asarray(arrays["timestep"], dtype=np.int32),
-        episode_id=np.asarray(arrays["episode_id"]),
-    )
+    payload_arrays = {
+        "z": arrays["z"].numpy().astype(np.float16),
+        "action_chunk": arrays["action_chunk"].numpy().astype(np.float32),
+        "timestep": np.asarray(arrays["timestep"], dtype=np.int32),
+        "episode_id": np.asarray(arrays["episode_id"]),
+    }
+    if arrays.get("task_id") is not None:
+        payload_arrays["task_id"] = np.asarray(arrays["task_id"])
+    np.savez_compressed(path, **payload_arrays)
     meta_path = path.with_suffix(".json")
     payload = dict(metadata)
     payload["n_entries"] = len(arrays["episode_id"])
@@ -122,13 +151,16 @@ def save_bank(path: Path, arrays: dict[str, Any], metadata: dict[str, Any], mani
 def load_bank(path: Path) -> dict[str, Any]:
     data = np.load(path, allow_pickle=False)
     episode_ids = [str(value) for value in data["episode_id"].tolist()]
-    return {
+    loaded = {
         "z": torch.from_numpy(data["z"].astype(np.float32)),
         "action_chunk": torch.from_numpy(data["action_chunk"].astype(np.float32)),
         "timestep": data["timestep"].astype(np.int32),
         "episode_id": episode_ids,
         "metadata": json.loads(path.with_suffix(".json").read_text()) if path.with_suffix(".json").exists() else {},
     }
+    if "task_id" in data.files:
+        loaded["task_id"] = [str(value) for value in data["task_id"].tolist()]
+    return loaded
 
 
 @torch.no_grad()
@@ -158,12 +190,15 @@ def reembed_bank(
     for name, value in before.items():
         if not torch.equal(value, after[name]):
             raise AssertionError(f"reembedding changed compressor parameter {name}")
-    return {
+    arrays = {
         "z": torch.stack(embeddings, dim=0).contiguous(),
         "action_chunk": reference["action_chunk"].float().contiguous(),
         "episode_id": list(reference["episode_id"]),
         "timestep": [int(value) for value in reference["timestep"].tolist()],
     }
+    if reference.get("task_id"):
+        arrays["task_id"] = [str(value) for value in reference["task_id"]]
+    return arrays
 
 
 def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -184,12 +219,15 @@ def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any
             raise ValueError(f"pooled hidden row must be (dim,) or (layers, dim), got {tuple(feature.shape)}")
         vectors.append(feature)
     hidden = torch.stack(vectors, dim=0)
-    return {
+    arrays = {
         "z": torch.nn.functional.normalize(hidden, dim=-1).contiguous(),
         "action_chunk": reference["action_chunk"].float().contiguous(),
         "episode_id": list(reference["episode_id"]),
         "timestep": [int(value) for value in reference["timestep"].tolist()],
     }
+    if reference.get("task_id"):
+        arrays["task_id"] = [str(value) for value in reference["task_id"]]
+    return arrays
 
 
 def assert_same_memory_contents(left: dict[str, Any], right: dict[str, Any]) -> None:

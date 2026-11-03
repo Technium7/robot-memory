@@ -26,6 +26,7 @@ def save_episode_features(
     actions_norm: np.ndarray,
     actions_padded: np.ndarray,
     action_horizon: int,
+    task: str | None = None,
 ) -> None:
     if pooled.dtype != np.float16:
         raise ValueError(f"pooled features must be float16, got {pooled.dtype}")
@@ -36,13 +37,15 @@ def save_episode_features(
         if end > actions_norm.shape[0]:
             raise ValueError(f"timestep {timestep} does not have {action_horizon} future actions")
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        path,
-        u=pooled,
-        timestep=timesteps.astype(np.int32),
-        actions_norm=actions_norm.astype(np.float32),
-        actions_padded=actions_padded.astype(np.float32),
-    )
+    payload = {
+        "u": pooled,
+        "timestep": timesteps.astype(np.int32),
+        "actions_norm": actions_norm.astype(np.float32),
+        "actions_padded": actions_padded.astype(np.float32),
+    }
+    if task is not None:
+        payload["task"] = np.asarray(task)
+    np.savez_compressed(path, **payload)
 
 
 def load_windows(
@@ -68,6 +71,7 @@ def load_windows(
     actions = []
     episode_labels: list[str] = []
     timesteps: list[int] = []
+    tasks: list[str] = []
     index = json.loads((dataset / feature_dirname / "index.json").read_text())
     stored_horizon = int(index["action_horizon"])
     horizon = stored_horizon if action_horizon is None else int(action_horizon)
@@ -93,6 +97,8 @@ def load_windows(
             actions.append(torch.from_numpy(chunk))
             episode_labels.append(episode_id)
             timesteps.append(int(timestep))
+            record = manifest["episodes"][episode_id]
+            tasks.append(str(record.get("task") or manifest.get("task") or "unspecified"))
     if not features:
         raise ValueError(f"{role} has no feature windows")
     if dropped:
@@ -102,6 +108,7 @@ def load_windows(
         actions=torch.stack(actions, dim=0),
         episode_ids=episode_labels,
         timesteps=timesteps,
+        tasks=tasks,
     )
 
 
@@ -128,14 +135,20 @@ def fit_standardizer(features: Tensor) -> dict[str, Tensor]:
     }
 
 
-def save_standardizer(path: Path, stats: dict[str, Tensor], *, source_role: str) -> None:
+def save_standardizer(
+    path: Path,
+    stats: dict[str, Tensor],
+    *,
+    source_role: str,
+    tasks: list[str] | None = None,
+) -> None:
     if source_role != "compressor_train":
         raise AssertionError(f"standardizer source must be compressor_train, got {source_role}")
-    np.savez(
-        path,
-        **{key: value.cpu().numpy().astype(np.float32) for key, value in stats.items()},
-        source_role=np.asarray(source_role),
-    )
+    arrays = {key: value.cpu().numpy().astype(np.float32) for key, value in stats.items()}
+    arrays["source_role"] = np.asarray(source_role)
+    if tasks is not None:
+        arrays["tasks"] = np.asarray(list(tasks))
+    np.savez(path, **arrays)
 
 
 def load_standardizer(path: Path) -> dict[str, Tensor]:

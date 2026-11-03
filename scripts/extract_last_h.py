@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Pool the last VLM layer's QKV attention output at the existing KV timesteps.
+"""Pool the last VLM layer's QKV attention output.
 
 The output is the tensor passed into the last layer's ``o_proj`` during
 prefix prefill: attention(Q, K, V), before the output projection. Tokens are
-mean-pooled with the same prefix mask as the KV features. Action chunks and
-timesteps are copied from the existing feature files so the comparison uses
-the same windows.
+mean-pooled with the same prefix mask as the KV features.
+
+When a KV feature file already exists, its timesteps and normalized actions
+are copied so the windows stay aligned with that file. Otherwise the windows
+are sampled from the demonstration with the configured horizon and stride.
+Online-evaluation episodes are not read.
 """
 
 from __future__ import annotations
@@ -21,13 +24,46 @@ sys.path.insert(0, str(ROOT / "src"))
 from robot_memory.paths import apply_default_env  # noqa: E402
 
 
+def _windows_from_kv(dataset: Path, episode_id: str, action_horizon: int):
+    import numpy as np
+
+    cached = np.load(dataset / "features" / f"{episode_id}.npz")
+    return (
+        [int(value) for value in cached["timestep"].tolist()],
+        cached["actions_norm"],
+        cached["actions_padded"],
+        action_horizon,
+    )
+
+
+def _windows_from_episode(runtime, dataset: Path, episode_id: str, action_horizon: int, sample_stride: int):
+    import numpy as np
+    import torch
+    from lerobot.policies.common.vla_utils import pad_vector
+
+    from robot_memory.flow_steering import normalize_env_actions
+
+    actions = np.load(dataset / "episodes" / episode_id / "actions.npy")
+    normalized = normalize_env_actions(torch.as_tensor(actions), runtime["normalizer"]).cpu()
+    padded = pad_vector(normalized, runtime["policy"].config.max_action_dim).cpu()
+    times = list(range(0, int(actions.shape[0]) - action_horizon + 1, sample_stride))
+    if not times:
+        raise SystemExit(f"{episode_id} is shorter than the action horizon")
+    return times, normalized.numpy(), padded.numpy(), action_horizon
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
     parser.add_argument("--dataset", type=Path, default=None)
+    parser.add_argument("--task", default=None)
     parser.add_argument("--device", default=None)
     parser.add_argument("--batch-size", type=int, default=None)
-    parser.add_argument("--roles", nargs="+", default=["compressor_train", "compressor_val", "memory_pool"])
+    parser.add_argument(
+        "--roles",
+        nargs="+",
+        default=["compressor_train", "compressor_val", "retrieval_test", "memory_pool"],
+    )
     args = parser.parse_args()
     apply_default_env()
     import numpy as np
@@ -36,17 +72,27 @@ def main() -> int:
 
     from robot_memory.features import save_episode_features
     from robot_memory.kv_cache import pool_hidden, prefill_last_attention
-    from robot_memory.manifest import load_manifest
-    from robot_memory.paths import data_dir
-    from robot_memory.policy_runtime import load_runtime, prefix_inputs_from_batch, prepare_policy_batch
+    from robot_memory.manifest import DEMO_ROLES, load_manifest
+    from robot_memory.policy_runtime import action_norm_signature, load_runtime, prefix_inputs_from_batch, prepare_policy_batch
+    from robot_memory.tasks import dataset_dir_for, episode_task
 
     config = yaml.safe_load(args.config.read_text())
-    dataset = args.dataset or (data_dir() / "kv_push_wall")
+    task = args.task or config["task"]
+    if isinstance(task, list):
+        raise SystemExit("pass one task with --task")
+    dataset = args.dataset or dataset_dir_for(str(task))
     device = args.device or config["device"]
     batch_size = args.batch_size or int(config["extract_batch_size"])
+    action_horizon = int(config["action_horizon"])
+    sample_stride = int(config["sample_stride"])
     manifest = load_manifest(dataset / "manifest.json")
-    source = json.loads((dataset / "features" / "index.json").read_text())
-    runtime = load_runtime(config["task"], config["policy"], device)
+    if str(manifest.get("task")) != str(task):
+        raise SystemExit(f"manifest task is {manifest.get('task')}, requested {task}")
+    for role in args.roles:
+        if role not in DEMO_ROLES:
+            raise SystemExit(f"{role} is not a demonstration role")
+    runtime = load_runtime(str(task), config["policy"], device)
+    signature = action_norm_signature(runtime["normalizer"])
     out_dir = dataset / "features_last_h"
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -56,9 +102,14 @@ def main() -> int:
                 if destination.exists():
                     print(f"skip {episode_id}")
                     continue
-                cached = np.load(dataset / "features" / f"{episode_id}.npz")
-                times = [int(value) for value in cached["timestep"].tolist()]
                 meta = json.loads((dataset / "episodes" / episode_id / "meta.json").read_text())
+                kv_path = dataset / "features" / f"{episode_id}.npz"
+                if kv_path.exists():
+                    times, actions_norm, actions_padded, horizon = _windows_from_kv(dataset, episode_id, action_horizon)
+                else:
+                    times, actions_norm, actions_padded, horizon = _windows_from_episode(
+                        runtime, dataset, episode_id, action_horizon, sample_stride
+                    )
                 images = np.load(dataset / "episodes" / episode_id / "images.npy", mmap_mode="r")
                 agent_pos = np.load(dataset / "episodes" / episode_id / "agent_pos.npy")
                 rows = []
@@ -77,20 +128,29 @@ def main() -> int:
                     destination,
                     pooled=stacked,
                     timesteps=np.asarray(times, dtype=np.int32),
-                    actions_norm=cached["actions_norm"],
-                    actions_padded=cached["actions_padded"],
-                    action_horizon=int(source["action_horizon"]),
+                    actions_norm=np.asarray(actions_norm),
+                    actions_padded=np.asarray(actions_padded),
+                    action_horizon=horizon,
+                    task=episode_task(manifest, episode_id),
                 )
                 print(f"{role} {episode_id}: {stacked.shape} last-H dim {stacked.shape[-1]}")
-        payload = {
-            "representation": "last_layer_qkv_attention_output",
-            "pooling": "masked mean over valid prefix tokens",
-            "action_horizon": source["action_horizon"],
-            "sample_stride": source["sample_stride"],
-            "action_norm": source["action_norm"],
-            "roles": args.roles,
-        }
-        (out_dir / "index.json").write_text(json.dumps(payload, indent=2) + "\n")
+        index_path = out_dir / "index.json"
+        payload = {}
+        if index_path.exists():
+            payload.update(json.loads(index_path.read_text()))
+        roles = list(dict.fromkeys([*(payload.get("roles") or []), *args.roles]))
+        payload.update(
+            {
+                "representation": "last_layer_qkv_attention_output",
+                "pooling": "masked mean over valid prefix tokens",
+                "action_horizon": action_horizon,
+                "sample_stride": sample_stride,
+                "action_norm": signature,
+                "task": str(task),
+                "roles": roles,
+            }
+        )
+        index_path.write_text(json.dumps(payload, indent=2) + "\n")
         print(f"Wrote {out_dir / 'index.json'}")
     finally:
         from lerobot.envs import close_envs

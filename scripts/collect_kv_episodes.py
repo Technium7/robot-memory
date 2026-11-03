@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Collect disjoint push-wall datasets for the KV compressor.
+"""Collect disjoint scripted-expert datasets for one Meta-World task.
 
 Demonstrations come from Meta-World's scripted expert. Roles are assigned by
 a fixed shuffle after collection, so seed order is not the split. Online
 evaluation entries are held-out reset configurations and do not store a trajectory.
+The task name is stored on every episode. Push-wall keeps its existing ids
+and directory. Other tasks use ``<task>-######`` ids.
 """
 
 from __future__ import annotations
@@ -41,7 +43,7 @@ def _existing(output: Path) -> tuple[list[dict], list[dict], set[str], set[int]]
     episodes = output / "episodes"
     if not episodes.exists():
         return demos, online, fingerprints, seeds
-    for directory in sorted(episodes.glob("pw-*")):
+    for directory in sorted(path for path in episodes.iterdir() if (path / "meta.json").exists()):
         meta = json.loads((directory / "meta.json").read_text())
         fingerprints.add(meta["config_fingerprint"])
         seeds.add(int(meta["seed"]))
@@ -68,6 +70,7 @@ def collect(args: argparse.Namespace) -> None:
     from robot_memory.episodes import record_online_config, record_successful_demo, save_demo_episode, save_online_episode
     from robot_memory.manifest import ALL_ROLES, validate_manifest, write_manifest
     from robot_memory.scene import varying_fields
+    from robot_memory.tasks import fingerprint_version_for, make_episode_id, episode_index
     from robot_memory.versions import collect_versions
 
     output = args.output
@@ -105,9 +108,10 @@ def collect(args: argparse.Namespace) -> None:
     env = MetaworldEnv(task=args.task, obs_type="pixels_agent_pos", render_mode="rgb_array")
     seed = args.start_seed
     attempts = 0
+    fingerprint_version = fingerprint_version_for(args.task)
     next_index = 0
     for meta in demos + online:
-        next_index = max(next_index, int(meta["episode_id"].split("-")[1]) + 1)
+        next_index = max(next_index, episode_index(meta["episode_id"]) + 1)
     reproduced = None
     try:
         while len(demos) < n_demo or len(online) < sizes["online_eval"]:
@@ -120,7 +124,9 @@ def collect(args: argparse.Namespace) -> None:
             seed += 1
             if len(demos) < n_demo:
                 expert = TASK_POLICY_MAPPING[args.task]()
-                demo = record_successful_demo(env, expert, seed=current)
+                demo = record_successful_demo(
+                    env, expert, seed=current, task=args.task, fingerprint_version=fingerprint_version
+                )
                 if demo is None:
                     print(f"seed {current}: expert failed")
                     continue
@@ -128,11 +134,17 @@ def collect(args: argparse.Namespace) -> None:
                     print(f"seed {current}: duplicate configuration")
                     continue
                 if reproduced is None:
-                    again = record_successful_demo(env, TASK_POLICY_MAPPING[args.task](), seed=current)
+                    again = record_successful_demo(
+                        env,
+                        TASK_POLICY_MAPPING[args.task](),
+                        seed=current,
+                        task=args.task,
+                        fingerprint_version=fingerprint_version,
+                    )
                     reproduced = again is not None and again["config_fingerprint"] == demo["config_fingerprint"]
                     if not reproduced:
                         raise SystemExit(f"seed {current} did not reproduce its object/goal configuration")
-                episode_id = f"pw-{next_index:06d}"
+                episode_id = make_episode_id(args.task, next_index)
                 next_index += 1
                 demo.update(provenance)
                 demo["episode_id"] = episode_id
@@ -143,11 +155,13 @@ def collect(args: argparse.Namespace) -> None:
                 demos.append(json.loads((output / "episodes" / episode_id / "meta.json").read_text()))
                 print(f"demo {episode_id} seed {current} steps {demo['n_steps']} ({len(demos)}/{n_demo})")
                 continue
-            config = record_online_config(env, seed=current)
+            config = record_online_config(
+                env, seed=current, task=args.task, fingerprint_version=fingerprint_version
+            )
             if config["config_fingerprint"] in fingerprints:
                 print(f"seed {current}: duplicate configuration")
                 continue
-            episode_id = f"pw-{next_index:06d}"
+            episode_id = make_episode_id(args.task, next_index)
             next_index += 1
             config.update(provenance)
             config["episode_id"] = episode_id
@@ -191,6 +205,7 @@ def collect(args: argparse.Namespace) -> None:
         "start_seed": args.start_seed,
         "seed_reproduced_configuration": reproduced,
         "fields_that_vary": varying_fields(scenes),
+        "fingerprint_version": fingerprint_version,
         "expected_sizes": sizes,
         "versions": versions,
         "provenance": provenance,
@@ -217,6 +232,8 @@ def _manifest_record(meta: dict) -> dict:
         "config_fingerprint": meta["config_fingerprint"],
         "scene": meta["scene"],
         "task_description": meta.get("task_description"),
+        "task": meta.get("task"),
+        "fingerprint_version": meta.get("fingerprint_version"),
     }
 
 
@@ -233,6 +250,7 @@ def check(path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "kv_compressor.yaml")
+    parser.add_argument("--task", default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--train", type=int, default=None)
     parser.add_argument("--val", type=int, default=None)
@@ -251,7 +269,9 @@ def main() -> int:
         return 0
     config = _load_config(args.config)
     sizes = config["dataset_sizes"]
-    args.task = config["task"]
+    args.task = args.task or config["task"]
+    if isinstance(args.task, list):
+        raise SystemExit("pass one task with --task")
     args.policy = config["policy"]
     args.train = sizes["compressor_train"] if args.train is None else args.train
     args.val = sizes["compressor_val"] if args.val is None else args.val
@@ -261,9 +281,9 @@ def main() -> int:
     args.start_seed = config["start_seed"] if args.start_seed is None else args.start_seed
     args.seed = config["seed"] if args.seed is None else args.seed
     if args.output is None:
-        from robot_memory.paths import data_dir
+        from robot_memory.tasks import dataset_dir_for
 
-        args.output = data_dir() / "kv_push_wall"
+        args.output = dataset_dir_for(args.task)
     collect(args)
     return 0
 

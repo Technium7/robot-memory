@@ -67,6 +67,19 @@ def test_sqrt_schedule_lies_between_linear_and_constant():
     assert torch.allclose(constant, torch.full_like(constant, -4.0))
 
 
+def test_power_schedule_keeps_more_gamma_as_the_exponent_falls():
+    from robot_memory.flow_steering import steering_strength
+
+    time = torch.tensor([0.25])
+    # For t in (0, 1), a smaller positive exponent stays closer to 1.
+    sqrt = steering_strength(time, "sqrt")
+    mild = steering_strength(time, "pow:0.4")
+    strong = steering_strength(time, "pow:0.1")
+    assert torch.allclose(sqrt, time.sqrt())
+    assert torch.allclose(mild, time.pow(0.4))
+    assert float(sqrt) < float(mild) < float(strong) < 1.0
+
+
 def test_cosine_gamma_matches_square_at_one_and_linear_at_zero():
     x_t = torch.zeros(1, 1, 1)
     prior = torch.ones(1, 1, 1)
