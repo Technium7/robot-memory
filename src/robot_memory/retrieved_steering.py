@@ -17,6 +17,7 @@ import torch
 from torch import Tensor, nn
 
 from robot_memory.compressors import compressor_input
+from robot_memory.embedding_geometry import apply_mean_center, mean_center_embeddings
 from robot_memory.flow_steering import (
     cosine_gamma_exponent,
     integrate_noise_at_one,
@@ -96,6 +97,8 @@ class CosineRetriever:
         top_k: int = 1,
         mode: str = "top1",
         temperature: float = 0.05,
+        center: bool = False,
+        center_mean: Tensor | None = None,
     ) -> None:
         if embeddings.ndim != 2:
             raise ValueError(f"embeddings must be (n, dim), got {tuple(embeddings.shape)}")
@@ -118,6 +121,17 @@ class CosineRetriever:
         if timesteps is not None and len(timesteps) != embeddings.shape[0]:
             raise ValueError("timesteps and embeddings have different lengths")
         self.embeddings = torch.nn.functional.normalize(embeddings.float(), dim=-1)
+        self.center_mean: Tensor | None = None
+        if center_mean is not None:
+            mean = center_mean.detach().float().reshape(-1).cpu()
+            if mean.numel() != self.embeddings.shape[-1]:
+                raise ValueError(
+                    f"center mean has {mean.numel()} dimensions, embeddings have {self.embeddings.shape[-1]}"
+                )
+            self.center_mean = mean
+            self.embeddings = apply_mean_center(self.embeddings, self.center_mean)
+        elif center:
+            self.embeddings, self.center_mean = mean_center_embeddings(self.embeddings)
         self.action_chunks = action_chunks.float()
         self.episode_ids = None if episode_ids is None else [str(episode_id) for episode_id in episode_ids]
         self.task_ids = None if task_ids is None else [str(task) for task in task_ids]
@@ -131,6 +145,7 @@ class CosineRetriever:
         self.mode = mode
         self.temperature = float(temperature)
         self.last_embedding: Tensor | None = None
+        self.last_query: Tensor | None = None
         self.last_diagnostics: dict | None = None
         self.last_selected_chunks: Tensor | None = None
         self.last_selected_embeddings: Tensor | None = None
@@ -138,6 +153,9 @@ class CosineRetriever:
 
     def retrieve(self, embedding: Tensor) -> Tensor:
         query = torch.nn.functional.normalize(embedding.float().reshape(1, -1), dim=-1)
+        if self.center_mean is not None:
+            query = apply_mean_center(query, self.center_mean)
+        self.last_query = query.detach()
         scores = query @ self.embeddings.to(device=query.device).transpose(0, 1)
         flat_scores = scores.reshape(-1)
         if self.allowed_tasks is not None:
@@ -331,6 +349,13 @@ class RetrievedActionSteerer:
         self.n_chunks = 0
         self.retrieval_log = []
 
+    def _transform_query(self, raw_query: Tensor) -> Tensor:
+        """Use the centered query when retrieval subtracted the training mean."""
+        centered = getattr(self.retriever, "last_query", None)
+        if getattr(self.retriever, "center_mean", None) is None or centered is None:
+            return raw_query
+        return centered.to(device=raw_query.device, dtype=raw_query.dtype).reshape(raw_query.shape)
+
     def _transform_neighbors(self, query: Tensor, device, dtype) -> Tensor:
         """Apply the learned scale and rotation to each neighbor, then recombine."""
         from robot_memory.action_invariant import apply_padded_prior
@@ -342,7 +367,7 @@ class RetrievedActionSteerer:
             self.retriever.last_selected_embeddings,
             strict=True,
         ):
-            scale, theta = self.transform(query.detach(), memory.to(device=device).detach())
+            scale, theta = self.transform(self._transform_query(query).detach(), memory.to(device=device).detach())
             transformed.append(
                 apply_padded_prior(
                     chunk.to(device=device, dtype=dtype),
@@ -409,7 +434,43 @@ class RetrievedActionSteerer:
                 diagnostics["gamma_exponent"] = cosine_gamma_exponent(cosine)
         if diagnostics is not None:
             self.retrieval_log.append(diagnostics)
-        if self.transform is not None:
+        if self.transform is not None and getattr(self.transform, "predicts_trajectory_correction", False):
+            from robot_memory.trajectory_correction import (
+                apply_padded_trajectory_correction,
+                prepare_correction_embeddings,
+                valid_action_length,
+            )
+
+            query = self._transform_query(embedding[0]).detach()
+            memory = self.retriever.last_embedding.detach().to(device=query.device, dtype=query.dtype)
+            query, memory = prepare_correction_embeddings(
+                query,
+                memory,
+                getattr(self.retriever, "center_mean", None),
+                already_centered=True,
+            )
+            translation, theta, gate = self.transform(query, memory)
+            original = prior
+            prior, info = apply_padded_trajectory_correction(
+                prior,
+                translation.reshape(3),
+                theta.reshape(()),
+                self.action_mean,
+                self.action_std,
+                valid_length=valid_action_length(prior),
+                action_scale=float(getattr(self.transform, "action_scale", 0.01)),
+                translation_limit=self.transform.translation_limit,
+                rotation_limit=float(self.transform.rotation_limit),
+            )
+            if info["fallback"]:
+                prior = original
+            if diagnostics is not None:
+                diagnostics = dict(diagnostics)
+                diagnostics["trajectory_correction"] = info
+                diagnostics["trajectory_gate"] = float(gate.detach().cpu())
+                self.retrieval_log[-1] = diagnostics
+            prior = prior.to(dtype=noise.dtype)
+        elif self.transform is not None:
             from robot_memory.action_invariant import apply_padded_prior
             from robot_memory.command_correction import apply_padded_command_correction
 
@@ -418,7 +479,7 @@ class RetrievedActionSteerer:
                 prior = self._transform_neighbors(embedding[0], device, noise.dtype)
             else:
                 memory = self.retriever.last_embedding.to(device=device)
-                predicted = self.transform(embedding[0].detach(), memory.detach())
+                predicted = self.transform(self._transform_query(embedding[0]).detach(), memory.detach())
                 if getattr(self.transform, "predicts_command_correction", False):
                     correction, theta, scale = predicted
                     prior = apply_padded_command_correction(

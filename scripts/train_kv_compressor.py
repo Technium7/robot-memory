@@ -134,6 +134,9 @@ def train_one(
             cross_episode=bool(getattr(config, "cross_episode", False)),
             balance_tasks=bool(getattr(config, "balance_tasks", False)),
             correction_mode=getattr(config, "correction_mode", None),
+            center_embeddings=bool(getattr(config, "center_embeddings", False)),
+            ema_centered=bool(getattr(config, "ema_centered", False)),
+            ema_momentum=float(getattr(config, "ema_momentum", 0.99)),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -151,6 +154,10 @@ def train_one(
         "tau_a": result["tau_a"],
         "tau_z": result["tau_z"],
         "seed": result["seed"],
+        "center_mean": result.get("center_mean"),
+        "ema_centered": bool(result.get("ema_centered", False)),
+        "ema_momentum": result.get("ema_momentum"),
+        "ema_mean": result.get("ema_mean"),
         "objective": objective,
         "transform_state_dict": result.get("transform_state_dict"),
         "layer_weights": layer_weights,
@@ -227,6 +234,22 @@ def main() -> int:
         action="store_true",
         help="Drop same-episode pairs from the soft DTW loss. Independent of --action-horizon.",
     )
+    parser.add_argument(
+        "--center-embeddings",
+        action="store_true",
+        help="Subtract each batch mean and L2-normalize again before the loss and the command head.",
+    )
+    parser.add_argument(
+        "--ema-centered",
+        action="store_true",
+        help="Train on embeddings centered by a stopped EMA mean. The original loss stays the default.",
+    )
+    parser.add_argument(
+        "--ema-momentum",
+        type=float,
+        default=0.99,
+        help="Momentum m in mu <- m * mu + (1 - m) * batch mean. Used with --ema-centered.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -289,6 +312,9 @@ def main() -> int:
         sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
         tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
         loss_name=args.loss,
+        center_embeddings=bool(args.center_embeddings),
+        ema_centered=bool(args.ema_centered),
+        ema_momentum=float(args.ema_momentum),
     )
     temperature_path = output / "temperatures.json"
     if args.tau_z is not None and args.tau_a is not None:
@@ -445,6 +471,26 @@ def main() -> int:
             train.actions, sample=min(128, train.actions.shape[0]), seed=int(namespace.seed)
         )
         print(f"horizon {args.action_horizon} tau_A={temperatures['tau_a']:.4f} tau_Z={temperatures['tau_z']}")
+    if args.center_embeddings and args.ema_centered:
+        raise SystemExit("--center-embeddings and --ema-centered are separate training modes")
+    if args.ema_centered and not 0.0 <= args.ema_momentum < 1.0:
+        raise SystemExit(f"--ema-momentum must be in [0, 1), got {args.ema_momentum}")
+    if args.center_embeddings:
+        objective = f"{objective}_centered"
+        extra_meta = dict(extra_meta)
+        extra_meta["centering"] = {
+            "training": "each batch subtracts its normalized mean and L2-normalizes again before the loss and the command head",
+            "deployment_mean": "mean of normalized compressor_train embeddings at the selected weights",
+        }
+    if args.ema_centered:
+        objective = f"{objective}_ema_centered"
+        extra_meta = dict(extra_meta)
+        extra_meta["centering"] = {
+            "training": "each batch subtracts stopgrad(EMA mean) and L2-normalizes again before the loss",
+            "ema_momentum": float(args.ema_momentum),
+            "deployment_mean": "EMA mean saved with the selected checkpoint",
+            "initialization": "deterministic task-balanced sample of compressor_train before the first step",
+        }
     for encoder in encoders:
         this_name = checkpoint_name
         if args.checkpoint_name:

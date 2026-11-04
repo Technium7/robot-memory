@@ -57,8 +57,14 @@ def main() -> int:
     module.load_state_dict(checkpoint["state_dict"])
     freeze_module(module)
     module.to(args.device)
+    from robot_memory.embedding_geometry import apply_mean_center, checkpoint_retrieval_center
+
     queries = embed_rows(module, checkpoint["encoder"], windows.features, args.device)
     bank = load_bank(args.bank)
+    center_mean, center_source = checkpoint_retrieval_center(checkpoint)
+    if center_mean is not None:
+        queries = apply_mean_center(queries, center_mean)
+        bank["z"] = apply_mean_center(bank["z"], center_mean)
     if args.allowed_tasks:
         if "task_id" not in bank:
             raise SystemExit("task filter requires task ids on the bank")
@@ -99,6 +105,7 @@ def main() -> int:
         "checkpoint_sha256": file_sha256(args.checkpoint),
         "bank": str(args.bank),
         "allowed_tasks": args.allowed_tasks,
+        "center_mean_source": center_source,
         "probe_source_tasks": None if probe is None else probe.get("source_tasks"),
         "query_tasks": sorted(set(windows.tasks or [])),
     }

@@ -153,7 +153,37 @@ def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = N
         freeze_module(transform)
         transform.to(device)
         module.transform_net = transform
+    from robot_memory.embedding_geometry import checkpoint_retrieval_center
+
+    center_mean, center_source = checkpoint_retrieval_center(checkpoint)
+    module.center_mean = center_mean
+    module.center_mean_source = center_source
+    module.ema_centered = bool(checkpoint.get("ema_centered", False))
+    module.ema_momentum = checkpoint.get("ema_momentum")
     return module
+
+
+def _load_trajectory_head(path: Path, device: str):
+    import torch
+
+    from robot_memory.kv_cache import freeze_module
+    from robot_memory.trajectory_correction import TrajectoryCorrectionNet
+
+    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    spec = checkpoint["trajectory_correction"]
+    head = TrajectoryCorrectionNet(
+        int(checkpoint["embedding_dim"]),
+        mode=str(spec["mode"]),
+        translation_limit=tuple(float(value) for value in spec["translation_limit"]),
+        rotation_limit=float(spec["rotation_limit"]),
+        use_gate=bool(spec.get("use_gate", True)),
+    )
+    head.load_state_dict(checkpoint["state_dict"])
+    head.action_scale = float(spec.get("action_scale", 0.01))
+    freeze_module(head)
+    head.to(device)
+    head.checkpoint_sha256 = checkpoint.get("sha256")
+    return head
 
 
 def _retrieval_summary(log: list[dict] | None, query_task: str | None = None) -> dict | None:
@@ -246,6 +276,12 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, default=None)
     parser.add_argument("--task", default=None)
     parser.add_argument("--checkpoint", type=Path, default=None)
+    parser.add_argument(
+        "--correction-checkpoint",
+        type=Path,
+        default=None,
+        help="Frozen trajectory-correction head. Does not replace the compressor checkpoint.",
+    )
     parser.add_argument("--bank", type=Path, default=None)
     parser.add_argument("--allowed-tasks", nargs="*", default=None)
     parser.add_argument("--run", type=Path, default=None)
@@ -275,6 +311,11 @@ def main() -> int:
         "--cosine-gamma",
         action="store_true",
         help="Use gamma(t) = t ** (1 + max(0, cosine)) instead of beta times a fixed schedule.",
+    )
+    parser.add_argument(
+        "--center-embeddings",
+        action="store_true",
+        help="Subtract the mean of the normalized bank embeddings and L2-normalize again before cosine retrieval.",
     )
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
@@ -386,6 +427,8 @@ def main() -> int:
                 label = f"{label}_simbeta"
             if args.cosine_gamma and method in retrieved_methods:
                 label = f"{label}_cosgamma"
+            if args.center_embeddings and method in retrieved_methods:
+                label = f"{label}_centered"
             path = out_dir / f"{label}.json"
             if path.exists() and not args.force:
                 print(f"skip {label}")
@@ -425,6 +468,9 @@ def main() -> int:
                         run, method, device, filename=filename, checkpoint_path=args.checkpoint
                     )
                     module = modules[method]
+                    if args.correction_checkpoint is not None and not getattr(module, "trajectory_head_loaded", False):
+                        module.transform_net = _load_trajectory_head(args.correction_checkpoint, device)
+                        module.trajectory_head_loaded = True
                     sidecar = (args.checkpoint.with_suffix(".json") if args.checkpoint is not None else run / "checkpoints" / f"{filename}.json")
                     if sidecar.exists():
                         checkpoint_sha = json.loads(sidecar.read_text()).get("sha256")
@@ -467,6 +513,7 @@ def main() -> int:
                             retrieval_mode=retrieval_mode if retrieval_explicit else "top1",
                             retrieval_temperature=retrieval_temperature,
                             allowed_tasks=args.allowed_tasks,
+                            center=args.center_embeddings,
                         ),
                         beta=beta,
                         schedule=schedule,
@@ -492,12 +539,15 @@ def main() -> int:
                     transform = getattr(module, "transform_net", None)
                     if args.variant == "invariant" and transform is None:
                         raise SystemExit("invariant checkpoint has no learned scale/rotation network")
+                    checkpoint_center = getattr(module, "center_mean", None)
                     retriever = _bank_retriever(
                         bank,
                         retrieval_k=retrieval_k if retrieval_explicit else 1,
                         retrieval_mode=retrieval_mode if retrieval_explicit else "top1",
                         retrieval_temperature=retrieval_temperature,
                         allowed_tasks=args.allowed_tasks,
+                        center=bool(args.center_embeddings) and checkpoint_center is None,
+                        center_mean=checkpoint_center,
                     )
                     steerer = RetrievedActionSteerer(
                         runtime["policy"],
@@ -587,6 +637,13 @@ def main() -> int:
                         "torch_seed_equals_env_seed": True,
                         "similarity_beta": bool(args.similarity_beta),
                         "cosine_gamma": bool(args.cosine_gamma),
+                        "center_embeddings": bool(args.center_embeddings) or getattr(module, "center_mean", None) is not None,
+                        "center_mean_source": getattr(module, "center_mean_source", None)
+                        or ("bank" if args.center_embeddings else None),
+                        "ema_centered": bool(getattr(module, "ema_centered", False)),
+                        "ema_momentum": getattr(module, "ema_momentum", None),
+                        "correction_checkpoint": None if args.correction_checkpoint is None else str(args.correction_checkpoint),
+                        "correction_sha256": getattr(getattr(module, "transform_net", None), "checkpoint_sha256", None),
                     }
                 )
                 extra.update(_condition_retrieval_stats(episodes))
@@ -608,7 +665,16 @@ def main() -> int:
     return 0
 
 
-def _bank_retriever(bank: dict, *, retrieval_k: int, retrieval_mode: str, retrieval_temperature: float, allowed_tasks):
+def _bank_retriever(
+    bank: dict,
+    *,
+    retrieval_k: int,
+    retrieval_mode: str,
+    retrieval_temperature: float,
+    allowed_tasks,
+    center: bool = False,
+    center_mean=None,
+):
     from robot_memory.retrieved_steering import CosineRetriever
 
     return CosineRetriever(
@@ -621,6 +687,8 @@ def _bank_retriever(bank: dict, *, retrieval_k: int, retrieval_mode: str, retrie
         top_k=retrieval_k,
         mode=retrieval_mode,
         temperature=retrieval_temperature,
+        center=center,
+        center_mean=center_mean,
     )
 
 

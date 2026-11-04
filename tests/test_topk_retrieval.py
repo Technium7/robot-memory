@@ -58,6 +58,21 @@ def test_top1_returns_the_argmax_chunk_unchanged():
     assert math.isclose(explicit.last_diagnostics["scores"][0], 1.0, abs_tol=1e-6)
 
 
+def test_centering_retrieves_with_the_bank_mean_removed():
+    embeddings = torch.tensor([[1.0, 0.05], [1.0, -0.05], [0.2, 1.0]])
+    chunks = torch.tensor([[[0.0]], [[1.0]], [[2.0]]])
+    query = torch.tensor([1.2, 0.8])
+    plain = CosineRetriever(embeddings, chunks)
+    centered = CosineRetriever(embeddings, chunks, center=True)
+    assert int(plain.retrieve(query)[0, 0].item()) == 0
+    assert int(centered.retrieve(query)[0, 0].item()) == 2
+    from robot_memory.embedding_geometry import apply_mean_center
+
+    query_centered = apply_mean_center(query.reshape(1, -1), centered.center_mean)[0]
+    scores = query_centered @ centered.embeddings.transpose(0, 1)
+    assert int(scores.argmax().item()) == centered.last_diagnostics["indices"][0]
+
+
 def test_top1_tie_keeps_the_first_maximum():
     embeddings = torch.tensor([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
     chunks = torch.tensor([[[1.0]], [[2.0]], [[3.0]]])

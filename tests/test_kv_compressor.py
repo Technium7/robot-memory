@@ -22,7 +22,14 @@ from robot_memory.memory_bank import (
     build_bank_arrays,
     nested_episode_sets,
 )
-from robot_memory.train_loop import SplitTensors, TrainConfig, make_batches, train_compressor
+from robot_memory.train_loop import (
+    SplitTensors,
+    TrainConfig,
+    _optimizer_step_succeeded,
+    make_batches,
+    representative_train_indexes,
+    train_compressor,
+)
 
 
 def _manifest(roles):
@@ -214,6 +221,128 @@ def test_training_separates_action_clusters_without_collapse():
     between = torch.dot(embedding[0], embedding[4]).item()
     assert within > between
     assert embedding.std() > 0.01
+
+
+def test_centered_training_records_the_train_split_mean():
+    features = torch.zeros(8, 1, 8)
+    features[:4, 0] = torch.tensor([1.0, 0.0, 0.5, -0.5, 0.2, -0.2, 0.1, 0.3])
+    features[4:, 0] = torch.tensor([-1.0, 0.4, -0.6, 0.7, -0.2, 0.8, -0.4, 0.1])
+    actions = torch.zeros(8, 4, 2)
+    actions[4:] = 1
+    episodes = ["a", "a", "b", "b", "c", "c", "d", "d"]
+    times = [0, 20, 0, 20, 0, 20, 0, 20]
+    split = SplitTensors(features, actions, episodes, times)
+    module = build_compressor("last_h", n_layers=1, layer_dim=8, embedding_dim=4)
+    result = train_compressor(
+        module,
+        "last_h",
+        split,
+        split,
+        TrainConfig(
+            batch_size=8,
+            max_epochs=1,
+            early_stopping_patience=1,
+            seed=0,
+            tau_a=0.5,
+            tau_z=0.1,
+            min_timestep_gap=16,
+            device="cpu",
+            center_embeddings=True,
+        ),
+    )
+    assert len(result["center_mean"]) == 4
+    assert all(math.isfinite(value) for value in result["center_mean"])
+    assert result["ema_centered"] is False
+    assert result["ema_mean"] is None
+
+
+def test_representative_train_indexes_balance_tasks_and_stay_fixed():
+    episodes = [f"e{index}" for index in range(6)]
+    tasks = ["peg", "peg", "peg", "peg", "bin", "bin"]
+    times = [0, 10, 20, 30, 0, 15]
+    split = SplitTensors(
+        torch.zeros(6, 1, 2),
+        torch.zeros(6, 2, 2),
+        episodes,
+        times,
+        tasks,
+    )
+    first = representative_train_indexes(split)
+    assert first == representative_train_indexes(split)
+    chosen = [tasks[index] for index in first]
+    assert chosen.count("peg") == chosen.count("bin") == 2
+    assert representative_train_indexes(
+        SplitTensors(torch.zeros(4, 1, 2), torch.zeros(4, 2, 2), episodes[:4], times[:4], None)
+    ) == [0, 1, 2, 3]
+
+
+def test_ema_training_restores_the_mean_from_the_selected_epoch():
+    features = torch.zeros(8, 1, 8)
+    features[:4, 0] = torch.tensor([1.0, 0.0, 0.5, -0.5, 0.2, -0.2, 0.1, 0.3])
+    features[4:, 0] = torch.tensor([-1.0, 0.4, -0.6, 0.7, -0.2, 0.8, -0.4, 0.1])
+    actions = torch.zeros(8, 4, 2)
+    actions[4:] = 1
+    episodes = ["a", "a", "b", "b", "c", "c", "d", "d"]
+    times = [0, 20, 0, 20, 0, 20, 0, 20]
+    tasks = ["peg", "peg", "bin", "bin", "peg", "peg", "bin", "bin"]
+    split = SplitTensors(features, actions, episodes, times, tasks)
+    module = build_compressor("last_h", n_layers=1, layer_dim=8, embedding_dim=4)
+    result = train_compressor(
+        module,
+        "last_h",
+        split,
+        split,
+        TrainConfig(
+            batch_size=4,
+            max_epochs=3,
+            early_stopping_patience=3,
+            seed=0,
+            tau_a=0.5,
+            tau_z=0.1,
+            min_timestep_gap=16,
+            device="cpu",
+            ema_centered=True,
+            ema_momentum=0.0,
+            balance_tasks=True,
+            learning_rate=1e-2,
+        ),
+    )
+    assert result["center_mean"] is None
+    assert result["ema_centered"] is True
+    assert result["ema_momentum"] == 0.0
+    assert len(result["ema_mean"]) == 4
+    assert all(math.isfinite(value) for value in result["ema_mean"])
+    selected = result["history"][result["best_epoch"]]["ema_mean"]
+    assert result["ema_mean"] == selected
+    assert any(row["ema_mean"] != selected for row in result["history"])
+    assert "val_recall_at_1" in result["history"][0]
+    assert "val_recall_at_5" in result["history"][0]
+
+
+def test_ema_update_skips_a_non_finite_step():
+    assert not _optimizer_step_succeeded(torch.tensor(float("nan")), [nn.Parameter(torch.zeros(2))])
+    assert not _optimizer_step_succeeded(torch.tensor(1.0), [nn.Parameter(torch.tensor([float("inf")]))])
+    assert _optimizer_step_succeeded(torch.tensor(1.0), [nn.Parameter(torch.ones(2))])
+
+
+def test_batch_and_ema_centering_cannot_run_together():
+    features = torch.zeros(4, 1, 4)
+    actions = torch.zeros(4, 2, 2)
+    actions[2:] = 1
+    split = SplitTensors(features, actions, ["a", "a", "b", "b"], [0, 20, 0, 20])
+    module = build_compressor("last_h", n_layers=1, layer_dim=4, embedding_dim=4)
+    try:
+        train_compressor(
+            module,
+            "last_h",
+            split,
+            split,
+            TrainConfig(center_embeddings=True, ema_centered=True, max_epochs=1),
+        )
+    except ValueError as exc:
+        assert "separate" in str(exc)
+    else:
+        raise AssertionError("batch centering and EMA centering must not combine")
 
 
 def test_nested_banks_share_actions_and_do_not_train(tmp_path: Path):

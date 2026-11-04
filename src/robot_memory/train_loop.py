@@ -57,6 +57,9 @@ class TrainConfig:
     cross_episode: bool = False
     balance_tasks: bool = False
     correction_mode: str | None = None
+    center_embeddings: bool = False
+    ema_centered: bool = False
+    ema_momentum: float = 0.99
 
 
 def set_seed(seed: int) -> None:
@@ -270,6 +273,8 @@ def train_compressor(
     """
     if train.features.shape[0] < 2 or val.features.shape[0] < 2:
         raise ValueError("train and val each need at least two windows")
+    if config.center_embeddings and config.ema_centered:
+        raise ValueError("center_embeddings and ema_centered are separate training modes")
     set_seed(config.seed)
     device = config.device
     module.to(device)
@@ -284,9 +289,18 @@ def train_compressor(
     if not trainable:
         raise RuntimeError("compressor has no trainable parameters")
     val_dtw = pairwise_dtw(val.actions.to(device))
+    ema = None
+    if config.ema_centered:
+        from robot_memory.embedding_geometry import EmaEmbeddingCenter
+
+        ema = EmaEmbeddingCenter(
+            _initialize_ema_mean(module, encoder, train, device),
+            momentum=config.ema_momentum,
+        )
     best_score = math.inf
     best_state = {key: value.detach().cpu().clone() for key, value in module.state_dict().items()}
     best_transform = _transform_state(config.transform_module)
+    best_ema_mean = None if ema is None else ema.mean.detach().cpu().clone()
     best_epoch = -1
     patience = 0
     history: list[dict] = []
@@ -318,7 +332,14 @@ def train_compressor(
         cosines = []
         for indexes in batches:
             features, actions = _move_batch(train, indexes, encoder, device)
-            embeddings = module(features)
+            raw_embeddings = module(features)
+            embeddings = raw_embeddings
+            if ema is not None:
+                embeddings = ema.center(raw_embeddings)
+            elif config.center_embeddings:
+                from robot_memory.embedding_geometry import batch_center
+
+                embeddings = batch_center(embeddings)
             distances, scale_star, theta_star = _unpack_distance(config.distance_fn, actions)
             if config.loss_name == "infonce":
                 loss, _distances = single_positive_infonce_loss(
@@ -381,6 +402,8 @@ def train_compressor(
             loss.backward()
             grad_norm = torch.nn.utils.clip_grad_norm_(trainable, max_norm=float("inf"))
             optimizer.step()
+            if ema is not None and _optimizer_step_succeeded(loss, trainable):
+                ema.update(raw_embeddings)
             losses.append(float(loss.item()))
             if transform_value is not None:
                 transform_losses.append(float(transform_value.detach().item()))
@@ -393,6 +416,13 @@ def train_compressor(
         module.eval()
         with torch.no_grad():
             val_embeddings = module(compressor_input(val.features.to(device), encoder))
+            if ema is not None:
+                val_embeddings = ema.center(val_embeddings)
+            elif config.center_embeddings:
+                from robot_memory.embedding_geometry import apply_mean_center
+
+                train_mean = _split_embedding_mean(module, encoder, train, device)
+                val_embeddings = apply_mean_center(val_embeddings, train_mean)
             metrics = evaluate_retrieval(val_embeddings, val.actions.to(device), val.episode_ids, val_dtw)
             if config.transform_module is not None and not config.correction_mode:
                 metrics["val_transformed_dtw"] = _transformed_val_dtw(
@@ -410,7 +440,16 @@ def train_compressor(
         weights = module.layer_weights() if hasattr(module, "layer_weights") else None
         if weights is not None:
             row["layer_weights"] = [float(value) for value in weights.detach().cpu().tolist()]
+        if ema is not None:
+            row["ema_mean"] = [float(value) for value in ema.mean.detach().cpu().tolist()]
+            row["ema_mean_norm"] = float(ema.mean.detach().norm().item())
         history.append(row)
+        ema_note = "" if ema is None else f" ema_norm {row['ema_mean_norm']:.3f}"
+        print(
+            f"epoch {epoch} loss {row['loss']:.4f} val_dtw {row['val_mean_dtw']:.4f} "
+            f"offdiag_cosine {row['offdiag_cosine_mean']:.3f}{ema_note}",
+            flush=True,
+        )
         score = metrics.get("val_transformed_dtw", metrics["val_mean_dtw"])
         if score + 1e-6 < best_score:
             best_score = score
@@ -418,6 +457,8 @@ def train_compressor(
             patience = 0
             best_state = {key: value.detach().cpu().clone() for key, value in module.state_dict().items()}
             best_transform = _transform_state(config.transform_module)
+            if ema is not None:
+                best_ema_mean = ema.mean.detach().cpu().clone()
         else:
             patience += 1
             if patience >= config.early_stopping_patience:
@@ -430,6 +471,12 @@ def train_compressor(
         config.transform_module.load_state_dict(best_transform)
         config.transform_module.to(device)
         config.transform_module.eval()
+    if ema is not None and best_ema_mean is not None:
+        ema.mean.copy_(best_ema_mean)
+    center_mean = None
+    if config.center_embeddings:
+        center_mean = [float(value) for value in _split_embedding_mean(module, encoder, train, device).cpu().tolist()]
+    ema_mean = None if best_ema_mean is None else [float(value) for value in best_ema_mean.tolist()]
     return {
         "best_epoch": best_epoch,
         "best_val_mean_dtw": best_score,
@@ -439,7 +486,98 @@ def train_compressor(
         "tau_a": config.tau_a,
         "tau_z": config.tau_z,
         "seed": config.seed,
+        "center_mean": center_mean,
+        "ema_centered": bool(config.ema_centered),
+        "ema_momentum": float(config.ema_momentum) if config.ema_centered else None,
+        "ema_mean": ema_mean,
     }
+
+
+@torch.no_grad()
+def _split_embedding_mean(module: nn.Module, encoder: str, split: SplitTensors, device: str) -> Tensor:
+    """Mean of the normalized embeddings on one split. Used to center val and retrieval."""
+    module.eval()
+    features = compressor_input(split.features, encoder)
+    total = None
+    seen = 0
+    for start in range(0, features.shape[0], 256):
+        batch = module(features[start : start + 256].to(device))
+        unit = torch.nn.functional.normalize(batch.float(), dim=-1)
+        summed = unit.sum(dim=0).cpu()
+        total = summed if total is None else total + summed
+        seen += int(unit.shape[0])
+    if seen < 1:
+        raise ValueError("centering mean needs at least one embedding")
+    return total / seen
+
+
+def representative_train_indexes(split: SplitTensors) -> list[int]:
+    """Deterministic init sample. Multi-task runs take the same count from each task.
+
+    Windows are ordered by episode id and timestep. Each task then contributes
+    evenly spaced rows, limited by the shortest task, so the sample is balanced
+    and does not depend on the training shuffle.
+    """
+    count = len(split.episode_ids)
+    if count < 1:
+        raise ValueError("EMA initialization needs at least one training window")
+    if split.tasks is None:
+        groups = {"": list(range(count))}
+    else:
+        if len(split.tasks) != count:
+            raise ValueError("task labels and windows have different lengths")
+        groups = {}
+        for index, task in enumerate(split.tasks):
+            groups.setdefault(str(task), []).append(index)
+    ordered = {
+        name: sorted(
+            indexes,
+            key=lambda index: (split.episode_ids[index], int(split.timesteps[index]), index),
+        )
+        for name, indexes in groups.items()
+    }
+    quota = min(len(indexes) for indexes in ordered.values())
+    if quota < 1:
+        raise ValueError("EMA initialization needs at least one window per task")
+    chosen: list[int] = []
+    for name in sorted(ordered):
+        chosen.extend(_evenly_spaced(ordered[name], quota))
+    return chosen
+
+
+def _evenly_spaced(indexes: list[int], quota: int) -> list[int]:
+    count = len(indexes)
+    if quota == count:
+        return list(indexes)
+    if quota < 1 or quota > count:
+        raise ValueError(f"quota must be in 1..{count}, got {quota}")
+    return [indexes[int(index * count / quota)] for index in range(quota)]
+
+
+@torch.no_grad()
+def _initialize_ema_mean(module: nn.Module, encoder: str, split: SplitTensors, device: str) -> Tensor:
+    """Mean of normalized embeddings on the deterministic training sample."""
+    module.eval()
+    indexes = representative_train_indexes(split)
+    features = compressor_input(split.features, encoder)
+    total = None
+    seen = 0
+    for start in range(0, len(indexes), 256):
+        rows = torch.tensor(indexes[start : start + 256], dtype=torch.long)
+        batch = module(features[rows].to(device))
+        unit = torch.nn.functional.normalize(batch.float(), dim=-1, eps=1e-6)
+        summed = unit.sum(dim=0).detach().cpu()
+        total = summed if total is None else total + summed
+        seen += int(unit.shape[0])
+    if seen < 1 or total is None:
+        raise ValueError("EMA initialization needs at least one embedding")
+    return total / seen
+
+
+def _optimizer_step_succeeded(loss: Tensor, parameters: list[nn.Parameter]) -> bool:
+    if not bool(torch.isfinite(loss.detach())):
+        return False
+    return all(bool(torch.isfinite(parameter.detach()).all()) for parameter in parameters)
 
 
 def _transform_state(module: nn.Module | None) -> dict | None:
