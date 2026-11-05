@@ -1,0 +1,83 @@
+{
+  "dropped_failed_expert_scenes": [],
+  "conditions": {
+    "raw_kv": {
+      "successes": 2,
+      "episodes": 20,
+      "ci95": [
+        0.027865893984153206,
+        0.30103820641179335
+      ],
+      "mean_steps": 461.05,
+      "mean_similarity": 0.9876708356283044
+    },
+    "ours": {
+      "successes": 15,
+      "episodes": 20,
+      "ci95": [
+        0.5312949900419365,
+        0.888139947210597
+      ],
+      "mean_steps": 213.55,
+      "mean_similarity": 0.895965587151678
+    },
+    "xing_kv": {
+      "successes": 12,
+      "episodes": 20,
+      "ci95": [
+        0.3865779423152061,
+        0.7811960325858074
+      ],
+      "mean_steps": 287.7,
+      "mean_similarity": 0.9954434347753766
+    },
+    "random": {
+      "successes": 0,
+      "episodes": 20,
+      "ci95": [
+        0.0,
+        0.16113012549493322
+      ],
+      "mean_steps": 500.0,
+      "mean_similarity": null
+    }
+  },
+  "paired": {
+    "xing_kv_vs_raw_kv": {
+      "episodes": 20,
+      "control_successes": 2,
+      "treatment_successes": 12,
+      "gained": 10,
+      "lost": 0,
+      "p_value": 0.001953125
+    },
+    "xing_kv_vs_ours": {
+      "episodes": 20,
+      "control_successes": 15,
+      "treatment_successes": 12,
+      "gained": 4,
+      "lost": 7,
+      "p_value": 0.548828125
+    }
+  },
+  "settings": {
+    "stage": "run",
+    "task": "pick-out-of-hole-v3",
+    "data": "None",
+    "models": "results/kiran_wsl/hard_retrieval/pick-out-of-hole-v3",
+    "seed": "42",
+    "seed_start": "70000",
+    "scenes": "20",
+    "beta": "1.0",
+    "schedule": "constant",
+    "n_action_steps": "50",
+    "conditions": "['raw_kv', 'ours', 'xing_kv', 'random']",
+    "workers": "4",
+    "omp_threads": "2",
+    "render_threads": "4",
+    "policy": "lerobot/smolvla_metaworld",
+    "device": "cuda",
+    "output": "results/kiran_wsl/hard_retrieval/pick-out-of-hole-v3/constant",
+    "shard": "None"
+  }
+}

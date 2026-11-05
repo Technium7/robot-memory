@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare our prefix compressor with the Last-KV compressor on push-wall-v3.
+"""Compare our prefix compressor with the Last-KV compressor on one task.
 
 All retrieval conditions share one memory of successful expert demos, kept apart
 from the training demos, and run on the same test scenes, flow noise, schedule,
@@ -211,6 +211,7 @@ def _run_worker(args, output: Path) -> int:
     demos = {seed: record_expert_demo(task=TASK, seed=seed) for seed in seeds if ("oracle", seed) not in done}
     runtime = _load_runtime(TASK, args.policy, args.device)
     policy = runtime["policy"]
+    policy.config.n_action_steps = args.n_action_steps
     memory = _load_split(args.data or (data_dir() / "compressor_compare"), "memory", runtime["normalizer"])
     bank_scenes = {tuple(np.round(scene, 6).tolist()) for scene in memory["scenes"]}
     for seed, demo in demos.items():
@@ -244,7 +245,7 @@ def _run_worker(args, output: Path) -> int:
 
     try:
         for seed in seeds:
-            for condition in CONDITIONS:
+            for condition in args.conditions:
                 if (condition, seed) in done:
                     continue
                 steerer = None
@@ -264,6 +265,7 @@ def _run_worker(args, output: Path) -> int:
                 record = {
                     "condition": condition,
                     "seed": seed,
+                    "n_action_steps": args.n_action_steps,
                     "success": episode["success"],
                     "n_steps": episode["n_steps"],
                     "max_reward": episode["max_reward"],
@@ -309,13 +311,19 @@ def _summarize(records: list[dict]) -> dict:
     return {
         "dropped_failed_expert_scenes": failed,
         "conditions": conditions,
-        "paired": {f"{a}_vs_{b}": paired_comparison(outcomes(b), outcomes(a)) for a, b in COMPARISONS},
+        "paired": {
+            f"{a}_vs_{b}": paired_comparison(outcomes(b), outcomes(a))
+            for a, b in COMPARISONS
+            if a in conditions and b in conditions
+        },
     }
 
 
 def main() -> int:
+    global TASK
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=["train", "run"])
+    parser.add_argument("--task", default=TASK)
     parser.add_argument("--data", type=Path, default=None)
     parser.add_argument("--models", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=42)
@@ -323,6 +331,8 @@ def main() -> int:
     parser.add_argument("--scenes", type=int, default=TEST_SCENES)
     parser.add_argument("--beta", type=float, default=1.0)
     parser.add_argument("--schedule", default="square")
+    parser.add_argument("--n-action-steps", type=int, default=50)
+    parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(CONDITIONS))
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--omp-threads", type=int, default=2)
     parser.add_argument("--render-threads", type=int, default=4)
@@ -332,6 +342,7 @@ def main() -> int:
     parser.add_argument("--shard", type=int, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
     apply_default_env()
+    TASK = args.task
 
     output = args.output or (results_dir() / "compressor_compare")
     output.mkdir(parents=True, exist_ok=True)
@@ -343,8 +354,9 @@ def main() -> int:
 
     environment = {**os.environ, "OMP_NUM_THREADS": str(args.omp_threads), "LP_NUM_THREADS": str(args.render_threads)}
     forwarded = [
-        "--output", str(output), "--models", str(args.models), "--seed-start", str(args.seed_start),
+        "--task", args.task, "--output", str(output), "--models", str(args.models), "--seed-start", str(args.seed_start),
         "--scenes", str(args.scenes), "--beta", str(args.beta), "--schedule", args.schedule,
+        "--n-action-steps", str(args.n_action_steps), "--conditions", *args.conditions,
         "--workers", str(args.workers), "--policy", args.policy, "--device", args.device,
         *(["--data", str(args.data)] if args.data else []),
     ]  # fmt: skip

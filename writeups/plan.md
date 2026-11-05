@@ -107,6 +107,57 @@ Still to do:
 - Offline DTW did not predict success. Each recipe won on its own metric, and online results were the same.
 - One compressor training seed and one task. Some successes have a low max reward (4 of 80 unsteered, 7 of 85 Last-KV), so the success flag needs checking.
 
+Replanning every 20 steps on the same 100 scenes and noise, in `reports/kiran_wsl/compressor_compare_replan20/`:
+
+| Condition | 50 steps | 20 steps | Gained / lost from 50 to 20 | Gained / lost against unsteered at 20 |
+|---|---:|---:|---:|---:|
+| Unsteered | 80 | 79 | 4 / 5 | |
+| Raw KV | 86 | 88 | 5 / 3 | 10 / 1 |
+| Our compressor | 86 | 88 | 5 / 3 | 10 / 1 |
+| Last-KV compressor | 85 | 87 | 6 / 4 | 10 / 2 |
+| Same-scene expert demo | 87 | 89 | 3 / 1 | 11 / 1 |
+
+- 20 steps is not clearly better than 50 for any condition.
+- Retrieval against unsteered at 20 steps is the strongest evidence so far (raw KV p = 0.012), but these scenes were reused and the p-value is not corrected for multiple comparisons. Confirm on new scenes.
+- Compressors still do not beat raw KV, and retrieval stays within 1-2 successes of the same-scene demo.
+
+#### Hard tasks: can a same-scene expert demo rescue them?
+
+`scripts/run_hard_task_limit.py`, on 20 new scenes per task (seeds 70000-70019), one noise seed each, 50-step replanning, in `reports/kiran_wsl/hard_task_limit/`. Scenes where the expert failed are dropped (3 on `soccer-v3`).
+
+| Task | Unsteered | γ = t² | γ = √t | γ = 1 |
+|---|---:|---:|---:|---:|
+| `handle-pull-side-v3` | 0/20 | 0 | 2 | 20 |
+| `lever-pull-v3` | 1/20 | 1 | 8 | 20 |
+| `pick-out-of-hole-v3` | 6/20 | 7 | 16 | 20 |
+| `pick-place-v3` | 1/20 | 3 | 11 | 20 |
+| `soccer-v3` | 0/17 | 0 | 4 | 17 |
+| Total /97 | 8 | 11 | 41 | 97 |
+
+- γ = 1 discards SmolVLA's velocity, so it replays the prior open loop. With the same-scene demo, its 97/97 only confirms that replay works. It says nothing about steering.
+- γ = √t is the real blend, and it leaves a large gap for retrieval to show value. γ = t² barely moves SmolVLA on these tasks.
+
+#### Hard tasks: retrieval
+
+`scripts/compare_compressors.py --task <task>` on the three tasks with a gap. Each task has its own 330 expert demos (train 200, val 40, memory 50, test 40), and its own compressors, trained with the same recipes as on `push-wall-v3`. Retrieval runs on the same 20 scenes as above, paired with the unsteered and same-scene results. Outputs are in `reports/kiran_wsl/hard_retrieval/`. Gained/lost is shown against unsteered.
+
+| Task | γ | Unsteered | Raw KV | Ours | Xing KV | Random | Same-scene |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `pick-out-of-hole-v3` | √t | 6 | 14 (9/1, p = 0.02) | 13 (8/1, p = 0.04) | 5 (3/4) | 0 | 16 |
+| `pick-out-of-hole-v3` | 1 | 6 | 2 (0/4) | 15 (10/1, p = 0.01) | 12 (8/2) | 0 | 20 |
+| `pick-place-v3` | √t | 1 | 5 (5/1) | 6 (5/0) | 6 (6/1) | 0 | 11 |
+| `pick-place-v3` | 1 | 1 | 6 (6/1) | 6 (6/1) | 7 (7/1) | 1 | 20 |
+| `lever-pull-v3` | √t | 1 | 1 | 2 | 1 | 0 | 8 |
+| `lever-pull-v3` | 1 | 1 | 3 | 3 | 2 | 1 | 20 |
+| Total /60 | √t | 8 | 20 | 21 | 12 | 0 | 35 |
+| Total /60 | 1 | 8 | 11 | 24 | 21 | 2 | 60 |
+
+- Retrieval helps on `pick-out-of-hole-v3` and `pick-place-v3`, and never on `lever-pull-v3`. Random memories score near 0, so the memory has to match.
+- Our compressor is the only key that is good at both γ: 21 and 24 of 60. Raw KV collapses at γ = 1 on `pick-out-of-hole-v3` (2/20), so replaying its nearest neighbour fails there.
+- Xing KV lost 8-0 to ours on `pick-out-of-hole-v3` at √t (p = 0.01). Its validation early stopping picked epoch 2 on that task, so the compressor was likely undertrained. That is a recipe failure, not proof the idea is worse. Elsewhere, ours and Xing KV are tied.
+- Every key stays well below the same-scene demo (35 and 60 of 60). Retrieval finds a demo from the same phase, but not one that fits the scene.
+- These 20 scenes were used to choose the tasks and γ, so the p-values are optimistic. Next, confirm ours against raw KV and Xing KV on new scenes for `pick-out-of-hole-v3` and `pick-place-v3`.
+
 ### 6. Add geometric alignment (plan 3)
 
 - Search a coarse grid of `s` and `θ` for labels, then train `G_ψ`.

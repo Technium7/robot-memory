@@ -1,0 +1,382 @@
+{
+  "dropped_failed_expert_scenes": [
+    [
+      "soccer-v3",
+      70011
+    ],
+    [
+      "soccer-v3",
+      70013
+    ],
+    [
+      "soccer-v3",
+      70017
+    ]
+  ],
+  "per_task": {
+    "handle-pull-side-v3": {
+      "conditions": {
+        "constant": {
+          "successes": 20,
+          "episodes": 20,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps": 83.0,
+          "mean_max_reward": 4.7368728607844535
+        },
+        "sqrt": {
+          "successes": 2,
+          "episodes": 20,
+          "ci95": [
+            0.027865893984153206,
+            0.30103820641179335
+          ],
+          "mean_steps": 461.0,
+          "mean_max_reward": 2.1326810895589765
+        },
+        "square": {
+          "successes": 0,
+          "episodes": 20,
+          "ci95": [
+            0.0,
+            0.16113012549493322
+          ],
+          "mean_steps": 500.0,
+          "mean_max_reward": 0.18085845600231656
+        },
+        "unsteered": {
+          "successes": 0,
+          "episodes": 20,
+          "ci95": [
+            0.0,
+            0.16113012549493322
+          ],
+          "mean_steps": 500.0,
+          "mean_max_reward": 0.15904747318446844
+        }
+      },
+      "paired_vs_unsteered": {
+        "constant": {
+          "episodes": 20,
+          "control_successes": 0,
+          "treatment_successes": 20,
+          "gained": 20,
+          "lost": 0,
+          "p_value": 1.9073486328125e-06
+        },
+        "sqrt": {
+          "episodes": 20,
+          "control_successes": 0,
+          "treatment_successes": 2,
+          "gained": 2,
+          "lost": 0,
+          "p_value": 0.5
+        },
+        "square": {
+          "episodes": 20,
+          "control_successes": 0,
+          "treatment_successes": 0,
+          "gained": 0,
+          "lost": 0,
+          "p_value": 1.0
+        }
+      }
+    },
+    "lever-pull-v3": {
+      "conditions": {
+        "constant": {
+          "successes": 20,
+          "episodes": 20,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps": 78.95,
+          "mean_max_reward": 9.348279301215483
+        },
+        "sqrt": {
+          "successes": 8,
+          "episodes": 20,
+          "ci95": [
+            0.21880396741419272,
+            0.613422057684794
+          ],
+          "mean_steps": 331.8,
+          "mean_max_reward": 4.157715201235641
+        },
+        "square": {
+          "successes": 1,
+          "episodes": 20,
+          "ci95": [
+            0.008881219432873136,
+            0.23613589351256675
+          ],
+          "mean_steps": 479.4,
+          "mean_max_reward": 1.6404117644959257
+        },
+        "unsteered": {
+          "successes": 1,
+          "episodes": 20,
+          "ci95": [
+            0.008881219432873136,
+            0.23613589351256675
+          ],
+          "mean_steps": 479.45,
+          "mean_max_reward": 1.4318853091747292
+        }
+      },
+      "paired_vs_unsteered": {
+        "constant": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 20,
+          "gained": 19,
+          "lost": 0,
+          "p_value": 3.814697265625e-06
+        },
+        "sqrt": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 8,
+          "gained": 7,
+          "lost": 0,
+          "p_value": 0.015625
+        },
+        "square": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 1,
+          "gained": 1,
+          "lost": 1,
+          "p_value": 1.0
+        }
+      }
+    },
+    "pick-out-of-hole-v3": {
+      "conditions": {
+        "constant": {
+          "successes": 20,
+          "episodes": 20,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps": 117.05,
+          "mean_max_reward": 5.868794703483582
+        },
+        "sqrt": {
+          "successes": 16,
+          "episodes": 20,
+          "ci95": [
+            0.5839782779742401,
+            0.9193436467288
+          ],
+          "mean_steps": 193.3,
+          "mean_max_reward": 4.763679357553621
+        },
+        "square": {
+          "successes": 7,
+          "episodes": 20,
+          "ci95": [
+            0.18118954786794464,
+            0.5671494897805354
+          ],
+          "mean_steps": 365.55,
+          "mean_max_reward": 2.700847435489589
+        },
+        "unsteered": {
+          "successes": 6,
+          "episodes": 20,
+          "ci95": [
+            0.14547527396899385,
+            0.5189767762289793
+          ],
+          "mean_steps": 389.4,
+          "mean_max_reward": 1.8694427928689887
+        }
+      },
+      "paired_vs_unsteered": {
+        "constant": {
+          "episodes": 20,
+          "control_successes": 6,
+          "treatment_successes": 20,
+          "gained": 14,
+          "lost": 0,
+          "p_value": 0.0001220703125
+        },
+        "sqrt": {
+          "episodes": 20,
+          "control_successes": 6,
+          "treatment_successes": 16,
+          "gained": 10,
+          "lost": 0,
+          "p_value": 0.001953125
+        },
+        "square": {
+          "episodes": 20,
+          "control_successes": 6,
+          "treatment_successes": 7,
+          "gained": 3,
+          "lost": 2,
+          "p_value": 1.0
+        }
+      }
+    },
+    "pick-place-v3": {
+      "conditions": {
+        "constant": {
+          "successes": 20,
+          "episodes": 20,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps": 53.35,
+          "mean_max_reward": 6.490683311223984
+        },
+        "sqrt": {
+          "successes": 11,
+          "episodes": 20,
+          "ci95": [
+            0.3420820083075997,
+            0.7418049791429071
+          ],
+          "mean_steps": 255.1,
+          "mean_max_reward": 3.7293883515226143
+        },
+        "square": {
+          "successes": 3,
+          "episodes": 20,
+          "ci95": [
+            0.05236779195949584,
+            0.36042329588695743
+          ],
+          "mean_steps": 433.6,
+          "mean_max_reward": 1.0514687520906683
+        },
+        "unsteered": {
+          "successes": 1,
+          "episodes": 20,
+          "ci95": [
+            0.008881219432873136,
+            0.23613589351256675
+          ],
+          "mean_steps": 478.05,
+          "mean_max_reward": 0.94012077554208
+        }
+      },
+      "paired_vs_unsteered": {
+        "constant": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 20,
+          "gained": 19,
+          "lost": 0,
+          "p_value": 3.814697265625e-06
+        },
+        "sqrt": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 11,
+          "gained": 10,
+          "lost": 0,
+          "p_value": 0.001953125
+        },
+        "square": {
+          "episodes": 20,
+          "control_successes": 1,
+          "treatment_successes": 3,
+          "gained": 2,
+          "lost": 0,
+          "p_value": 0.5
+        }
+      }
+    },
+    "soccer-v3": {
+      "conditions": {
+        "constant": {
+          "successes": 17,
+          "episodes": 17,
+          "ci95": [
+            0.8156763396284354,
+            1.0
+          ],
+          "mean_steps": 73.58823529411765,
+          "mean_max_reward": 6.049272927805406
+        },
+        "sqrt": {
+          "successes": 4,
+          "episodes": 17,
+          "ci95": [
+            0.0955488907167594,
+            0.47262245889171595
+          ],
+          "mean_steps": 399.6470588235294,
+          "mean_max_reward": 3.507459869092609
+        },
+        "square": {
+          "successes": 0,
+          "episodes": 17,
+          "ci95": [
+            0.0,
+            0.18432366037156456
+          ],
+          "mean_steps": 500.0,
+          "mean_max_reward": 1.846501565396424
+        },
+        "unsteered": {
+          "successes": 0,
+          "episodes": 17,
+          "ci95": [
+            0.0,
+            0.18432366037156456
+          ],
+          "mean_steps": 500.0,
+          "mean_max_reward": 1.466003774985124
+        }
+      },
+      "paired_vs_unsteered": {
+        "constant": {
+          "episodes": 17,
+          "control_successes": 0,
+          "treatment_successes": 17,
+          "gained": 17,
+          "lost": 0,
+          "p_value": 1.52587890625e-05
+        },
+        "sqrt": {
+          "episodes": 17,
+          "control_successes": 0,
+          "treatment_successes": 4,
+          "gained": 4,
+          "lost": 0,
+          "p_value": 0.125
+        },
+        "square": {
+          "episodes": 17,
+          "control_successes": 0,
+          "treatment_successes": 0,
+          "gained": 0,
+          "lost": 0,
+          "p_value": 1.0
+        }
+      }
+    }
+  },
+  "settings": {
+    "tasks": "['handle-pull-side-v3', 'pick-out-of-hole-v3', 'soccer-v3', 'lever-pull-v3', 'pick-place-v3']",
+    "schedules": "['square', 'sqrt', 'constant']",
+    "seed": "70000",
+    "scenes": "20",
+    "beta": "1.0",
+    "workers": "4",
+    "omp_threads": "2",
+    "render_threads": "4",
+    "policy": "lerobot/smolvla_metaworld",
+    "device": "cuda",
+    "output": "None",
+    "worker_task": "None"
+  }
+}
