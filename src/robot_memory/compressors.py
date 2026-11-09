@@ -1,8 +1,9 @@
 """Action-supervised KV compressors.
 
-Both encoders map pooled VLM key/value features to a 64-D L2-normalized
-embedding. Last-KV reads the final layer. All-KV mixes every layer with a
-learned softmax before the same MLP.
+Both encoders map pooled features to a 64-D L2-normalized embedding. The
+default MLP is one hidden layer of width 256. Last-KV reads the final layer.
+All-KV mixes every layer with a learned softmax before the same MLP. Last-H
+uses this MLP on the pooled VLM prefix output.
 """
 
 from __future__ import annotations
@@ -18,12 +19,12 @@ def l2_normalize(embedding: Tensor) -> Tensor:
 class _MLP(nn.Module):
     """Hidden layers of width 256, then the embedding.
 
-    ``hidden_layers`` 1 is Linear, GELU, Linear. ``hidden_layers`` 2 inserts
-    another Linear(256, 256) and GELU, matching the other compressor's depth.
-    LayerNorm stays outside this module. The embedding is L2-normalized here.
+    The default is one hidden layer: Linear, GELU, Linear. ``hidden_layers`` 2
+    inserts another Linear(256, 256) and GELU. LayerNorm stays outside this
+    module. The embedding is L2-normalized here.
     """
 
-    def __init__(self, input_dim: int, embedding_dim: int, hidden_layers: int = 2) -> None:
+    def __init__(self, input_dim: int, embedding_dim: int, hidden_layers: int = 1) -> None:
         super().__init__()
         depth = int(hidden_layers)
         if depth not in (1, 2):
@@ -44,7 +45,7 @@ class LastKVCompressor(nn.Module):
 
     encoder_name = "last_kv"
 
-    def __init__(self, layer_dim: int = 640, embedding_dim: int = 64, mlp_hidden_layers: int = 2) -> None:
+    def __init__(self, layer_dim: int = 640, embedding_dim: int = 64, mlp_hidden_layers: int = 1) -> None:
         super().__init__()
         self.layer_dim = int(layer_dim)
         self.embedding_dim = int(embedding_dim)
@@ -73,7 +74,7 @@ class AllKVCompressor(nn.Module):
     encoder_name = "all_kv"
 
     def __init__(
-        self, n_layers: int = 16, layer_dim: int = 640, embedding_dim: int = 64, mlp_hidden_layers: int = 2
+        self, n_layers: int = 16, layer_dim: int = 640, embedding_dim: int = 64, mlp_hidden_layers: int = 1
     ) -> None:
         super().__init__()
         self.n_layers = int(n_layers)
@@ -117,7 +118,7 @@ def build_compressor(
     n_layers: int = 16,
     layer_dim: int = 640,
     embedding_dim: int = 64,
-    mlp_hidden_layers: int = 2,
+    mlp_hidden_layers: int = 1,
 ) -> nn.Module:
     if encoder in {"last_kv", "last_h"}:
         return LastKVCompressor(

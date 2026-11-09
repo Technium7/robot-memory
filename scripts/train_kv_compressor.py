@@ -128,7 +128,7 @@ def train_one(
         n_layers=n_layers,
         layer_dim=layer_dim,
         embedding_dim=config.embedding_dim,
-        mlp_hidden_layers=int(getattr(config, "mlp_hidden_layers", 2)),
+        mlp_hidden_layers=int(getattr(config, "mlp_hidden_layers", 1)),
     )
     result = train_compressor(
         module,
@@ -179,7 +179,7 @@ def train_one(
         "ema_centered": bool(result.get("ema_centered", False)),
         "ema_momentum": result.get("ema_momentum"),
         "ema_mean": result.get("ema_mean"),
-        "mlp_hidden_layers": int(getattr(config, "mlp_hidden_layers", 2)),
+        "mlp_hidden_layers": int(getattr(config, "mlp_hidden_layers", 1)),
         "objective": objective,
         "transform_state_dict": result.get("transform_state_dict"),
         "layer_weights": layer_weights,
@@ -230,8 +230,8 @@ def main() -> int:
         "--mlp-hidden-layers",
         type=int,
         choices=(1, 2),
-        default=2,
-        help="1 is Linear-GELU-Linear. 2 adds Linear(256, 256) and another GELU.",
+        default=1,
+        help="Default is Linear-GELU-Linear. 2 adds Linear(256, 256) and another GELU.",
     )
     parser.add_argument("--device", default=None)
     parser.add_argument("--max-epochs", type=int, default=None)

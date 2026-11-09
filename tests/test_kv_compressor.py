@@ -172,7 +172,7 @@ def test_identical_sequences_have_zero_dtw_and_uniform_loss():
 def test_compressor_outputs_are_unit_vectors_and_receive_gradients():
     last = LastKVCompressor(layer_dim=8, embedding_dim=4)
     linear_layers = [layer for layer in last.mlp.net if isinstance(layer, nn.Linear)]
-    assert [tuple(layer.weight.shape) for layer in linear_layers] == [(256, 8), (256, 256), (4, 256)]
+    assert [tuple(layer.weight.shape) for layer in linear_layers] == [(256, 8), (4, 256)]
     all_kv = AllKVCompressor(n_layers=2, layer_dim=8, embedding_dim=4)
     assert torch.allclose(all_kv.layer_weights(), torch.full((2,), 0.5))
     features = torch.randn(6, 2, 8)
