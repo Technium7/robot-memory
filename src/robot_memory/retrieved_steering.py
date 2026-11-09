@@ -407,17 +407,17 @@ class RetrievedActionSteerer:
             noise = noise.to(device=device, dtype=torch.float32)
 
         if self.encoder in {"last_h", "full_h"}:
-            from robot_memory.kv_cache import pool_hidden, prefill_last_attention
+            from robot_memory.kv_cache import pool_hidden, pooled_prefix_output, prefill_last_attention
 
             if self.representation == "last_layer_qkv_attention_output":
                 past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
                     model, images, img_masks, lang_tokens, lang_masks, state
                 )
+                pooled_h = pool_hidden(hidden, prefix_pad_masks)
             else:
-                past_key_values, prefix_pad_masks, hidden = prefill_prefix(
+                past_key_values, prefix_pad_masks, pooled_h = pooled_prefix_output(
                     model, images, img_masks, lang_tokens, lang_masks, state
                 )
-            pooled_h = pool_hidden(hidden, prefix_pad_masks)
             if self.encoder == "full_h":
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
             else:

@@ -84,6 +84,25 @@ def prefill_prefix(
     return past_key_values, prefix_pad_masks, prefix_out
 
 
+def pooled_prefix_output(
+    model,
+    images,
+    img_masks,
+    lang_tokens,
+    lang_masks,
+    state,
+) -> tuple[object, Tensor, Tensor]:
+    """Masked mean of the VLM prefix residual after the final RMSNorm.
+
+    Offline feature extraction and online retrieval both call this function.
+    The third tensor has shape ``(batch, hidden)``.
+    """
+    past_key_values, prefix_pad_masks, prefix_out = prefill_prefix(
+        model, images, img_masks, lang_tokens, lang_masks, state
+    )
+    return past_key_values, prefix_pad_masks, pool_hidden(prefix_out, prefix_pad_masks)
+
+
 def pool_kv_tensors(
     keys: list[Tensor] | tuple[Tensor, ...],
     values: list[Tensor] | tuple[Tensor, ...],

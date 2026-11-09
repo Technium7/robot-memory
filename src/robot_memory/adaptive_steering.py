@@ -1,0 +1,67 @@
+"""Task-level steering exponent from an unsteered calibration success rate.
+
+The exponent is fixed once per task:
+
+    alpha(p) = 0.3 + 3.0 / (1 + exp(-6.92219361 * (p - 0.71124581)))
+    gamma(t) = t ** alpha(p)
+    beta = 1
+
+``p`` is the calibration success rate, not an online-test outcome. The logistic
+approaches 0.3 and 3.3 outside the unit interval. On [0, 1] it stays strictly
+inside those bounds, including at zero success. Peg-insert-side at p = 0.33 and
+push-wall at p = 0.75 are the calibration anchors, near 0.5 and 2.0.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+ALPHA_LOW = 0.3
+ALPHA_SPAN = 3.0
+ALPHA_SLOPE = 6.92219361
+ALPHA_MIDPOINT = 0.71124581
+ALPHA_HIGH = ALPHA_LOW + ALPHA_SPAN
+BETA = 1.0
+
+ANCHOR_PEG = (0.33, 0.5)
+ANCHOR_PUSH_WALL = (0.75, 2.0)
+
+
+def alpha_from_success(success_rate: float) -> float:
+    """Return the polynomial exponent for one task. ``success_rate`` is in [0, 1]."""
+    rate = float(success_rate)
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"calibration success rate must be in [0, 1], got {rate}")
+    return _alpha(rate)
+
+
+def _alpha(rate: float) -> float:
+    return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
+
+
+def gamma_schedule(success_rate: float) -> str:
+    """Schedule string accepted by the flow integrator, ``pow:<exponent>``."""
+    exponent = alpha_from_success(success_rate)
+    return f"pow:{exponent:.8f}"
+
+
+def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any]:
+    """Freeze one task's exponent from its calibration counts."""
+    if n_episodes < 1:
+        raise ValueError("calibration needs at least one episode")
+    if not 0 <= successes <= n_episodes:
+        raise ValueError(f"successes must be in [0, {n_episodes}], got {successes}")
+    rate = successes / n_episodes
+    exponent = alpha_from_success(rate)
+    return {
+        "task": task,
+        "p_calibration": rate,
+        "n_calibration_episodes": int(n_episodes),
+        "n_calibration_successes": int(successes),
+        "alpha": exponent,
+        "beta": BETA,
+        "schedule": f"pow:{exponent:.8f}",
+        "similarity_beta": False,
+        "cosine_gamma": False,
+    }

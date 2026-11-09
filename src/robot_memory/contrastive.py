@@ -37,18 +37,40 @@ def _finite_softmax(logits: Tensor) -> Tensor:
     return weights / weights.sum(dim=-1, keepdim=True).clamp_min(1e-12)
 
 
-def _blocked_pairs(count: int, episode_ids: list[str] | None, device: torch.device) -> Tensor:
+def contrastive_block_mask(
+    count: int,
+    episode_ids: list[str] | None,
+    task_ids: list[str] | None,
+    device: torch.device,
+) -> Tensor:
+    """Pairs removed from both softmax normalizers.
+
+    The diagonal is always removed. Same-episode pairs are removed when
+    ``episode_ids`` is set. Cross-task pairs are removed when ``task_ids`` is
+    set, so an unrelated task's action chunk is not a positive and does not
+    enter the partition function.
+    """
     blocked = torch.eye(count, dtype=torch.bool, device=device)
-    if episode_ids is None:
-        return blocked
-    if len(episode_ids) != count:
-        raise ValueError("episode ids and embeddings have different lengths")
-    for left, episode in enumerate(episode_ids):
-        for right in range(left + 1, count):
-            if episode_ids[right] == episode:
-                blocked[left, right] = True
-                blocked[right, left] = True
+    if episode_ids is not None:
+        if len(episode_ids) != count:
+            raise ValueError("episode ids and embeddings have different lengths")
+        for left, episode in enumerate(episode_ids):
+            for right in range(left + 1, count):
+                if episode_ids[right] == episode:
+                    blocked[left, right] = True
+                    blocked[right, left] = True
+    if task_ids is not None:
+        if len(task_ids) != count:
+            raise ValueError("task ids and embeddings have different lengths")
+        for left, task in enumerate(task_ids):
+            for right in range(count):
+                if left != right and task_ids[right] != task:
+                    blocked[left, right] = True
     return blocked
+
+
+def _blocked_pairs(count: int, episode_ids: list[str] | None, device: torch.device) -> Tensor:
+    return contrastive_block_mask(count, episode_ids, None, device)
 
 
 def action_contrastive_loss(
@@ -59,14 +81,16 @@ def action_contrastive_loss(
     tau_a: float,
     distances: Tensor | None = None,
     episode_ids: list[str] | None = None,
+    task_ids: list[str] | None = None,
 ) -> tuple[Tensor, Tensor]:
     """Return the soft contrastive loss and the DTW matrix.
 
     ``embeddings`` is ``(batch, dim)`` and L2-normalized. ``actions`` is
     ``(batch, horizon, action_dim)``. The diagonal is excluded from both
     distributions. When ``episode_ids`` is set, same-episode pairs are excluded
-    too, so every term in the loss compares different episodes. The only
-    objective is cross-entropy of ``p`` under ``q``.
+    too, so every term in the loss compares different episodes. When
+    ``task_ids`` is set, cross-task pairs are excluded from the normalizer.
+    The only objective is cross-entropy of ``p`` under ``q``.
     """
     if embeddings.ndim != 2:
         raise ValueError(f"embeddings must be (batch, dim), got {tuple(embeddings.shape)}")
@@ -74,10 +98,12 @@ def action_contrastive_loss(
         raise ValueError("actions and embeddings have different batch sizes")
     if distances is None:
         distances = pairwise_dtw(actions)
-    blocked = _blocked_pairs(embeddings.shape[0], episode_ids, embeddings.device)
+    blocked = contrastive_block_mask(embeddings.shape[0], episode_ids, task_ids, embeddings.device)
     target_logits = (-distances / tau_a).masked_fill(blocked, float("-inf"))
     valid = torch.isfinite(target_logits).any(dim=-1)
     if not bool(valid.any()):
+        if task_ids is not None:
+            raise ValueError("contrastive batch has no same-task pairs")
         raise ValueError("contrastive batch has no cross-episode pairs")
     targets = _finite_softmax(target_logits)
     logits = embeddings @ embeddings.transpose(0, 1) / tau_z

@@ -80,7 +80,7 @@ def main() -> int:
     import yaml
 
     from robot_memory.features import save_episode_features
-    from robot_memory.kv_cache import pool_hidden, prefill_prefix
+    from robot_memory.kv_cache import pooled_prefix_output
     from robot_memory.manifest import DEMO_ROLES, load_manifest
     from robot_memory.policy_runtime import action_norm_signature, load_runtime, prefix_inputs_from_batch, prepare_policy_batch
     from robot_memory.tasks import dataset_dir_for, episode_task
@@ -140,8 +140,7 @@ def main() -> int:
                     batch = prepare_policy_batch(runtime, batch_images, batch_state, meta["task_description"])
                     model_inputs = prefix_inputs_from_batch(runtime["policy"], batch)
                     with torch.inference_mode():
-                        _cache, mask, prefix_out = prefill_prefix(runtime["policy"].model, *model_inputs)
-                        pooled = pool_hidden(prefix_out, mask)
+                        _cache, _mask, pooled = pooled_prefix_output(runtime["policy"].model, *model_inputs)
                     rows.append(pooled.detach().cpu().to(torch.float16))
                 stacked = torch.cat(rows, dim=0).unsqueeze(1).numpy()
                 save_episode_features(

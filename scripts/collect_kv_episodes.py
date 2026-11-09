@@ -63,6 +63,14 @@ def _rewrite_role(output: Path, episode_id: str, role: str) -> dict:
     return meta
 
 
+def _log_attempt(path: Path | None, record: dict) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        handle.write(json.dumps(record) + "\n")
+
+
 def collect(args: argparse.Namespace) -> None:
     import numpy as np
     from lerobot.envs.metaworld import TASK_POLICY_MAPPING, MetaworldEnv
@@ -129,9 +137,11 @@ def collect(args: argparse.Namespace) -> None:
                 )
                 if demo is None:
                     print(f"seed {current}: expert failed")
+                    _log_attempt(getattr(args, "attempt_log", None), {"task": args.task, "seed": current, "outcome": "expert_failed"})
                     continue
                 if demo["config_fingerprint"] in fingerprints:
                     print(f"seed {current}: duplicate configuration")
+                    _log_attempt(getattr(args, "attempt_log", None), {"task": args.task, "seed": current, "outcome": "duplicate_config"})
                     continue
                 if reproduced is None:
                     again = record_successful_demo(
@@ -154,12 +164,17 @@ def collect(args: argparse.Namespace) -> None:
                 used_seeds.add(current)
                 demos.append(json.loads((output / "episodes" / episode_id / "meta.json").read_text()))
                 print(f"demo {episode_id} seed {current} steps {demo['n_steps']} ({len(demos)}/{n_demo})")
+                _log_attempt(
+                    getattr(args, "attempt_log", None),
+                    {"task": args.task, "seed": current, "outcome": "accepted_demo", "episode_id": episode_id},
+                )
                 continue
             config = record_online_config(
                 env, seed=current, task=args.task, fingerprint_version=fingerprint_version
             )
             if config["config_fingerprint"] in fingerprints:
                 print(f"seed {current}: duplicate configuration")
+                _log_attempt(getattr(args, "attempt_log", None), {"task": args.task, "seed": current, "outcome": "duplicate_config"})
                 continue
             episode_id = make_episode_id(args.task, next_index)
             next_index += 1
@@ -171,6 +186,10 @@ def collect(args: argparse.Namespace) -> None:
             used_seeds.add(current)
             online.append(config)
             print(f"online {episode_id} seed {current} ({len(online)}/{sizes['online_eval']})")
+            _log_attempt(
+                getattr(args, "attempt_log", None),
+                {"task": args.task, "seed": current, "outcome": "accepted_online", "episode_id": episode_id},
+            )
     finally:
         env.close()
 
@@ -262,6 +281,7 @@ def main() -> int:
     parser.add_argument("--max-attempts", type=int, default=20000)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--check", type=Path, default=None)
+    parser.add_argument("--attempt-log", type=Path, default=None)
     args = parser.parse_args()
     apply_default_env()
     if args.check is not None:
