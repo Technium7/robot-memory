@@ -45,14 +45,18 @@ def prefill_prefix(
     lang_tokens,
     lang_masks,
     state,
-) -> tuple[object, Tensor]:
-    """Run the VLM prefix prefill used by ``sample_actions`` and return its cache.
+) -> tuple[object, Tensor, Tensor]:
+    """Run the VLM prefix prefill used by ``sample_actions``.
 
     The forward call matches ``VLAFlowMatching.sample_actions``: prefix
     embeddings only, an empty suffix, and ``use_cache=True``. The returned
     cache is the one denoising would read. Callers that only need a retrieval
     key must copy or pool it before ``denoise_step``, which appends suffix KV
     and then crops the cache back.
+
+    The third tensor is the VLM prefix output, ``outputs_embeds[0]``: the
+    prefix residual after the last layer and the final RMSNorm. It has shape
+    ``(batch, prefix_len, hidden)``. Suffix tokens are not included.
     """
     from lerobot.policies.common.vla_utils import make_att_2d_masks
 
@@ -63,14 +67,21 @@ def prefill_prefix(
     )
     prefix_att_2d_masks = make_att_2d_masks(prefix_pad_masks, prefix_att_masks)
     prefix_position_ids = torch.cumsum(prefix_pad_masks, dim=1) - 1
-    _, past_key_values = model.vlm_with_expert.forward(
+    outputs, past_key_values = model.vlm_with_expert.forward(
         attention_mask=prefix_att_2d_masks,
         position_ids=prefix_position_ids,
         past_key_values=None,
         inputs_embeds=[prefix_embs, None],
         use_cache=True,
     )
-    return past_key_values, prefix_pad_masks
+    prefix_out = outputs[0]
+    if prefix_out is None:
+        raise RuntimeError("VLM prefix output was not returned")
+    if prefix_out.shape[:2] != prefix_pad_masks.shape:
+        raise RuntimeError(
+            f"prefix output shape {tuple(prefix_out.shape)} does not match pad mask {tuple(prefix_pad_masks.shape)}"
+        )
+    return past_key_values, prefix_pad_masks, prefix_out
 
 
 def pool_kv_tensors(
@@ -165,7 +176,7 @@ def prefill_last_attention(
 
     handle = layer.self_attn.o_proj.register_forward_hook(_capture)
     try:
-        cache, mask = prefill_prefix(model, images, img_masks, lang_tokens, lang_masks, state)
+        cache, mask, _prefix_out = prefill_prefix(model, images, img_masks, lang_tokens, lang_masks, state)
     finally:
         handle.remove()
     if "h" not in captured:

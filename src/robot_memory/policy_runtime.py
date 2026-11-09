@@ -105,7 +105,7 @@ def parity_check(runtime: dict[str, Any], images, agent_pos, task_description: s
         device,
     )
     with torch.inference_mode():
-        offline_cache, offline_mask = prefill_prefix(
+        offline_cache, offline_mask, _prefix_out = prefill_prefix(
             model, images_t, img_masks, lang_tokens, lang_masks, state
         )
         offline = pool_prefix_kv(offline_cache, offline_mask, expect_smolvla=True)

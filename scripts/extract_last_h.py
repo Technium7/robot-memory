@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Pool the last VLM layer's QKV attention output.
+"""Pool the VLM prefix output.
 
-The output is the tensor passed into the last layer's ``o_proj`` during
-prefix prefill: attention(Q, K, V), before the output projection. Tokens are
-mean-pooled with the same prefix mask as the KV features.
+The tensor is the prefix residual after the last layer and the final RMSNorm,
+the same output the prefix forward returns as ``outputs_embeds[0]``. Tokens are
+mean-pooled with the same prefix mask as the KV features. A feature directory
+that already records the last-layer attention output is refused, because those
+files are a different tensor.
 
 When a KV feature file already exists, its timesteps and normalized actions
 are copied so the windows stay aligned with that file. Otherwise the windows
@@ -71,7 +73,7 @@ def main() -> int:
     import yaml
 
     from robot_memory.features import save_episode_features
-    from robot_memory.kv_cache import pool_hidden, prefill_last_attention
+    from robot_memory.kv_cache import pool_hidden, prefill_prefix
     from robot_memory.manifest import DEMO_ROLES, load_manifest
     from robot_memory.policy_runtime import action_norm_signature, load_runtime, prefix_inputs_from_batch, prepare_policy_batch
     from robot_memory.tasks import dataset_dir_for, episode_task
@@ -95,6 +97,14 @@ def main() -> int:
     signature = action_norm_signature(runtime["normalizer"])
     out_dir = dataset / "features_last_h"
     out_dir.mkdir(parents=True, exist_ok=True)
+    index_path = out_dir / "index.json"
+    if index_path.exists():
+        recorded = json.loads(index_path.read_text()).get("representation")
+        if recorded != "vlm_prefix_output":
+            raise SystemExit(
+                f"{index_path} records {recorded}, not vlm_prefix_output. "
+                "Delete that feature directory before extracting the prefix output."
+            )
     try:
         for role in args.roles:
             for episode_id in manifest["roles"][role]:
@@ -120,8 +130,8 @@ def main() -> int:
                     batch = prepare_policy_batch(runtime, batch_images, batch_state, meta["task_description"])
                     model_inputs = prefix_inputs_from_batch(runtime["policy"], batch)
                     with torch.inference_mode():
-                        _cache, mask, hidden = prefill_last_attention(runtime["policy"].model, *model_inputs)
-                        pooled = pool_hidden(hidden, mask)
+                        _cache, mask, prefix_out = prefill_prefix(runtime["policy"].model, *model_inputs)
+                        pooled = pool_hidden(prefix_out, mask)
                     rows.append(pooled.detach().cpu().to(torch.float16))
                 stacked = torch.cat(rows, dim=0).unsqueeze(1).numpy()
                 save_episode_features(
@@ -141,7 +151,7 @@ def main() -> int:
         roles = list(dict.fromkeys([*(payload.get("roles") or []), *args.roles]))
         payload.update(
             {
-                "representation": "last_layer_qkv_attention_output",
+                "representation": "vlm_prefix_output",
                 "pooling": "masked mean over valid prefix tokens",
                 "action_horizon": action_horizon,
                 "sample_stride": sample_stride,

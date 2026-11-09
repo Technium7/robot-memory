@@ -16,10 +16,19 @@ def l2_normalize(embedding: Tensor) -> Tensor:
 
 
 class _MLP(nn.Module):
+    """Two hidden layers of width 256, then the embedding.
+
+    LayerNorm stays outside this module. The second 256-wide linear matches
+    the depth of the other compressor: linear, nonlinearity, linear,
+    nonlinearity, linear. The embedding is L2-normalized here.
+    """
+
     def __init__(self, input_dim: int, embedding_dim: int) -> None:
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(input_dim, 256),
+            nn.GELU(),
+            nn.Linear(256, 256),
             nn.GELU(),
             nn.Linear(256, embedding_dim),
         )

@@ -171,6 +171,8 @@ def test_identical_sequences_have_zero_dtw_and_uniform_loss():
 
 def test_compressor_outputs_are_unit_vectors_and_receive_gradients():
     last = LastKVCompressor(layer_dim=8, embedding_dim=4)
+    linear_layers = [layer for layer in last.mlp.net if isinstance(layer, nn.Linear)]
+    assert [tuple(layer.weight.shape) for layer in linear_layers] == [(256, 8), (256, 256), (4, 256)]
     all_kv = AllKVCompressor(n_layers=2, layer_dim=8, embedding_dim=4)
     assert torch.allclose(all_kv.layer_weights(), torch.full((2,), 0.5))
     features = torch.randn(6, 2, 8)
@@ -479,6 +481,36 @@ def test_transform_network_starts_at_identity_and_rotates_the_prior():
     assert abs(float(chosen_scale[0, 1]) - 1.0) < 1e-5
     wrapped = math.atan2(math.sin(float(chosen_theta[0, 1]) + math.pi / 2), math.cos(float(chosen_theta[0, 1]) + math.pi / 2))
     assert abs(wrapped) < 1e-4
+
+
+def test_prefill_prefix_returns_the_final_prefix_residual():
+    from robot_memory.kv_cache import prefill_prefix
+
+    class _Config:
+        use_cache = True
+
+    class _Vlm(nn.Module):
+        def forward(self, attention_mask, position_ids, past_key_values, inputs_embeds, use_cache):
+            del attention_mask, position_ids, past_key_values, use_cache
+            return [inputs_embeds[0] + 3, None], "cache"
+
+    class _Model:
+        config = _Config()
+
+        def __init__(self):
+            self.vlm_with_expert = _Vlm()
+
+        def embed_prefix(self, images, img_masks, lang_tokens, lang_masks, state):
+            del images, img_masks, lang_tokens, lang_masks, state
+            embeddings = torch.arange(12, dtype=torch.float32).reshape(1, 3, 4)
+            pad = torch.tensor([[True, True, False]])
+            attention = torch.zeros(1, 3, dtype=torch.bool)
+            return embeddings, pad, attention
+
+    cache, mask, prefix_out = prefill_prefix(_Model(), None, None, None, None, None)
+    assert cache == "cache"
+    assert torch.equal(mask, torch.tensor([[True, True, False]]))
+    assert torch.allclose(prefix_out, torch.arange(12, dtype=torch.float32).reshape(1, 3, 4) + 3)
 
 
 def test_hidden_mean_excludes_padding_tokens():

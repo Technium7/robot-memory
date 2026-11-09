@@ -2,8 +2,9 @@
 
 The velocity mix is ``guided_velocity`` / ``integrate_noise_at_one``. The
 VLM prefix cache that conditions the action expert is the ordinary prefill.
-Pooling that cache for retrieval does not crop it and does not run a second
-prefill.
+Last-H and full-H pool that prefill's prefix output, the residual after the
+final norm. Last-KV and All-KV pool the prefix KV cache. Neither path crops
+the cache or runs a second prefill.
 
 ``CosineRetriever`` is shared by Last-H, Last-KV, and All-KV. The default
 is the single nearest chunk. ``uniform`` and ``softmax`` replace that chunk
@@ -402,18 +403,18 @@ class RetrievedActionSteerer:
             noise = noise.to(device=device, dtype=torch.float32)
 
         if self.encoder in {"last_h", "full_h"}:
-            from robot_memory.kv_cache import pool_hidden, prefill_last_attention
+            from robot_memory.kv_cache import pool_hidden
 
-            past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
+            past_key_values, prefix_pad_masks, prefix_out = prefill_prefix(
                 model, images, img_masks, lang_tokens, lang_masks, state
             )
-            pooled_h = pool_hidden(hidden, prefix_pad_masks)
+            pooled_h = pool_hidden(prefix_out, prefix_pad_masks)
             if self.encoder == "full_h":
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
             else:
                 embedding = self.compressor(compressor_input(pooled_h.unsqueeze(1), self.encoder))
         else:
-            past_key_values, prefix_pad_masks = prefill_prefix(
+            past_key_values, prefix_pad_masks, _prefix_out = prefill_prefix(
                 model, images, img_masks, lang_tokens, lang_masks, state
             )
             pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)

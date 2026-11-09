@@ -73,7 +73,7 @@ def extract(args: argparse.Namespace) -> None:
                     batch = prepare_policy_batch(runtime, batch_images, batch_state, meta["task_description"])
                     model_inputs = prefix_inputs_from_batch(runtime["policy"], batch)
                     with torch.inference_mode():
-                        cache, mask = prefill_prefix(runtime["policy"].model, *model_inputs)
+                        cache, mask, _prefix_out = prefill_prefix(runtime["policy"].model, *model_inputs)
                         pooled = pool_prefix_kv(cache, mask, expect_smolvla=True)
                     rows.append(pooled.features.detach().cpu().to(torch.float16))
                     del cache
