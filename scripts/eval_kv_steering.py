@@ -38,6 +38,7 @@ def _rollout(
     expected_fingerprint: str | None = None,
     fingerprint_version: int = 1,
     task: str | None = None,
+    captured: dict | None = None,
 ) -> dict:
     import time
 
@@ -57,15 +58,19 @@ def _rollout(
     seen: dict[str, str] = {}
 
     def render(_env) -> None:
-        if expected_fingerprint is not None and "fingerprint" not in seen:
+        if (expected_fingerprint is not None or captured is not None) and "fingerprint" not in seen:
             from robot_memory.manifest import config_fingerprint
             from robot_memory.scene import find_raw_env, snapshot_raw_env
 
+            scene = snapshot_raw_env(find_raw_env(runtime["env"]))
             seen["fingerprint"] = config_fingerprint(
-                snapshot_raw_env(find_raw_env(runtime["env"])),
+                scene,
                 version=fingerprint_version,
                 task=task if fingerprint_version >= 2 else None,
             )
+            if captured is not None:
+                captured["config_fingerprint"] = seen["fingerprint"]
+                captured["scene"] = scene
         if video_path is not None:
             frames.append(np.asarray(runtime["env"].envs[0].render()).copy())
 
@@ -79,7 +84,7 @@ def _rollout(
         preprocessor=runtime["preprocessor"],
         postprocessor=runtime["postprocessor"],
         seeds=[seed],
-        render_callback=render if (video_path is not None or expected_fingerprint is not None) else None,
+        render_callback=render if (video_path is not None or expected_fingerprint is not None or captured is not None) else None,
     )
     if expected_fingerprint is not None and seen.get("fingerprint") != expected_fingerprint:
         raise SystemExit(
@@ -320,6 +325,11 @@ def main() -> int:
         help="Subtract the mean of the normalized bank embeddings and L2-normalize again before cosine retrieval.",
     )
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--resume-episodes",
+        action="store_true",
+        help="Append each finished episode to a jsonl and skip ids already in that file.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -479,7 +489,19 @@ def main() -> int:
             saved_success = 0
             saved_failure = 0
             episodes = []
+            log_path = out_dir / f"{label}.jsonl" if args.resume_episodes else None
+            done_ids: set[str] = set()
+            if log_path is not None:
+                from robot_memory.general_benchmark import read_jsonl
+
+                logged = read_jsonl(log_path)
+                done_ids = {str(row["episode_id"]) for row in logged}
+                if len(done_ids) != len(logged):
+                    raise SystemExit(f"{log_path} repeats an episode id")
             for episode_id in online_ids:
+                if episode_id in done_ids:
+                    print(f"skip {label} {episode_id}")
+                    continue
                 record = manifest["episodes"][episode_id]
                 seed = int(record["seed"])
                 torch_seed = seed
@@ -592,6 +614,8 @@ def main() -> int:
                         video.unlink()
                         episode["video_path"] = None
                 episode["episode_id"] = episode_id
+                episode["noise_seed"] = int(torch_seed)
+                episode["config_fingerprint"] = str(record["config_fingerprint"])
                 episode["expert_success"] = expert_success
                 episode["n_steered_chunks"] = None if steerer is None else steerer.n_chunks
                 retrieval = _retrieval_summary(
@@ -601,7 +625,19 @@ def main() -> int:
                 if retrieval is not None:
                     episode["retrieval"] = retrieval
                 episodes.append(episode)
+                if log_path is not None:
+                    from robot_memory.general_benchmark import append_unique_jsonl
+
+                    append_unique_jsonl(log_path, episode, "episode_id")
                 print(f"{label} {episode_id} seed {seed}: success={episode['success']} steps={episode['n_steps']}")
+            if log_path is not None:
+                from robot_memory.general_benchmark import read_jsonl
+
+                by_id = {str(row["episode_id"]): row for row in read_jsonl(log_path)}
+                missing = [episode_id for episode_id in online_ids if episode_id not in by_id]
+                if missing:
+                    raise SystemExit(f"{label} is still missing {len(missing)} episodes")
+                episodes = [by_id[episode_id] for episode_id in online_ids]
             extra = {
                 "beta": None if method == "base" or args.cosine_gamma else beta,
                 "schedule": "cosine_power" if args.cosine_gamma and method in retrieved_methods else (None if method == "base" else schedule),
