@@ -279,6 +279,7 @@ class RetrievedActionSteerer:
         action_std: Tensor | None = None,
         similarity_beta: bool = False,
         cosine_gamma: bool = False,
+        representation: str = "vlm_prefix_output",
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -289,7 +290,10 @@ class RetrievedActionSteerer:
             raise ValueError("a compressor is required unless the encoder is full_h")
         self.policy = policy
         self.compressor = compressor
+        if representation not in {"vlm_prefix_output", "last_layer_qkv_attention_output"}:
+            raise ValueError(f"unknown hidden representation {representation!r}")
         self.encoder = encoder
+        self.representation = representation
         self.retriever = retriever
         self.beta = float(beta)
         self.similarity_beta = bool(similarity_beta)
@@ -403,12 +407,17 @@ class RetrievedActionSteerer:
             noise = noise.to(device=device, dtype=torch.float32)
 
         if self.encoder in {"last_h", "full_h"}:
-            from robot_memory.kv_cache import pool_hidden
+            from robot_memory.kv_cache import pool_hidden, prefill_last_attention
 
-            past_key_values, prefix_pad_masks, prefix_out = prefill_prefix(
-                model, images, img_masks, lang_tokens, lang_masks, state
-            )
-            pooled_h = pool_hidden(prefix_out, prefix_pad_masks)
+            if self.representation == "last_layer_qkv_attention_output":
+                past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
+                    model, images, img_masks, lang_tokens, lang_masks, state
+                )
+            else:
+                past_key_values, prefix_pad_masks, hidden = prefill_prefix(
+                    model, images, img_masks, lang_tokens, lang_masks, state
+                )
+            pooled_h = pool_hidden(hidden, prefix_pad_masks)
             if self.encoder == "full_h":
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
             else:

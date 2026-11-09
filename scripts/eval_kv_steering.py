@@ -120,7 +120,7 @@ def _oracle_prior(runtime, task: str, seed: int):
 def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = None, checkpoint_path: Path | None = None):
     import torch
 
-    from robot_memory.compressors import build_compressor
+    from robot_memory.compressors import build_compressor, mlp_hidden_layers_from_checkpoint
     from robot_memory.kv_cache import freeze_module
 
     path = checkpoint_path or (run / "checkpoints" / f"{filename or encoder}.pt")
@@ -130,8 +130,10 @@ def _load_encoder(run: Path, encoder: str, device: str, filename: str | None = N
         n_layers=checkpoint["n_layers"],
         layer_dim=checkpoint["layer_dim"],
         embedding_dim=checkpoint["embedding_dim"],
+        mlp_hidden_layers=mlp_hidden_layers_from_checkpoint(checkpoint),
     )
     module.load_state_dict(checkpoint["state_dict"])
+    module.feature_representation = checkpoint.get("representation", "vlm_prefix_output")
     freeze_module(module)
     module.to(device)
     transform_state = checkpoint.get("transform_state_dict")
@@ -561,6 +563,7 @@ def main() -> int:
                         action_std=action_std,
                         similarity_beta=args.similarity_beta,
                         cosine_gamma=args.cosine_gamma,
+                        representation=getattr(module, "feature_representation", "vlm_prefix_output"),
                     )
                 if steerer is not None:
                     steerer.install()

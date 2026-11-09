@@ -23,7 +23,7 @@ def _config(path: Path) -> dict:
 def _load_module(path: Path, device: str):
     import torch
 
-    from robot_memory.compressors import build_compressor
+    from robot_memory.compressors import build_compressor, mlp_hidden_layers_from_checkpoint
     from robot_memory.kv_cache import assert_frozen, freeze_module
 
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
@@ -32,6 +32,7 @@ def _load_module(path: Path, device: str):
         n_layers=checkpoint["n_layers"],
         layer_dim=checkpoint["layer_dim"],
         embedding_dim=checkpoint["embedding_dim"],
+        mlp_hidden_layers=mlp_hidden_layers_from_checkpoint(checkpoint),
     )
     module.load_state_dict(checkpoint["state_dict"])
     freeze_module(module)

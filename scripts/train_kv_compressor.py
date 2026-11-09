@@ -17,6 +17,21 @@ sys.path.insert(0, str(ROOT / "src"))
 from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
 
 
+def _feature_representation(dataset_paths: list[Path], feature_dir: str) -> str | None:
+    recorded = []
+    for path in dataset_paths:
+        index = path / feature_dir / "index.json"
+        if not index.exists():
+            continue
+        value = json.loads(index.read_text()).get("representation")
+        if value:
+            recorded.append(str(value))
+    unique = sorted(set(recorded))
+    if len(unique) > 1:
+        raise SystemExit(f"feature directories record different representations: {unique}")
+    return unique[0] if unique else None
+
+
 def _config(path: Path) -> dict:
     import yaml
 
@@ -108,7 +123,13 @@ def train_one(
     from robot_memory.manifest import file_sha256
     from robot_memory.train_loop import TrainConfig, train_compressor
 
-    module = build_compressor(encoder, n_layers=n_layers, layer_dim=layer_dim, embedding_dim=config.embedding_dim)
+    module = build_compressor(
+        encoder,
+        n_layers=n_layers,
+        layer_dim=layer_dim,
+        embedding_dim=config.embedding_dim,
+        mlp_hidden_layers=int(getattr(config, "mlp_hidden_layers", 2)),
+    )
     result = train_compressor(
         module,
         encoder,
@@ -158,6 +179,7 @@ def train_one(
         "ema_centered": bool(result.get("ema_centered", False)),
         "ema_momentum": result.get("ema_momentum"),
         "ema_mean": result.get("ema_mean"),
+        "mlp_hidden_layers": int(getattr(config, "mlp_hidden_layers", 2)),
         "objective": objective,
         "transform_state_dict": result.get("transform_state_dict"),
         "layer_weights": layer_weights,
@@ -204,6 +226,13 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both", "last_h"), default="both")
     parser.add_argument("--feature-dir", default="features")
+    parser.add_argument(
+        "--mlp-hidden-layers",
+        type=int,
+        choices=(1, 2),
+        default=2,
+        help="1 is Linear-GELU-Linear. 2 adds Linear(256, 256) and another GELU.",
+    )
     parser.add_argument("--device", default=None)
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--sweep-epochs", type=int, default=None)
@@ -315,6 +344,7 @@ def main() -> int:
         center_embeddings=bool(args.center_embeddings),
         ema_centered=bool(args.ema_centered),
         ema_momentum=float(args.ema_momentum),
+        mlp_hidden_layers=int(args.mlp_hidden_layers),
     )
     temperature_path = output / "temperatures.json"
     if args.tau_z is not None and args.tau_a is not None:
@@ -376,6 +406,7 @@ def main() -> int:
         "balance_tasks": bool(args.balance_tasks),
         "train_episodes_per_task": episode_counts,
         "train_windows_per_task": train_counts,
+        "representation": _feature_representation(dataset_paths, args.feature_dir),
         "standardizer_sha256": file_sha256(standardizer_path),
         "standardizer_source_role": "compressor_train",
         "feature_normalization": "compressor_layernorm_fit_by_training",

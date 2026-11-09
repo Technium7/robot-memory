@@ -30,7 +30,7 @@ def main() -> int:
     apply_default_env()
     import torch
 
-    from robot_memory.compressors import build_compressor, compressor_input
+    from robot_memory.compressors import build_compressor, compressor_input, mlp_hidden_layers_from_checkpoint
     from robot_memory.features import load_windows
     from robot_memory.kv_cache import freeze_module
     from robot_memory.manifest import file_sha256, load_manifest
@@ -53,6 +53,7 @@ def main() -> int:
         n_layers=checkpoint["n_layers"],
         layer_dim=checkpoint["layer_dim"],
         embedding_dim=checkpoint["embedding_dim"],
+        mlp_hidden_layers=mlp_hidden_layers_from_checkpoint(checkpoint),
     )
     module.load_state_dict(checkpoint["state_dict"])
     freeze_module(module)

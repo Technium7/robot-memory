@@ -61,6 +61,13 @@ def main() -> int:
     parser.add_argument("--task", default=None)
     parser.add_argument("--device", default=None)
     parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--feature-dir", default="features_last_h")
+    parser.add_argument(
+        "--max-episodes",
+        type=int,
+        default=None,
+        help="Extract only the first N episodes of each role, in manifest order.",
+    )
     parser.add_argument(
         "--roles",
         nargs="+",
@@ -95,7 +102,7 @@ def main() -> int:
             raise SystemExit(f"{role} is not a demonstration role")
     runtime = load_runtime(str(task), config["policy"], device)
     signature = action_norm_signature(runtime["normalizer"])
-    out_dir = dataset / "features_last_h"
+    out_dir = dataset / args.feature_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     index_path = out_dir / "index.json"
     if index_path.exists():
@@ -107,7 +114,10 @@ def main() -> int:
             )
     try:
         for role in args.roles:
-            for episode_id in manifest["roles"][role]:
+            episode_ids = list(manifest["roles"][role])
+            if args.max_episodes is not None:
+                episode_ids = episode_ids[: args.max_episodes]
+            for episode_id in episode_ids:
                 destination = out_dir / f"{episode_id}.npz"
                 if destination.exists():
                     print(f"skip {episode_id}")

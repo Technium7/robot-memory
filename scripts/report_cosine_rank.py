@@ -175,7 +175,7 @@ def main() -> int:
     apply_default_env()
     import torch
 
-    from robot_memory.compressors import build_compressor
+    from robot_memory.compressors import build_compressor, mlp_hidden_layers_from_checkpoint
     from robot_memory.embedding_geometry import (
         action_dtw_between,
         apply_mean_center,
@@ -272,6 +272,7 @@ def main() -> int:
         n_layers=checkpoint["n_layers"],
         layer_dim=checkpoint["layer_dim"],
         embedding_dim=checkpoint["embedding_dim"],
+        mlp_hidden_layers=mlp_hidden_layers_from_checkpoint(checkpoint),
     )
     module.load_state_dict(checkpoint["state_dict"])
     freeze_module(module)
