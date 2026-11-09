@@ -116,14 +116,17 @@ def _pad_normalized(actions, normalizer, max_action_dim):
     return pad_vector(normalized, max_action_dim).cpu()
 
 
-def _rollout_seed(runtime, seed: int, video_path: Path | None, torch_seed: int | None = None) -> dict:
+def _rollout_seed(
+    runtime, seed: int, video_path: Path | None, torch_seed: int | None = None, reseed: bool = True
+) -> dict:
     import numpy as np
     import torch
     from lerobot.scripts.lerobot_eval import rollout
     from lerobot.utils.io_utils import write_video
 
-    torch.manual_seed(seed if torch_seed is None else torch_seed)
-    np.random.seed(seed if torch_seed is None else torch_seed)
+    if reseed:
+        torch.manual_seed(seed if torch_seed is None else torch_seed)
+        np.random.seed(seed if torch_seed is None else torch_seed)
     frames: list[np.ndarray] = []
 
     def render(_env) -> None:
