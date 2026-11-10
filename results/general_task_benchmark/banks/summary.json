@@ -1,0 +1,250 @@
+{
+  "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae",
+  "banks": [
+    {
+      "task": "hand-insert-v3",
+      "episodes": 300,
+      "windows": 3399,
+      "bank_sha256": "71fdd4f2cf1e688df3903c5ac5a280794285eb3152c3cb00b892ec97a43a74ad",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "plate-slide-v3",
+      "episodes": 300,
+      "windows": 2825,
+      "bank_sha256": "9cd0749bcc5a4d0905b6f926b96be3e3f0b47260fff086772172365fb4bf7f55",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "stick-push-v3",
+      "episodes": 300,
+      "windows": 4515,
+      "bank_sha256": "067c106a3b81099860b8cecd2b113e5fcc7bac8d5453af7c96ee9465e2e5aecb",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "sweep-into-v3",
+      "episodes": 300,
+      "windows": 3062,
+      "bank_sha256": "b3f4674f344823d911f273ee6f97acbbef83ee44f6eaffa5c8d0d5affac9ed9f",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "drawer-open-v3",
+      "episodes": 300,
+      "windows": 5649,
+      "bank_sha256": "eab22ac9617788505a7943387f8a955eb94838570d360463f5be11293fb8e6ee",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "bin-picking-v3",
+      "episodes": 300,
+      "windows": 8041,
+      "bank_sha256": "71ef35dc2adfad306df03e11f2be4ab2bbd8b3aec8bbd8d387ab6521ac9a741a",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "coffee-push-v3",
+      "episodes": 300,
+      "windows": 3092,
+      "bank_sha256": "493a3dca98d52bdf2926f4922aa958960e84d4df70af3e765c19143dedde39bc",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "disassemble-v3",
+      "episodes": 300,
+      "windows": 8779,
+      "bank_sha256": "bb848ce5c21d9ef6868b44eddb7830c0977c0c028ab364b7e7b0281d0edbae15",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "push-v3",
+      "episodes": 300,
+      "windows": 3605,
+      "bank_sha256": "0a98ebda89a22e1e3c1a96c71d64b325d9677a4c7105b415fecbb89642fc6aa3",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "sweep-v3",
+      "episodes": 300,
+      "windows": 5495,
+      "bank_sha256": "7d9192bb9a7096a1734b9f8b02a9522baaec272e151dd7d4746750cb367fb454",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "window-open-v3",
+      "episodes": 300,
+      "windows": 5506,
+      "bank_sha256": "cea7e0455a40792a1e05b0166ab5571d704cce09184c7840b9acfc64518af957",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "assembly-v3",
+      "episodes": 300,
+      "windows": 5707,
+      "bank_sha256": "18318731572081851632614a69981aae57e55cbdbd14594350c9a09264206d48",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "door-lock-v3",
+      "episodes": 300,
+      "windows": 5186,
+      "bank_sha256": "8e89481da781d39d3768b28ee01da1a981801232a6cf8e56650cbe5b87bac7ac",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "reach-wall-v3",
+      "episodes": 300,
+      "windows": 2453,
+      "bank_sha256": "a911b645a3ea7d73a1f3ff61888a1d16ae118b5c3e22430881cc540a8488f53f",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "push-back-v3",
+      "episodes": 300,
+      "windows": 11298,
+      "bank_sha256": "4c2c810240f097bbf0a155512ff9d7eae90558a34d024ff944c2b8b3a7b6d6d1",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "push-wall-v3",
+      "episodes": 300,
+      "windows": 5011,
+      "bank_sha256": "810f913cd2d356256218041a4d3244be8bbb7d76128c971f5221b1c3dbcf7ff1",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "box-close-v3",
+      "episodes": 300,
+      "windows": 7170,
+      "bank_sha256": "38d02e98bee8353fb6f9a8b0eccfc509e4e2c2af93bd0e195305d65f0870cb66",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "handle-pull-v3",
+      "episodes": 300,
+      "windows": 6862,
+      "bank_sha256": "910185fc609fcfe3118ff693c5ed79ec4eafa9b1abb8793ca8704de5f77859a6",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "episodes": 300,
+      "windows": 7290,
+      "bank_sha256": "5671032def6ec8e303ee88d0cae88adf67bed4a4953be50cc478d4bb72f66efb",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "stick-pull-v3",
+      "episodes": 300,
+      "windows": 8097,
+      "bank_sha256": "962bb0da5aa0aa3babd91594a98d1cf453411b45bf4ae8ddace655fecc31e47a",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "basketball-v3",
+      "episodes": 300,
+      "windows": 6146,
+      "bank_sha256": "f9c4d7f5bbf3e292923156f9104827ae70e59e140f4ef76d46bc8f816e95aa26",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "dial-turn-v3",
+      "episodes": 300,
+      "windows": 4433,
+      "bank_sha256": "05fc8512e5406a460f7b0615818e1f899568238c8843efddcf71357ed0712466",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "faucet-close-v3",
+      "episodes": 300,
+      "windows": 3847,
+      "bank_sha256": "1a028de1e0d52d9bdffc95ab10668a0de14cd2c171535773d0e2e6d4238fdbb9",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "hammer-v3",
+      "episodes": 300,
+      "windows": 3941,
+      "bank_sha256": "f37258f182df8264eaf7c143daf3e9e4d0df5c6ec149e7674e209d9245bb3aff",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "shelf-place-v3",
+      "episodes": 300,
+      "windows": 5898,
+      "bank_sha256": "d5b260d2bf17b617c531d6433b99df6cddf99e94d611284fdbd402f81a19d753",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "coffee-pull-v3",
+      "episodes": 300,
+      "windows": 4928,
+      "bank_sha256": "6ede14041df1f0a9f4abb16b76c9f616cd1e5ec2cd93ed0c6053714146ab35e2",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "episodes": 300,
+      "windows": 7256,
+      "bank_sha256": "2c50659cc522d8fc9add44cc46718d35f2a44175dc48cc4909f5f5bcdb9fbf78",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "episodes": 300,
+      "windows": 5364,
+      "bank_sha256": "9e0cfe0f118499dec2ed331107a5addf164911b409d09adaebf57377385b399d",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "episodes": 300,
+      "windows": 3583,
+      "bank_sha256": "78e0c8f5f956a6f73098705ada69e331b43703c4dc05fa1d0f2829ce338eeaa3",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "episodes": 300,
+      "windows": 5076,
+      "bank_sha256": "76a6466a21770f6d8f4e84c41387d4a066de183ec9cecd985add384dae73fb8a",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "episodes": 300,
+      "windows": 7650,
+      "bank_sha256": "fd47af2966215c6782143b63a739f0aee29e52603911c52bee59d3cb6298feb0",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "soccer-v3",
+      "episodes": 300,
+      "windows": 4382,
+      "bank_sha256": "25acfa0b9587d00f33452441baf16cd9785d52dfc9016ff4b44a400a83bc7826",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "lever-pull-v3",
+      "episodes": 300,
+      "windows": 4940,
+      "bank_sha256": "04ddd743a981b5909a67048807c495089a7a905a0a3268e9a9ce75e9994367a2",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "pick-place-v3",
+      "episodes": 300,
+      "windows": 2972,
+      "bank_sha256": "e09914445be1260c6d588955729bfb6faeaea258d1be77935706cc457d400c23",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    },
+    {
+      "task": "reach-v3",
+      "episodes": 300,
+      "windows": 2555,
+      "bank_sha256": "ee1976e64bf1e9ef973c1c22fe9935a1a9d6b60c50be6afcafc451fb459e4b7a",
+      "checkpoint_sha256": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae"
+    }
+  ]
+}

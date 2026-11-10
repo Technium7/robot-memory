@@ -49,6 +49,18 @@ videos/
 !results/baseline/**/*.mp4
 !results/oracle_steering/**/*.mp4
 
+# The shared 50-task compressor and the 64-D task memory banks.
+!results/general_task_benchmark/
+results/general_task_benchmark/*
+!results/general_task_benchmark/compressor/
+results/general_task_benchmark/compressor/*
+!results/general_task_benchmark/compressor/checkpoints/
+results/general_task_benchmark/compressor/checkpoints/*
+!results/general_task_benchmark/compressor/checkpoints/general_last_h.json
+!results/general_task_benchmark/compressor/checkpoints/general_last_h.pt
+!results/general_task_benchmark/banks/
+!results/general_task_benchmark/banks/**
+
 # Editors and OS
 .vscode/
 .idea/
