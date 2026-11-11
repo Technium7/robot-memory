@@ -40,6 +40,15 @@ videos/
 
 # Keep directory placeholders and the small initial idea tests.
 !data/.gitkeep
+!data/tasks/
+data/tasks/*
+!data/tasks/*/
+data/tasks/_smoke/
+data/tasks/*/*
+!data/tasks/*/manifest.json
+!data/kv_push_wall/
+data/kv_push_wall/*
+!data/kv_push_wall/manifest.json
 !checkpoints/.gitkeep
 !results/.gitkeep
 !results/baseline/
