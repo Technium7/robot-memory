@@ -1,0 +1,13 @@
+{
+  "task": "hand-insert-v3",
+  "p_calibration": 0.38333333333333336,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 23,
+  "alpha": 0.5809468082172182,
+  "beta": 1.0,
+  "schedule": "pow:0.58094681",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

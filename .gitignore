@@ -69,6 +69,12 @@ results/general_task_benchmark/compressor/checkpoints/*
 !results/general_task_benchmark/compressor/checkpoints/general_last_h.pt
 !results/general_task_benchmark/banks/
 !results/general_task_benchmark/banks/**
+!results/general_task_benchmark/steering_manifest.json
+!results/general_task_benchmark/summary.json
+!results/general_task_benchmark/calibration/
+!results/general_task_benchmark/calibration/**
+!results/general_task_benchmark/online/
+!results/general_task_benchmark/online/**
 
 # Editors and OS
 .vscode/

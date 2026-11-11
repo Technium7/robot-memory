@@ -1,0 +1,13 @@
+{
+  "task": "stick-pull-v3",
+  "p_calibration": 0.23333333333333334,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 14,
+  "alpha": 0.4058725746438062,
+  "beta": 1.0,
+  "schedule": "pow:0.40587257",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

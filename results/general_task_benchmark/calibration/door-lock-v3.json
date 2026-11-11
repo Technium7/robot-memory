@@ -1,0 +1,13 @@
+{
+  "task": "door-lock-v3",
+  "p_calibration": 0.6833333333333333,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 41,
+  "alpha": 1.6555374709023238,
+  "beta": 1.0,
+  "schedule": "pow:1.65553747",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

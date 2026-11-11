@@ -1,0 +1,13 @@
+{
+  "task": "coffee-pull-v3",
+  "p_calibration": 0.5333333333333333,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 32,
+  "alpha": 0.9777335920597421,
+  "beta": 1.0,
+  "schedule": "pow:0.97773359",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

@@ -1,0 +1,13 @@
+{
+  "task": "push-back-v3",
+  "p_calibration": 0.3333333333333333,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 20,
+  "alpha": 0.5043504523791552,
+  "beta": 1.0,
+  "schedule": "pow:0.50435045",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

@@ -1,0 +1,13 @@
+{
+  "task": "sweep-v3",
+  "p_calibration": 0.7166666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 43,
+  "alpha": 1.828139862710431,
+  "beta": 1.0,
+  "schedule": "pow:1.82813986",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

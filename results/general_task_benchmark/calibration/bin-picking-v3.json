@@ -1,0 +1,13 @@
+{
+  "task": "bin-picking-v3",
+  "p_calibration": 0.7333333333333333,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 44,
+  "alpha": 1.914447721497422,
+  "beta": 1.0,
+  "schedule": "pow:1.91444772",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

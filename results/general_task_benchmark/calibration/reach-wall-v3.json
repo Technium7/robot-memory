@@ -1,0 +1,13 @@
+{
+  "task": "reach-wall-v3",
+  "p_calibration": 0.6666666666666666,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 40,
+  "alpha": 1.5703801477800288,
+  "beta": 1.0,
+  "schedule": "pow:1.57038015",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

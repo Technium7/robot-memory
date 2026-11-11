@@ -1,0 +1,13 @@
+{
+  "task": "push-wall-v3",
+  "p_calibration": 0.8,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 48,
+  "alpha": 2.246813557374947,
+  "beta": 1.0,
+  "schedule": "pow:2.24681356",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

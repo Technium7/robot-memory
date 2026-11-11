@@ -1,0 +1,13 @@
+{
+  "task": "assembly-v3",
+  "p_calibration": 0.5166666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 31,
+  "alpha": 0.9191258120247638,
+  "beta": 1.0,
+  "schedule": "pow:0.91912581",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}
