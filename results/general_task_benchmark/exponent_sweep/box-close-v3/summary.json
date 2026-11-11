@@ -1,0 +1,34 @@
+{
+  "task": "box-close-v3",
+  "p_calibration": 0.38333333333333336,
+  "prescribed_alpha": 0.5809468082172182,
+  "probes": [
+    {
+      "alpha": 0.2904734,
+      "factor": 0.5,
+      "n_episodes": 60,
+      "n_success": 39,
+      "success_rate": 0.65,
+      "base_successes": 23,
+      "base_success_rate": 0.38333333333333336
+    },
+    {
+      "alpha": 0.58094681,
+      "factor": 1.0,
+      "n_episodes": 60,
+      "n_success": 36,
+      "success_rate": 0.6,
+      "base_successes": 23,
+      "base_success_rate": 0.38333333333333336
+    },
+    {
+      "alpha": 1.16189362,
+      "factor": 2.0,
+      "n_episodes": 60,
+      "n_success": 38,
+      "success_rate": 0.6333333333333333,
+      "base_successes": 23,
+      "base_success_rate": 0.38333333333333336
+    }
+  ]
+}

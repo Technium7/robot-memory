@@ -1,0 +1,34 @@
+{
+  "task": "handle-pull-v3",
+  "p_calibration": 0.05,
+  "prescribed_alpha": 0.3305347580136972,
+  "probes": [
+    {
+      "alpha": 0.16526738,
+      "factor": 0.5,
+      "n_episodes": 60,
+      "n_success": 25,
+      "success_rate": 0.4166666666666667,
+      "base_successes": 3,
+      "base_success_rate": 0.05
+    },
+    {
+      "alpha": 0.33053476,
+      "factor": 1.0,
+      "n_episodes": 60,
+      "n_success": 10,
+      "success_rate": 0.16666666666666666,
+      "base_successes": 3,
+      "base_success_rate": 0.05
+    },
+    {
+      "alpha": 0.66106952,
+      "factor": 2.0,
+      "n_episodes": 60,
+      "n_success": 3,
+      "success_rate": 0.05,
+      "base_successes": 3,
+      "base_success_rate": 0.05
+    }
+  ]
+}

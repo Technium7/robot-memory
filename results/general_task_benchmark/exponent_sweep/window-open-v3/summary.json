@@ -1,0 +1,34 @@
+{
+  "task": "window-open-v3",
+  "p_calibration": 0.48333333333333334,
+  "prescribed_alpha": 0.813383845191537,
+  "probes": [
+    {
+      "alpha": 0.40669192,
+      "factor": 0.5,
+      "n_episodes": 60,
+      "n_success": 27,
+      "success_rate": 0.45,
+      "base_successes": 29,
+      "base_success_rate": 0.48333333333333334
+    },
+    {
+      "alpha": 0.81338385,
+      "factor": 1.0,
+      "n_episodes": 60,
+      "n_success": 27,
+      "success_rate": 0.45,
+      "base_successes": 29,
+      "base_success_rate": 0.48333333333333334
+    },
+    {
+      "alpha": 1.62676769,
+      "factor": 2.0,
+      "n_episodes": 60,
+      "n_success": 35,
+      "success_rate": 0.5833333333333334,
+      "base_successes": 29,
+      "base_success_rate": 0.48333333333333334
+    }
+  ]
+}

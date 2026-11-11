@@ -36,6 +36,25 @@ def alpha_from_success(success_rate: float) -> float:
     return _alpha(rate)
 
 
+def probe_exponents(alpha: float) -> tuple[float, ...]:
+    """Half the prescribed exponent, the exponent, and double it.
+
+    The three values stay positive. Rounding to 8 decimals matches the
+    ``pow:`` schedule string, so a resumed probe reads the same files.
+    """
+    nominal = float(alpha)
+    if nominal <= 0.0:
+        raise ValueError(f"probe exponent must be positive, got {alpha}")
+    values: list[float] = []
+    for factor in (0.5, 1.0, 2.0):
+        value = round(nominal * factor, 8)
+        if value <= 0.0:
+            raise ValueError(f"probe factor {factor} collapsed exponent {nominal}")
+        if value not in values:
+            values.append(value)
+    return tuple(values)
+
+
 def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
