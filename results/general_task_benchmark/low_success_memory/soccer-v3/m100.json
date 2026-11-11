@@ -1,0 +1,11 @@
+{
+  "task": "soccer-v3",
+  "p_calibration": 0.05,
+  "memory_episodes": 100,
+  "n_windows": 1437,
+  "n_episodes": 100,
+  "n_success": 24,
+  "success_rate": 0.24,
+  "mean_cosine": 0.9851717889507612,
+  "mean_exponent": 0.15
+}

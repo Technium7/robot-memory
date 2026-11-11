@@ -1,0 +1,11 @@
+{
+  "task": "basketball-v3",
+  "p_calibration": 0.08333333333333333,
+  "memory_episodes": 300,
+  "n_windows": 6146,
+  "n_episodes": 100,
+  "n_success": 56,
+  "success_rate": 0.56,
+  "mean_cosine": 0.9625409620304903,
+  "mean_exponent": 0.15
+}

@@ -10,7 +10,13 @@ import pytest
 import torch
 from torch import nn
 
-from robot_memory.adaptive_steering import _alpha, alpha_from_success, steering_record
+from robot_memory.adaptive_steering import (
+    _alpha,
+    alpha_from_success,
+    probe_exponents,
+    steering_exponent,
+    steering_record,
+)
 from robot_memory.compressors import build_compressor, compressor_input
 from robot_memory.contrastive import action_contrastive_loss, contrastive_block_mask
 from robot_memory.general_benchmark import (
@@ -315,6 +321,26 @@ def test_existing_split_is_extended_not_reshuffled():
     broken = _manifest("push-wall-v3", {**sizes, "compressor_train": 10})
     with pytest.raises(ValueError, match="reshuffle"):
         next_collection_action("push-wall-v3", broken)
+
+
+def test_steering_exponent_tracks_success_and_stays_inside_bounds_at_cosine_one():
+    assert steering_exponent(0.0, 1.0) == pytest.approx(0.15)
+    assert steering_exponent(1.0, 1.0) == pytest.approx(1.5 * 1.21)
+    assert steering_exponent(0.75, 1.0) < alpha_from_success(0.75)
+    rates = [steering_exponent(value, 1.0) for value in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    assert rates == sorted(rates)
+    assert all(0.15 <= value <= 2.5 for value in rates)
+    assert steering_exponent(0.5, 1.0) < steering_exponent(0.5, 0.5)
+
+
+def test_probe_exponents_are_half_the_prescribed_value_and_double():
+    assert probe_exponents(0.4) == (0.2, 0.4, 0.8)
+    prescribed = alpha_from_success(0.33)
+    half, nominal, double = probe_exponents(prescribed)
+    assert nominal == round(prescribed, 8)
+    assert half == round(prescribed * 0.5, 8)
+    assert double == round(prescribed * 2.0, 8)
+    assert half < nominal < double
 
 
 def test_adaptive_exponent_matches_anchors_and_stays_inside_soft_limits():
