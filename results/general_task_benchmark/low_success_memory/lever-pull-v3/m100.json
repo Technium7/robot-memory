@@ -1,0 +1,11 @@
+{
+  "task": "lever-pull-v3",
+  "p_calibration": 0.05,
+  "memory_episodes": 100,
+  "n_windows": 1644,
+  "n_episodes": 100,
+  "n_success": 8,
+  "success_rate": 0.08,
+  "mean_cosine": 0.9286499056418737,
+  "mean_exponent": 0.15
+}

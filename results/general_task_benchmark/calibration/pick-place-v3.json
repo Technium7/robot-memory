@@ -1,0 +1,13 @@
+{
+  "task": "pick-place-v3",
+  "p_calibration": 0.21666666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 13,
+  "alpha": 0.39470049050313816,
+  "beta": 1.0,
+  "schedule": "pow:0.39470049",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

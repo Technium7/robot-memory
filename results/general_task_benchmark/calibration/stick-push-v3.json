@@ -1,0 +1,13 @@
+{
+  "task": "stick-push-v3",
+  "p_calibration": 0.5666666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 34,
+  "alpha": 1.106349639497761,
+  "beta": 1.0,
+  "schedule": "pow:1.10634964",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

@@ -1,0 +1,13 @@
+{
+  "task": "pick-out-of-hole-v3",
+  "p_calibration": 0.06666666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 4,
+  "alpha": 0.3342262066213233,
+  "beta": 1.0,
+  "schedule": "pow:0.33422621",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

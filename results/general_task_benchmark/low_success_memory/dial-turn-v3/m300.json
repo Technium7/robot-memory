@@ -1,0 +1,11 @@
+{
+  "task": "dial-turn-v3",
+  "p_calibration": 0.03333333333333333,
+  "memory_episodes": 300,
+  "n_windows": 4433,
+  "n_episodes": 100,
+  "n_success": 16,
+  "success_rate": 0.16,
+  "mean_cosine": 0.9873692511121432,
+  "mean_exponent": 0.15
+}

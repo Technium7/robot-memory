@@ -41,6 +41,15 @@ vlm_prefix_features/
 
 # Keep directory placeholders and the small initial idea tests.
 !data/.gitkeep
+!data/tasks/
+data/tasks/*
+!data/tasks/*/
+data/tasks/_smoke/
+data/tasks/*/*
+!data/tasks/*/manifest.json
+!data/kv_push_wall/
+data/kv_push_wall/*
+!data/kv_push_wall/manifest.json
 !checkpoints/.gitkeep
 !results/.gitkeep
 !results/baseline/
@@ -49,6 +58,32 @@ vlm_prefix_features/
 !results/oracle_steering/**
 !results/baseline/**/*.mp4
 !results/oracle_steering/**/*.mp4
+
+# The shared 50-task compressor and the 64-D task memory banks.
+!results/general_task_benchmark/
+results/general_task_benchmark/*
+!results/general_task_benchmark/compressor/
+results/general_task_benchmark/compressor/*
+!results/general_task_benchmark/compressor/checkpoints/
+results/general_task_benchmark/compressor/checkpoints/*
+!results/general_task_benchmark/compressor/checkpoints/general_last_h.json
+!results/general_task_benchmark/compressor/checkpoints/general_last_h.pt
+!results/general_task_benchmark/banks/
+!results/general_task_benchmark/banks/**
+!results/general_task_benchmark/steering_manifest.json
+!results/general_task_benchmark/summary.json
+!results/general_task_benchmark/calibration/
+!results/general_task_benchmark/calibration/**
+!results/general_task_benchmark/online/
+!results/general_task_benchmark/online/**
+!results/general_task_benchmark/exponent_sweep/
+!results/general_task_benchmark/exponent_sweep/**
+!results/general_task_benchmark/low_success_memory/
+!results/general_task_benchmark/low_success_memory/**
+!results/general_task_benchmark/memory_size_bands/
+!results/general_task_benchmark/memory_size_bands/**
+!results/general_task_benchmark/shared_memory_m50/
+!results/general_task_benchmark/shared_memory_m50/**
 
 # Editors and OS
 .vscode/

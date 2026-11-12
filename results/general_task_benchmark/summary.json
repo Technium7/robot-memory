@@ -1,0 +1,1636 @@
+{
+  "roster": {
+    "experiment": "general_task_benchmark",
+    "frozen": true,
+    "policy": "lerobot/smolvla_metaworld",
+    "tiers": {
+      "medium": [
+        "hand-insert-v3",
+        "plate-slide-v3",
+        "stick-push-v3",
+        "sweep-into-v3",
+        "drawer-open-v3",
+        "bin-picking-v3",
+        "coffee-push-v3",
+        "disassemble-v3",
+        "push-v3",
+        "sweep-v3",
+        "window-open-v3",
+        "assembly-v3",
+        "door-lock-v3",
+        "reach-wall-v3",
+        "push-back-v3",
+        "push-wall-v3"
+      ],
+      "hard": [
+        "box-close-v3",
+        "handle-pull-v3",
+        "peg-insert-side-v3",
+        "stick-pull-v3",
+        "basketball-v3",
+        "dial-turn-v3",
+        "faucet-close-v3",
+        "hammer-v3",
+        "shelf-place-v3",
+        "coffee-pull-v3",
+        "peg-unplug-side-v3",
+        "pick-place-wall-v3",
+        "plate-slide-back-v3"
+      ],
+      "very_hard": [
+        "handle-pull-side-v3",
+        "pick-out-of-hole-v3",
+        "soccer-v3",
+        "lever-pull-v3",
+        "pick-place-v3",
+        "reach-v3"
+      ],
+      "easy": [
+        "button-press-topdown-v3",
+        "button-press-topdown-wall-v3",
+        "button-press-v3",
+        "button-press-wall-v3",
+        "coffee-button-v3",
+        "door-close-v3",
+        "door-open-v3",
+        "door-unlock-v3",
+        "drawer-close-v3",
+        "faucet-open-v3",
+        "handle-press-side-v3",
+        "handle-press-v3",
+        "plate-slide-back-side-v3",
+        "plate-slide-side-v3",
+        "window-close-v3"
+      ]
+    },
+    "evaluation_tasks": [
+      "hand-insert-v3",
+      "plate-slide-v3",
+      "stick-push-v3",
+      "sweep-into-v3",
+      "drawer-open-v3",
+      "bin-picking-v3",
+      "coffee-push-v3",
+      "disassemble-v3",
+      "push-v3",
+      "sweep-v3",
+      "window-open-v3",
+      "assembly-v3",
+      "door-lock-v3",
+      "reach-wall-v3",
+      "push-back-v3",
+      "push-wall-v3",
+      "box-close-v3",
+      "handle-pull-v3",
+      "peg-insert-side-v3",
+      "stick-pull-v3",
+      "basketball-v3",
+      "dial-turn-v3",
+      "faucet-close-v3",
+      "hammer-v3",
+      "shelf-place-v3",
+      "coffee-pull-v3",
+      "peg-unplug-side-v3",
+      "pick-place-wall-v3",
+      "plate-slide-back-v3",
+      "handle-pull-side-v3",
+      "pick-out-of-hole-v3",
+      "soccer-v3",
+      "lever-pull-v3",
+      "pick-place-v3",
+      "reach-v3"
+    ],
+    "training_tasks": [
+      "assembly-v3",
+      "basketball-v3",
+      "bin-picking-v3",
+      "box-close-v3",
+      "button-press-topdown-v3",
+      "button-press-topdown-wall-v3",
+      "button-press-v3",
+      "button-press-wall-v3",
+      "coffee-button-v3",
+      "coffee-pull-v3",
+      "coffee-push-v3",
+      "dial-turn-v3",
+      "disassemble-v3",
+      "door-close-v3",
+      "door-lock-v3",
+      "door-open-v3",
+      "door-unlock-v3",
+      "drawer-close-v3",
+      "drawer-open-v3",
+      "faucet-close-v3",
+      "faucet-open-v3",
+      "hammer-v3",
+      "hand-insert-v3",
+      "handle-press-side-v3",
+      "handle-press-v3",
+      "handle-pull-side-v3",
+      "handle-pull-v3",
+      "lever-pull-v3",
+      "peg-insert-side-v3",
+      "peg-unplug-side-v3",
+      "pick-out-of-hole-v3",
+      "pick-place-v3",
+      "pick-place-wall-v3",
+      "plate-slide-back-side-v3",
+      "plate-slide-back-v3",
+      "plate-slide-side-v3",
+      "plate-slide-v3",
+      "push-back-v3",
+      "push-v3",
+      "push-wall-v3",
+      "reach-v3",
+      "reach-wall-v3",
+      "shelf-place-v3",
+      "soccer-v3",
+      "stick-pull-v3",
+      "stick-push-v3",
+      "sweep-into-v3",
+      "sweep-v3",
+      "window-close-v3",
+      "window-open-v3"
+    ],
+    "thresholds": {
+      "easy": "above 0.80",
+      "medium": "0.50 through 0.80",
+      "hard": "0.20 up to but not including 0.50",
+      "very_hard": "below 0.20"
+    },
+    "survey_stage1_success": {
+      "handle-pull-side-v3": 0.0,
+      "pick-out-of-hole-v3": 0.0,
+      "soccer-v3": 0.0,
+      "lever-pull-v3": 0.1,
+      "pick-place-v3": 0.1,
+      "reach-v3": 0.1,
+      "box-close-v3": 0.2,
+      "handle-pull-v3": 0.2,
+      "peg-insert-side-v3": 0.2,
+      "stick-pull-v3": 0.2,
+      "basketball-v3": 0.3,
+      "dial-turn-v3": 0.3,
+      "faucet-close-v3": 0.3,
+      "hammer-v3": 0.3,
+      "shelf-place-v3": 0.3,
+      "coffee-pull-v3": 0.4,
+      "peg-unplug-side-v3": 0.4,
+      "pick-place-wall-v3": 0.4,
+      "plate-slide-back-v3": 0.4,
+      "push-back-v3": 0.4,
+      "hand-insert-v3": 0.5,
+      "plate-slide-v3": 0.5,
+      "stick-push-v3": 0.5,
+      "sweep-into-v3": 0.5,
+      "drawer-open-v3": 0.6,
+      "bin-picking-v3": 0.7,
+      "coffee-push-v3": 0.7,
+      "disassemble-v3": 0.7,
+      "push-v3": 0.7,
+      "sweep-v3": 0.7,
+      "window-open-v3": 0.7,
+      "assembly-v3": 0.8,
+      "door-lock-v3": 0.8,
+      "reach-wall-v3": 0.8,
+      "door-open-v3": 0.9,
+      "push-wall-v3": 0.9,
+      "window-close-v3": 0.9,
+      "button-press-topdown-v3": 1.0,
+      "button-press-topdown-wall-v3": 1.0,
+      "button-press-v3": 1.0,
+      "button-press-wall-v3": 1.0,
+      "coffee-button-v3": 1.0,
+      "door-close-v3": 1.0,
+      "door-unlock-v3": 1.0,
+      "drawer-close-v3": 1.0,
+      "faucet-open-v3": 1.0,
+      "handle-press-side-v3": 1.0,
+      "handle-press-v3": 1.0,
+      "plate-slide-back-side-v3": 1.0,
+      "plate-slide-side-v3": 1.0
+    },
+    "survey_stage2_success": {
+      "plate-slide-back-v3": 0.25,
+      "shelf-place-v3": 0.2833333333333333,
+      "coffee-pull-v3": 0.35,
+      "peg-unplug-side-v3": 0.38333333333333336,
+      "pick-place-wall-v3": 0.4166666666666667,
+      "hammer-v3": 0.48333333333333334,
+      "hand-insert-v3": 0.5,
+      "drawer-open-v3": 0.5666666666666667,
+      "stick-push-v3": 0.5833333333333334,
+      "push-back-v3": 0.6
+    },
+    "push_wall_long_baseline": {
+      "task": "push-wall-v3",
+      "successes": 75,
+      "episodes": 100,
+      "success_rate": 0.75
+    },
+    "reach_v3_audit": {
+      "survey_note": "Stage-1 reach-v3 was 1/10 successful. The survey notes say three unsuccessful episodes still reached a max reward of at least 9. The success signal used here is the environment success flag. Max reward is recorded beside it and is not treated as success.",
+      "kept_in_evaluation": true,
+      "frozen_tier": "very_hard"
+    },
+    "notes": [
+      "Stage-1 called 16 tasks too easy. push-wall-v3 was one of them at 9/10.",
+      "The 100-episode push-wall baseline is 75/100, so the frozen tier is medium.",
+      "The other 15 stage-1 easy tasks are used for compressor training and are not in the primary evaluation.",
+      "Later measured rates are reported as disagreements. They do not drop a task."
+    ]
+  },
+  "tier_disagreements": [
+    {
+      "task": "basketball-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "very_hard",
+      "measured_success_rate": 0.08333333333333333
+    },
+    {
+      "task": "coffee-pull-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "medium",
+      "measured_success_rate": 0.5333333333333333
+    },
+    {
+      "task": "dial-turn-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "very_hard",
+      "measured_success_rate": 0.03333333333333333
+    },
+    {
+      "task": "disassemble-v3",
+      "frozen_tier": "medium",
+      "measured_tier": "easy",
+      "measured_success_rate": 0.8166666666666667
+    },
+    {
+      "task": "drawer-open-v3",
+      "frozen_tier": "medium",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.4
+    },
+    {
+      "task": "hammer-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "medium",
+      "measured_success_rate": 0.5333333333333333
+    },
+    {
+      "task": "hand-insert-v3",
+      "frozen_tier": "medium",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.38333333333333336
+    },
+    {
+      "task": "handle-pull-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "very_hard",
+      "measured_success_rate": 0.05
+    },
+    {
+      "task": "pick-place-v3",
+      "frozen_tier": "very_hard",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.21666666666666667
+    },
+    {
+      "task": "push-back-v3",
+      "frozen_tier": "medium",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.3333333333333333
+    },
+    {
+      "task": "reach-v3",
+      "frozen_tier": "very_hard",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.23333333333333334
+    },
+    {
+      "task": "shelf-place-v3",
+      "frozen_tier": "hard",
+      "measured_tier": "very_hard",
+      "measured_success_rate": 0.16666666666666666
+    },
+    {
+      "task": "window-open-v3",
+      "frozen_tier": "medium",
+      "measured_tier": "hard",
+      "measured_success_rate": 0.48333333333333334
+    }
+  ],
+  "reach_survey_note": "Stage-1 reach-v3 was 1/10 successful. The survey notes say three unsuccessful episodes still reached a max reward of at least 9. The success signal used here is the environment success flag. Max reward is recorded beside it and is not treated as success.",
+  "missing_tasks": [],
+  "tasks": [
+    {
+      "task": "hand-insert-v3",
+      "tier": "medium",
+      "p_calibration": 0.38333333333333336,
+      "n_calibration_episodes": 60,
+      "alpha": 0.5809468082172182,
+      "memory_episodes": 300,
+      "memory_windows": 3399,
+      "base_successes": 15,
+      "base_episodes": 100,
+      "base_success_rate": 0.15,
+      "base_ci95": [
+        0.09305903191162297,
+        0.23283733332157835
+      ],
+      "steered_successes": 46,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.46,
+      "steered_ci95": [
+        0.36560643853331865,
+        0.5573531460647615
+      ],
+      "improvement": 0.31000000000000005,
+      "improvement_ci95": [
+        0.19,
+        0.42
+      ],
+      "rescued": 36,
+      "lost": 5,
+      "paired_p_value": 7.84157236921601e-07,
+      "base_mean_steps": 434.83,
+      "steered_mean_steps": 297.86,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "p_calibration": 0.7833333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 2.166675571209421,
+      "memory_episodes": 300,
+      "memory_windows": 2825,
+      "base_successes": 47,
+      "base_episodes": 100,
+      "base_success_rate": 0.47,
+      "base_ci95": [
+        0.3751065198210374,
+        0.5671131686275227
+      ],
+      "steered_successes": 58,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.58,
+      "steered_ci95": [
+        0.4820630799889527,
+        0.672017750814887
+      ],
+      "improvement": 0.10999999999999999,
+      "improvement_ci95": [
+        0.04,
+        0.18
+      ],
+      "rescued": 13,
+      "lost": 2,
+      "paired_p_value": 0.00738525390625,
+      "base_mean_steps": 299.26,
+      "steered_mean_steps": 249.18,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "stick-push-v3",
+      "tier": "medium",
+      "p_calibration": 0.5666666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 1.106349639497761,
+      "memory_episodes": 300,
+      "memory_windows": 4515,
+      "base_successes": 8,
+      "base_episodes": 100,
+      "base_success_rate": 0.08,
+      "base_ci95": [
+        0.04109296948581091,
+        0.14998266879403072
+      ],
+      "steered_successes": 8,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.08,
+      "steered_ci95": [
+        0.04109296948581091,
+        0.14998266879403072
+      ],
+      "improvement": 0.0,
+      "improvement_ci95": [
+        -0.06,
+        0.06
+      ],
+      "rescued": 4,
+      "lost": 4,
+      "paired_p_value": 1.0,
+      "base_mean_steps": 467.14,
+      "steered_mean_steps": 466.62,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "p_calibration": 0.6166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 1.3257968376924927,
+      "memory_episodes": 300,
+      "memory_windows": 3062,
+      "base_successes": 39,
+      "base_episodes": 100,
+      "base_success_rate": 0.39,
+      "base_ci95": [
+        0.300167219319702,
+        0.48797163832501844
+      ],
+      "steered_successes": 65,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.65,
+      "steered_ci95": [
+        0.5525426042919797,
+        0.7363589534652197
+      ],
+      "improvement": 0.26,
+      "improvement_ci95": [
+        0.17,
+        0.35
+      ],
+      "rescued": 27,
+      "lost": 1,
+      "paired_p_value": 2.1606683731079102e-07,
+      "base_mean_steps": 327.6,
+      "steered_mean_steps": 208.97,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "p_calibration": 0.4,
+      "n_calibration_episodes": 60,
+      "alpha": 0.6117333401661762,
+      "memory_episodes": 300,
+      "memory_windows": 5649,
+      "base_successes": 54,
+      "base_episodes": 100,
+      "base_success_rate": 0.54,
+      "base_ci95": [
+        0.44264685393523856,
+        0.6343935614666815
+      ],
+      "steered_successes": 62,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.62,
+      "steered_ci95": [
+        0.5220957382071033,
+        0.7090255079986562
+      ],
+      "improvement": 0.07999999999999996,
+      "improvement_ci95": [
+        -0.01,
+        0.16
+      ],
+      "rescued": 14,
+      "lost": 6,
+      "paired_p_value": 0.11531829833984375,
+      "base_mean_steps": 282.01,
+      "steered_mean_steps": 247.71,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "bin-picking-v3",
+      "tier": "medium",
+      "p_calibration": 0.7333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 1.914447721497422,
+      "memory_episodes": 300,
+      "memory_windows": 8041,
+      "base_successes": 53,
+      "base_episodes": 100,
+      "base_success_rate": 0.53,
+      "base_ci95": [
+        0.4328868313724773,
+        0.6248934801789626
+      ],
+      "steered_successes": 66,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.66,
+      "steered_ci95": [
+        0.5627754565831095,
+        0.74538620502457
+      ],
+      "improvement": 0.13,
+      "improvement_ci95": [
+        0.03,
+        0.22
+      ],
+      "rescued": 19,
+      "lost": 6,
+      "paired_p_value": 0.01463329792022705,
+      "base_mean_steps": 309.48,
+      "steered_mean_steps": 244.72,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "coffee-push-v3",
+      "tier": "medium",
+      "p_calibration": 0.6166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 1.3257968376924927,
+      "memory_episodes": 300,
+      "memory_windows": 3092,
+      "base_successes": 56,
+      "base_episodes": 100,
+      "base_success_rate": 0.56,
+      "base_ci95": [
+        0.4622792771125631,
+        0.6532813459903167
+      ],
+      "steered_successes": 75,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.75,
+      "steered_ci95": [
+        0.6569535362992417,
+        0.8245490599627573
+      ],
+      "improvement": 0.18999999999999995,
+      "improvement_ci95": [
+        0.1,
+        0.29
+      ],
+      "rescued": 22,
+      "lost": 3,
+      "paired_p_value": 0.00015652179718017578,
+      "base_mean_steps": 256.22,
+      "steered_mean_steps": 168.44,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "p_calibration": 0.8166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 2.324247001618326,
+      "memory_episodes": 300,
+      "memory_windows": 8779,
+      "base_successes": 61,
+      "base_episodes": 100,
+      "base_success_rate": 0.61,
+      "base_ci95": [
+        0.5120283616749817,
+        0.699832780680298
+      ],
+      "steered_successes": 90,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.9,
+      "steered_ci95": [
+        0.8256326956323347,
+        0.9447714583868639
+      ],
+      "improvement": 0.29000000000000004,
+      "improvement_ci95": [
+        0.20975000000000002,
+        0.38
+      ],
+      "rescued": 29,
+      "lost": 0,
+      "paired_p_value": 3.725290298461914e-09,
+      "base_mean_steps": 294.89,
+      "steered_mean_steps": 173.88,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "push-v3",
+      "tier": "medium",
+      "p_calibration": 0.6166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 1.3257968376924927,
+      "memory_episodes": 300,
+      "memory_windows": 3605,
+      "base_successes": 58,
+      "base_episodes": 100,
+      "base_success_rate": 0.58,
+      "base_ci95": [
+        0.4820630799889527,
+        0.672017750814887
+      ],
+      "steered_successes": 48,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.48,
+      "steered_ci95": [
+        0.38464384320080547,
+        0.5768359490982345
+      ],
+      "improvement": -0.09999999999999998,
+      "improvement_ci95": [
+        -0.19,
+        -0.01
+      ],
+      "rescued": 6,
+      "lost": 16,
+      "paired_p_value": 0.052478790283203125,
+      "base_mean_steps": 265.18,
+      "steered_mean_steps": 293.71,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": true
+    },
+    {
+      "task": "sweep-v3",
+      "tier": "medium",
+      "p_calibration": 0.7166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 1.828139862710431,
+      "memory_episodes": 300,
+      "memory_windows": 5495,
+      "base_successes": 63,
+      "base_episodes": 100,
+      "base_success_rate": 0.63,
+      "base_ci95": [
+        0.5322034757513312,
+        0.7181778743049083
+      ],
+      "steered_successes": 82,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.82,
+      "steered_ci95": [
+        0.7333246397578691,
+        0.8829986834574896
+      ],
+      "improvement": 0.18999999999999995,
+      "improvement_ci95": [
+        0.11,
+        0.28
+      ],
+      "rescued": 21,
+      "lost": 2,
+      "paired_p_value": 6.604194641113281e-05,
+      "base_mean_steps": 240.28,
+      "steered_mean_steps": 161.48,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "window-open-v3",
+      "tier": "medium",
+      "p_calibration": 0.48333333333333334,
+      "n_calibration_episodes": 60,
+      "alpha": 0.813383845191537,
+      "memory_episodes": 300,
+      "memory_windows": 5506,
+      "base_successes": 46,
+      "base_episodes": 100,
+      "base_success_rate": 0.46,
+      "base_ci95": [
+        0.36560643853331865,
+        0.5573531460647615
+      ],
+      "steered_successes": 48,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.48,
+      "steered_ci95": [
+        0.38464384320080547,
+        0.5768359490982345
+      ],
+      "improvement": 0.019999999999999962,
+      "improvement_ci95": [
+        -0.09,
+        0.13
+      ],
+      "rescued": 17,
+      "lost": 15,
+      "paired_p_value": 0.860050065908581,
+      "base_mean_steps": 316.55,
+      "steered_mean_steps": 305.33,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "assembly-v3",
+      "tier": "medium",
+      "p_calibration": 0.5166666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 0.9191258120247638,
+      "memory_episodes": 300,
+      "memory_windows": 5707,
+      "base_successes": 34,
+      "base_episodes": 100,
+      "base_success_rate": 0.34,
+      "base_ci95": [
+        0.25461379497543,
+        0.43722454341689065
+      ],
+      "steered_successes": 63,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.63,
+      "steered_ci95": [
+        0.5322034757513312,
+        0.7181778743049083
+      ],
+      "improvement": 0.29,
+      "improvement_ci95": [
+        0.2,
+        0.38
+      ],
+      "rescued": 30,
+      "lost": 1,
+      "paired_p_value": 2.9802322387695312e-08,
+      "base_mean_steps": 362.8,
+      "steered_mean_steps": 244.17,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "door-lock-v3",
+      "tier": "medium",
+      "p_calibration": 0.6833333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 1.6555374709023238,
+      "memory_episodes": 300,
+      "memory_windows": 5186,
+      "base_successes": 60,
+      "base_episodes": 100,
+      "base_success_rate": 0.6,
+      "base_ci95": [
+        0.5020007846184025,
+        0.6906002538863971
+      ],
+      "steered_successes": 61,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.61,
+      "steered_ci95": [
+        0.5120283616749817,
+        0.699832780680298
+      ],
+      "improvement": 0.010000000000000009,
+      "improvement_ci95": [
+        -0.13,
+        0.14
+      ],
+      "rescued": 24,
+      "lost": 23,
+      "paired_p_value": 1.0,
+      "base_mean_steps": 345.69,
+      "steered_mean_steps": 287.59,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "reach-wall-v3",
+      "tier": "medium",
+      "p_calibration": 0.6666666666666666,
+      "n_calibration_episodes": 60,
+      "alpha": 1.5703801477800288,
+      "memory_episodes": 300,
+      "memory_windows": 2453,
+      "base_successes": 61,
+      "base_episodes": 100,
+      "base_success_rate": 0.61,
+      "base_ci95": [
+        0.5120283616749817,
+        0.699832780680298
+      ],
+      "steered_successes": 64,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.64,
+      "steered_ci95": [
+        0.542352199811621,
+        0.7272892540950986
+      ],
+      "improvement": 0.030000000000000027,
+      "improvement_ci95": [
+        -0.05,
+        0.11
+      ],
+      "rescued": 9,
+      "lost": 6,
+      "paired_p_value": 0.60723876953125,
+      "base_mean_steps": 230.4,
+      "steered_mean_steps": 219.22,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "push-back-v3",
+      "tier": "medium",
+      "p_calibration": 0.3333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.5043504523791552,
+      "memory_episodes": 300,
+      "memory_windows": 11298,
+      "base_successes": 49,
+      "base_episodes": 100,
+      "base_success_rate": 0.49,
+      "base_ci95": [
+        0.3942183009238615,
+        0.5865215952256586
+      ],
+      "steered_successes": 65,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.65,
+      "steered_ci95": [
+        0.5525426042919797,
+        0.7363589534652197
+      ],
+      "improvement": 0.16000000000000003,
+      "improvement_ci95": [
+        0.06,
+        0.26
+      ],
+      "rescued": 23,
+      "lost": 7,
+      "paired_p_value": 0.005222879350185394,
+      "base_mean_steps": 305.2,
+      "steered_mean_steps": 254.73,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "p_calibration": 0.8,
+      "n_calibration_episodes": 60,
+      "alpha": 2.246813557374947,
+      "memory_episodes": 300,
+      "memory_windows": 5011,
+      "base_successes": 78,
+      "base_episodes": 100,
+      "base_success_rate": 0.78,
+      "base_ci95": [
+        0.6892946528499969,
+        0.849988254963442
+      ],
+      "steered_successes": 82,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.82,
+      "steered_ci95": [
+        0.7333246397578691,
+        0.8829986834574896
+      ],
+      "improvement": 0.039999999999999925,
+      "improvement_ci95": [
+        -0.04,
+        0.12
+      ],
+      "rescued": 11,
+      "lost": 7,
+      "paired_p_value": 0.480682373046875,
+      "base_mean_steps": 174.48,
+      "steered_mean_steps": 156.82,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "box-close-v3",
+      "tier": "hard",
+      "p_calibration": 0.38333333333333336,
+      "n_calibration_episodes": 60,
+      "alpha": 0.5809468082172182,
+      "memory_episodes": 300,
+      "memory_windows": 7170,
+      "base_successes": 44,
+      "base_episodes": 100,
+      "base_success_rate": 0.44,
+      "base_ci95": [
+        0.34671865400968327,
+        0.537720722887437
+      ],
+      "steered_successes": 54,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.54,
+      "steered_ci95": [
+        0.44264685393523856,
+        0.6343935614666815
+      ],
+      "improvement": 0.10000000000000003,
+      "improvement_ci95": [
+        -0.05,
+        0.25
+      ],
+      "rescued": 35,
+      "lost": 25,
+      "paired_p_value": 0.2450608330229457,
+      "base_mean_steps": 345.2,
+      "steered_mean_steps": 289.76,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "p_calibration": 0.05,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3305347580136972,
+      "memory_episodes": 300,
+      "memory_windows": 6862,
+      "base_successes": 9,
+      "base_episodes": 100,
+      "base_success_rate": 0.09,
+      "base_ci95": [
+        0.04807199516388488,
+        0.16226374696643667
+      ],
+      "steered_successes": 34,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.34,
+      "steered_ci95": [
+        0.25461379497543,
+        0.43722454341689065
+      ],
+      "improvement": 0.25,
+      "improvement_ci95": [
+        0.15,
+        0.34
+      ],
+      "rescued": 28,
+      "lost": 3,
+      "paired_p_value": 4.649162292480469e-06,
+      "base_mean_steps": 481.88,
+      "steered_mean_steps": 371.02,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "tier": "hard",
+      "p_calibration": 0.2833333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.4475041926747213,
+      "memory_episodes": 300,
+      "memory_windows": 7290,
+      "base_successes": 37,
+      "base_episodes": 100,
+      "base_success_rate": 0.37,
+      "base_ci95": [
+        0.28182212569509163,
+        0.46779652424866885
+      ],
+      "steered_successes": 45,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.45,
+      "steered_ci95": [
+        0.3561437510640346,
+        0.5475557296835656
+      ],
+      "improvement": 0.08000000000000002,
+      "improvement_ci95": [
+        -0.05,
+        0.21
+      ],
+      "rescued": 27,
+      "lost": 19,
+      "paired_p_value": 0.3019956131896606,
+      "base_mean_steps": 355.89,
+      "steered_mean_steps": 330.71,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "stick-pull-v3",
+      "tier": "hard",
+      "p_calibration": 0.23333333333333334,
+      "n_calibration_episodes": 60,
+      "alpha": 0.4058725746438062,
+      "memory_episodes": 300,
+      "memory_windows": 8097,
+      "base_successes": 6,
+      "base_episodes": 100,
+      "base_success_rate": 0.06,
+      "base_ci95": [
+        0.02778574526665662,
+        0.12476968531222507
+      ],
+      "steered_successes": 54,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.54,
+      "steered_ci95": [
+        0.44264685393523856,
+        0.6343935614666815
+      ],
+      "improvement": 0.48000000000000004,
+      "improvement_ci95": [
+        0.38,
+        0.59
+      ],
+      "rescued": 50,
+      "lost": 2,
+      "paired_p_value": 6.123990203832363e-13,
+      "base_mean_steps": 475.84,
+      "steered_mean_steps": 288.08,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "basketball-v3",
+      "tier": "hard",
+      "p_calibration": 0.08333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3383581620207696,
+      "memory_episodes": 300,
+      "memory_windows": 6146,
+      "base_successes": 11,
+      "base_episodes": 100,
+      "base_success_rate": 0.11,
+      "base_ci95": [
+        0.06254131955225126,
+        0.18631463027903022
+      ],
+      "steered_successes": 54,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.54,
+      "steered_ci95": [
+        0.44264685393523856,
+        0.6343935614666815
+      ],
+      "improvement": 0.43000000000000005,
+      "improvement_ci95": [
+        0.33,
+        0.53
+      ],
+      "rescued": 45,
+      "lost": 2,
+      "paired_p_value": 1.6044054973463062e-11,
+      "base_mean_steps": 456.75,
+      "steered_mean_steps": 287.38,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "p_calibration": 0.03333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.32723779202958103,
+      "memory_episodes": 300,
+      "memory_windows": 4433,
+      "base_successes": 3,
+      "base_episodes": 100,
+      "base_success_rate": 0.03,
+      "base_ci95": [
+        0.010254338223414816,
+        0.08452078080402699
+      ],
+      "steered_successes": 18,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.18,
+      "steered_ci95": [
+        0.11700131654251038,
+        0.26667536024213084
+      ],
+      "improvement": 0.15,
+      "improvement_ci95": [
+        0.08,
+        0.23
+      ],
+      "rescued": 17,
+      "lost": 2,
+      "paired_p_value": 0.000728607177734375,
+      "base_mean_steps": 487.06,
+      "steered_mean_steps": 423.74,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "faucet-close-v3",
+      "tier": "hard",
+      "p_calibration": 0.31666666666666665,
+      "n_calibration_episodes": 60,
+      "alpha": 0.48344528697600636,
+      "memory_episodes": 300,
+      "memory_windows": 3847,
+      "base_successes": 28,
+      "base_episodes": 100,
+      "base_success_rate": 0.28,
+      "base_ci95": [
+        0.2013955916759837,
+        0.37488212361345724
+      ],
+      "steered_successes": 94,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.94,
+      "steered_ci95": [
+        0.8752303146877748,
+        0.9722142547333433
+      ],
+      "improvement": 0.6599999999999999,
+      "improvement_ci95": [
+        0.57,
+        0.75
+      ],
+      "rescued": 66,
+      "lost": 0,
+      "paired_p_value": 2.710505431213761e-20,
+      "base_mean_steps": 377.52,
+      "steered_mean_steps": 90.74,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "p_calibration": 0.5333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.9777335920597421,
+      "memory_episodes": 300,
+      "memory_windows": 3941,
+      "base_successes": 47,
+      "base_episodes": 100,
+      "base_success_rate": 0.47,
+      "base_ci95": [
+        0.3751065198210374,
+        0.5671131686275227
+      ],
+      "steered_successes": 56,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.56,
+      "steered_ci95": [
+        0.4622792771125631,
+        0.6532813459903167
+      ],
+      "improvement": 0.09000000000000008,
+      "improvement_ci95": [
+        0.0,
+        0.18
+      ],
+      "rescued": 16,
+      "lost": 7,
+      "paired_p_value": 0.0931396484375,
+      "base_mean_steps": 296.3,
+      "steered_mean_steps": 258.09,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "shelf-place-v3",
+      "tier": "hard",
+      "p_calibration": 0.16666666666666666,
+      "n_calibration_episodes": 60,
+      "alpha": 0.36761891574403993,
+      "memory_episodes": 300,
+      "memory_windows": 5898,
+      "base_successes": 21,
+      "base_episodes": 100,
+      "base_success_rate": 0.21,
+      "base_ci95": [
+        0.14165549531645788,
+        0.2998014930196232
+      ],
+      "steered_successes": 45,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.45,
+      "steered_ci95": [
+        0.3561437510640346,
+        0.5475557296835656
+      ],
+      "improvement": 0.24000000000000002,
+      "improvement_ci95": [
+        0.12,
+        0.36
+      ],
+      "rescued": 33,
+      "lost": 9,
+      "paired_p_value": 0.00027153923429068527,
+      "base_mean_steps": 414.0,
+      "steered_mean_steps": 323.98,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "coffee-pull-v3",
+      "tier": "hard",
+      "p_calibration": 0.5333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.9777335920597421,
+      "memory_episodes": 300,
+      "memory_windows": 4928,
+      "base_successes": 35,
+      "base_episodes": 100,
+      "base_success_rate": 0.35,
+      "base_ci95": [
+        0.2636410465347802,
+        0.4474573957080203
+      ],
+      "steered_successes": 53,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.53,
+      "steered_ci95": [
+        0.4328868313724773,
+        0.6248934801789626
+      ],
+      "improvement": 0.18000000000000005,
+      "improvement_ci95": [
+        0.09,
+        0.27
+      ],
+      "rescued": 22,
+      "lost": 4,
+      "paired_p_value": 0.0005335211753845215,
+      "base_mean_steps": 352.64,
+      "steered_mean_steps": 276.71,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "tier": "hard",
+      "p_calibration": 0.38333333333333336,
+      "n_calibration_episodes": 60,
+      "alpha": 0.5809468082172182,
+      "memory_episodes": 300,
+      "memory_windows": 7256,
+      "base_successes": 42,
+      "base_episodes": 100,
+      "base_success_rate": 0.42,
+      "base_ci95": [
+        0.327982249185113,
+        0.5179369200110473
+      ],
+      "steered_successes": 68,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.68,
+      "steered_ci95": [
+        0.5833719774632081,
+        0.7633098918454312
+      ],
+      "improvement": 0.26000000000000006,
+      "improvement_ci95": [
+        0.14,
+        0.37
+      ],
+      "rescued": 34,
+      "lost": 8,
+      "paired_p_value": 6.877111491121468e-05,
+      "base_mean_steps": 342.68,
+      "steered_mean_steps": 240.02,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "tier": "hard",
+      "p_calibration": 0.35,
+      "n_calibration_episodes": 60,
+      "alpha": 0.527445560854813,
+      "memory_episodes": 300,
+      "memory_windows": 5364,
+      "base_successes": 12,
+      "base_episodes": 100,
+      "base_success_rate": 0.12,
+      "base_ci95": [
+        0.06999337365267776,
+        0.19812268002908368
+      ],
+      "steered_successes": 33,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.33,
+      "steered_ci95": [
+        0.24562983793895452,
+        0.4269483966028862
+      ],
+      "improvement": 0.21000000000000002,
+      "improvement_ci95": [
+        0.13,
+        0.3
+      ],
+      "rescued": 23,
+      "lost": 2,
+      "paired_p_value": 1.9431114196777344e-05,
+      "base_mean_steps": 450.68,
+      "steered_mean_steps": 364.21,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "p_calibration": 0.2,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3846728365082047,
+      "memory_episodes": 300,
+      "memory_windows": 3583,
+      "base_successes": 13,
+      "base_episodes": 100,
+      "base_success_rate": 0.13,
+      "base_ci95": [
+        0.07757093858414264,
+        0.20980521894809878
+      ],
+      "steered_successes": 88,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.88,
+      "steered_ci95": [
+        0.8018773199709163,
+        0.9300066263473222
+      ],
+      "improvement": 0.75,
+      "improvement_ci95": [
+        0.66,
+        0.83
+      ],
+      "rescued": 75,
+      "lost": 0,
+      "paired_p_value": 5.293955920339377e-23,
+      "base_mean_steps": 453.02,
+      "steered_mean_steps": 112.21,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.03333333333333333,
+      "n_calibration_episodes": 60,
+      "alpha": 0.32723779202958103,
+      "memory_episodes": 300,
+      "memory_windows": 5076,
+      "base_successes": 0,
+      "base_episodes": 100,
+      "base_success_rate": 0.0,
+      "base_ci95": [
+        0.0,
+        0.03699480747600191
+      ],
+      "steered_successes": 6,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.06,
+      "steered_ci95": [
+        0.02778574526665662,
+        0.12476968531222507
+      ],
+      "improvement": 0.06,
+      "improvement_ci95": [
+        0.02,
+        0.11
+      ],
+      "rescued": 6,
+      "lost": 0,
+      "paired_p_value": 0.03125,
+      "base_mean_steps": 500.0,
+      "steered_mean_steps": 481.97,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.06666666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3342262066213233,
+      "memory_episodes": 300,
+      "memory_windows": 7650,
+      "base_successes": 14,
+      "base_episodes": 100,
+      "base_success_rate": 0.14,
+      "base_ci95": [
+        0.08526265754464905,
+        0.22137360383807236
+      ],
+      "steered_successes": 45,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.45,
+      "steered_ci95": [
+        0.3561437510640346,
+        0.5475557296835656
+      ],
+      "improvement": 0.31,
+      "improvement_ci95": [
+        0.2,
+        0.43
+      ],
+      "rescued": 38,
+      "lost": 7,
+      "paired_p_value": 3.1213096463034162e-06,
+      "base_mean_steps": 446.13,
+      "steered_mean_steps": 332.37,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "soccer-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.05,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3305347580136972,
+      "memory_episodes": 300,
+      "memory_windows": 4382,
+      "base_successes": 2,
+      "base_episodes": 100,
+      "base_success_rate": 0.02,
+      "base_ci95": [
+        0.005501852234968185,
+        0.07001316294199365
+      ],
+      "steered_successes": 13,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.13,
+      "steered_ci95": [
+        0.07757093858414264,
+        0.20980521894809878
+      ],
+      "improvement": 0.11,
+      "improvement_ci95": [
+        0.04,
+        0.19
+      ],
+      "rescued": 13,
+      "lost": 2,
+      "paired_p_value": 0.00738525390625,
+      "base_mean_steps": 494.98,
+      "steered_mean_steps": 446.67,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "lever-pull-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.05,
+      "n_calibration_episodes": 60,
+      "alpha": 0.3305347580136972,
+      "memory_episodes": 300,
+      "memory_windows": 4940,
+      "base_successes": 4,
+      "base_episodes": 100,
+      "base_success_rate": 0.04,
+      "base_ci95": [
+        0.015663050551848016,
+        0.09837217232607373
+      ],
+      "steered_successes": 15,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.15,
+      "steered_ci95": [
+        0.09305903191162297,
+        0.23283733332157835
+      ],
+      "improvement": 0.10999999999999999,
+      "improvement_ci95": [
+        0.03,
+        0.19
+      ],
+      "rescued": 14,
+      "lost": 3,
+      "paired_p_value": 0.012725830078125,
+      "base_mean_steps": 483.41,
+      "steered_mean_steps": 437.13,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "pick-place-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.21666666666666667,
+      "n_calibration_episodes": 60,
+      "alpha": 0.39470049050313816,
+      "memory_episodes": 300,
+      "memory_windows": 2972,
+      "base_successes": 4,
+      "base_episodes": 100,
+      "base_success_rate": 0.04,
+      "base_ci95": [
+        0.015663050551848016,
+        0.09837217232607373
+      ],
+      "steered_successes": 25,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.25,
+      "steered_ci95": [
+        0.1754509400372426,
+        0.3430464637007583
+      ],
+      "improvement": 0.21,
+      "improvement_ci95": [
+        0.13975000000000004,
+        0.29
+      ],
+      "rescued": 21,
+      "lost": 0,
+      "paired_p_value": 9.5367431640625e-07,
+      "base_mean_steps": 482.94,
+      "steered_mean_steps": 392.14,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "p_calibration": 0.23333333333333334,
+      "n_calibration_episodes": 60,
+      "alpha": 0.4058725746438062,
+      "memory_episodes": 300,
+      "memory_windows": 2555,
+      "base_successes": 29,
+      "base_episodes": 100,
+      "base_success_rate": 0.29,
+      "base_ci95": [
+        0.21014706973984146,
+        0.38539074940007934
+      ],
+      "steered_successes": 20,
+      "steered_episodes": 100,
+      "steered_success_rate": 0.2,
+      "steered_ci95": [
+        0.1333659225590988,
+        0.28883096192650237
+      ],
+      "improvement": -0.08999999999999997,
+      "improvement_ci95": [
+        -0.18,
+        0.0
+      ],
+      "rescued": 6,
+      "lost": 15,
+      "paired_p_value": 0.0783538818359375,
+      "base_mean_steps": 376.69,
+      "steered_mean_steps": 414.28,
+      "retrieval_dtw": null,
+      "recall_at_1": null,
+      "consistent_harm": false
+    }
+  ],
+  "tiers": {
+    "medium": {
+      "n_tasks": 16.0,
+      "macro_base": 0.48875,
+      "macro_steered": 0.614375,
+      "macro_improvement": 0.125625,
+      "pooled_base": 0.48875,
+      "pooled_steered": 0.614375
+    },
+    "hard": {
+      "n_tasks": 13.0,
+      "macro_base": 0.23692307692307693,
+      "macro_steered": 0.5353846153846153,
+      "macro_improvement": 0.2984615384615385,
+      "pooled_base": 0.23692307692307693,
+      "pooled_steered": 0.5353846153846153
+    },
+    "very_hard": {
+      "n_tasks": 6.0,
+      "macro_base": 0.08833333333333333,
+      "macro_steered": 0.20666666666666667,
+      "macro_improvement": 0.11833333333333333,
+      "pooled_base": 0.08833333333333333,
+      "pooled_steered": 0.20666666666666667
+    }
+  },
+  "versions": {
+    "python": "3.12.16",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.39",
+    "lerobot_commit": "2b8aeee410753fcfaa44ec259707474bf6141b62",
+    "packages": {
+      "lerobot": "0.6.2",
+      "torch": "2.11.0+cu128",
+      "torchvision": "0.26.0+cu128",
+      "metaworld": "3.0.0",
+      "mujoco": "3.3.0",
+      "gymnasium": "1.4.0",
+      "transformers": "5.5.4",
+      "numpy": "2.2.6"
+    },
+    "torch_version": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA RTX A2000 12GB",
+    "gpu_vram_total_mib": 11872.9,
+    "gpu_vram_free_mib": 9808.9,
+    "ffmpeg": null
+  },
+  "git_commit": "fc0a43066bdd25b7739230f8b13329b3f46645ae"
+}

@@ -56,6 +56,13 @@ class TrainConfig:
     loss_name: str = "soft"
     cross_episode: bool = False
     balance_tasks: bool = False
+    hierarchical_batches: bool = False
+    tasks_per_batch: int = 4
+    windows_per_task: int = 16
+    same_task_loss: bool = False
+    per_task_validation: bool = False
+    validation_queries: int = 32
+    validation_references: int = 128
     correction_mode: str | None = None
     center_embeddings: bool = False
     ema_centered: bool = False
@@ -184,6 +191,101 @@ def make_task_balanced_batches(
     return batches
 
 
+def make_hierarchical_task_batches(
+    episode_ids: list[str],
+    timesteps: list[int],
+    tasks: list[str],
+    rng: np.random.Generator,
+    min_timestep_gap: int,
+    *,
+    tasks_per_batch: int = 4,
+    windows_per_task: int = 16,
+    rotation: int = 0,
+) -> list[list[int]]:
+    """Draw a few tasks per batch, with several windows from each.
+
+    A batch of 64 is 4 tasks and 16 windows each. Windows from one task prefer
+    different episodes and keep the timestep gap. Task groups rotate so every
+    task is drawn the same number of times in the epoch. ``rotation`` shifts
+    that grouping across epochs.
+    """
+    if tasks_per_batch < 1 or windows_per_task < 2:
+        raise ValueError("a hierarchical batch needs at least one task and two windows per task")
+    if len(tasks) != len(episode_ids) or len(tasks) != len(timesteps):
+        raise ValueError("task labels, episode ids, and timesteps have different lengths")
+    groups: dict[str, list[int]] = {}
+    for index, task in enumerate(tasks):
+        groups.setdefault(str(task), []).append(index)
+    names = sorted(groups)
+    if len(names) < tasks_per_batch:
+        raise ValueError(
+            f"hierarchical sampling needs at least {tasks_per_batch} tasks, found {len(names)}"
+        )
+    usable = min(len(groups[name]) // windows_per_task for name in names)
+    draws = usable
+    while draws > 0 and (len(names) * draws) % tasks_per_batch != 0:
+        draws -= 1
+    if draws < 1:
+        raise ValueError(
+            f"shortest task cannot fill {windows_per_task} windows often enough for equal exposure"
+        )
+    pools: dict[str, list[int]] = {}
+    for name in names:
+        order = groups[name][:]
+        rng.shuffle(order)
+        pools[name] = order
+    order = names[:]
+    rng.shuffle(order)
+    shift = int(rotation) % len(order)
+    order = order[shift:] + order[:shift]
+    sequence = order * draws
+
+    def take(name: str, count: int, batch: list[int]) -> list[int] | None:
+        pool = pools[name]
+        selected: list[int] = []
+        deferred: list[int] = []
+        used_episodes: set[str] = set()
+        while pool and len(selected) < count:
+            index = pool.pop()
+            episode = episode_ids[index]
+            if episode in used_episodes or _window_conflicts(
+                batch + selected, index, episode_ids, timesteps, min_timestep_gap
+            ):
+                deferred.append(index)
+                continue
+            selected.append(index)
+            used_episodes.add(episode)
+        still: list[int] = []
+        for index in deferred:
+            if len(selected) >= count:
+                still.append(index)
+                continue
+            if _window_conflicts(batch + selected, index, episode_ids, timesteps, min_timestep_gap):
+                still.append(index)
+                continue
+            selected.append(index)
+        pools[name] = still + pool
+        if len(selected) < count:
+            return None
+        return selected
+
+    batches: list[list[int]] = []
+    for start in range(0, len(sequence), tasks_per_batch):
+        chosen = sequence[start : start + tasks_per_batch]
+        batch: list[int] = []
+        picked: dict[str, list[int]] = {}
+        for name in chosen:
+            windows = take(name, windows_per_task, batch)
+            if windows is None:
+                raise ValueError(f"{name} could not supply {windows_per_task} separated windows")
+            picked[name] = windows
+            batch.extend(windows)
+        batches.append(batch)
+    if not batches:
+        raise ValueError("hierarchical sampling produced no batches")
+    return batches
+
+
 def _window_conflicts(
     batch: list[int],
     index: int,
@@ -258,6 +360,100 @@ def evaluate_retrieval(embeddings: Tensor, actions: Tensor, episode_ids: list[st
     }
 
 
+def split_query_reference(
+    indexes: list[int],
+    episode_ids: list[str],
+    timesteps: list[int],
+    max_queries: int,
+    max_references: int,
+) -> tuple[list[int], list[int]]:
+    """Deterministic disjoint-episode query and reference rows, each list capped."""
+    if max_queries < 1 or max_references < 1:
+        raise ValueError("validation caps must be positive")
+    ordered = sorted(indexes, key=lambda index: (str(episode_ids[index]), int(timesteps[index]), index))
+    by_episode: dict[str, list[int]] = {}
+    for index in ordered:
+        by_episode.setdefault(str(episode_ids[index]), []).append(index)
+    episodes = list(by_episode)
+    if len(episodes) < 2:
+        return [], []
+    n_query_episodes = max(1, len(episodes) // 5)
+    if n_query_episodes >= len(episodes):
+        n_query_episodes = len(episodes) - 1
+    query_episodes = episodes[-n_query_episodes:]
+    reference_episodes = episodes[:-n_query_episodes]
+    queries = [index for episode in query_episodes for index in by_episode[episode]][:max_queries]
+    references = [index for episode in reference_episodes for index in by_episode[episode]][:max_references]
+    return queries, references
+
+
+def evaluate_retrieval_per_task(
+    embeddings: Tensor,
+    actions: Tensor,
+    episode_ids: list[str],
+    timesteps: list[int],
+    tasks: list[str],
+    *,
+    max_queries: int = 32,
+    max_references: int = 128,
+) -> dict[str, float | dict]:
+    """Macro-average retrieval DTW without a cross-task pairwise matrix.
+
+    Each task uses a capped query set and a disjoint capped reference set.
+    DTW runs only for that task's retrieved pairs and its capped oracle
+    candidates. Checkpoint selection reads the macro ``val_mean_dtw``.
+    """
+    from robot_memory.dtw import dtw_between, paired_dtw
+
+    if not (len(tasks) == len(episode_ids) == len(timesteps) == embeddings.shape[0] == actions.shape[0]):
+        raise ValueError("validation rows are not aligned")
+    per_task: dict[str, dict[str, float]] = {}
+    cosine_means: list[float] = []
+    for task in sorted(set(tasks)):
+        indexes = [index for index, name in enumerate(tasks) if name == task]
+        queries, references = split_query_reference(
+            indexes, episode_ids, timesteps, max_queries, max_references
+        )
+        if len(queries) < 1 or len(references) < 1:
+            continue
+        query_episodes = {episode_ids[index] for index in queries}
+        reference_episodes = {episode_ids[index] for index in references}
+        if query_episodes & reference_episodes:
+            raise AssertionError(f"{task} validation queries and references share an episode")
+        query_index = torch.tensor(queries, dtype=torch.long)
+        reference_index = torch.tensor(references, dtype=torch.long)
+        query_emb = embeddings.index_select(0, query_index).float().cpu()
+        reference_emb = embeddings.index_select(0, reference_index).float().cpu()
+        similarity = query_emb @ reference_emb.transpose(0, 1)
+        cosine_means.append(float(similarity.mean().item()))
+        retrieved = similarity.argmax(dim=-1)
+        query_actions = actions.index_select(0, query_index).float().cpu()
+        reference_actions = actions.index_select(0, reference_index).float().cpu()
+        retrieved_actions = reference_actions.index_select(0, retrieved)
+        retrieved_dtw = paired_dtw(query_actions, retrieved_actions)
+        oracle = dtw_between(query_actions, reference_actions)
+        truth = oracle.argmin(dim=-1)
+        top_k = min(5, reference_actions.shape[0])
+        top = similarity.topk(top_k, dim=-1).indices
+        per_task[task] = {
+            "val_mean_dtw": float(retrieved_dtw.mean().item()),
+            "val_recall_at_1": float((retrieved == truth).float().mean().item()),
+            "val_recall_at_5": float((top == truth[:, None]).any(dim=-1).float().mean().item()),
+            "n_queries": float(query_actions.shape[0]),
+            "n_references": float(reference_actions.shape[0]),
+        }
+    if not per_task:
+        raise ValueError("per-task validation produced no task with disjoint query and reference episodes")
+    names = sorted(per_task)
+    return {
+        "val_mean_dtw": float(sum(per_task[name]["val_mean_dtw"] for name in names) / len(names)),
+        "val_recall_at_1": float(sum(per_task[name]["val_recall_at_1"] for name in names) / len(names)),
+        "val_recall_at_5": float(sum(per_task[name]["val_recall_at_5"] for name in names) / len(names)),
+        "offdiag_cosine_mean": float(sum(cosine_means) / len(cosine_means)),
+        "per_task": per_task,
+    }
+
+
 def train_compressor(
     module: nn.Module,
     encoder: str,
@@ -288,7 +484,11 @@ def train_compressor(
     trainable = [parameter for parameter in parameters if parameter.requires_grad]
     if not trainable:
         raise RuntimeError("compressor has no trainable parameters")
-    val_dtw = pairwise_dtw(val.actions.to(device))
+    use_per_task = bool(config.per_task_validation or config.hierarchical_batches) and bool(val.tasks)
+    if use_per_task:
+        val_dtw = None
+    else:
+        val_dtw = pairwise_dtw(val.actions.to(device))
     ema = None
     if config.ema_centered:
         from robot_memory.embedding_geometry import EmaEmbeddingCenter
@@ -310,7 +510,20 @@ def train_compressor(
         module.train()
         if config.transform_module is not None:
             config.transform_module.train()
-        if config.balance_tasks:
+        if config.hierarchical_batches:
+            if not train.tasks:
+                raise ValueError("hierarchical sampling requires a task label on every window")
+            batches = make_hierarchical_task_batches(
+                train.episode_ids,
+                train.timesteps,
+                list(train.tasks),
+                rng,
+                config.min_timestep_gap,
+                tasks_per_batch=config.tasks_per_batch,
+                windows_per_task=config.windows_per_task,
+                rotation=epoch,
+            )
+        elif config.balance_tasks:
             if not train.tasks:
                 raise ValueError("task-balanced sampling requires a task label on every window")
             batches = make_task_balanced_batches(
@@ -347,6 +560,9 @@ def train_compressor(
                 )
             elif config.loss_name == "soft":
                 batch_episodes = [train.episode_ids[index] for index in indexes] if config.cross_episode else None
+                batch_tasks = None
+                if (config.same_task_loss or config.hierarchical_batches) and train.tasks:
+                    batch_tasks = [train.tasks[index] for index in indexes]
                 try:
                     loss, _distances = action_contrastive_loss(
                         embeddings,
@@ -355,9 +571,11 @@ def train_compressor(
                         tau_a=config.tau_a,
                         distances=distances,
                         episode_ids=batch_episodes,
+                        task_ids=batch_tasks,
                     )
                 except ValueError as exc:
-                    if "no cross-episode pairs" not in str(exc):
+                    message = str(exc)
+                    if "no cross-episode pairs" not in message and "no same-task pairs" not in message:
                         raise
                     continue
             else:
@@ -415,7 +633,10 @@ def train_compressor(
                 cosines.append(float(sim[~eye].mean().item()))
         module.eval()
         with torch.no_grad():
-            val_embeddings = module(compressor_input(val.features.to(device), encoder))
+            if use_per_task and ema is None and not config.center_embeddings:
+                val_embeddings = _embed_split(module, encoder, val, device)
+            else:
+                val_embeddings = module(compressor_input(val.features.to(device), encoder))
             if ema is not None:
                 val_embeddings = ema.center(val_embeddings)
             elif config.center_embeddings:
@@ -423,7 +644,20 @@ def train_compressor(
 
                 train_mean = _split_embedding_mean(module, encoder, train, device)
                 val_embeddings = apply_mean_center(val_embeddings, train_mean)
-            metrics = evaluate_retrieval(val_embeddings, val.actions.to(device), val.episode_ids, val_dtw)
+            if use_per_task:
+                if not val.tasks:
+                    raise ValueError("per-task validation requires a task label on every window")
+                metrics = evaluate_retrieval_per_task(
+                    val_embeddings.cpu(),
+                    val.actions.cpu(),
+                    val.episode_ids,
+                    val.timesteps,
+                    list(val.tasks),
+                    max_queries=config.validation_queries,
+                    max_references=config.validation_references,
+                )
+            else:
+                metrics = evaluate_retrieval(val_embeddings, val.actions.to(device), val.episode_ids, val_dtw)
             if config.transform_module is not None and not config.correction_mode:
                 metrics["val_transformed_dtw"] = _transformed_val_dtw(
                     val_embeddings, val.actions.to(device), val.episode_ids, config
@@ -491,6 +725,19 @@ def train_compressor(
         "ema_momentum": float(config.ema_momentum) if config.ema_centered else None,
         "ema_mean": ema_mean,
     }
+
+
+@torch.no_grad()
+def _embed_split(module: nn.Module, encoder: str, split: SplitTensors, device: str, batch_size: int = 256) -> Tensor:
+    """Embed a split in small batches and return CPU embeddings."""
+    module.eval()
+    features = compressor_input(split.features, encoder)
+    rows = []
+    for start in range(0, features.shape[0], batch_size):
+        rows.append(module(features[start : start + batch_size].to(device)).detach().cpu())
+    if not rows:
+        raise ValueError("validation split has no windows")
+    return torch.cat(rows, dim=0)
 
 
 @torch.no_grad()
@@ -614,6 +861,28 @@ def _transformed_val_dtw(embeddings: Tensor, actions: Tensor, episode_ids: list[
         config.action_std.to(actions.device),
     )
     return float(paired_dtw(actions, neighbor).mean().item())
+
+
+def within_task_median_dtw(
+    actions: Tensor,
+    tasks: list[str],
+    sample_per_task: int,
+    seed: int,
+) -> tuple[float, dict[str, float]]:
+    """Median of per-task median DTWs. Cross-task pairs are not included."""
+    if len(tasks) != actions.shape[0]:
+        raise ValueError("task labels and action rows have different lengths")
+    per_task: dict[str, float] = {}
+    for task in sorted(set(tasks)):
+        indexes = [index for index, name in enumerate(tasks) if name == task]
+        if len(indexes) < 2:
+            continue
+        rows = torch.tensor(indexes, dtype=torch.long)
+        per_task[task] = median_dtw(actions.index_select(0, rows), sample_per_task, seed)
+    if not per_task:
+        raise ValueError("within-task DTW needs a task with at least two windows")
+    values = torch.tensor([per_task[task] for task in sorted(per_task)], dtype=torch.float32)
+    return float(values.median().item()), per_task
 
 
 def median_dtw(actions: Tensor, sample: int, seed: int) -> float:

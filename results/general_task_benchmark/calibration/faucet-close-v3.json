@@ -1,0 +1,13 @@
+{
+  "task": "faucet-close-v3",
+  "p_calibration": 0.31666666666666665,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 19,
+  "alpha": 0.48344528697600636,
+  "beta": 1.0,
+  "schedule": "pow:0.48344529",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

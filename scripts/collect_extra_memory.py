@@ -19,12 +19,21 @@ sys.path.insert(0, str(ROOT / "src"))
 from robot_memory.paths import apply_default_env  # noqa: E402
 
 
+def _log_attempt(path: Path | None, record: dict) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        handle.write(json.dumps(record) + "\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--count", type=int, required=True)
     parser.add_argument("--start-seed", type=int, required=True)
     parser.add_argument("--max-attempts", type=int, default=5000)
+    parser.add_argument("--attempt-log", type=Path, default=None)
     args = parser.parse_args()
     apply_default_env()
     from lerobot.envs.metaworld import TASK_POLICY_MAPPING, MetaworldEnv
@@ -69,9 +78,11 @@ def main() -> int:
             )
             if demo is None:
                 print(f"seed {current}: expert failed")
+                _log_attempt(args.attempt_log, {"task": task, "seed": current, "outcome": "expert_failed"})
                 continue
             if demo["config_fingerprint"] in fingerprints:
                 print(f"seed {current}: duplicate configuration")
+                _log_attempt(args.attempt_log, {"task": task, "seed": current, "outcome": "duplicate_config"})
                 continue
             episode_id = make_episode_id(task, next_index)
             next_index += 1
@@ -99,6 +110,10 @@ def main() -> int:
             manifest["episodes"][episode_id] = record
             manifest["roles"]["memory_pool"].append(episode_id)
             print(f"memory {episode_id} seed {current} steps {demo['n_steps']} ({len(added)}/{args.count})")
+            _log_attempt(
+                args.attempt_log,
+                {"task": task, "seed": current, "outcome": "accepted_memory", "episode_id": episode_id},
+            )
     finally:
         env.close()
     manifest["expected_sizes"]["memory_pool"] = len(manifest["roles"]["memory_pool"])

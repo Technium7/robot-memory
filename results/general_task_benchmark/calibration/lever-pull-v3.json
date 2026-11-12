@@ -1,0 +1,13 @@
+{
+  "task": "lever-pull-v3",
+  "p_calibration": 0.05,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 3,
+  "alpha": 0.3305347580136972,
+  "beta": 1.0,
+  "schedule": "pow:0.33053476",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

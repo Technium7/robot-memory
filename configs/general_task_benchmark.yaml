@@ -1,0 +1,61 @@
+# Shared prefix-output compressor for all 50 Meta-World tasks.
+# Steering uses beta = 1 and gamma(t) = t^alpha(p), with alpha from calibration.
+# Easy tasks use memory_pool 0 and online_eval 0. Evaluation tasks use 300 and 100.
+# The orchestrator passes those sizes. This file is the training and rollout setup.
+
+experiment: general_task_benchmark
+policy: lerobot/smolvla_metaworld
+device: cuda
+seed: 42
+
+dataset_sizes:
+  compressor_train: 200
+  compressor_val: 40
+  retrieval_test: 40
+  memory_pool: 300
+  online_eval: 100
+easy_dataset_sizes:
+  compressor_train: 200
+  compressor_val: 40
+  retrieval_test: 40
+  memory_pool: 0
+  online_eval: 0
+start_seed: 50000
+
+action_horizon: 16
+sample_stride: 4
+embedding_dim: 64
+chunk_size: 50
+max_action_dim: 32
+mlp_hidden_layers: 1
+encoder: last_h
+representation: vlm_prefix_output
+pooling: masked mean over valid prefix tokens
+
+batch_size: 64
+tasks_per_batch: 4
+windows_per_task: 16
+learning_rate: 0.001
+weight_decay: 0.0001
+optimizer: AdamW
+max_epochs: 100
+early_stopping_patience: 15
+tau_z: 0.2
+validation_queries: 32
+validation_references: 128
+
+steering_beta: 1.0
+retrieval_mode: top1
+retrieval_k: 1
+similarity_beta: false
+cosine_gamma: false
+calibration_scenes: 20
+calibration_noises: 3
+memory_episodes: 300
+extract_batch_size: 4
+
+# Named schedule is unused. Each evaluation task passes pow:<alpha(p)>.
+steering_schedule: early
+memory_sizes: [300]
+tau_z_grid: [0.2]
+sweep_epochs: 0

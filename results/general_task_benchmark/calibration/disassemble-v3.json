@@ -1,0 +1,13 @@
+{
+  "task": "disassemble-v3",
+  "p_calibration": 0.8166666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 49,
+  "alpha": 2.324247001618326,
+  "beta": 1.0,
+  "schedule": "pow:2.32424700",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

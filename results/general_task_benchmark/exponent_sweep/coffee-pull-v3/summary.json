@@ -1,0 +1,34 @@
+{
+  "task": "coffee-pull-v3",
+  "p_calibration": 0.5333333333333333,
+  "prescribed_alpha": 0.9777335920597421,
+  "probes": [
+    {
+      "alpha": 0.4888668,
+      "factor": 0.5,
+      "n_episodes": 60,
+      "n_success": 38,
+      "success_rate": 0.6333333333333333,
+      "base_successes": 32,
+      "base_success_rate": 0.5333333333333333
+    },
+    {
+      "alpha": 0.97773359,
+      "factor": 1.0,
+      "n_episodes": 60,
+      "n_success": 33,
+      "success_rate": 0.55,
+      "base_successes": 32,
+      "base_success_rate": 0.5333333333333333
+    },
+    {
+      "alpha": 1.95546718,
+      "factor": 2.0,
+      "n_episodes": 60,
+      "n_success": 32,
+      "success_rate": 0.5333333333333333,
+      "base_successes": 32,
+      "base_success_rate": 0.5333333333333333
+    }
+  ]
+}

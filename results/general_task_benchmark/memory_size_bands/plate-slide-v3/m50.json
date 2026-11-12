@@ -1,0 +1,12 @@
+{
+  "task": "plate-slide-v3",
+  "p_calibration": 0.7833333333333333,
+  "memory_episodes": 50,
+  "n_windows": 469,
+  "n_episodes": 100,
+  "n_success": 74,
+  "success_rate": 0.74,
+  "mean_cosine": 0.9351383958260219,
+  "mean_exponent": 1.3546383011071654,
+  "group": "high"
+}

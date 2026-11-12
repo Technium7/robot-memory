@@ -1,0 +1,13 @@
+{
+  "task": "pick-place-wall-v3",
+  "p_calibration": 0.35,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 21,
+  "alpha": 0.527445560854813,
+  "beta": 1.0,
+  "schedule": "pow:0.52744556",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

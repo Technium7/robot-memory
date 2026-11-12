@@ -1,0 +1,1201 @@
+{
+  "scenes": "calibration",
+  "uses_online_eval": false,
+  "factors": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "tasks": [
+    {
+      "task": "hand-insert-v3",
+      "p_calibration": 0.38333333333333336,
+      "prescribed_alpha": 0.5809468082172182,
+      "probes": [
+        {
+          "alpha": 0.2904734,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 33,
+          "success_rate": 0.55,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 0.58094681,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 1.16189362,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 36,
+          "success_rate": 0.6,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        }
+      ]
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "prescribed_alpha": 2.166675571209421,
+      "probes": [
+        {
+          "alpha": 1.08333779,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 50,
+          "success_rate": 0.8333333333333334,
+          "base_successes": 47,
+          "base_success_rate": 0.7833333333333333
+        },
+        {
+          "alpha": 2.16667557,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 47,
+          "base_success_rate": 0.7833333333333333
+        },
+        {
+          "alpha": 4.33335114,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 46,
+          "success_rate": 0.7666666666666667,
+          "base_successes": 47,
+          "base_success_rate": 0.7833333333333333
+        }
+      ]
+    },
+    {
+      "task": "stick-push-v3",
+      "p_calibration": 0.5666666666666667,
+      "prescribed_alpha": 1.106349639497761,
+      "probes": [
+        {
+          "alpha": 0.55317482,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 34,
+          "success_rate": 0.5666666666666667,
+          "base_successes": 34,
+          "base_success_rate": 0.5666666666666667
+        },
+        {
+          "alpha": 1.10634964,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 31,
+          "success_rate": 0.5166666666666667,
+          "base_successes": 34,
+          "base_success_rate": 0.5666666666666667
+        },
+        {
+          "alpha": 2.21269928,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 34,
+          "base_success_rate": 0.5666666666666667
+        }
+      ]
+    },
+    {
+      "task": "sweep-into-v3",
+      "p_calibration": 0.6166666666666667,
+      "prescribed_alpha": 1.3257968376924927,
+      "probes": [
+        {
+          "alpha": 0.66289842,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 1.32579684,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 44,
+          "success_rate": 0.7333333333333333,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 2.65159368,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 46,
+          "success_rate": 0.7666666666666667,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        }
+      ]
+    },
+    {
+      "task": "drawer-open-v3",
+      "p_calibration": 0.4,
+      "prescribed_alpha": 0.6117333401661762,
+      "probes": [
+        {
+          "alpha": 0.30586667,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 29,
+          "success_rate": 0.48333333333333334,
+          "base_successes": 24,
+          "base_success_rate": 0.4
+        },
+        {
+          "alpha": 0.61173334,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 24,
+          "base_success_rate": 0.4
+        },
+        {
+          "alpha": 1.22346668,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 24,
+          "base_success_rate": 0.4
+        }
+      ]
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "prescribed_alpha": 1.914447721497422,
+      "probes": [
+        {
+          "alpha": 0.95722386,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 46,
+          "success_rate": 0.7666666666666667,
+          "base_successes": 44,
+          "base_success_rate": 0.7333333333333333
+        },
+        {
+          "alpha": 1.91444772,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 47,
+          "success_rate": 0.7833333333333333,
+          "base_successes": 44,
+          "base_success_rate": 0.7333333333333333
+        },
+        {
+          "alpha": 3.82889544,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 47,
+          "success_rate": 0.7833333333333333,
+          "base_successes": 44,
+          "base_success_rate": 0.7333333333333333
+        }
+      ]
+    },
+    {
+      "task": "coffee-push-v3",
+      "p_calibration": 0.6166666666666667,
+      "prescribed_alpha": 1.3257968376924927,
+      "probes": [
+        {
+          "alpha": 0.66289842,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 56,
+          "success_rate": 0.9333333333333333,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 1.32579684,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 52,
+          "success_rate": 0.8666666666666667,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 2.65159368,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 47,
+          "success_rate": 0.7833333333333333,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        }
+      ]
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "prescribed_alpha": 2.324247001618326,
+      "probes": [
+        {
+          "alpha": 1.1621235,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 51,
+          "success_rate": 0.85,
+          "base_successes": 49,
+          "base_success_rate": 0.8166666666666667
+        },
+        {
+          "alpha": 2.324247,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 49,
+          "base_success_rate": 0.8166666666666667
+        },
+        {
+          "alpha": 4.648494,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 49,
+          "base_success_rate": 0.8166666666666667
+        }
+      ]
+    },
+    {
+      "task": "push-v3",
+      "p_calibration": 0.6166666666666667,
+      "prescribed_alpha": 1.3257968376924927,
+      "probes": [
+        {
+          "alpha": 0.66289842,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 1.32579684,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 31,
+          "success_rate": 0.5166666666666667,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        },
+        {
+          "alpha": 2.65159368,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 36,
+          "success_rate": 0.6,
+          "base_successes": 37,
+          "base_success_rate": 0.6166666666666667
+        }
+      ]
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "prescribed_alpha": 1.828139862710431,
+      "probes": [
+        {
+          "alpha": 0.91406993,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 56,
+          "success_rate": 0.9333333333333333,
+          "base_successes": 43,
+          "base_success_rate": 0.7166666666666667
+        },
+        {
+          "alpha": 1.82813986,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 50,
+          "success_rate": 0.8333333333333334,
+          "base_successes": 43,
+          "base_success_rate": 0.7166666666666667
+        },
+        {
+          "alpha": 3.65627973,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 46,
+          "success_rate": 0.7666666666666667,
+          "base_successes": 43,
+          "base_success_rate": 0.7166666666666667
+        }
+      ]
+    },
+    {
+      "task": "window-open-v3",
+      "p_calibration": 0.48333333333333334,
+      "prescribed_alpha": 0.813383845191537,
+      "probes": [
+        {
+          "alpha": 0.40669192,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 29,
+          "base_success_rate": 0.48333333333333334
+        },
+        {
+          "alpha": 0.81338385,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 29,
+          "base_success_rate": 0.48333333333333334
+        },
+        {
+          "alpha": 1.62676769,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 29,
+          "base_success_rate": 0.48333333333333334
+        }
+      ]
+    },
+    {
+      "task": "assembly-v3",
+      "p_calibration": 0.5166666666666667,
+      "prescribed_alpha": 0.9191258120247638,
+      "probes": [
+        {
+          "alpha": 0.45956291,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 39,
+          "success_rate": 0.65,
+          "base_successes": 31,
+          "base_success_rate": 0.5166666666666667
+        },
+        {
+          "alpha": 0.91912581,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 43,
+          "success_rate": 0.7166666666666667,
+          "base_successes": 31,
+          "base_success_rate": 0.5166666666666667
+        },
+        {
+          "alpha": 1.83825162,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 46,
+          "success_rate": 0.7666666666666667,
+          "base_successes": 31,
+          "base_success_rate": 0.5166666666666667
+        }
+      ]
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "prescribed_alpha": 1.6555374709023238,
+      "probes": [
+        {
+          "alpha": 0.82776874,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 50,
+          "success_rate": 0.8333333333333334,
+          "base_successes": 41,
+          "base_success_rate": 0.6833333333333333
+        },
+        {
+          "alpha": 1.65553747,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 41,
+          "base_success_rate": 0.6833333333333333
+        },
+        {
+          "alpha": 3.31107494,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 48,
+          "success_rate": 0.8,
+          "base_successes": 41,
+          "base_success_rate": 0.6833333333333333
+        }
+      ]
+    },
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "prescribed_alpha": 1.5703801477800288,
+      "probes": [
+        {
+          "alpha": 0.78519007,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 40,
+          "base_success_rate": 0.6666666666666666
+        },
+        {
+          "alpha": 1.57038015,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 37,
+          "success_rate": 0.6166666666666667,
+          "base_successes": 40,
+          "base_success_rate": 0.6666666666666666
+        },
+        {
+          "alpha": 3.1407603,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 40,
+          "base_success_rate": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "task": "push-back-v3",
+      "p_calibration": 0.3333333333333333,
+      "prescribed_alpha": 0.5043504523791552,
+      "probes": [
+        {
+          "alpha": 0.25217523,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 20,
+          "base_success_rate": 0.3333333333333333
+        },
+        {
+          "alpha": 0.50435045,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 29,
+          "success_rate": 0.48333333333333334,
+          "base_successes": 20,
+          "base_success_rate": 0.3333333333333333
+        },
+        {
+          "alpha": 1.0087009,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 33,
+          "success_rate": 0.55,
+          "base_successes": 20,
+          "base_success_rate": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "prescribed_alpha": 2.246813557374947,
+      "probes": [
+        {
+          "alpha": 1.12340678,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 48,
+          "base_success_rate": 0.8
+        },
+        {
+          "alpha": 2.24681356,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 50,
+          "success_rate": 0.8333333333333334,
+          "base_successes": 48,
+          "base_success_rate": 0.8
+        },
+        {
+          "alpha": 4.49362711,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 48,
+          "base_success_rate": 0.8
+        }
+      ]
+    },
+    {
+      "task": "box-close-v3",
+      "p_calibration": 0.38333333333333336,
+      "prescribed_alpha": 0.5809468082172182,
+      "probes": [
+        {
+          "alpha": 0.2904734,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 39,
+          "success_rate": 0.65,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 0.58094681,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 36,
+          "success_rate": 0.6,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 1.16189362,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 38,
+          "success_rate": 0.6333333333333333,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        }
+      ]
+    },
+    {
+      "task": "handle-pull-v3",
+      "p_calibration": 0.05,
+      "prescribed_alpha": 0.3305347580136972,
+      "probes": [
+        {
+          "alpha": 0.16526738,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 25,
+          "success_rate": 0.4166666666666667,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.33053476,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 10,
+          "success_rate": 0.16666666666666666,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.66106952,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 3,
+          "success_rate": 0.05,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        }
+      ]
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "p_calibration": 0.2833333333333333,
+      "prescribed_alpha": 0.4475041926747213,
+      "probes": [
+        {
+          "alpha": 0.2237521,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 32,
+          "success_rate": 0.5333333333333333,
+          "base_successes": 17,
+          "base_success_rate": 0.2833333333333333
+        },
+        {
+          "alpha": 0.44750419,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 34,
+          "success_rate": 0.5666666666666667,
+          "base_successes": 17,
+          "base_success_rate": 0.2833333333333333
+        },
+        {
+          "alpha": 0.89500839,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 30,
+          "success_rate": 0.5,
+          "base_successes": 17,
+          "base_success_rate": 0.2833333333333333
+        }
+      ]
+    },
+    {
+      "task": "stick-pull-v3",
+      "p_calibration": 0.23333333333333334,
+      "prescribed_alpha": 0.4058725746438062,
+      "probes": [
+        {
+          "alpha": 0.20293629,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 51,
+          "success_rate": 0.85,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        },
+        {
+          "alpha": 0.40587257,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        },
+        {
+          "alpha": 0.81174515,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 17,
+          "success_rate": 0.2833333333333333,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        }
+      ]
+    },
+    {
+      "task": "basketball-v3",
+      "p_calibration": 0.08333333333333333,
+      "prescribed_alpha": 0.3383581620207696,
+      "probes": [
+        {
+          "alpha": 0.16917908,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 36,
+          "success_rate": 0.6,
+          "base_successes": 5,
+          "base_success_rate": 0.08333333333333333
+        },
+        {
+          "alpha": 0.33835816,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 35,
+          "success_rate": 0.5833333333333334,
+          "base_successes": 5,
+          "base_success_rate": 0.08333333333333333
+        },
+        {
+          "alpha": 0.67671632,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 13,
+          "success_rate": 0.21666666666666667,
+          "base_successes": 5,
+          "base_success_rate": 0.08333333333333333
+        }
+      ]
+    },
+    {
+      "task": "dial-turn-v3",
+      "p_calibration": 0.03333333333333333,
+      "prescribed_alpha": 0.32723779202958103,
+      "probes": [
+        {
+          "alpha": 0.1636189,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 17,
+          "success_rate": 0.2833333333333333,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        },
+        {
+          "alpha": 0.32723779,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 14,
+          "success_rate": 0.23333333333333334,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        },
+        {
+          "alpha": 0.65447558,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 5,
+          "success_rate": 0.08333333333333333,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        }
+      ]
+    },
+    {
+      "task": "faucet-close-v3",
+      "p_calibration": 0.31666666666666665,
+      "prescribed_alpha": 0.48344528697600636,
+      "probes": [
+        {
+          "alpha": 0.24172264,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 60,
+          "success_rate": 1.0,
+          "base_successes": 19,
+          "base_success_rate": 0.31666666666666665
+        },
+        {
+          "alpha": 0.48344529,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 60,
+          "success_rate": 1.0,
+          "base_successes": 19,
+          "base_success_rate": 0.31666666666666665
+        },
+        {
+          "alpha": 0.96689057,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 52,
+          "success_rate": 0.8666666666666667,
+          "base_successes": 19,
+          "base_success_rate": 0.31666666666666665
+        }
+      ]
+    },
+    {
+      "task": "hammer-v3",
+      "p_calibration": 0.5333333333333333,
+      "prescribed_alpha": 0.9777335920597421,
+      "probes": [
+        {
+          "alpha": 0.4888668,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 48,
+          "success_rate": 0.8,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        },
+        {
+          "alpha": 0.97773359,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 33,
+          "success_rate": 0.55,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        },
+        {
+          "alpha": 1.95546718,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 30,
+          "success_rate": 0.5,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        }
+      ]
+    },
+    {
+      "task": "shelf-place-v3",
+      "p_calibration": 0.16666666666666666,
+      "prescribed_alpha": 0.36761891574403993,
+      "probes": [
+        {
+          "alpha": 0.18380946,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 34,
+          "success_rate": 0.5666666666666667,
+          "base_successes": 10,
+          "base_success_rate": 0.16666666666666666
+        },
+        {
+          "alpha": 0.36761892,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 30,
+          "success_rate": 0.5,
+          "base_successes": 10,
+          "base_success_rate": 0.16666666666666666
+        },
+        {
+          "alpha": 0.73523783,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 18,
+          "success_rate": 0.3,
+          "base_successes": 10,
+          "base_success_rate": 0.16666666666666666
+        }
+      ]
+    },
+    {
+      "task": "coffee-pull-v3",
+      "p_calibration": 0.5333333333333333,
+      "prescribed_alpha": 0.9777335920597421,
+      "probes": [
+        {
+          "alpha": 0.4888668,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 38,
+          "success_rate": 0.6333333333333333,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        },
+        {
+          "alpha": 0.97773359,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 33,
+          "success_rate": 0.55,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        },
+        {
+          "alpha": 1.95546718,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 32,
+          "success_rate": 0.5333333333333333,
+          "base_successes": 32,
+          "base_success_rate": 0.5333333333333333
+        }
+      ]
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "p_calibration": 0.38333333333333336,
+      "prescribed_alpha": 0.5809468082172182,
+      "probes": [
+        {
+          "alpha": 0.2904734,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 52,
+          "success_rate": 0.8666666666666667,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 0.58094681,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 49,
+          "success_rate": 0.8166666666666667,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        },
+        {
+          "alpha": 1.16189362,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 38,
+          "success_rate": 0.6333333333333333,
+          "base_successes": 23,
+          "base_success_rate": 0.38333333333333336
+        }
+      ]
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "p_calibration": 0.35,
+      "prescribed_alpha": 0.527445560854813,
+      "probes": [
+        {
+          "alpha": 0.26372278,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 33,
+          "success_rate": 0.55,
+          "base_successes": 21,
+          "base_success_rate": 0.35
+        },
+        {
+          "alpha": 0.52744556,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 32,
+          "success_rate": 0.5333333333333333,
+          "base_successes": 21,
+          "base_success_rate": 0.35
+        },
+        {
+          "alpha": 1.05489112,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 25,
+          "success_rate": 0.4166666666666667,
+          "base_successes": 21,
+          "base_success_rate": 0.35
+        }
+      ]
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "p_calibration": 0.2,
+      "prescribed_alpha": 0.3846728365082047,
+      "probes": [
+        {
+          "alpha": 0.19233642,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 60,
+          "success_rate": 1.0,
+          "base_successes": 12,
+          "base_success_rate": 0.2
+        },
+        {
+          "alpha": 0.38467284,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 56,
+          "success_rate": 0.9333333333333333,
+          "base_successes": 12,
+          "base_success_rate": 0.2
+        },
+        {
+          "alpha": 0.76934567,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 47,
+          "success_rate": 0.7833333333333333,
+          "base_successes": 12,
+          "base_success_rate": 0.2
+        }
+      ]
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "p_calibration": 0.03333333333333333,
+      "prescribed_alpha": 0.32723779202958103,
+      "probes": [
+        {
+          "alpha": 0.1636189,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 25,
+          "success_rate": 0.4166666666666667,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        },
+        {
+          "alpha": 0.32723779,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 15,
+          "success_rate": 0.25,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        },
+        {
+          "alpha": 0.65447558,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 6,
+          "success_rate": 0.1,
+          "base_successes": 2,
+          "base_success_rate": 0.03333333333333333
+        }
+      ]
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "p_calibration": 0.06666666666666667,
+      "prescribed_alpha": 0.3342262066213233,
+      "probes": [
+        {
+          "alpha": 0.1671131,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 22,
+          "success_rate": 0.36666666666666664,
+          "base_successes": 4,
+          "base_success_rate": 0.06666666666666667
+        },
+        {
+          "alpha": 0.33422621,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 27,
+          "success_rate": 0.45,
+          "base_successes": 4,
+          "base_success_rate": 0.06666666666666667
+        },
+        {
+          "alpha": 0.66845241,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 34,
+          "success_rate": 0.5666666666666667,
+          "base_successes": 4,
+          "base_success_rate": 0.06666666666666667
+        }
+      ]
+    },
+    {
+      "task": "soccer-v3",
+      "p_calibration": 0.05,
+      "prescribed_alpha": 0.3305347580136972,
+      "probes": [
+        {
+          "alpha": 0.16526738,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 17,
+          "success_rate": 0.2833333333333333,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.33053476,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 10,
+          "success_rate": 0.16666666666666666,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.66106952,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 4,
+          "success_rate": 0.06666666666666667,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        }
+      ]
+    },
+    {
+      "task": "lever-pull-v3",
+      "p_calibration": 0.05,
+      "prescribed_alpha": 0.3305347580136972,
+      "probes": [
+        {
+          "alpha": 0.16526738,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 14,
+          "success_rate": 0.23333333333333334,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.33053476,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 7,
+          "success_rate": 0.11666666666666667,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        },
+        {
+          "alpha": 0.66106952,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 8,
+          "success_rate": 0.13333333333333333,
+          "base_successes": 3,
+          "base_success_rate": 0.05
+        }
+      ]
+    },
+    {
+      "task": "pick-place-v3",
+      "p_calibration": 0.21666666666666667,
+      "prescribed_alpha": 0.39470049050313816,
+      "probes": [
+        {
+          "alpha": 0.19735025,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 29,
+          "success_rate": 0.48333333333333334,
+          "base_successes": 13,
+          "base_success_rate": 0.21666666666666667
+        },
+        {
+          "alpha": 0.39470049,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 19,
+          "success_rate": 0.31666666666666665,
+          "base_successes": 13,
+          "base_success_rate": 0.21666666666666667
+        },
+        {
+          "alpha": 0.78940098,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 10,
+          "success_rate": 0.16666666666666666,
+          "base_successes": 13,
+          "base_success_rate": 0.21666666666666667
+        }
+      ]
+    },
+    {
+      "task": "reach-v3",
+      "p_calibration": 0.23333333333333334,
+      "prescribed_alpha": 0.4058725746438062,
+      "probes": [
+        {
+          "alpha": 0.20293629,
+          "factor": 0.5,
+          "n_episodes": 60,
+          "n_success": 4,
+          "success_rate": 0.06666666666666667,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        },
+        {
+          "alpha": 0.40587257,
+          "factor": 1.0,
+          "n_episodes": 60,
+          "n_success": 7,
+          "success_rate": 0.11666666666666667,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        },
+        {
+          "alpha": 0.81174515,
+          "factor": 2.0,
+          "n_episodes": 60,
+          "n_success": 8,
+          "success_rate": 0.13333333333333333,
+          "base_successes": 14,
+          "base_success_rate": 0.23333333333333334
+        }
+      ]
+    }
+  ]
+}

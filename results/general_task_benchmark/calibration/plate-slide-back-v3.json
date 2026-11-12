@@ -1,0 +1,13 @@
+{
+  "task": "plate-slide-back-v3",
+  "p_calibration": 0.2,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 12,
+  "alpha": 0.3846728365082047,
+  "beta": 1.0,
+  "schedule": "pow:0.38467284",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

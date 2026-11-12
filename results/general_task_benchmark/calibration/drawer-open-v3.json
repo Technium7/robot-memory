@@ -1,0 +1,13 @@
+{
+  "task": "drawer-open-v3",
+  "p_calibration": 0.4,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 24,
+  "alpha": 0.6117333401661762,
+  "beta": 1.0,
+  "schedule": "pow:0.61173334",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

@@ -26,13 +26,18 @@ LEGACY_PUSH_WALL_DIR = "kv_push_wall"
 
 
 def require_task(task: str) -> str:
-    if task not in TASKS:
-        raise KeyError(f"unsupported task {task!r}; expected one of {TASKS}")
+    """Accept any of the 50 Meta-World tasks. Push-wall keeps its legacy ids."""
+    from robot_memory.task_roster import ALL_TASKS
+
+    if task not in ALL_TASKS:
+        raise KeyError(f"unsupported task {task!r}; expected one of the 50 Meta-World tasks")
     return task
 
 
 def checkpoint_name(task: str) -> str:
-    return CHECKPOINT_NAMES[require_task(task)]
+    if task not in CHECKPOINT_NAMES:
+        raise KeyError(f"no task-specific checkpoint name for {task!r}")
+    return CHECKPOINT_NAMES[task]
 
 
 def fingerprint_version_for(task: str) -> int:

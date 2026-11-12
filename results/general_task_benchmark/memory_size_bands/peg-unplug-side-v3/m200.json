@@ -1,0 +1,12 @@
+{
+  "task": "peg-unplug-side-v3",
+  "p_calibration": 0.38333333333333336,
+  "memory_episodes": 200,
+  "n_windows": 4805,
+  "n_episodes": 100,
+  "n_success": 73,
+  "success_rate": 0.73,
+  "mean_cosine": 0.9776001235743363,
+  "mean_exponent": 0.3704418267739404,
+  "group": "medium"
+}

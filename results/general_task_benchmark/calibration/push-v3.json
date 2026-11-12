@@ -1,0 +1,13 @@
+{
+  "task": "push-v3",
+  "p_calibration": 0.6166666666666667,
+  "n_calibration_episodes": 60,
+  "n_calibration_successes": 37,
+  "alpha": 1.3257968376924927,
+  "beta": 1.0,
+  "schedule": "pow:1.32579684",
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "scenes": 20,
+  "noises": 3
+}

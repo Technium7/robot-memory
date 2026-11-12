@@ -1,0 +1,34 @@
+{
+  "task": "dial-turn-v3",
+  "p_calibration": 0.03333333333333333,
+  "prescribed_alpha": 0.32723779202958103,
+  "probes": [
+    {
+      "alpha": 0.1636189,
+      "factor": 0.5,
+      "n_episodes": 60,
+      "n_success": 17,
+      "success_rate": 0.2833333333333333,
+      "base_successes": 2,
+      "base_success_rate": 0.03333333333333333
+    },
+    {
+      "alpha": 0.32723779,
+      "factor": 1.0,
+      "n_episodes": 60,
+      "n_success": 14,
+      "success_rate": 0.23333333333333334,
+      "base_successes": 2,
+      "base_success_rate": 0.03333333333333333
+    },
+    {
+      "alpha": 0.65447558,
+      "factor": 2.0,
+      "n_episodes": 60,
+      "n_success": 5,
+      "success_rate": 0.08333333333333333,
+      "base_successes": 2,
+      "base_success_rate": 0.03333333333333333
+    }
+  ]
+}

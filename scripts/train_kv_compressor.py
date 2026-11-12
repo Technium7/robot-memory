@@ -154,6 +154,13 @@ def train_one(
             loss_name=getattr(config, "loss_name", "soft"),
             cross_episode=bool(getattr(config, "cross_episode", False)),
             balance_tasks=bool(getattr(config, "balance_tasks", False)),
+            hierarchical_batches=bool(getattr(config, "hierarchical_batches", False)),
+            tasks_per_batch=int(getattr(config, "tasks_per_batch", 4)),
+            windows_per_task=int(getattr(config, "windows_per_task", 16)),
+            same_task_loss=bool(getattr(config, "same_task_loss", False)),
+            per_task_validation=bool(getattr(config, "per_task_validation", False)),
+            validation_queries=int(getattr(config, "validation_queries", 32)),
+            validation_references=int(getattr(config, "validation_references", 128)),
             correction_mode=getattr(config, "correction_mode", None),
             center_embeddings=bool(getattr(config, "center_embeddings", False)),
             ema_centered=bool(getattr(config, "ema_centered", False)),
@@ -222,6 +229,25 @@ def main() -> int:
         "--balance-tasks",
         action="store_true",
         help="Draw an equal number of windows from each task in every batch.",
+    )
+    parser.add_argument(
+        "--hierarchical-batches",
+        action="store_true",
+        help="Each batch draws 4 tasks and 16 windows from each, rotating across the epoch.",
+    )
+    parser.add_argument("--tasks-per-batch", type=int, default=4)
+    parser.add_argument("--windows-per-task", type=int, default=16)
+    parser.add_argument(
+        "--validation-queries",
+        type=int,
+        default=32,
+        help="Per-task cap on validation queries. Used with hierarchical batches.",
+    )
+    parser.add_argument("--validation-references", type=int, default=128)
+    parser.add_argument(
+        "--within-task-temperature",
+        action="store_true",
+        help="Set tau_A from within-task training DTW and keep the established tau_Z.",
     )
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both", "last_h"), default="both")
@@ -353,6 +379,13 @@ def main() -> int:
         action_horizon=args.action_horizon or int(config["action_horizon"]),
         cross_episode=bool(args.cross_episode),
         balance_tasks=bool(args.balance_tasks),
+        hierarchical_batches=bool(args.hierarchical_batches),
+        tasks_per_batch=int(args.tasks_per_batch),
+        windows_per_task=int(args.windows_per_task),
+        same_task_loss=bool(args.hierarchical_batches),
+        per_task_validation=bool(args.hierarchical_batches),
+        validation_queries=int(args.validation_queries),
+        validation_references=int(args.validation_references),
         device=args.device or config["device"],
         sweep_epochs=args.sweep_epochs or int(config["sweep_epochs"]),
         tau_z_grid=tuple(float(value) for value in config["tau_z_grid"]),
@@ -363,8 +396,49 @@ def main() -> int:
         mlp_hidden_layers=int(args.mlp_hidden_layers),
     )
     temperature_path = output / "temperatures.json"
+    if args.hierarchical_batches:
+        width = int(args.tasks_per_batch) * int(args.windows_per_task)
+        if width != int(namespace.batch_size):
+            raise SystemExit(
+                f"hierarchical batches are {args.tasks_per_batch} x {args.windows_per_task} = {width}, "
+                f"not batch size {namespace.batch_size}"
+            )
+        if not train.tasks:
+            raise SystemExit("hierarchical batches require a task label on every window")
     if args.tau_z is not None and args.tau_a is not None:
         temperatures = {"tau_a": args.tau_a, "tau_z": args.tau_z, "sweep": {}, "selection_role": "compressor_val"}
+    elif args.within_task_temperature:
+        if not train.tasks:
+            raise SystemExit("--within-task-temperature requires task labels")
+        if temperature_path.exists() and not args.reselect_temperature:
+            temperatures = json.loads(temperature_path.read_text())
+            if temperatures.get("experiment") != "general_task_benchmark" or temperatures.get("tau_a_source") != "within_task_median":
+                raise SystemExit(
+                    f"{temperature_path} is not a within-task temperature file for this experiment. "
+                    "Use a fresh output directory."
+                )
+        else:
+            from robot_memory.train_loop import within_task_median_dtw
+
+            tau_a, per_task_tau = within_task_median_dtw(
+                train.actions,
+                list(train.tasks),
+                sample_per_task=min(128, train.actions.shape[0]),
+                seed=int(namespace.seed),
+            )
+            tau_z = 0.2 if args.tau_z is None else float(args.tau_z)
+            temperatures = {
+                "tau_a": tau_a,
+                "tau_z": tau_z,
+                "sweep": {},
+                "selection_role": "compressor_val",
+                "tau_a_source": "within_task_median",
+                "tau_z_source": "established_last_h_default" if args.tau_z is None else "cli",
+                "experiment": "general_task_benchmark",
+                "per_task_median_dtw": per_task_tau,
+            }
+            temperature_path.write_text(json.dumps(temperatures, indent=2) + "\n")
+            print(f"within-task tau_A={tau_a:.4f} tau_Z={tau_z:.4f}")
     elif temperature_path.exists() and not args.reselect_temperature:
         temperatures = json.loads(temperature_path.read_text())
     elif args.encoder == "last_h":
@@ -420,6 +494,13 @@ def main() -> int:
         "dataset_paths": [str(path) for path in dataset_paths],
         "manifest_hashes": manifest_hashes,
         "balance_tasks": bool(args.balance_tasks),
+        "hierarchical_batches": bool(args.hierarchical_batches),
+        "tasks_per_batch": int(args.tasks_per_batch),
+        "windows_per_task": int(args.windows_per_task),
+        "same_task_loss": bool(args.hierarchical_batches),
+        "per_task_validation": bool(args.hierarchical_batches),
+        "validation_queries": int(args.validation_queries),
+        "validation_references": int(args.validation_references),
         "train_episodes_per_task": episode_counts,
         "train_windows_per_task": train_counts,
         "representation": _feature_representation(dataset_paths, args.feature_dir),
@@ -562,6 +643,8 @@ def main() -> int:
         if args.invariant or args.path_invariant:
             raise SystemExit("--loss infonce does not combine with an invariant transform")
         objective = "single_positive_infonce"
+    elif args.hierarchical_batches:
+        objective = "action_dtw_hierarchical_same_task"
     elif args.cross_episode:
         objective = "action_dtw_cross_episode"
     elif args.action_horizon is not None:
