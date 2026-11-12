@@ -27,6 +27,14 @@ BETA = 1.0
 ANCHOR_PEG = (0.33, 0.5)
 ANCHOR_PUSH_WALL = (0.75, 2.0)
 
+# The squared schedule rises with calibration success. A shared-bank comparison
+# on the seven highest-success tasks put a constant exponent of 0.5 above both
+# this uncapped schedule and a constant 0.15, so the curve is not allowed past 0.5.
+EXPONENT_LOW = 0.15
+EXPONENT_HIGH = 0.5
+EXPONENT_GAIN = 1.5
+COSINE_FLOOR = 0.4
+
 
 def alpha_from_success(success_rate: float) -> float:
     """Return the polynomial exponent for one task. ``success_rate`` is in [0, 1]."""
@@ -59,18 +67,20 @@ def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
 
-def steering_exponent(success_rate: float, cosine: float, gain: float = 1.5) -> float:
-    """Square the shifted success rate and clip the exponent to ``[0.15, 2.5]``.
+def steering_exponent(success_rate: float, cosine: float, gain: float = EXPONENT_GAIN) -> float:
+    """Square the shifted success rate and clip the exponent to ``[0.15, 0.5]``.
 
     ``a = gain * ((success_rate + 0.1) / cosine) ** 2``. Retrieval cosine below
-    0.4 is lifted to 0.4. The published ``alpha(p)`` curve is a separate
-    schedule and is not changed here.
+    0.4 is lifted to 0.4. At cosine 1 the raw value reaches 0.5 near a base
+    rate of 0.48 and stays there, which is the constant exponent that beat both
+    the uncapped square and a constant 0.15 on the high-success tasks. The
+    published ``alpha(p)`` curve is a separate schedule and is not changed here.
     """
     import numpy as np
 
-    beta = max(float(cosine), 0.4)
+    beta = max(float(cosine), COSINE_FLOOR)
     raw = gain * ((float(success_rate) + 0.1) / beta) ** 2
-    return float(np.clip(raw, 0.15, 2.5))
+    return float(np.clip(raw, EXPONENT_LOW, EXPONENT_HIGH))
 
 
 def gamma_schedule(success_rate: float) -> str:

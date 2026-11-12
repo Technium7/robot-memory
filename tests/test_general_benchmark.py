@@ -325,12 +325,13 @@ def test_existing_split_is_extended_not_reshuffled():
 
 def test_steering_exponent_tracks_success_and_stays_inside_bounds_at_cosine_one():
     assert steering_exponent(0.0, 1.0) == pytest.approx(0.15)
-    assert steering_exponent(1.0, 1.0) == pytest.approx(1.5 * 1.21)
+    assert steering_exponent(1.0, 1.0) == pytest.approx(0.5)
+    assert steering_exponent(0.75, 1.0) == pytest.approx(0.5)
     assert steering_exponent(0.75, 1.0) < alpha_from_success(0.75)
     rates = [steering_exponent(value, 1.0) for value in (0.0, 0.25, 0.5, 0.75, 1.0)]
     assert rates == sorted(rates)
-    assert all(0.15 <= value <= 2.5 for value in rates)
-    assert steering_exponent(0.5, 1.0) < steering_exponent(0.5, 0.5)
+    assert all(0.15 <= value <= 0.5 for value in rates)
+    assert steering_exponent(0.3, 1.0) < steering_exponent(0.3, 0.5)
 
 
 def test_probe_exponents_are_half_the_prescribed_value_and_double():

@@ -63,7 +63,7 @@ def _write_global(root: Path, bands: dict[str, list[dict]]) -> None:
         "selection": "central 7 and top 7 by p_calibration",
         "sizes": list(SIZES),
         "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
-        "exponent_clip": [0.15, 2.5],
+        "exponent_clip": [0.15, 0.5],
         "groups": {
             band: [
                 {"task": row["task"], "p_calibration": float(row["p_calibration"]), "published_alpha": float(row["alpha"])}

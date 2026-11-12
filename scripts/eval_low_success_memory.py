@@ -103,7 +103,7 @@ def _write_global(root: Path, tasks: list[str]) -> None:
         "success_limit": SUCCESS_LIMIT,
         "sizes": list(SIZES),
         "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
-        "exponent_clip": [0.15, 2.5],
+        "exponent_clip": [0.15, 0.5],
         "rows": rows,
     }
     (root / "summary.json").write_text(json.dumps(payload, indent=2) + "\n")

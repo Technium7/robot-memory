@@ -83,6 +83,10 @@ results/general_task_benchmark/compressor/checkpoints/*
 !results/general_task_benchmark/memory_size_bands/**
 !results/general_task_benchmark/shared_memory_m50/
 !results/general_task_benchmark/shared_memory_m50/**
+!results/general_task_benchmark/shared_memory_m50_pow05/
+!results/general_task_benchmark/shared_memory_m50_pow05/**
+!results/general_task_benchmark/shared_memory_m50_pow015/
+!results/general_task_benchmark/shared_memory_m50_pow015/**
 
 # Editors and OS
 .vscode/
