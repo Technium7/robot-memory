@@ -92,3 +92,8 @@ credentials.json
 token.json
 hf_token
 wandb/
+# Raw-prefix versus compressor comparison at gamma = t^0.5. The raw banks and worker logs are rebuilt locally.
+!results/general_task_benchmark/raw_vs_compressed/
+results/general_task_benchmark/raw_vs_compressed/*
+!results/general_task_benchmark/raw_vs_compressed/pow0.5/
+!results/general_task_benchmark/raw_vs_compressed/pow0.5/**

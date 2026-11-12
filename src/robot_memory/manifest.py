@@ -92,7 +92,7 @@ def validate_manifest(manifest: dict[str, Any], root: Path | None = None) -> Non
                 raise ValueError(f"demo episode {episode_id} is not successful")
             if role == "online_eval" and record.get("has_demo", False):
                 raise ValueError(f"online episode {episode_id} stores a demonstration")
-            if root is not None:
+            if root is not None and not _manifest_only():
                 _check_episode_files(root, episode_id, record)
         expected = manifest.get("expected_sizes", {}).get(role)
         if expected is not None and len(ids) != int(expected):
@@ -148,6 +148,17 @@ def assert_roles_allowed(roles: list[str] | tuple[str, ...], allowed: tuple[str,
     extra = [role for role in roles if role not in allowed]
     if extra:
         raise AssertionError(f"this step cannot read roles {extra}; allowed roles are {allowed}")
+
+
+def _manifest_only() -> bool:
+    """Opt-in for checkouts that have a published manifest and cached features but no raw episodes.
+
+    Role, seed, fingerprint, and success checks still run. Only the per-episode
+    meta.json and actions.npy check is skipped, because those files are not shared.
+    """
+    import os
+
+    return os.environ.get("ROBOT_MEMORY_MANIFEST_ONLY") == "1"
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
