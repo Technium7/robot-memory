@@ -274,7 +274,7 @@ def main() -> int:
     parser.add_argument(
         "--path-invariant",
         action="store_true",
-        help="Train Last-KV with yaw-invariant DTW over relative XYZ paths and gripper cost.",
+        help="Train Last-H with yaw-invariant DTW over relative XYZ paths and gripper cost.",
     )
     parser.add_argument(
         "--path-invariant-scale",
@@ -556,7 +556,7 @@ def main() -> int:
 
         from robot_memory.action_invariant import ActionTransformNet, invariant_alignment
 
-        index = json.loads((dataset / "features" / "index.json").read_text())
+        index = json.loads((dataset / args.feature_dir / "index.json").read_text())
         signature = index["action_norm"]
         mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
         std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
@@ -591,8 +591,8 @@ def main() -> int:
         objective = "invariant_action_dtw_with_transform"
         checkpoint_name = "last_kv_invariant"
     if args.path_invariant:
-        if encoders != ("last_kv",):
-            raise SystemExit("--path-invariant trains last_kv only")
+        if encoders != ("last_h",):
+            raise SystemExit("--path-invariant trains last_h only")
         import torch
 
         from robot_memory.action_invariant import ActionTransformNet, path_invariant_alignment
@@ -638,7 +638,7 @@ def main() -> int:
         (output / "temperatures_path_invariant.json").write_text(json.dumps(temperatures, indent=2) + "\n")
         print(f"path-invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
         objective = "path_invariant_action_dtw_with_transform"
-        checkpoint_name = "last_kv_path_invariant"
+        checkpoint_name = "last_h_path_invariant"
     if args.loss == "infonce":
         if args.invariant or args.path_invariant:
             raise SystemExit("--loss infonce does not combine with an invariant transform")
