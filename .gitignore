@@ -33,6 +33,7 @@ checkpoints/*
 results/*
 outputs/
 videos/
+vlm_prefix_features/
 *.mp4
 *.avi
 *.webm
