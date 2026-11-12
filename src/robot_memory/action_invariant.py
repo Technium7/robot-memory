@@ -17,19 +17,27 @@ SCALES = (0.5, 0.75, 1.0, 1.5, 2.0)
 N_ANGLES = 8
 
 
-def transform_grid(device: torch.device, dtype: torch.dtype) -> tuple[Tensor, Tensor, Tensor]:
-    """Return ``(scales, cos, sin)`` for every candidate, identity first."""
-    scales = []
+def transform_grid(
+    device: torch.device,
+    dtype: torch.dtype,
+    *,
+    scales: tuple[float, ...] = SCALES,
+) -> tuple[Tensor, Tensor, Tensor]:
+    """Return ``(scales, cos, sin)`` for every candidate, including identity."""
+    candidate_scales = scales
+    scale_values = []
     cos = []
     sin = []
-    for scale in SCALES:
+    if not candidate_scales or any(scale <= 0 for scale in candidate_scales):
+        raise ValueError(f"scales must be non-empty and positive, got {candidate_scales}")
+    for scale in candidate_scales:
         for step in range(N_ANGLES):
             theta = step * (2.0 * math.pi / N_ANGLES)
-            scales.append(scale)
+            scale_values.append(scale)
             cos.append(math.cos(theta))
             sin.append(math.sin(theta))
     return (
-        torch.tensor(scales, device=device, dtype=dtype),
+        torch.tensor(scale_values, device=device, dtype=dtype),
         torch.tensor(cos, device=device, dtype=dtype),
         torch.tensor(sin, device=device, dtype=dtype),
     )
@@ -88,6 +96,70 @@ def invariant_alignment(actions: Tensor, *, block: int = 16) -> tuple[Tensor, Te
 def invariant_pairwise_dtw(actions: Tensor, *, block: int = 16) -> Tensor:
     """``min_{s,θ} DTW(A_i, T_{s,θ}(A_j))`` for raw actions ``(n, time, 4)``."""
     return invariant_alignment(actions, block=block)[0]
+
+
+def path_invariant_alignment(
+    actions: Tensor,
+    *,
+    block: int = 16,
+    gripper_weight: float = 1.0,
+    allow_scale: bool = False,
+) -> tuple[Tensor, Tensor, Tensor]:
+    """Compare relative end-effector paths instead of individual delta commands.
+
+    Meta-World XYZ actions are Cartesian deltas. Their cumulative sum is a
+    relative path with a common origin, making the distance independent of the
+    absolute start position. The path is aligned by a table-plane rotation and
+    optionally a positive scale before DTW. Gripper values are never
+    transformed and contribute a separately weighted cost.
+
+    DTW admits small timing or phase differences; spatially different paths
+    still receive a non-zero cost. Returns pairwise ``(distance, scale, theta)``.
+    """
+    if actions.ndim != 3 or actions.shape[-1] != 4:
+        raise ValueError(f"actions must be (n, time, 4), got {tuple(actions.shape)}")
+    if actions.shape[0] < 1 or actions.shape[1] < 1:
+        raise ValueError("path-invariant DTW needs at least one action and one timestep")
+    if gripper_weight < 0:
+        raise ValueError(f"gripper_weight must be non-negative, got {gripper_weight}")
+    actions = actions.float()
+    count = actions.shape[0]
+    best = actions.new_full((count, count), float("inf"))
+    best_index = torch.zeros((count, count), dtype=torch.long, device=actions.device)
+    scales, cos, sin = transform_grid(
+        actions.device,
+        actions.dtype,
+        scales=SCALES if allow_scale else (1.0,),
+    )
+    left = _path_features(actions, gripper_weight)
+    for row_start in range(0, count, block):
+        row_stop = min(row_start + block, count)
+        for col_start in range(0, count, block):
+            col_stop = min(col_start + block, count)
+            transformed = transform_translations(actions[col_start:col_stop], scales, cos, sin)
+            right = _path_features(transformed, gripper_weight)
+            distances = _dtw_against_candidates(left[row_start:row_stop], right)
+            values, which = distances.min(dim=0)
+            best[row_start:row_stop, col_start:col_stop] = values
+            best_index[row_start:row_stop, col_start:col_stop] = which
+    theta = torch.atan2(sin[best_index], cos[best_index])
+    return best, scales[best_index], theta
+
+
+def path_invariant_pairwise_dtw(
+    actions: Tensor,
+    *,
+    block: int = 16,
+    gripper_weight: float = 1.0,
+    allow_scale: bool = False,
+) -> Tensor:
+    """Pairwise path-space distance for action-invariant retrieval training."""
+    return path_invariant_alignment(
+        actions,
+        block=block,
+        gripper_weight=gripper_weight,
+        allow_scale=allow_scale,
+    )[0]
 
 
 class ActionTransformNet(nn.Module):
@@ -200,3 +272,10 @@ def _dtw_against_candidates(left: Tensor, right: Tensor) -> Tensor:
             length[:, :, :, i, j] = chosen_l + 1
     values = dist[:, :, :, -1, -1] / length[:, :, :, -1, -1].clamp_min(1)
     return values.permute(1, 0, 2).contiguous()
+
+
+def _path_features(actions: Tensor, gripper_weight: float) -> Tensor:
+    """Represent XYZ delta commands as a relative path plus gripper state."""
+    path = actions[..., :3].cumsum(dim=-2)
+    gripper = actions[..., 3:4] * math.sqrt(gripper_weight)
+    return torch.cat([path, gripper], dim=-1)

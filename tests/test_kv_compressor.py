@@ -539,3 +539,24 @@ def test_invariant_dtw_matches_a_rotated_chunk_and_keeps_gripper():
     closed[:, 3] = 1.0
     gripper = torch.stack([forward, closed], dim=0)
     assert float(invariant_pairwise_dtw(gripper)[0, 1]) > 0.5
+
+
+def test_path_invariant_dtw_aligns_relative_paths_and_preserves_gripper_phase():
+    import math
+
+    from robot_memory.action_invariant import path_invariant_alignment, path_invariant_pairwise_dtw
+
+    curved = torch.tensor(
+        [[0.2, 0.0, 0.0, -1.0], [0.0, 0.1, 0.0, -1.0], [0.1, 0.0, 0.0, 1.0]]
+    )
+    rotated = torch.stack([-curved[:, 1], curved[:, 0], curved[:, 2], curved[:, 3]], dim=-1)
+    distance, scale, theta = path_invariant_alignment(torch.stack([curved, rotated]))
+    assert float(distance[0, 1]) < 1e-5
+    assert float(scale[0, 1]) == 1.0
+    wrapped = math.atan2(math.sin(float(theta[0, 1]) + math.pi / 2), math.cos(float(theta[0, 1]) + math.pi / 2))
+    assert abs(wrapped) < 1e-4
+
+    wrong_gripper = rotated.clone()
+    wrong_gripper[:, 3] = torch.tensor([1.0, -1.0, -1.0])
+    distances = path_invariant_pairwise_dtw(torch.stack([curved, wrong_gripper]))
+    assert float(distances[0, 1]) > 0.5

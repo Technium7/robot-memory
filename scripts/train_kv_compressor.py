@@ -246,6 +246,22 @@ def main() -> int:
         help="Train Last-KV with scale/rotation-invariant action DTW targets.",
     )
     parser.add_argument(
+        "--path-invariant",
+        action="store_true",
+        help="Train Last-KV with yaw-invariant DTW over relative XYZ paths and gripper cost.",
+    )
+    parser.add_argument(
+        "--path-invariant-scale",
+        action="store_true",
+        help="Also search positive path scales; disabled by default because action magnitude is meaningful.",
+    )
+    parser.add_argument(
+        "--path-gripper-weight",
+        type=float,
+        default=1.0,
+        help="Squared-cost weight of the unchanged gripper channel in --path-invariant.",
+    )
+    parser.add_argument(
         "--loss",
         choices=("soft", "infonce"),
         default="soft",
@@ -415,8 +431,14 @@ def main() -> int:
     distance_fn = None
     objective = "action_dtw"
     checkpoint_name = None
-    if args.command_correction and args.invariant:
-        raise SystemExit("--command-correction does not combine with --invariant")
+    if args.invariant and args.path_invariant:
+        raise SystemExit("choose either --invariant or --path-invariant")
+    if args.path_invariant_scale and not args.path_invariant:
+        raise SystemExit("--path-invariant-scale requires --path-invariant")
+    if args.path_gripper_weight < 0:
+        raise SystemExit("--path-gripper-weight must be non-negative")
+    if args.command_correction and (args.invariant or args.path_invariant):
+        raise SystemExit("--command-correction does not combine with invariant training")
     if args.command_correction:
         if encoders != ("last_h",):
             raise SystemExit("--command-correction trains last_h only")
@@ -487,9 +509,58 @@ def main() -> int:
         print(f"invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
         objective = "invariant_action_dtw_with_transform"
         checkpoint_name = "last_kv_invariant"
+    if args.path_invariant:
+        if encoders != ("last_kv",):
+            raise SystemExit("--path-invariant trains last_kv only")
+        import torch
+
+        from robot_memory.action_invariant import ActionTransformNet, path_invariant_alignment
+
+        index = json.loads((dataset / "features" / "index.json").read_text())
+        signature = index["action_norm"]
+        mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
+        std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
+        namespace.action_mean = mean
+        namespace.action_std = std
+        namespace.transform_module = ActionTransformNet(int(namespace.embedding_dim))
+
+        def distance_fn(actions):
+            raw = actions * std + mean
+            distances, scale, theta = path_invariant_alignment(
+                raw,
+                gripper_weight=float(args.path_gripper_weight),
+                allow_scale=bool(args.path_invariant_scale),
+            )
+            distances = distances.masked_fill(
+                torch.eye(distances.shape[0], dtype=torch.bool, device=distances.device), 0.0
+            )
+            return distances, scale.detach(), theta.detach()
+
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(int(namespace.seed))
+        take = min(128, train.actions.shape[0])
+        choice = torch.randperm(train.actions.shape[0], generator=generator)[:take]
+        sample = distance_fn(train.actions[choice].to(namespace.device))[0]
+        eye = torch.eye(take, dtype=torch.bool, device=sample.device)
+        tau_a = float(sample[~eye].median().item())
+        temperatures = dict(temperatures)
+        temperatures["tau_a"] = tau_a
+        temperatures["path_invariant"] = {
+            "action_space": "unnormalized_cumulative_xyz_path_plus_gripper",
+            "angles": 8,
+            "scales": [0.5, 0.75, 1.0, 1.5, 2.0] if args.path_invariant_scale else [1.0],
+            "gripper_weight": float(args.path_gripper_weight),
+        }
+        extra_meta = dict(extra_meta)
+        extra_meta["path_invariant"] = dict(temperatures["path_invariant"])
+        extra_meta["transform_kind"] = "path_rotation" if not args.path_invariant_scale else "path_similarity"
+        (output / "temperatures_path_invariant.json").write_text(json.dumps(temperatures, indent=2) + "\n")
+        print(f"path-invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
+        objective = "path_invariant_action_dtw_with_transform"
+        checkpoint_name = "last_kv_path_invariant"
     if args.loss == "infonce":
-        if args.invariant:
-            raise SystemExit("--loss infonce does not combine with the invariant transform")
+        if args.invariant or args.path_invariant:
+            raise SystemExit("--loss infonce does not combine with an invariant transform")
         objective = "single_positive_infonce"
     elif args.cross_episode:
         objective = "action_dtw_cross_episode"
