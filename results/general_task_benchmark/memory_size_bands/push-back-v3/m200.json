@@ -1,0 +1,12 @@
+{
+  "task": "push-back-v3",
+  "p_calibration": 0.3333333333333333,
+  "memory_episodes": 200,
+  "n_windows": 7740,
+  "n_episodes": 100,
+  "n_success": 59,
+  "success_rate": 0.59,
+  "mean_cosine": 0.9846956504767849,
+  "mean_exponent": 0.2914771969601099,
+  "group": "medium"
+}

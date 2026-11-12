@@ -1,0 +1,12 @@
+{
+  "task": "bin-picking-v3",
+  "p_calibration": 0.7333333333333333,
+  "memory_episodes": 50,
+  "n_windows": 1360,
+  "n_episodes": 100,
+  "n_success": 63,
+  "success_rate": 0.63,
+  "mean_cosine": 0.9678868971765041,
+  "mean_exponent": 1.1197551093667852,
+  "group": "high"
+}

@@ -1,0 +1,12 @@
+{
+  "task": "drawer-open-v3",
+  "p_calibration": 0.4,
+  "memory_episodes": 100,
+  "n_windows": 1879,
+  "n_episodes": 100,
+  "n_success": 60,
+  "success_rate": 0.6,
+  "mean_cosine": 0.9054899682104588,
+  "mean_exponent": 0.49770413811619263,
+  "group": "medium"
+}

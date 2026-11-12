@@ -1,0 +1,12 @@
+{
+  "task": "window-open-v3",
+  "p_calibration": 0.48333333333333334,
+  "memory_episodes": 200,
+  "n_windows": 3664,
+  "n_episodes": 100,
+  "n_success": 49,
+  "success_rate": 0.49,
+  "mean_cosine": 0.9733113095859686,
+  "mean_exponent": 0.5407870407932289,
+  "group": "medium"
+}
