@@ -304,6 +304,12 @@ def main() -> int:
         default=None,
         help="Use gamma(t) = t^power with beta 1. Overrides --schedule.",
     )
+    parser.add_argument(
+        "--success-rate",
+        type=float,
+        default=None,
+        help="Base success rate r. Each retrieval uses p = min(r / cosine, 0.05).",
+    )
     parser.add_argument("--variant", default=None)
     parser.add_argument("--retrieval-k", type=int, default=None)
     parser.add_argument("--retrieval-mode", choices=["top1", "uniform", "softmax"], default=None)
@@ -390,14 +396,30 @@ def main() -> int:
     if args.limit is not None:
         online_ids = online_ids[: args.limit]
     beta = float(config["steering_beta"])
+    if args.success_rate is not None and (args.gamma_power is not None or args.schedule is not None):
+        raise SystemExit("--success-rate replaces --gamma-power and --schedule")
+    if args.success_rate is not None and (args.similarity_beta or args.cosine_gamma):
+        raise SystemExit("--success-rate cannot be combined with similarity beta or cosine gamma")
     if args.gamma_power is not None and args.gamma_power <= 0:
         raise SystemExit(f"--gamma-power must be positive, got {args.gamma_power}")
-    task_schedule = (config.get("task_schedules") or {}).get(str(task))
-    schedule = (
-        f"pow:{args.gamma_power:g}"
-        if args.gamma_power is not None
-        else (args.schedule or task_schedule or str(config["steering_schedule"]))
-    )
+    from robot_memory.adaptive_steering import gamma_schedule, steering_exponent
+
+    exponent_for = None
+    if args.success_rate is not None:
+        rate = float(args.success_rate)
+        if not 0.0 <= rate <= 1.0:
+            raise SystemExit(f"--success-rate must be in [0, 1], got {rate}")
+        schedule = gamma_schedule(rate)
+
+        def exponent_for(cosine: float, success_rate: float = rate) -> float:
+            return steering_exponent(success_rate, cosine)
+    else:
+        task_schedule = (config.get("task_schedules") or {}).get(str(task))
+        schedule = (
+            f"pow:{args.gamma_power:g}"
+            if args.gamma_power is not None
+            else (args.schedule or task_schedule or str(config["steering_schedule"]))
+        )
     runtime = load_runtime(str(task), config["policy"], device)
     if args.result_dir is not None:
         out_dir = args.result_dir
@@ -543,6 +565,7 @@ def main() -> int:
                         schedule=schedule,
                         similarity_beta=args.similarity_beta,
                         cosine_gamma=args.cosine_gamma,
+                        schedule_from_cosine=exponent_for,
                     )
                 elif method == "random":
                     steerer = RetrievedActionSteerer(
@@ -586,6 +609,7 @@ def main() -> int:
                         similarity_beta=args.similarity_beta,
                         cosine_gamma=args.cosine_gamma,
                         representation=getattr(module, "feature_representation", "vlm_prefix_output"),
+                        schedule_from_cosine=exponent_for,
                     )
                 if steerer is not None:
                     steerer.install()

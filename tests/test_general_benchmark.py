@@ -324,13 +324,16 @@ def test_existing_split_is_extended_not_reshuffled():
         next_collection_action("push-wall-v3", broken)
 
 
-def test_steering_exponent_equals_the_base_rate_and_caps_at_0_05():
+def test_steering_exponent_divides_the_base_rate_by_cosine_and_caps_at_0_05():
     assert steering_exponent(0.0) == pytest.approx(0.0)
     assert steering_exponent(0.02) == pytest.approx(0.02)
-    assert steering_exponent(0.05) == pytest.approx(0.05)
-    assert steering_exponent(0.25) == pytest.approx(0.05)
+    assert steering_exponent(0.02, cosine=0.5) == pytest.approx(0.04)
+    assert steering_exponent(0.02, cosine=0.2) == pytest.approx(0.05)
+    assert steering_exponent(0.05, cosine=1.0) == pytest.approx(0.05)
+    assert steering_exponent(0.75, cosine=0.2) == pytest.approx(0.05)
     assert steering_exponent(1.0) == pytest.approx(0.05)
-    assert steering_exponent(0.75, cosine=0.2) == steering_exponent(0.75)
+    with pytest.raises(ValueError, match="positive"):
+        steering_exponent(0.2, cosine=0.0)
     rates = [steering_exponent(value) for value in (0.0, 0.02, 0.05, 0.25, 1.0)]
     assert rates == sorted(rates)
     assert all(value <= 0.05 for value in rates)

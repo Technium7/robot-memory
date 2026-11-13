@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Plot the default steering exponent against base success.
 
-The default is ``p = min(r, 0.05)``. Cosine does not scale it.
+The default is ``p = min(r / beta, 0.05)``, with ``beta`` the retrieval cosine.
+The curve drawn for the default uses ``beta = 1``.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ def main() -> int:
         current,
         color="tab:blue",
         linewidth=1.8,
-        label=f"default: min(r, {EXPONENT_CAP:g})",
+        label=f"default, beta=1: min(r/beta, {EXPONENT_CAP:g})",
     )
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(0.0, 2.5)

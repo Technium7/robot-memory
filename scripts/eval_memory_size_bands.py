@@ -4,7 +4,7 @@
 Tasks are ordered by calibration success. The middle seven are the central
 band of the 35-task roster, and the highest seven are the top of that order.
 The lowest seven were already evaluated separately. Each retrieval uses
-``p = min(r, 0.05)`` from ``steering_exponent``. Memory is a nested prefix of the published
+``p = min(r / beta, 0.05)`` from ``steering_exponent``, with ``beta`` the retrieval cosine. Memory is a nested prefix of the published
 300-episode bank. The published ``alpha(p)`` manifest is not rewritten.
 """
 

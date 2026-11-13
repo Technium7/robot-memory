@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Steered rollouts for tasks whose calibration success is below 0.1.
 
-The exponent is ``p = min(r, 0.05)`` from ``steering_exponent``, with
-``p`` taken from calibration. Memory is a nested prefix of the published 300-episode bank:
+The exponent is ``p = min(r / beta, 0.05)`` from ``steering_exponent``.
+``r`` is the calibration success rate and ``beta`` is the retrieval cosine.
+Memory is a nested prefix of the published 300-episode bank:
 50, then 100, then 200, then 300. The scenes are the held-out online_eval
 episodes. The published ``alpha(p)`` manifest is not rewritten.
 """

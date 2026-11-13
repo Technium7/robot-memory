@@ -2,9 +2,9 @@
 """Paired base and steered evaluation for the frozen 35-task roster.
 
 Default memory is the shared bank of 50 episodes from each evaluation task.
-Default steering is ``p = min(r, 0.05)`` from ``steering_exponent``, using the
-calibration success rate. A zero exponent is the constant schedule. Smoke runs
-go to a separate directory.
+Default steering is ``p = min(r / beta, 0.05)`` from ``steering_exponent``.
+``r`` is the calibration success rate and ``beta`` is the retrieval cosine.
+A zero exponent is the constant schedule. Smoke runs go to a separate directory.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from robot_memory.adaptive_steering import steering_exponent  # noqa: E402
 from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
 from robot_memory.shared_memory import SHARED_EPISODES_PER_TASK, ensure_shared_bank  # noqa: E402
 from robot_memory.task_roster import EVAL_TASKS, tier_of  # noqa: E402
@@ -63,7 +62,6 @@ def main() -> int:
         raise SystemExit(f"steering manifest has no calibration rate for {missing}")
     for task in tasks:
         rate = float(steering[task]["p_calibration"])
-        alpha = steering_exponent(rate)
         out = root / task
         command = [
             sys.executable,
@@ -83,7 +81,8 @@ def main() -> int:
             "last_h",
             "--memory-sizes",
             str(SHARED_EPISODES_PER_TASK),
-            *(["--schedule", "constant"] if alpha <= 0.0 else ["--gamma-power", f"{alpha:.8f}"]),
+            "--success-rate",
+            f"{rate:.8f}",
             "--example-videos",
             "0",
             "--device",

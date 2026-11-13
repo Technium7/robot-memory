@@ -2,7 +2,7 @@
 
 One shared prefix-output compressor is trained on all 50 Meta-World tasks.
 The representation is the VLM prefix output after the final RMSNorm, masked-mean pooled, then `Linear(input, 256) → GELU → Linear(256, 64)` and L2 normalization.
-The primary evaluation retrieves top-1 from a shared bank of 50 episodes from each of the 35 evaluation tasks, with no task filter. `beta = 1`. The default exponent is `p = min(r, 0.05)`, where `r` is the base success rate. The exponent column is the value stored with each recorded run.
+The primary evaluation retrieves top-1 from a shared bank of 50 episodes from each of the 35 evaluation tasks, with no task filter. The flow weight is 1. The default exponent is `p = min(r / beta, 0.05)`, where `r` is the base success rate and `beta` is the retrieval cosine. The exponent column is the value stored with each recorded run.
 
 ## Frozen roster
 
