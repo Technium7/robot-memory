@@ -123,7 +123,7 @@ def _write_summary(root: Path, grouped: list[tuple[str, dict]], episodes_by_task
         "episodes_per_source_task": EPISODES_PER_TASK,
         "n_source_episodes": EPISODES_PER_TASK * len(EVAL_TASKS),
         "n_windows": len(bank["episode_id"]),
-        "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
+        "schedule": "steering_exponent(p_calibration)",
         "task_filter": False,
         "per_source_task": bank["per_task"],
         "rows": rows,

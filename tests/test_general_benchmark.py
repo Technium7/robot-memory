@@ -323,15 +323,15 @@ def test_existing_split_is_extended_not_reshuffled():
         next_collection_action("push-wall-v3", broken)
 
 
-def test_steering_exponent_tracks_success_and_stays_inside_bounds_at_cosine_one():
-    assert steering_exponent(0.0, 1.0) == pytest.approx(0.15)
-    assert steering_exponent(1.0, 1.0) == pytest.approx(0.5)
-    assert steering_exponent(0.75, 1.0) == pytest.approx(0.5)
-    assert steering_exponent(0.75, 1.0) < alpha_from_success(0.75)
-    rates = [steering_exponent(value, 1.0) for value in (0.0, 0.25, 0.5, 0.75, 1.0)]
+def test_steering_exponent_is_capped_linear_fit_without_cosine():
+    assert steering_exponent(0.0) == pytest.approx(0.05)
+    assert steering_exponent(0.25) == pytest.approx(0.0525)
+    assert steering_exponent(0.5) == pytest.approx(0.395)
+    assert steering_exponent(1.0) == pytest.approx(1.08)
+    assert steering_exponent(0.75, cosine=0.2) == steering_exponent(0.75)
+    rates = [steering_exponent(value) for value in (0.0, 0.25, 0.5, 0.75, 1.0)]
     assert rates == sorted(rates)
-    assert all(0.15 <= value <= 0.5 for value in rates)
-    assert steering_exponent(0.3, 1.0) < steering_exponent(0.3, 0.5)
+    assert all(value >= 0.05 for value in rates)
 
 
 def test_probe_exponents_are_half_the_prescribed_value_and_double():

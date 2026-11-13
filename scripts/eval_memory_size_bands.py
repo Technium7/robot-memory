@@ -4,7 +4,7 @@
 Tasks are ordered by calibration success. The middle seven are the central
 band of the 35-task roster, and the highest seven are the top of that order.
 The lowest seven were already evaluated separately. Each retrieval uses
-``steering_exponent(p, cosine)``. Memory is a nested prefix of the published
+``steering_exponent(p)``. Memory is a nested prefix of the published
 300-episode bank. The published ``alpha(p)`` manifest is not rewritten.
 """
 
@@ -62,7 +62,7 @@ def _write_global(root: Path, bands: dict[str, list[dict]]) -> None:
         "scenes": "online_eval",
         "selection": "central 7 and top 7 by p_calibration",
         "sizes": list(SIZES),
-        "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
+        "schedule": "steering_exponent(p_calibration)",
         "exponent_clip": [0.15, 0.5],
         "groups": {
             band: [

@@ -1,15 +1,15 @@
 """Task-level steering exponent from an unsteered calibration success rate.
 
-The exponent is fixed once per task:
+The default schedule is a capped linear fit from the shared 50-episode
+schedule grid (15 held-out tasks, ``reach`` excluded):
 
-    alpha(p) = 0.3 + 3.0 / (1 + exp(-6.92219361 * (p - 0.71124581)))
+    alpha(p) = max(0.05, 1.37 * p - 0.29)
     gamma(t) = t ** alpha(p)
     beta = 1
 
-``p`` is the calibration success rate, not an online-test outcome. The logistic
-approaches 0.3 and 3.3 outside the unit interval. On [0, 1] it stays strictly
-inside those bounds, including at zero success. Peg-insert-side at p = 0.33 and
-push-wall at p = 0.75 are the calibration anchors, near 0.5 and 2.0.
+``p`` is the calibration or base success rate, not an online-test outcome.
+The published logistic that anchored peg-insert-side at 0.5 and push-wall at
+2.0 is kept as ``alpha_from_success`` for the frozen general-task manifest.
 """
 
 from __future__ import annotations
@@ -27,17 +27,20 @@ BETA = 1.0
 ANCHOR_PEG = (0.33, 0.5)
 ANCHOR_PUSH_WALL = (0.75, 2.0)
 
-# The squared schedule rises with calibration success. A shared-bank comparison
-# on the seven highest-success tasks put a constant exponent of 0.5 above both
-# this uncapped schedule and a constant 0.15, so the curve is not allowed past 0.5.
+# Previous squared schedule, kept for plots and comparisons.
 EXPONENT_LOW = 0.15
 EXPONENT_HIGH = 0.5
 EXPONENT_GAIN = 1.5
 COSINE_FLOOR = 0.4
 
+# Default from the schedule-grid fit without reach.
+EXPONENT_FIT_SLOPE = 1.37
+EXPONENT_FIT_INTERCEPT = -0.29
+EXPONENT_FLOOR = 0.05
+
 
 def alpha_from_success(success_rate: float) -> float:
-    """Return the polynomial exponent for one task. ``success_rate`` is in [0, 1]."""
+    """Return the published logistic exponent. ``success_rate`` is in [0, 1]."""
     rate = float(success_rate)
     if not 0.0 <= rate <= 1.0:
         raise ValueError(f"calibration success rate must be in [0, 1], got {rate}")
@@ -67,30 +70,34 @@ def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
 
-def steering_exponent(success_rate: float, cosine: float, gain: float = EXPONENT_GAIN) -> float:
-    """Square the shifted success rate and clip the exponent to ``[0.15, 0.5]``.
+def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
+    """Return the default capped linear exponent.
 
-    ``a = gain * ((success_rate + 0.1) / cosine) ** 2``. Retrieval cosine below
-    0.4 is lifted to 0.4. At cosine 1 the raw value reaches 0.5 near a base
-    rate of 0.48 and stays there, which is the constant exponent that beat both
-    the uncapped square and a constant 0.15 on the high-success tasks. The
-    published ``alpha(p)`` curve is a separate schedule and is not changed here.
+    ``alpha = max(0.05, 1.37 * p - 0.29)``. ``cosine`` and ``gain`` are ignored;
+    they remain in the signature so older call sites keep working. The fit came
+    from each task's best schedule on the shared 50-episode bank, with ``reach``
+    left out of the regression.
     """
-    import numpy as np
-
-    beta = max(float(cosine), COSINE_FLOOR)
-    raw = gain * ((float(success_rate) + 0.1) / beta) ** 2
-    return float(np.clip(raw, EXPONENT_LOW, EXPONENT_HIGH))
+    del cosine, gain
+    rate = float(success_rate)
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"success rate must be in [0, 1], got {rate}")
+    return float(max(EXPONENT_FLOOR, EXPONENT_FIT_SLOPE * rate + EXPONENT_FIT_INTERCEPT))
 
 
 def gamma_schedule(success_rate: float) -> str:
     """Schedule string accepted by the flow integrator, ``pow:<exponent>``."""
-    exponent = alpha_from_success(success_rate)
+    exponent = steering_exponent(success_rate)
     return f"pow:{exponent:.8f}"
 
 
 def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any]:
-    """Freeze one task's exponent from its calibration counts."""
+    """Freeze one task's exponent from its calibration counts.
+
+    The frozen general-task manifest still stores the published logistic
+    ``alpha_from_success``. New runs that want the schedule-grid default should
+    call ``steering_exponent`` directly.
+    """
     if n_episodes < 1:
         raise ValueError("calibration needs at least one episode")
     if not 0 <= successes <= n_episodes:
