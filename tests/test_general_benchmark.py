@@ -324,22 +324,22 @@ def test_existing_split_is_extended_not_reshuffled():
         next_collection_action("push-wall-v3", broken)
 
 
-def test_steering_exponent_divides_the_base_rate_by_cosine_and_caps_at_0_05():
-    assert steering_exponent(0.0) == pytest.approx(0.0)
-    assert steering_exponent(0.02) == pytest.approx(0.02)
-    assert steering_exponent(0.02, cosine=0.5) == pytest.approx(0.04)
-    assert steering_exponent(0.02, cosine=0.2) == pytest.approx(0.05)
-    assert steering_exponent(0.05, cosine=1.0) == pytest.approx(0.05)
-    assert steering_exponent(0.75, cosine=0.2) == pytest.approx(0.05)
-    assert steering_exponent(1.0) == pytest.approx(0.05)
-    with pytest.raises(ValueError, match="positive"):
-        steering_exponent(0.2, cosine=0.0)
-    rates = [steering_exponent(value) for value in (0.0, 0.02, 0.05, 0.25, 1.0)]
+def test_steering_exponent_divides_by_cosine_and_clips_between_0_05_and_2():
+    assert steering_exponent(0.0) == pytest.approx(0.05)
+    assert steering_exponent(0.02) == pytest.approx(0.05)
+    assert steering_exponent(0.02, cosine=0.5) == pytest.approx(0.05)
+    assert steering_exponent(0.02, cosine=0.2) == pytest.approx(0.1)
+    assert steering_exponent(0.8) == pytest.approx(0.8)
+    assert steering_exponent(0.75, cosine=0.2) == pytest.approx(2.0)
+    assert steering_exponent(1.0) == pytest.approx(1.0)
+    assert steering_exponent(0.2, cosine=0.0) == pytest.approx(2.0)
+    assert steering_exponent(0.2, cosine=-0.016) == pytest.approx(2.0)
+    assert steering_exponent(0.0, cosine=-0.2) == pytest.approx(0.05)
+    rates = [steering_exponent(value) for value in (0.0, 0.02, 0.25, 1.0)]
     assert rates == sorted(rates)
-    assert all(value <= 0.05 for value in rates)
-    assert gamma_schedule(0.0) == "constant"
-    assert gamma_schedule(0.02) == "pow:0.02000000"
-    assert gamma_schedule(0.8) == "pow:0.05000000"
+    assert all(0.05 <= value <= 2.0 for value in rates)
+    assert gamma_schedule(0.0) == "pow:0.05000000"
+    assert gamma_schedule(0.8) == "pow:0.80000000"
 
 
 def test_shared_memory_defaults_use_fifty_episodes_per_task():

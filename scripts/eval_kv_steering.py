@@ -308,7 +308,7 @@ def main() -> int:
         "--success-rate",
         type=float,
         default=None,
-        help="Base success rate r. Each retrieval uses p = min(r / cosine, 0.05).",
+        help="Base success rate r. Each retrieval uses p = clip(r / cosine, 0.05, 2).",
     )
     parser.add_argument("--variant", default=None)
     parser.add_argument("--retrieval-k", type=int, default=None)

@@ -1,17 +1,17 @@
 """Task-level steering exponent from an unsteered base success rate.
 
 The default schedule divides the base success rate by the retrieval cosine
-and caps the exponent at 0.05. The flow weight stays 1:
+and keeps the exponent inside ``[0.05, 2]``. The flow weight stays 1:
 
-    p = min(r / beta, 0.05)
+    p = clip(r / beta, 0.05, 2)
     gamma(t) = t ** p
 
 ``r`` is the calibration or base success rate, not an online-test outcome.
 ``beta`` is the cosine similarity of the retrieved memory. A call with no
-cosine uses ``beta = 1``. ``p = 0`` is the constant schedule ``gamma = 1``,
-because a power of 0 is not a valid ``pow:`` exponent. The published logistic
-that anchored peg-insert-side at 0.5 and push-wall at 2.0 is kept as
-``alpha_from_success`` for the frozen general-task manifest.
+cosine uses ``beta = 1``. A non-positive cosine is treated as a vanishing
+positive similarity, so the exponent takes the upper cap when ``r > 0``. The
+published logistic that anchored peg-insert-side at 0.5 and push-wall at 2.0
+is kept as ``alpha_from_success`` for the frozen general-task manifest.
 """
 
 from __future__ import annotations
@@ -35,8 +35,9 @@ EXPONENT_HIGH = 0.5
 EXPONENT_GAIN = 1.5
 COSINE_FLOOR = 0.4
 
-# Default exponent is r / cosine, and it cannot exceed this cap.
-EXPONENT_CAP = 0.05
+# Default exponent is r / cosine, clipped to this closed interval.
+EXPONENT_FLOOR = 0.05
+EXPONENT_CAP = 2.0
 
 
 def alpha_from_success(success_rate: float) -> float:
@@ -71,20 +72,25 @@ def _alpha(rate: float) -> float:
 
 
 def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
-    """Return ``p = min(r / beta, 0.05)``.
+    """Return ``p = clip(r / beta, 0.05, 2)``.
 
     ``r`` is the base or calibration success rate. ``beta`` is ``cosine``, the
-    retrieval similarity. Omitting ``cosine`` uses ``beta = 1``. ``gain`` is
-    ignored and remains in the signature so older call sites keep working.
+    retrieval similarity. Omitting ``cosine`` uses ``beta = 1``. A non-positive
+    cosine uses the upper cap when ``r > 0`` and the lower cap when ``r`` is 0.
+    ``gain`` is ignored and remains so older call sites keep working.
     """
     del gain
     rate = float(success_rate)
     if not 0.0 <= rate <= 1.0:
         raise ValueError(f"success rate must be in [0, 1], got {rate}")
     beta = 1.0 if cosine is None else float(cosine)
-    if not math.isfinite(beta) or beta <= 0.0:
-        raise ValueError(f"cosine similarity must be positive, got {cosine}")
-    return float(min(rate / beta, EXPONENT_CAP))
+    if not math.isfinite(beta):
+        raise ValueError(f"cosine similarity must be finite, got {cosine}")
+    if beta <= 0.0:
+        raw = math.inf if rate > 0.0 else 0.0
+    else:
+        raw = rate / beta
+    return float(min(max(raw, EXPONENT_FLOOR), EXPONENT_CAP))
 
 
 def gamma_schedule(success_rate: float) -> str:

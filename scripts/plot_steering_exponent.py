@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plot the default steering exponent against base success.
 
-The default is ``p = min(r / beta, 0.05)``, with ``beta`` the retrieval cosine.
+The default is ``p = clip(r / beta, 0.05, 2)``, with ``beta`` the retrieval cosine.
 The curve drawn for the default uses ``beta = 1``.
 """
 
@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from robot_memory.adaptive_steering import (  # noqa: E402
     EXPONENT_CAP,
+    EXPONENT_FLOOR,
     EXPONENT_GAIN,
     EXPONENT_HIGH,
     EXPONENT_LOW,
@@ -47,7 +48,7 @@ def main() -> int:
         current,
         color="tab:blue",
         linewidth=1.8,
-        label=f"default, beta=1: min(r/beta, {EXPONENT_CAP:g})",
+        label=f"default, beta=1: clip(r/beta, {EXPONENT_FLOOR:g}, {EXPONENT_CAP:g})",
     )
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(0.0, 2.5)

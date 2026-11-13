@@ -1,8 +1,8 @@
 # Shared prefix-output compressor for all 50 Meta-World tasks.
 # Default steering: flow weight 1 and gamma(t) = t^p with
-# p = min(r / beta, 0.05). r is the calibration / base success rate and
+# p = clip(r / beta, 0.05, 2). r is the calibration / base success rate and
 # beta is the retrieval cosine. No cosine uses beta = 1.
-# p = 0 uses the constant schedule gamma = 1.
+# A non-positive cosine uses the upper cap when r > 0.
 # Default memory: shared bank of 50 episodes from each of the 35 evaluation tasks.
 # Easy tasks use memory_pool 0 and online_eval 0. Evaluation tasks still collect
 # 300 memory-pool demos; the shared bank takes the first 50 of each.
