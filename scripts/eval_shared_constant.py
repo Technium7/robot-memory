@@ -29,7 +29,15 @@ from robot_memory.tasks import dataset_dir_for, fingerprint_version_for  # noqa:
 from eval_kv_steering import _bank_retriever, _load_encoder, _rollout  # noqa: E402
 from eval_low_success_memory import _action_stats, _mean  # noqa: E402
 from eval_memory_size_bands import select_bands  # noqa: E402
-from eval_shared_memory import _same_task_fraction, _shared_bank  # noqa: E402
+from robot_memory.shared_memory import build_shared_bank  # noqa: E402
+from eval_shared_memory import _same_task_fraction  # noqa: E402
+
+
+def _shared_bank(benchmark: Path) -> dict:
+    try:
+        return build_shared_bank(benchmark)
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
 
 def _slug(exponent: float) -> str:
     if exponent == 0.5:

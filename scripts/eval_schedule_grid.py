@@ -32,9 +32,10 @@ from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
 from robot_memory.reporting import wilson_interval  # noqa: E402
 from robot_memory.tasks import dataset_dir_for, fingerprint_version_for  # noqa: E402
+from robot_memory.shared_memory import build_shared_bank  # noqa: E402
 from eval_kv_steering import _bank_retriever, _load_encoder, _rollout  # noqa: E402
 from eval_low_success_memory import _action_stats, _mean  # noqa: E402
-from eval_shared_memory import _same_task_fraction, _shared_bank  # noqa: E402
+from eval_shared_memory import _same_task_fraction  # noqa: E402
 
 # Ranked by the published 100-episode base rate, ties broken by task name.
 BEST = (
@@ -253,7 +254,7 @@ def _plot_best_exponent(root: Path, payload: dict) -> None:
     for band in ("best", "middle", "worst"):
         band_rows = [row for row in rows if row["band"] == band]
         axis.scatter(
-            [row["best_success_rate"] for row in band_rows],
+            [row["base_success_rate"] for row in band_rows],
             [row["best_exponent"] for row in band_rows],
             s=42,
             color=colors[band],
@@ -263,14 +264,14 @@ def _plot_best_exponent(root: Path, payload: dict) -> None:
         for row in band_rows:
             axis.annotate(
                 row["task"].removesuffix("-v3"),
-                (row["best_success_rate"], row["best_exponent"]),
+                (row["base_success_rate"], row["best_exponent"]),
                 textcoords="offset points",
                 xytext=(5, 4),
                 fontsize=7,
                 color=colors[band],
             )
     fit_rows = [row for row in rows if row["task"] != "reach-v3"]
-    xs = np.asarray([row["best_success_rate"] for row in fit_rows], dtype=np.float64)
+    xs = np.asarray([row["base_success_rate"] for row in fit_rows], dtype=np.float64)
     ys = np.asarray([row["best_exponent"] for row in fit_rows], dtype=np.float64)
     slope, intercept = np.polyfit(xs, ys, 1)
     x_line = np.linspace(0.0, 1.0, 100)
@@ -286,7 +287,7 @@ def _plot_best_exponent(root: Path, payload: dict) -> None:
     axis.set_yticks([0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0], ["0 (γ=1)", "0.1", "0.25", "0.5", "1", "2", "4 (base)"])
     axis.set_xlim(-0.02, 1.02)
     axis.set_ylim(0.0, 4.35)
-    axis.set_xlabel("Success rate at best schedule")
+    axis.set_xlabel("Base success rate")
     axis.set_ylabel("Best steering exponent")
     axis.set_title("Shared 50-episode bank: best gamma per task")
     axis.legend(frameon=False, fontsize=8)
@@ -438,7 +439,7 @@ def main() -> int:
     root = benchmark / "schedule_grid_m50"
     root.mkdir(parents=True, exist_ok=True)
     _adopt_finished_pow05(benchmark, root)
-    bank = _shared_bank(benchmark)
+    bank = build_shared_bank(benchmark)
     if len(set(bank["episode_id"])) != 1750 or len(set(bank["task_id"])) != 35:
         raise SystemExit(
             f"shared bank has {len(set(bank['episode_id']))} episodes from {len(set(bank['task_id']))} tasks"

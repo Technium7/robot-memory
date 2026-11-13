@@ -23,15 +23,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from robot_memory.adaptive_steering import steering_exponent  # noqa: E402
 from robot_memory.general_benchmark import append_unique_jsonl, read_jsonl  # noqa: E402
 from robot_memory.manifest import load_manifest  # noqa: E402
-from robot_memory.memory_bank import load_bank  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
-from robot_memory.task_roster import EVAL_TASKS  # noqa: E402
+from robot_memory.shared_memory import SHARED_EPISODES_PER_TASK, build_shared_bank  # noqa: E402
 from robot_memory.tasks import dataset_dir_for, fingerprint_version_for  # noqa: E402
 from eval_kv_steering import _bank_retriever, _load_encoder, _rollout  # noqa: E402
-from eval_low_success_memory import _action_stats, _mean, _subset_bank  # noqa: E402
+from eval_low_success_memory import _action_stats, _mean  # noqa: E402
 from eval_memory_size_bands import select_bands  # noqa: E402
 
-EPISODES_PER_TASK = 50
+EPISODES_PER_TASK = SHARED_EPISODES_PER_TASK
 
 
 def _target_tasks(summary: dict) -> list[tuple[str, dict]]:
@@ -48,42 +47,10 @@ def _target_tasks(summary: dict) -> list[tuple[str, dict]]:
 
 
 def _shared_bank(benchmark: Path) -> dict:
-    import torch
-
-    parts_z = []
-    parts_action = []
-    episode_ids: list[str] = []
-    timesteps = []
-    task_ids: list[str] = []
-    per_task = []
-    for task in EVAL_TASKS:
-        selected = json.loads((benchmark / "banks" / task / "selected_episodes.json").read_text())
-        if len(selected) < EPISODES_PER_TASK:
-            raise SystemExit(f"{task} has only {len(selected)} stored episodes")
-        bank = load_bank(benchmark / "banks" / task / "m300.npz")
-        subset = _subset_bank(bank, selected[:EPISODES_PER_TASK])
-        unique = list(dict.fromkeys(subset["episode_id"]))
-        if len(unique) != EPISODES_PER_TASK:
-            raise SystemExit(f"{task} prefix has {len(unique)} episodes")
-        parts_z.append(subset["z"])
-        parts_action.append(subset["action_chunk"])
-        episode_ids.extend(subset["episode_id"])
-        timesteps.extend(int(value) for value in np.asarray(subset["timestep"]).tolist())
-        task_ids.extend([task] * len(subset["episode_id"]))
-        per_task.append({"task": task, "episodes": len(unique), "windows": len(subset["episode_id"])})
-    unique_episodes = list(dict.fromkeys(episode_ids))
-    if len(unique_episodes) != EPISODES_PER_TASK * len(EVAL_TASKS):
-        raise SystemExit(
-            f"shared bank has {len(unique_episodes)} episodes, expected {EPISODES_PER_TASK * len(EVAL_TASKS)}"
-        )
-    return {
-        "z": torch.cat(parts_z, dim=0),
-        "action_chunk": torch.cat(parts_action, dim=0),
-        "timestep": np.asarray(timesteps, dtype=np.int32),
-        "episode_id": episode_ids,
-        "task_id": task_ids,
-        "per_task": per_task,
-    }
+    try:
+        return build_shared_bank(benchmark, episodes_per_task=EPISODES_PER_TASK)
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 def _same_task_fraction(log: list[dict], task: str) -> float:

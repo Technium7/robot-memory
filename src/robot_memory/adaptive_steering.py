@@ -3,7 +3,7 @@
 The default schedule is a capped linear fit from the shared 50-episode
 schedule grid (15 held-out tasks, ``reach`` excluded):
 
-    alpha(p) = max(0.05, 1.37 * p - 0.29)
+    alpha(p) = max(0.05, 1.41 * p - 0.03)
     gamma(t) = t ** alpha(p)
     beta = 1
 
@@ -33,9 +33,9 @@ EXPONENT_HIGH = 0.5
 EXPONENT_GAIN = 1.5
 COSINE_FLOOR = 0.4
 
-# Default from the schedule-grid fit without reach.
-EXPONENT_FIT_SLOPE = 1.37
-EXPONENT_FIT_INTERCEPT = -0.29
+# Default from the schedule-grid fit of best exponent vs base success, without reach.
+EXPONENT_FIT_SLOPE = 1.41
+EXPONENT_FIT_INTERCEPT = -0.03
 EXPONENT_FLOOR = 0.05
 
 
@@ -73,10 +73,10 @@ def _alpha(rate: float) -> float:
 def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
     """Return the default capped linear exponent.
 
-    ``alpha = max(0.05, 1.37 * p - 0.29)``. ``cosine`` and ``gain`` are ignored;
-    they remain in the signature so older call sites keep working. The fit came
-    from each task's best schedule on the shared 50-episode bank, with ``reach``
-    left out of the regression.
+    ``alpha = max(0.05, 1.41 * p - 0.03)``. ``cosine`` and ``gain`` are ignored;
+    they remain in the signature so older call sites keep working. The fit maps
+    base success rate to each task's best schedule on the shared 50-episode
+    bank, with ``reach`` left out of the regression.
     """
     del cosine, gain
     rate = float(success_rate)
@@ -92,18 +92,13 @@ def gamma_schedule(success_rate: float) -> str:
 
 
 def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any]:
-    """Freeze one task's exponent from its calibration counts.
-
-    The frozen general-task manifest still stores the published logistic
-    ``alpha_from_success``. New runs that want the schedule-grid default should
-    call ``steering_exponent`` directly.
-    """
+    """Freeze one task's default exponent from its calibration counts."""
     if n_episodes < 1:
         raise ValueError("calibration needs at least one episode")
     if not 0 <= successes <= n_episodes:
         raise ValueError(f"successes must be in [0, {n_episodes}], got {successes}")
     rate = successes / n_episodes
-    exponent = alpha_from_success(rate)
+    exponent = steering_exponent(rate)
     return {
         "task": task,
         "p_calibration": rate,

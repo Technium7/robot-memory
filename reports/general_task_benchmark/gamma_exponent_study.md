@@ -54,15 +54,15 @@ For the scatter, `gamma = 1` is recorded as exponent 0 and the unsteered base as
 
 ## Default exponent
 
-Excluding `reach`, a linear fit of best exponent against success at that best
-schedule is
+Excluding `reach`, a linear fit of best exponent against base success rate is
 
 ```text
-alpha = max(0.05, 1.37 * p - 0.29)
+alpha = max(0.05, 1.41 * p - 0.03)
 ```
 
 That capped line is now the default `steering_exponent(p)`. Cosine no longer
-scales the exponent. The published logistic `alpha_from_success` remains on the
-frozen general-task manifest.
+scales the exponent. The default memory bank is the same shared 50×35 pool used
+here. The published logistic `alpha_from_success` remains available for the
+older per-task 300-episode table.
 
 Plots: `schedule_grid_m50.png`, `schedule_grid_best_exponent.png`.

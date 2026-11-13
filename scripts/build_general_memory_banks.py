@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Build one 300-episode task bank from the shared prefix-output compressor.
+"""Build per-task 300-episode banks and the default shared 50-episode bank.
 
-Retrieval for the primary benchmark uses only that task's bank.
+Each evaluation task keeps an m300.npz for ablations. The primary benchmark
+retrieves from banks/shared_m50.npz: the first 50 stored episodes of every
+evaluation task, pooled, with no task filter.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from robot_memory.general_benchmark import assert_evaluation_bank, deterministic
 from robot_memory.manifest import file_sha256, load_manifest  # noqa: E402
 from robot_memory.memory_bank import load_bank  # noqa: E402
 from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
+from robot_memory.shared_memory import write_shared_bank  # noqa: E402
 from robot_memory.task_roster import EVAL_TASKS  # noqa: E402
 from robot_memory.tasks import dataset_dir_for  # noqa: E402
 
@@ -80,8 +83,26 @@ def main() -> int:
         }
         records.append(record)
         print(f"{task}: {record['episodes']} episodes, {record['windows']} windows")
+    shared = write_shared_bank(results_dir() / "general_task_benchmark")
+    shared_meta = json.loads(shared.with_suffix(".json").read_text())
     summary = results_dir() / "general_task_benchmark" / "banks" / "summary.json"
-    summary.write_text(json.dumps({"checkpoint_sha256": digest, "banks": records}, indent=2) + "\n")
+    summary.write_text(
+        json.dumps(
+            {
+                "checkpoint_sha256": digest,
+                "banks": records,
+                "shared_bank": {
+                    "path": str(shared),
+                    "sha256": file_sha256(shared),
+                    "n_source_episodes": shared_meta["n_source_episodes"],
+                    "n_entries": shared_meta["n_entries"],
+                },
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    print(f"Wrote {shared} ({shared_meta['n_source_episodes']} episodes, {shared_meta['n_entries']} windows)")
     print(f"Wrote {summary}")
     return 0
 

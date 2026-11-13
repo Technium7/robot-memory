@@ -325,13 +325,31 @@ def test_existing_split_is_extended_not_reshuffled():
 
 def test_steering_exponent_is_capped_linear_fit_without_cosine():
     assert steering_exponent(0.0) == pytest.approx(0.05)
-    assert steering_exponent(0.25) == pytest.approx(0.0525)
-    assert steering_exponent(0.5) == pytest.approx(0.395)
-    assert steering_exponent(1.0) == pytest.approx(1.08)
+    assert steering_exponent(0.25) == pytest.approx(0.3225)
+    assert steering_exponent(0.5) == pytest.approx(0.675)
+    assert steering_exponent(1.0) == pytest.approx(1.38)
     assert steering_exponent(0.75, cosine=0.2) == steering_exponent(0.75)
     rates = [steering_exponent(value) for value in (0.0, 0.25, 0.5, 0.75, 1.0)]
     assert rates == sorted(rates)
     assert all(value >= 0.05 for value in rates)
+
+
+def test_shared_memory_defaults_use_fifty_episodes_per_task():
+    from robot_memory.shared_memory import SHARED_EPISODES_PER_TASK, subset_bank
+    from robot_memory.task_roster import EVAL_TASKS
+
+    assert SHARED_EPISODES_PER_TASK == 50
+    assert len(EVAL_TASKS) == 35
+    bank = {
+        "z": __import__("torch").zeros(4, 2),
+        "action_chunk": __import__("torch").zeros(4, 3, 4),
+        "timestep": __import__("numpy").asarray([0, 4, 0, 4], dtype=__import__("numpy").int32),
+        "episode_id": ["a", "a", "b", "b"],
+        "task_id": ["t", "t", "t", "t"],
+    }
+    subset = subset_bank(bank, ["b"])
+    assert subset["episode_id"] == ["b", "b"]
+    assert list(subset["timestep"]) == [0, 4]
 
 
 def test_probe_exponents_are_half_the_prescribed_value_and_double():
@@ -351,7 +369,7 @@ def test_adaptive_exponent_matches_anchors_and_stays_inside_soft_limits():
     assert _alpha(-20.0) == pytest.approx(0.3, abs=1e-6)
     assert _alpha(20.0) == pytest.approx(3.3, abs=1e-4)
     record = steering_record("reach-v3", 0, 60)
-    assert math_isfinite(record["alpha"])
+    assert record["alpha"] == pytest.approx(steering_exponent(0.0))
     assert record["beta"] == 1.0
     assert record["similarity_beta"] is False
     assert record["cosine_gamma"] is False

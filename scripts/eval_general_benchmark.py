@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Paired base and adaptive-steering evaluation for the frozen 35-task roster.
+"""Paired base and steered evaluation for the frozen 35-task roster.
 
-Smoke runs go to a separate directory. The 100-episode files are written only
-for the full run, after the steering manifest exists.
+Default memory is the shared bank of 50 episodes from each evaluation task.
+Default steering is the capped linear exponent ``steering_exponent(p)`` from
+calibration success. Smoke runs go to a separate directory.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from robot_memory.adaptive_steering import steering_exponent  # noqa: E402
 from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
+from robot_memory.shared_memory import SHARED_EPISODES_PER_TASK, ensure_shared_bank  # noqa: E402
 from robot_memory.task_roster import EVAL_TASKS, tier_of  # noqa: E402
 from robot_memory.tasks import dataset_dir_for  # noqa: E402
 
@@ -45,22 +48,21 @@ def main() -> int:
     checkpoint = args.checkpoint or (
         results_dir() / "general_task_benchmark" / "compressor" / "checkpoints" / "general_last_h.pt"
     )
+    bank = ensure_shared_bank(results_dir() / "general_task_benchmark")
     if args.smoke:
         tasks = _smoke_tasks()
         limit = 2 if args.limit is None else args.limit
-        root = results_dir() / "general_task_benchmark" / "smoke"
+        root = results_dir() / "general_task_benchmark" / "smoke_shared_m50"
     else:
         tasks = list(args.tasks) if args.tasks else list(EVAL_TASKS)
         limit = args.limit
-        root = results_dir() / "general_task_benchmark" / "online"
+        root = results_dir() / "general_task_benchmark" / "online_shared_m50"
     missing = [task for task in tasks if task not in steering]
     if missing:
-        raise SystemExit(f"steering manifest has no exponent for {missing}")
+        raise SystemExit(f"steering manifest has no calibration rate for {missing}")
     for task in tasks:
-        alpha = float(steering[task]["alpha"])
-        bank = results_dir() / "general_task_benchmark" / "banks" / task / "m300.npz"
-        if not bank.exists():
-            raise SystemExit(f"missing task bank {bank}")
+        rate = float(steering[task]["p_calibration"])
+        alpha = steering_exponent(rate)
         out = root / task
         command = [
             sys.executable,
@@ -75,13 +77,11 @@ def main() -> int:
             str(checkpoint),
             "--bank",
             str(bank),
-            "--allowed-tasks",
-            task,
             "--methods",
             "base",
             "last_h",
             "--memory-sizes",
-            "300",
+            str(SHARED_EPISODES_PER_TASK),
             "--gamma-power",
             f"{alpha:.8f}",
             "--example-videos",
