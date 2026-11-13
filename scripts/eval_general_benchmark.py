@@ -2,8 +2,9 @@
 """Paired base and steered evaluation for the frozen 35-task roster.
 
 Default memory is the shared bank of 50 episodes from each evaluation task.
-Default steering is the capped linear exponent ``steering_exponent(p)`` from
-calibration success. Smoke runs go to a separate directory.
+Default steering is ``p = min(r, 0.05)`` from ``steering_exponent``, using the
+calibration success rate. A zero exponent is the constant schedule. Smoke runs
+go to a separate directory.
 """
 
 from __future__ import annotations
@@ -82,8 +83,7 @@ def main() -> int:
             "last_h",
             "--memory-sizes",
             str(SHARED_EPISODES_PER_TASK),
-            "--gamma-power",
-            f"{alpha:.8f}",
+            *(["--schedule", "constant"] if alpha <= 0.0 else ["--gamma-power", f"{alpha:.8f}"]),
             "--example-videos",
             "0",
             "--device",

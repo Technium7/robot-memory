@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Plot the default capped-linear steering exponent against base success.
+"""Plot the default steering exponent against base success.
 
-The schedule-grid study fit best exponent to success without ``reach``, then
-floored the line at 0.05. Cosine no longer scales the default.
+The default is ``p = min(r, 0.05)``. Cosine does not scale it.
 """
 
 from __future__ import annotations
@@ -17,9 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from robot_memory.adaptive_steering import (  # noqa: E402
-    EXPONENT_FIT_INTERCEPT,
-    EXPONENT_FIT_SLOPE,
-    EXPONENT_FLOOR,
+    EXPONENT_CAP,
     EXPONENT_GAIN,
     EXPONENT_HIGH,
     EXPONENT_LOW,
@@ -49,7 +46,7 @@ def main() -> int:
         current,
         color="tab:blue",
         linewidth=1.8,
-        label=f"default: max({EXPONENT_FLOOR:g}, {EXPONENT_FIT_SLOPE:g}p{EXPONENT_FIT_INTERCEPT:+g})",
+        label=f"default: min(r, {EXPONENT_CAP:g})",
     )
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(0.0, 2.5)

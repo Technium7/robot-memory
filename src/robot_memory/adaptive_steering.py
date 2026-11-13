@@ -1,15 +1,17 @@
-"""Task-level steering exponent from an unsteered calibration success rate.
+"""Task-level steering exponent from an unsteered base success rate.
 
-The default schedule is a capped linear fit from the shared 50-episode
-schedule grid (15 held-out tasks, ``reach`` excluded):
+The default schedule sets the exponent equal to the base success rate and
+caps it at 0.05:
 
-    alpha(p) = max(0.05, 1.41 * p - 0.03)
-    gamma(t) = t ** alpha(p)
+    p = min(r, 0.05)
+    gamma(t) = t ** p
     beta = 1
 
-``p`` is the calibration or base success rate, not an online-test outcome.
-The published logistic that anchored peg-insert-side at 0.5 and push-wall at
-2.0 is kept as ``alpha_from_success`` for the frozen general-task manifest.
+``r`` is the calibration or base success rate, not an online-test outcome.
+``p = 0`` is the constant schedule ``gamma = 1``, because a power of 0 is not
+a valid ``pow:`` exponent. The published logistic that anchored peg-insert-side
+at 0.5 and push-wall at 2.0 is kept as ``alpha_from_success`` for the frozen
+general-task manifest.
 """
 
 from __future__ import annotations
@@ -33,10 +35,8 @@ EXPONENT_HIGH = 0.5
 EXPONENT_GAIN = 1.5
 COSINE_FLOOR = 0.4
 
-# Default from the schedule-grid fit of best exponent vs base success, without reach.
-EXPONENT_FIT_SLOPE = 1.41
-EXPONENT_FIT_INTERCEPT = -0.03
-EXPONENT_FLOOR = 0.05
+# Default exponent is the base success rate, and it cannot exceed this cap.
+EXPONENT_CAP = 0.05
 
 
 def alpha_from_success(success_rate: float) -> float:
@@ -71,23 +71,27 @@ def _alpha(rate: float) -> float:
 
 
 def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
-    """Return the default capped linear exponent.
+    """Return the default exponent ``p = min(r, 0.05)``.
 
-    ``alpha = max(0.05, 1.41 * p - 0.03)``. ``cosine`` and ``gain`` are ignored;
-    they remain in the signature so older call sites keep working. The fit maps
-    base success rate to each task's best schedule on the shared 50-episode
-    bank, with ``reach`` left out of the regression.
+    ``r`` is the base or calibration success rate. ``cosine`` and ``gain`` are
+    ignored; they remain in the signature so older call sites keep working.
     """
     del cosine, gain
     rate = float(success_rate)
     if not 0.0 <= rate <= 1.0:
         raise ValueError(f"success rate must be in [0, 1], got {rate}")
-    return float(max(EXPONENT_FLOOR, EXPONENT_FIT_SLOPE * rate + EXPONENT_FIT_INTERCEPT))
+    return float(min(rate, EXPONENT_CAP))
 
 
 def gamma_schedule(success_rate: float) -> str:
-    """Schedule string accepted by the flow integrator, ``pow:<exponent>``."""
+    """Schedule string accepted by the flow integrator.
+
+    A positive exponent is ``pow:<exponent>``. A zero exponent is ``constant``,
+    which is ``gamma = 1``.
+    """
     exponent = steering_exponent(success_rate)
+    if exponent <= 0.0:
+        return "constant"
     return f"pow:{exponent:.8f}"
 
 
@@ -106,7 +110,7 @@ def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any
         "n_calibration_successes": int(successes),
         "alpha": exponent,
         "beta": BETA,
-        "schedule": f"pow:{exponent:.8f}",
+        "schedule": gamma_schedule(rate),
         "similarity_beta": False,
         "cosine_gamma": False,
     }

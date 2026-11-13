@@ -60,8 +60,9 @@ Excluding `reach`, a linear fit of best exponent against base success rate is
 alpha = max(0.05, 1.41 * p - 0.03)
 ```
 
-That capped line is now the default `steering_exponent(p)`. Cosine no longer
-scales the exponent. The default memory bank is the same shared 50×35 pool used
+That line was the default until it was replaced by `p = min(r, 0.05)`, where
+`p` is the steering exponent and `r` is the base success rate. Cosine does not
+scale the exponent. The default memory bank is the same shared 50×35 pool used
 here. The published logistic `alpha_from_success` remains available for the
 older per-task 300-episode table.
 
