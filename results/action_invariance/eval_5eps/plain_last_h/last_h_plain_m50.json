@@ -1,0 +1,851 @@
+{
+  "method": "last_h",
+  "memory_episodes": 50,
+  "n_success": 3,
+  "n_episodes": 5,
+  "success_rate": 0.6,
+  "wilson_low": 0.23071993220883708,
+  "wilson_high": 0.8823817688407467,
+  "episodes": [
+    {
+      "seed": 50364,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 9.674090026050735,
+      "max_reward": 1.7723709705443504,
+      "wall_seconds": 346.53702499899987,
+      "video_path": "results/action_invariance/eval_5eps/plain_last_h/videos/last_h_plain_m50_peg-insert-side-v3-000330.mp4",
+      "episode_id": "peg-insert-side-v3-000330",
+      "noise_seed": 50364,
+      "config_fingerprint": "task=peg-insert-side-v3|obj=(0.109547, 0.659123, 0.02)|target=(-0.317546, 0.607254, 0.130167)|goal=(-0.3, 0.6, 0.0)",
+      "expert_success": null,
+      "n_steered_chunks": 10,
+      "retrieval": {
+        "n_queries": 10,
+        "mean_disagreement": 0.0,
+        "mean_distinct_source_episodes": 1.0,
+        "mean_top_score": 0.9722021698951722,
+        "mean_steering_beta": null,
+        "query_task": "peg-insert-side-v3",
+        "source_tasks": [
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3"
+        ],
+        "fraction_correct_task": 1.0,
+        "queries": [
+          {
+            "scores": [
+              0.9985774755477905
+            ],
+            "indices": [
+              862
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000435"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              0
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9944024085998535
+            ],
+            "indices": [
+              251
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000671"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              52
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9580893516540527
+            ],
+            "indices": [
+              928
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000758"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              28
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9687827825546265
+            ],
+            "indices": [
+              614
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000756"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              44
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9693390130996704
+            ],
+            "indices": [
+              928
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000758"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              28
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9720398187637329
+            ],
+            "indices": [
+              928
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000758"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              28
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9665969014167786
+            ],
+            "indices": [
+              614
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000756"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              44
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9685440063476562
+            ],
+            "indices": [
+              614
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000756"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              44
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9615564942359924
+            ],
+            "indices": [
+              818
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000844"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              92
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9640934467315674
+            ],
+            "indices": [
+              854
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000619"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              36
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          }
+        ]
+      }
+    },
+    {
+      "seed": 50365,
+      "success": true,
+      "n_steps": 97,
+      "sum_reward": 229.65781030461704,
+      "max_reward": 10.0,
+      "wall_seconds": 68.55717800399998,
+      "video_path": "results/action_invariance/eval_5eps/plain_last_h/videos/last_h_plain_m50_peg-insert-side-v3-000331.mp4",
+      "episode_id": "peg-insert-side-v3-000331",
+      "noise_seed": 50365,
+      "config_fingerprint": "task=peg-insert-side-v3|obj=(0.06664, 0.67145, 0.02)|target=(-0.238281, 0.458464, 0.129085)|goal=(-0.3, 0.6, 0.0)",
+      "expert_success": null,
+      "n_steered_chunks": 2,
+      "retrieval": {
+        "n_queries": 2,
+        "mean_disagreement": 0.0,
+        "mean_distinct_source_episodes": 1.0,
+        "mean_top_score": 0.9966113269329071,
+        "mean_steering_beta": null,
+        "query_task": "peg-insert-side-v3",
+        "source_tasks": [
+          "peg-insert-side-v3",
+          "peg-insert-side-v3"
+        ],
+        "fraction_correct_task": 1.0,
+        "queries": [
+          {
+            "scores": [
+              0.9986780285835266
+            ],
+            "indices": [
+              670
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000625"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              0
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9945446252822876
+            ],
+            "indices": [
+              767
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000770"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              56
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          }
+        ]
+      }
+    },
+    {
+      "seed": 50366,
+      "success": true,
+      "n_steps": 81,
+      "sum_reward": 193.26545593544245,
+      "max_reward": 10.0,
+      "wall_seconds": 29.87212588200009,
+      "video_path": null,
+      "episode_id": "peg-insert-side-v3-000332",
+      "noise_seed": 50366,
+      "config_fingerprint": "task=peg-insert-side-v3|obj=(0.067828, 0.56303, 0.02)|target=(-0.227336, 0.532902, 0.130631)|goal=(-0.3, 0.6, 0.0)",
+      "expert_success": null,
+      "n_steered_chunks": 2,
+      "retrieval": {
+        "n_queries": 2,
+        "mean_disagreement": 0.0,
+        "mean_distinct_source_episodes": 1.0,
+        "mean_top_score": 0.9975889921188354,
+        "mean_steering_beta": null,
+        "query_task": "peg-insert-side-v3",
+        "source_tasks": [
+          "peg-insert-side-v3",
+          "peg-insert-side-v3"
+        ],
+        "fraction_correct_task": 1.0,
+        "queries": [
+          {
+            "scores": [
+              0.9984334707260132
+            ],
+            "indices": [
+              522
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000720"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              0
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9967445135116577
+            ],
+            "indices": [
+              178
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000808"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              64
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          }
+        ]
+      }
+    },
+    {
+      "seed": 50367,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 7.12494712813807,
+      "max_reward": 0.051110074419926634,
+      "wall_seconds": 167.16774220000025,
+      "video_path": null,
+      "episode_id": "peg-insert-side-v3-000333",
+      "noise_seed": 50367,
+      "config_fingerprint": "task=peg-insert-side-v3|obj=(0.115004, 0.655365, 0.02)|target=(-0.29093, 0.555408, 0.130446)|goal=(-0.3, 0.6, 0.0)",
+      "expert_success": null,
+      "n_steered_chunks": 10,
+      "retrieval": {
+        "n_queries": 10,
+        "mean_disagreement": 0.0,
+        "mean_distinct_source_episodes": 1.0,
+        "mean_top_score": 0.9306655049324035,
+        "mean_steering_beta": null,
+        "query_task": "peg-insert-side-v3",
+        "source_tasks": [
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3",
+          "peg-insert-side-v3"
+        ],
+        "fraction_correct_task": 1.0,
+        "queries": [
+          {
+            "scores": [
+              0.9994957447052002
+            ],
+            "indices": [
+              334
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000495"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              0
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9973135590553284
+            ],
+            "indices": [
+              1077
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000876"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              48
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9026652574539185
+            ],
+            "indices": [
+              279
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000833"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              8
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9748314023017883
+            ],
+            "indices": [
+              1083
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000876"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              72
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.8955356478691101
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.8959673643112183
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9036464691162109
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9124482870101929
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9119578003883362
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.9127935171127319
+            ],
+            "indices": [
+              217
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000706"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              148
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          }
+        ]
+      }
+    },
+    {
+      "seed": 50368,
+      "success": true,
+      "n_steps": 90,
+      "sum_reward": 137.2790269466712,
+      "max_reward": 10.0,
+      "wall_seconds": 30.390685967999616,
+      "video_path": null,
+      "episode_id": "peg-insert-side-v3-000334",
+      "noise_seed": 50368,
+      "config_fingerprint": "task=peg-insert-side-v3|obj=(0.141717, 0.5884, 0.02)|target=(-0.288801, 0.421371, 0.129955)|goal=(-0.3, 0.6, 0.0)",
+      "expert_success": null,
+      "n_steered_chunks": 2,
+      "retrieval": {
+        "n_queries": 2,
+        "mean_disagreement": 0.0,
+        "mean_distinct_source_episodes": 1.0,
+        "mean_top_score": 0.9976137578487396,
+        "mean_steering_beta": null,
+        "query_task": "peg-insert-side-v3",
+        "source_tasks": [
+          "peg-insert-side-v3",
+          "peg-insert-side-v3"
+        ],
+        "fraction_correct_task": 1.0,
+        "queries": [
+          {
+            "scores": [
+              0.9986765384674072
+            ],
+            "indices": [
+              258
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000615"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              4
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          },
+          {
+            "scores": [
+              0.996550977230072
+            ],
+            "indices": [
+              914
+            ],
+            "episode_ids": [
+              "peg-insert-side-v3-000849"
+            ],
+            "source_tasks": [
+              "peg-insert-side-v3"
+            ],
+            "timesteps": [
+              52
+            ],
+            "weights": [
+              1.0
+            ],
+            "disagreement": 0.0,
+            "n_distinct_episodes": 1,
+            "mode": "top1",
+            "top_k": 1,
+            "temperature": null
+          }
+        ]
+      }
+    }
+  ],
+  "beta": 1.0,
+  "schedule": "sqrt",
+  "gamma": null,
+  "n_entries": 1150,
+  "bank_role": "memory_pool",
+  "variant": "plain",
+  "task": "peg-insert-side-v3",
+  "allowed_tasks": null,
+  "mean_wall_seconds": 128.50495141059997,
+  "policy": "lerobot/smolvla_metaworld",
+  "retrieval_k": 1,
+  "retrieval_mode": "top1",
+  "retrieval_temperature": null,
+  "checkpoint_sha256": "5d31002fd0a0718e23b2924746a3d30d897e12612fbb7ae245cf3474bf7921f0",
+  "bank_path": "results/action_invariance/peg_plain_last_h/banks/last_h_plain/m50.npz",
+  "torch_seed_equals_env_seed": true,
+  "similarity_beta": false,
+  "cosine_gamma": false,
+  "center_embeddings": false,
+  "center_mean_source": null,
+  "ema_centered": false,
+  "ema_momentum": null,
+  "correction_checkpoint": null,
+  "correction_sha256": null,
+  "mean_action_disagreement": 0.0,
+  "mean_distinct_source_episodes": 1.0,
+  "mean_top_score": 0.9789363503456116,
+  "mean_steering_beta": null,
+  "fraction_correct_task": 1.0
+}
