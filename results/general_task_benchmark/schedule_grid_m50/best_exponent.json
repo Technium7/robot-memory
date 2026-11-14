@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "task": "push-wall-v3",
+      "band": "best",
+      "base_successes": 78,
+      "base_success_rate": 0.78,
+      "best_label": "t^0.5",
+      "best_exponent": 0.5,
+      "best_successes": 85,
+      "best_success_rate": 0.85
+    },
+    {
+      "task": "sweep-v3",
+      "band": "best",
+      "base_successes": 63,
+      "base_success_rate": 0.63,
+      "best_label": "t^0.5",
+      "best_exponent": 0.5,
+      "best_successes": 91,
+      "best_success_rate": 0.91
+    },
+    {
+      "task": "disassemble-v3",
+      "band": "best",
+      "base_successes": 61,
+      "base_success_rate": 0.61,
+      "best_label": "t^1",
+      "best_exponent": 1.0,
+      "best_successes": 89,
+      "best_success_rate": 0.89
+    },
+    {
+      "task": "reach-wall-v3",
+      "band": "best",
+      "base_successes": 61,
+      "base_success_rate": 0.61,
+      "best_label": "t^1",
+      "best_exponent": 1.0,
+      "best_successes": 63,
+      "best_success_rate": 0.63
+    },
+    {
+      "task": "door-lock-v3",
+      "band": "best",
+      "base_successes": 60,
+      "base_success_rate": 0.6,
+      "best_label": "t^2",
+      "best_exponent": 2.0,
+      "best_successes": 79,
+      "best_success_rate": 0.79
+    },
+    {
+      "task": "sweep-into-v3",
+      "band": "middle",
+      "base_successes": 39,
+      "base_success_rate": 0.39,
+      "best_label": "t^0.25",
+      "best_exponent": 0.25,
+      "best_successes": 72,
+      "best_success_rate": 0.72
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "band": "middle",
+      "base_successes": 37,
+      "base_success_rate": 0.37,
+      "best_label": "t^0.25",
+      "best_exponent": 0.25,
+      "best_successes": 40,
+      "best_success_rate": 0.4
+    },
+    {
+      "task": "coffee-pull-v3",
+      "band": "middle",
+      "base_successes": 35,
+      "base_success_rate": 0.35,
+      "best_label": "t^0.25",
+      "best_exponent": 0.25,
+      "best_successes": 51,
+      "best_success_rate": 0.51
+    },
+    {
+      "task": "assembly-v3",
+      "band": "middle",
+      "base_successes": 34,
+      "base_success_rate": 0.34,
+      "best_label": "t^0.5",
+      "best_exponent": 0.5,
+      "best_successes": 62,
+      "best_success_rate": 0.62
+    },
+    {
+      "task": "reach-v3",
+      "band": "middle",
+      "base_successes": 29,
+      "base_success_rate": 0.29,
+      "best_label": "base",
+      "best_exponent": 4.0,
+      "best_successes": 29,
+      "best_success_rate": 0.29
+    },
+    {
+      "task": "lever-pull-v3",
+      "band": "worst",
+      "base_successes": 4,
+      "base_success_rate": 0.04,
+      "best_label": "1",
+      "best_exponent": 0.0,
+      "best_successes": 13,
+      "best_success_rate": 0.13
+    },
+    {
+      "task": "pick-place-v3",
+      "band": "worst",
+      "base_successes": 4,
+      "base_success_rate": 0.04,
+      "best_label": "1",
+      "best_exponent": 0.0,
+      "best_successes": 26,
+      "best_success_rate": 0.26
+    },
+    {
+      "task": "dial-turn-v3",
+      "band": "worst",
+      "base_successes": 3,
+      "base_success_rate": 0.03,
+      "best_label": "t^0.1",
+      "best_exponent": 0.1,
+      "best_successes": 22,
+      "best_success_rate": 0.22
+    },
+    {
+      "task": "soccer-v3",
+      "band": "worst",
+      "base_successes": 2,
+      "base_success_rate": 0.02,
+      "best_label": "1",
+      "best_exponent": 0.0,
+      "best_successes": 25,
+      "best_success_rate": 0.25
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "band": "worst",
+      "base_successes": 0,
+      "base_success_rate": 0.0,
+      "best_label": "1",
+      "best_exponent": 0.0,
+      "best_successes": 41,
+      "best_success_rate": 0.41
+    }
+  ]
+}

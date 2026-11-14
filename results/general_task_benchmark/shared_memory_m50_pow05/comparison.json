@@ -1,0 +1,88 @@
+{
+  "rows": [
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "base": 61,
+      "squared_exponent": 61,
+      "squared_mean_exponent": 0.9104204244711039,
+      "constant_0_5": 57,
+      "constant_mean_cosine": 0.9835107495657036,
+      "squared_mean_cosine": 0.9846855895221234,
+      "constant_same_task": 0.9207142857142857,
+      "squared_same_task": 0.909
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "base": 60,
+      "squared_exponent": 74,
+      "squared_mean_exponent": 0.9655763682143836,
+      "constant_0_5": 76,
+      "constant_mean_cosine": 0.9771101086087642,
+      "squared_mean_cosine": 0.9789783750505201,
+      "constant_same_task": 0.9393492063492063,
+      "squared_same_task": 0.9441944444444446
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "base": 63,
+      "squared_exponent": 85,
+      "squared_mean_exponent": 1.0598005744618144,
+      "constant_0_5": 91,
+      "constant_mean_cosine": 0.9784460834037689,
+      "squared_mean_cosine": 0.9740401721398035,
+      "constant_same_task": 0.9060952380952381,
+      "squared_same_task": 0.8753333333333333
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "base": 53,
+      "squared_exponent": 66,
+      "squared_mean_exponent": 1.100785722726838,
+      "constant_0_5": 79,
+      "constant_mean_cosine": 0.9831814827904815,
+      "squared_mean_cosine": 0.9743552320930692,
+      "constant_same_task": 0.9209999999999999,
+      "squared_same_task": 0.8943333333333334
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "base": 47,
+      "squared_exponent": 75,
+      "squared_mean_exponent": 1.309519295012736,
+      "constant_0_5": 88,
+      "constant_mean_cosine": 0.9566454011201858,
+      "squared_mean_cosine": 0.9485027503172556,
+      "constant_same_task": 0.6323333333333333,
+      "squared_same_task": 0.5573333333333333
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "base": 78,
+      "squared_exponent": 81,
+      "squared_mean_exponent": 1.283415509065597,
+      "constant_0_5": 85,
+      "constant_mean_cosine": 0.9775566576818625,
+      "squared_mean_cosine": 0.9750513635277749,
+      "constant_same_task": 0.8568333333333333,
+      "squared_same_task": 0.838
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "base": 61,
+      "squared_exponent": 88,
+      "squared_mean_exponent": 1.2716231559005866,
+      "constant_0_5": 87,
+      "constant_mean_cosine": 0.9960974336082028,
+      "squared_mean_cosine": 0.9956903568704923,
+      "constant_same_task": 0.9640000000000001,
+      "squared_same_task": 0.9673333333333334
+    }
+  ]
+}

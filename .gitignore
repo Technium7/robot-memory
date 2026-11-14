@@ -84,6 +84,22 @@ results/general_task_benchmark/compressor/checkpoints/*
 !results/general_task_benchmark/memory_size_bands/**
 !results/general_task_benchmark/shared_memory_m50/
 !results/general_task_benchmark/shared_memory_m50/**
+!results/general_task_benchmark/shared_memory_m50_pow05/
+!results/general_task_benchmark/shared_memory_m50_pow05/**
+!results/general_task_benchmark/shared_memory_m50_pow015/
+!results/general_task_benchmark/shared_memory_m50_pow015/**
+!results/general_task_benchmark/schedule_grid_m50/
+!results/general_task_benchmark/schedule_grid_m50/**
+!results/general_task_benchmark/compressor_ema/
+results/general_task_benchmark/compressor_ema/*
+!results/general_task_benchmark/compressor_ema/checkpoints/
+results/general_task_benchmark/compressor_ema/checkpoints/*
+!results/general_task_benchmark/compressor_ema/checkpoints/general_last_h_ema.json
+!results/general_task_benchmark/compressor_ema/checkpoints/general_last_h_ema.pt
+!results/general_task_benchmark/compressor_ema/banks/
+!results/general_task_benchmark/compressor_ema/banks/**
+!results/general_task_benchmark/ema_compressor_compare/
+!results/general_task_benchmark/ema_compressor_compare/**
 
 # Editors and OS
 .vscode/

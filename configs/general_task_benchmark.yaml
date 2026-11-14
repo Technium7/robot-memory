@@ -1,7 +1,11 @@
 # Shared prefix-output compressor for all 50 Meta-World tasks.
-# Steering uses beta = 1 and gamma(t) = t^alpha(p), with alpha from calibration.
-# Easy tasks use memory_pool 0 and online_eval 0. Evaluation tasks use 300 and 100.
-# The orchestrator passes those sizes. This file is the training and rollout setup.
+# Default steering: flow weight 1 and gamma(t) = t^p with
+# p = clip(r / beta, 0.05, 2). r is the calibration / base success rate and
+# beta is the retrieval cosine. No cosine uses beta = 1.
+# A non-positive cosine uses the upper cap when r > 0.
+# Default memory: shared bank of 50 episodes from each of the 35 evaluation tasks.
+# Easy tasks use memory_pool 0 and online_eval 0. Evaluation tasks still collect
+# 300 memory-pool demos; the shared bank takes the first 50 of each.
 
 experiment: general_task_benchmark
 policy: lerobot/smolvla_metaworld
@@ -51,11 +55,14 @@ similarity_beta: false
 cosine_gamma: false
 calibration_scenes: 20
 calibration_noises: 3
+# Per-task pool size kept for bank construction. Default eval uses the shared 50.
 memory_episodes: 300
+shared_episodes_per_task: 50
+memory_mode: shared
 extract_batch_size: 4
 
-# Named schedule is unused. Each evaluation task passes pow:<alpha(p)>.
+# Named schedule is unused. Evaluation passes pow:<steering_exponent(p)>.
 steering_schedule: early
-memory_sizes: [300]
+memory_sizes: [50]
 tau_z_grid: [0.2]
 sweep_epochs: 0

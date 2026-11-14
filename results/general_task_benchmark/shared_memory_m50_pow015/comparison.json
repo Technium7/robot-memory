@@ -1,0 +1,95 @@
+{
+  "rows": [
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "base": 61,
+      "squared_exponent": 61,
+      "squared_mean_exponent": 0.9104204244711039,
+      "constant_0.15": 45,
+      "constant_mean_cosine": 0.9835923245549202,
+      "squared_mean_cosine": 0.9846855895221234,
+      "constant_same_task": 0.981,
+      "squared_same_task": 0.909,
+      "constant_0.5": 57
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "base": 60,
+      "squared_exponent": 74,
+      "squared_mean_exponent": 0.9655763682143836,
+      "constant_0.15": 79,
+      "constant_mean_cosine": 0.9799163534016836,
+      "squared_mean_cosine": 0.9789783750505201,
+      "constant_same_task": 0.9332380952380953,
+      "squared_same_task": 0.9441944444444446,
+      "constant_0.5": 76
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "base": 63,
+      "squared_exponent": 85,
+      "squared_mean_exponent": 1.0598005744618144,
+      "constant_0.15": 81,
+      "constant_mean_cosine": 0.9724757011334101,
+      "squared_mean_cosine": 0.9740401721398035,
+      "constant_same_task": 0.8506666666666667,
+      "squared_same_task": 0.8753333333333333,
+      "constant_0.5": 91
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "base": 53,
+      "squared_exponent": 66,
+      "squared_mean_exponent": 1.100785722726838,
+      "constant_0.15": 83,
+      "constant_mean_cosine": 0.9857862248420716,
+      "squared_mean_cosine": 0.9743552320930692,
+      "constant_same_task": 0.9223333333333333,
+      "squared_same_task": 0.8943333333333334,
+      "constant_0.5": 79
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "base": 47,
+      "squared_exponent": 75,
+      "squared_mean_exponent": 1.309519295012736,
+      "constant_0.15": 80,
+      "constant_mean_cosine": 0.9703831518387038,
+      "squared_mean_cosine": 0.9485027503172556,
+      "constant_same_task": 0.827015873015873,
+      "squared_same_task": 0.5573333333333333,
+      "constant_0.5": 88
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "base": 78,
+      "squared_exponent": 81,
+      "squared_mean_exponent": 1.283415509065597,
+      "constant_0.15": 74,
+      "constant_mean_cosine": 0.9761345870494843,
+      "squared_mean_cosine": 0.9750513635277749,
+      "constant_same_task": 0.7896666666666667,
+      "squared_same_task": 0.838,
+      "constant_0.5": 85
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "base": 61,
+      "squared_exponent": 88,
+      "squared_mean_exponent": 1.2716231559005866,
+      "constant_0.15": 81,
+      "constant_mean_cosine": 0.99486740715305,
+      "squared_mean_cosine": 0.9956903568704923,
+      "constant_same_task": 0.966,
+      "squared_same_task": 0.9673333333333334,
+      "constant_0.5": 87
+    }
+  ]
+}

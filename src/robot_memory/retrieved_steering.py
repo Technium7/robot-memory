@@ -444,9 +444,9 @@ class RetrievedActionSteerer:
                 raise RuntimeError("a per-retrieval exponent needs the retrieved cosine")
             retrieved_cosine = float(diagnostics["scores"][0])
             exponent = float(self.schedule_from_cosine(retrieved_cosine))
-            if exponent <= 0.0:
-                raise RuntimeError(f"per-retrieval exponent must be positive, got {exponent}")
-            schedule = require_schedule(f"pow:{exponent:.8f}")
+            if exponent < 0.0:
+                raise RuntimeError(f"per-retrieval exponent must be non-negative, got {exponent}")
+            schedule = "constant" if exponent == 0.0 else require_schedule(f"pow:{exponent:.8f}")
             diagnostics = dict(diagnostics)
             diagnostics["gamma_exponent"] = exponent
             diagnostics["retrieval_cosine"] = retrieved_cosine
