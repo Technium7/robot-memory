@@ -560,3 +560,28 @@ def test_path_invariant_dtw_aligns_relative_paths_and_preserves_gripper_phase():
     wrong_gripper[:, 3] = torch.tensor([1.0, -1.0, -1.0])
     distances = path_invariant_pairwise_dtw(torch.stack([curved, wrong_gripper]))
     assert float(distances[0, 1]) > 0.5
+
+
+def test_cmass_aal_dtw_is_yaw_and_scale_invariant_with_optional_action_channels():
+    from robot_memory.action_invariant import cmass_invariant_pairwise_dtw
+
+    curved = torch.tensor(
+        [[0.2, 0.0, 0.02, -1.0], [0.0, 0.1, -0.01, -1.0], [-0.1, 0.1, 0.03, 1.0]]
+    )
+    rotated_and_scaled = torch.stack(
+        [-2.0 * curved[:, 1], 2.0 * curved[:, 0], 2.0 * curved[:, 2], curved[:, 3]], dim=-1
+    )
+    actions = torch.stack([curved, rotated_and_scaled])
+    distances = cmass_invariant_pairwise_dtw(actions)
+    assert float(distances[0, 1]) < 1e-5
+
+    different_z = rotated_and_scaled.clone()
+    different_z[:, 2] += 0.2
+    assert float(cmass_invariant_pairwise_dtw(torch.stack([curved, different_z]))[0, 1]) > 0.1
+
+    different_gripper = rotated_and_scaled.clone()
+    different_gripper[:, 3] = -different_gripper[:, 3]
+    assert float(cmass_invariant_pairwise_dtw(torch.stack([curved, different_gripper]))[0, 1]) > 0.5
+    assert float(
+        cmass_invariant_pairwise_dtw(torch.stack([curved, different_gripper]), gripper_weight=0.0)[0, 1]
+    ) < 1e-5

@@ -162,6 +162,47 @@ def path_invariant_pairwise_dtw(
     )[0]
 
 
+def cmass_invariant_pairwise_dtw(
+    actions: Tensor,
+    *,
+    gripper_weight: float = 1.0,
+    z_weight: float = 1.0,
+    length_weight: float = 1.0,
+    scale_invariant: bool = True,
+    normalization_iterations: int = 5,
+) -> Tensor:
+    """DTW of the cMass Angle/Arc-Length (AAL) action-path signature.
+
+    This follows Vlachos, Gunopulos, and Das (KDD 2004): integrate Cartesian
+    deltas into a path, use the path centroid as the reference for each planar
+    movement-vector angle, iteratively normalize and wrap those angles, then
+    compare the resulting sequence with DTW.  ``sin``/``cos`` encode each
+    normalized angle so that a DTW point cost is continuous at ``+/-pi``.
+
+    The original method is planar. Here vertical delta and gripper command are
+    auxiliary channels: a yaw transform leaves both unchanged, so retaining
+    them does not compromise yaw invariance. Set either weight to zero to
+    recover the pure planar descriptor.
+    """
+    if actions.ndim != 3 or actions.shape[-1] != 4:
+        raise ValueError(f"actions must be (n, time, 4), got {tuple(actions.shape)}")
+    if actions.shape[0] < 1 or actions.shape[1] < 1:
+        raise ValueError("cMass DTW needs at least one action and one timestep")
+    if min(gripper_weight, z_weight, length_weight) < 0:
+        raise ValueError("cMass feature weights must be non-negative")
+    if normalization_iterations < 0:
+        raise ValueError("normalization_iterations must be non-negative")
+    features = _cmass_aal_features(
+        actions.float(),
+        gripper_weight=gripper_weight,
+        z_weight=z_weight,
+        length_weight=length_weight,
+        scale_invariant=scale_invariant,
+        normalization_iterations=normalization_iterations,
+    )
+    return _dtw_against_candidates(features, features.unsqueeze(0))[0]
+
+
 class ActionTransformNet(nn.Module):
     """Predict the scale and table-plane rotation that maps memory actions onto the query.
 
@@ -279,3 +320,73 @@ def _path_features(actions: Tensor, gripper_weight: float) -> Tensor:
     path = actions[..., :3].cumsum(dim=-2)
     gripper = actions[..., 3:4] * math.sqrt(gripper_weight)
     return torch.cat([path, gripper], dim=-1)
+
+
+def _cmass_aal_features(
+    actions: Tensor,
+    *,
+    gripper_weight: float,
+    z_weight: float,
+    length_weight: float,
+    scale_invariant: bool,
+    normalization_iterations: int,
+) -> Tensor:
+    """Return cMass Angle/Arc-Length features for raw ``(n, time, 4)`` actions."""
+    # A raw XYZ action is the movement vector V_t = P_t - P_{t-1}.
+    xy_delta = actions[..., :2]
+    endpoints = actions[..., :3].cumsum(dim=-2)
+    # ``zeros_like(endpoints[:, :1])`` is one initial vertex P_0=(0,0,0), not
+    # a sequence of zero actions. ``endpoints`` contains P_1, ..., P_T after
+    # cumulative integration. The cMass is their coordinate-wise mean.
+    # This makes action V_t correspond exactly to P_t - P_{t-1}.
+    vertices = torch.cat([torch.zeros_like(endpoints[:, :1]), endpoints], dim=-2)
+    p_cmass = vertices.mean(dim=-2, keepdim=True)
+    previous = vertices[:, :-1]
+    reference = previous[..., :2] - p_cmass[..., :2]
+
+    # The paper computes sign(V_t x V_ref) * acos(<V_t,V_ref> / ||V_t||||V_ref||).
+    # atan2((V_t x V_ref)_z, <V_t,V_ref>) is the same signed angle without an
+    # explicit division: the vector norms cancel in atan2. It is more stable
+    # than acos near +/-1.
+    cross_z = xy_delta[..., 0] * reference[..., 1] - xy_delta[..., 1] * reference[..., 0]
+    # This is a batched PyTorch dot product. numpy.dot would move tensors off
+    # device and sever autograd.
+    dot = (reference * xy_delta).sum(dim=-1)
+    angles = torch.atan2(cross_z, dot)
+    angles = _iterative_modulo_pi_normalize(angles, normalization_iterations)
+
+    arc_length = xy_delta.norm(dim=-1, keepdim=True)
+    vertical = actions[..., 2:3]
+    if scale_invariant:
+        total_length = arc_length.sum(dim=-2, keepdim=True).clamp_min(1e-6)
+        arc_length = arc_length / total_length
+        vertical = vertical / total_length
+
+    features = [torch.cos(angles).unsqueeze(-1), torch.sin(angles).unsqueeze(-1)]
+    if length_weight:
+        features.append(arc_length * math.sqrt(length_weight))
+    if z_weight:
+        features.append(vertical * math.sqrt(z_weight))
+    if gripper_weight:
+        features.append(actions[..., 3:4] * math.sqrt(gripper_weight))
+    return torch.cat(features, dim=-1)
+
+def _iterative_modulo_pi_normalize(angles: Tensor, iterations: int) -> Tensor:
+    """Paper section 6: repeat mean subtraction then wrap to ``[-pi, pi]``.
+
+    The paper calls this "Modulo-pi" normalization, but specifies the target
+    interval ``[-pi, pi]``. That wrap is modulo ``2*pi`` after shifting by pi.
+    """
+    normalized = angles
+    previous_mean: Tensor | None = None
+    for _ in range(iterations):
+        mean = normalized.mean(dim=-1, keepdim=True)
+        # Figure 6 describes stopping once the newly observed mean equals the
+        # prior iteration's ``avgValue``. Its printed ``!=`` condition would
+        # do the opposite of the surrounding "until stability" description.
+        if previous_mean is not None and torch.allclose(mean, previous_mean, atol=1e-6, rtol=1e-5):
+            break
+        normalized = normalized - mean
+        normalized = torch.remainder(normalized + math.pi, 2.0 * math.pi) - math.pi
+        previous_mean = mean
+    return normalized

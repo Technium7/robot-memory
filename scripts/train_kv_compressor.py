@@ -288,6 +288,28 @@ def main() -> int:
         help="Squared-cost weight of the unchanged gripper channel in --path-invariant.",
     )
     parser.add_argument(
+        "--cmass-invariant",
+        action="store_true",
+        help="Train Last-H with cMass Angle/Arc-Length features and DTW (Vlachos et al., KDD 2004).",
+    )
+    parser.add_argument(
+        "--cmass-gripper-weight",
+        type=float,
+        default=1.0,
+        help="Squared-cost gripper-command weight in --cmass-invariant; set zero for the paper's trajectory-only descriptor.",
+    )
+    parser.add_argument(
+        "--cmass-z-weight",
+        type=float,
+        default=1.0,
+        help="Squared-cost vertical-delta weight in --cmass-invariant.",
+    )
+    parser.add_argument(
+        "--cmass-keep-scale",
+        action="store_true",
+        help="Keep absolute XY/Z magnitudes in --cmass-invariant instead of normalizing by total XY arc length.",
+    )
+    parser.add_argument(
         "--loss",
         choices=("soft", "infonce"),
         default="soft",
@@ -512,13 +534,15 @@ def main() -> int:
     distance_fn = None
     objective = "action_dtw"
     checkpoint_name = None
-    if args.invariant and args.path_invariant:
-        raise SystemExit("choose either --invariant or --path-invariant")
+    if sum((args.invariant, args.path_invariant, args.cmass_invariant)) > 1:
+        raise SystemExit("choose only one of --invariant, --path-invariant, or --cmass-invariant")
     if args.path_invariant_scale and not args.path_invariant:
         raise SystemExit("--path-invariant-scale requires --path-invariant")
     if args.path_gripper_weight < 0:
         raise SystemExit("--path-gripper-weight must be non-negative")
-    if args.command_correction and (args.invariant or args.path_invariant):
+    if args.cmass_gripper_weight < 0 or args.cmass_z_weight < 0:
+        raise SystemExit("--cmass-gripper-weight and --cmass-z-weight must be non-negative")
+    if args.command_correction and (args.invariant or args.path_invariant or args.cmass_invariant):
         raise SystemExit("--command-correction does not combine with invariant training")
     if args.command_correction:
         if encoders != ("last_h",):
@@ -639,8 +663,50 @@ def main() -> int:
         print(f"path-invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
         objective = "path_invariant_action_dtw_with_transform"
         checkpoint_name = "last_h_path_invariant"
+    if args.cmass_invariant:
+        if encoders != ("last_h",):
+            raise SystemExit("--cmass-invariant trains last_h only")
+        import torch
+
+        from robot_memory.action_invariant import cmass_invariant_pairwise_dtw
+
+        index = json.loads((dataset / args.feature_dir / "index.json").read_text())
+        signature = index["action_norm"]
+        mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
+        std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
+
+        def distance_fn(actions):
+            raw = actions * std + mean
+            return cmass_invariant_pairwise_dtw(
+                raw,
+                gripper_weight=float(args.cmass_gripper_weight),
+                z_weight=float(args.cmass_z_weight),
+                scale_invariant=not args.cmass_keep_scale,
+            )
+
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(int(namespace.seed))
+        take = min(128, train.actions.shape[0])
+        choice = torch.randperm(train.actions.shape[0], generator=generator)[:take]
+        sample = distance_fn(train.actions[choice].to(namespace.device))
+        eye = torch.eye(take, dtype=torch.bool, device=sample.device)
+        temperatures = dict(temperatures)
+        temperatures["tau_a"] = float(sample[~eye].median().item())
+        temperatures["cmass_invariant"] = {
+            "action_space": "unnormalized_cmass_angle_arc_length",
+            "angle_normalization": "five-pass subtract-mean modulo-2pi",
+            "scale_invariant": not args.cmass_keep_scale,
+            "z_weight": float(args.cmass_z_weight),
+            "gripper_weight": float(args.cmass_gripper_weight),
+        }
+        extra_meta = dict(extra_meta)
+        extra_meta["cmass_invariant"] = dict(temperatures["cmass_invariant"])
+        (output / "temperatures_cmass_invariant.json").write_text(json.dumps(temperatures, indent=2) + "\n")
+        print(f"cMass-invariant tau_A={temperatures['tau_a']:.4f} tau_Z={temperatures['tau_z']}")
+        objective = "cmass_invariant_aal_dtw"
+        checkpoint_name = "last_h_cmass_invariant"
     if args.loss == "infonce":
-        if args.invariant or args.path_invariant:
+        if args.invariant or args.path_invariant or args.cmass_invariant:
             raise SystemExit("--loss infonce does not combine with an invariant transform")
         objective = "single_positive_infonce"
     elif args.hierarchical_batches:
