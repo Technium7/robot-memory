@@ -1,0 +1,12 @@
+{
+  "task": "reach-wall-v3",
+  "p_calibration": 0.6666666666666666,
+  "memory_episodes": 300,
+  "n_windows": 2453,
+  "n_episodes": 100,
+  "n_success": 62,
+  "success_rate": 0.62,
+  "mean_cosine": 0.9848483195801576,
+  "mean_exponent": 0.9104514087086802,
+  "group": "high"
+}

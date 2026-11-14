@@ -13,6 +13,8 @@ with a weighted aggregate of the same shape.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 import torch
 from torch import Tensor, nn
@@ -280,6 +282,7 @@ class RetrievedActionSteerer:
         similarity_beta: bool = False,
         cosine_gamma: bool = False,
         representation: str = "vlm_prefix_output",
+        schedule_from_cosine: Callable[[float], float] | None = None,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -300,6 +303,9 @@ class RetrievedActionSteerer:
         self.cosine_gamma = bool(cosine_gamma)
         if self.similarity_beta and self.cosine_gamma:
             raise ValueError("similarity beta and cosine gamma cannot both be used")
+        self.schedule_from_cosine = schedule_from_cosine
+        if self.schedule_from_cosine is not None and (self.similarity_beta or self.cosine_gamma):
+            raise ValueError("a per-retrieval exponent cannot be combined with similarity beta or cosine gamma")
         self.schedule = schedule
         self.transform = transform
         self.action_mean = None if action_mean is None else action_mean.float()
@@ -432,7 +438,19 @@ class RetrievedActionSteerer:
         diagnostics = getattr(self.retriever, "last_diagnostics", None)
         beta = self.beta
         cosine = None
-        if self.similarity_beta or self.cosine_gamma:
+        schedule = self.schedule
+        if self.schedule_from_cosine is not None:
+            if not diagnostics or not diagnostics.get("scores") or diagnostics["scores"][0] is None:
+                raise RuntimeError("a per-retrieval exponent needs the retrieved cosine")
+            retrieved_cosine = float(diagnostics["scores"][0])
+            exponent = float(self.schedule_from_cosine(retrieved_cosine))
+            if exponent <= 0.0:
+                raise RuntimeError(f"per-retrieval exponent must be positive, got {exponent}")
+            schedule = require_schedule(f"pow:{exponent:.8f}")
+            diagnostics = dict(diagnostics)
+            diagnostics["gamma_exponent"] = exponent
+            diagnostics["retrieval_cosine"] = retrieved_cosine
+        elif self.similarity_beta or self.cosine_gamma:
             if not diagnostics or not diagnostics.get("scores"):
                 raise RuntimeError("cosine steering needs the retrieved cosine")
             diagnostics = dict(diagnostics)
@@ -528,7 +546,7 @@ class RetrievedActionSteerer:
             prior,
             model.config.num_steps,
             beta=beta,
-            schedule=self.schedule,
+            schedule=schedule,
             cosine=cosine,
         )
         self.n_chunks += 1

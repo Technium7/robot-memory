@@ -1,0 +1,12 @@
+{
+  "task": "sweep-v3",
+  "p_calibration": 0.7166666666666667,
+  "memory_episodes": 50,
+  "n_windows": 900,
+  "n_episodes": 100,
+  "n_success": 87,
+  "success_rate": 0.87,
+  "mean_cosine": 0.9651593093276024,
+  "mean_exponent": 1.0888443846618425,
+  "group": "high"
+}

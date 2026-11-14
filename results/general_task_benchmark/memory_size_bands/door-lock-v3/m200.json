@@ -1,0 +1,12 @@
+{
+  "task": "door-lock-v3",
+  "p_calibration": 0.6833333333333333,
+  "memory_episodes": 200,
+  "n_windows": 3499,
+  "n_episodes": 100,
+  "n_success": 70,
+  "success_rate": 0.7,
+  "mean_cosine": 0.9678960208476536,
+  "mean_exponent": 1.0016087930651605,
+  "group": "high"
+}

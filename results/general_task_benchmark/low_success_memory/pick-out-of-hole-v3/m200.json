@@ -1,0 +1,11 @@
+{
+  "task": "pick-out-of-hole-v3",
+  "p_calibration": 0.06666666666666667,
+  "memory_episodes": 200,
+  "n_windows": 5087,
+  "n_episodes": 100,
+  "n_success": 50,
+  "success_rate": 0.5,
+  "mean_cosine": 0.9347669702967007,
+  "mean_exponent": 0.15
+}

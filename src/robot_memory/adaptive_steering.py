@@ -59,6 +59,20 @@ def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
 
+def steering_exponent(success_rate: float, cosine: float, gain: float = 1.5) -> float:
+    """Square the shifted success rate and clip the exponent to ``[0.15, 2.5]``.
+
+    ``a = gain * ((success_rate + 0.1) / cosine) ** 2``. Retrieval cosine below
+    0.4 is lifted to 0.4. The published ``alpha(p)`` curve is a separate
+    schedule and is not changed here.
+    """
+    import numpy as np
+
+    beta = max(float(cosine), 0.4)
+    raw = gain * ((float(success_rate) + 0.1) / beta) ** 2
+    return float(np.clip(raw, 0.15, 2.5))
+
+
 def gamma_schedule(success_rate: float) -> str:
     """Schedule string accepted by the flow integrator, ``pow:<exponent>``."""
     exponent = alpha_from_success(success_rate)

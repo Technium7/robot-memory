@@ -1,0 +1,765 @@
+{
+  "scenes": "online_eval",
+  "selection": "central 7 and top 7 by p_calibration",
+  "sizes": [
+    50,
+    100,
+    200,
+    300
+  ],
+  "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
+  "exponent_clip": [
+    0.15,
+    2.5
+  ],
+  "groups": {
+    "medium": [
+      {
+        "task": "push-back-v3",
+        "p_calibration": 0.3333333333333333,
+        "published_alpha": 0.5043504523791552
+      },
+      {
+        "task": "pick-place-wall-v3",
+        "p_calibration": 0.35,
+        "published_alpha": 0.527445560854813
+      },
+      {
+        "task": "box-close-v3",
+        "p_calibration": 0.38333333333333336,
+        "published_alpha": 0.5809468082172182
+      },
+      {
+        "task": "hand-insert-v3",
+        "p_calibration": 0.38333333333333336,
+        "published_alpha": 0.5809468082172182
+      },
+      {
+        "task": "peg-unplug-side-v3",
+        "p_calibration": 0.38333333333333336,
+        "published_alpha": 0.5809468082172182
+      },
+      {
+        "task": "drawer-open-v3",
+        "p_calibration": 0.4,
+        "published_alpha": 0.6117333401661762
+      },
+      {
+        "task": "window-open-v3",
+        "p_calibration": 0.48333333333333334,
+        "published_alpha": 0.813383845191537
+      }
+    ],
+    "high": [
+      {
+        "task": "reach-wall-v3",
+        "p_calibration": 0.6666666666666666,
+        "published_alpha": 1.5703801477800288
+      },
+      {
+        "task": "door-lock-v3",
+        "p_calibration": 0.6833333333333333,
+        "published_alpha": 1.6555374709023238
+      },
+      {
+        "task": "sweep-v3",
+        "p_calibration": 0.7166666666666667,
+        "published_alpha": 1.828139862710431
+      },
+      {
+        "task": "bin-picking-v3",
+        "p_calibration": 0.7333333333333333,
+        "published_alpha": 1.914447721497422
+      },
+      {
+        "task": "plate-slide-v3",
+        "p_calibration": 0.7833333333333333,
+        "published_alpha": 2.166675571209421
+      },
+      {
+        "task": "push-wall-v3",
+        "p_calibration": 0.8,
+        "published_alpha": 2.246813557374947
+      },
+      {
+        "task": "disassemble-v3",
+        "p_calibration": 0.8166666666666667,
+        "published_alpha": 2.324247001618326
+      }
+    ]
+  },
+  "rows": [
+    {
+      "task": "push-back-v3",
+      "p_calibration": 0.3333333333333333,
+      "memory_episodes": 50,
+      "n_windows": 1938,
+      "n_episodes": 100,
+      "n_success": 42,
+      "success_rate": 0.42,
+      "mean_cosine": 0.9752729719181856,
+      "mean_exponent": 0.29707615172086327,
+      "group": "medium"
+    },
+    {
+      "task": "push-back-v3",
+      "p_calibration": 0.3333333333333333,
+      "memory_episodes": 100,
+      "n_windows": 3902,
+      "n_episodes": 100,
+      "n_success": 47,
+      "success_rate": 0.47,
+      "mean_cosine": 0.9813037826619925,
+      "mean_exponent": 0.29321245201898966,
+      "group": "medium"
+    },
+    {
+      "task": "push-back-v3",
+      "p_calibration": 0.3333333333333333,
+      "memory_episodes": 200,
+      "n_windows": 7740,
+      "n_episodes": 100,
+      "n_success": 59,
+      "success_rate": 0.59,
+      "mean_cosine": 0.9846956504767849,
+      "mean_exponent": 0.2914771969601099,
+      "group": "medium"
+    },
+    {
+      "task": "push-back-v3",
+      "p_calibration": 0.3333333333333333,
+      "memory_episodes": 300,
+      "n_windows": 11298,
+      "n_episodes": 100,
+      "n_success": 57,
+      "success_rate": 0.57,
+      "mean_cosine": 0.9831223310842401,
+      "mean_exponent": 0.2925172433336373,
+      "group": "medium"
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "p_calibration": 0.35,
+      "memory_episodes": 50,
+      "n_windows": 906,
+      "n_episodes": 100,
+      "n_success": 39,
+      "success_rate": 0.39,
+      "mean_cosine": 0.9466874147156874,
+      "mean_exponent": 0.3415048072438862,
+      "group": "medium"
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "p_calibration": 0.35,
+      "memory_episodes": 100,
+      "n_windows": 1796,
+      "n_episodes": 100,
+      "n_success": 50,
+      "success_rate": 0.5,
+      "mean_cosine": 0.9573485479851565,
+      "mean_exponent": 0.33350707310046607,
+      "group": "medium"
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "p_calibration": 0.35,
+      "memory_episodes": 200,
+      "n_windows": 3590,
+      "n_episodes": 100,
+      "n_success": 51,
+      "success_rate": 0.51,
+      "mean_cosine": 0.9586278865635396,
+      "mean_exponent": 0.33277259350842187,
+      "group": "medium"
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "p_calibration": 0.35,
+      "memory_episodes": 300,
+      "n_windows": 5364,
+      "n_episodes": 100,
+      "n_success": 46,
+      "success_rate": 0.46,
+      "mean_cosine": 0.9558565749327341,
+      "mean_exponent": 0.3347056905025713,
+      "group": "medium"
+    },
+    {
+      "task": "box-close-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 50,
+      "n_windows": 1215,
+      "n_episodes": 100,
+      "n_success": 53,
+      "success_rate": 0.53,
+      "mean_cosine": 0.97249257816871,
+      "mean_exponent": 0.3714543563347981,
+      "group": "medium"
+    },
+    {
+      "task": "box-close-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 100,
+      "n_windows": 2409,
+      "n_episodes": 100,
+      "n_success": 60,
+      "success_rate": 0.6,
+      "mean_cosine": 0.9772839684089025,
+      "mean_exponent": 0.36790576889736487,
+      "group": "medium"
+    },
+    {
+      "task": "box-close-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 200,
+      "n_windows": 4719,
+      "n_episodes": 100,
+      "n_success": 59,
+      "success_rate": 0.59,
+      "mean_cosine": 0.9793379352688789,
+      "mean_exponent": 0.3662376765827544,
+      "group": "medium"
+    },
+    {
+      "task": "box-close-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 300,
+      "n_windows": 7170,
+      "n_episodes": 100,
+      "n_success": 57,
+      "success_rate": 0.57,
+      "mean_cosine": 0.9794519952833654,
+      "mean_exponent": 0.36613603058292243,
+      "group": "medium"
+    },
+    {
+      "task": "hand-insert-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 50,
+      "n_windows": 559,
+      "n_episodes": 100,
+      "n_success": 35,
+      "success_rate": 0.35,
+      "mean_cosine": 0.9693433707356454,
+      "mean_exponent": 0.37367893417814946,
+      "group": "medium"
+    },
+    {
+      "task": "hand-insert-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 100,
+      "n_windows": 1127,
+      "n_episodes": 100,
+      "n_success": 41,
+      "success_rate": 0.41,
+      "mean_cosine": 0.9738085305094719,
+      "mean_exponent": 0.3701257610483847,
+      "group": "medium"
+    },
+    {
+      "task": "hand-insert-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 200,
+      "n_windows": 2267,
+      "n_episodes": 100,
+      "n_success": 45,
+      "success_rate": 0.45,
+      "mean_cosine": 0.9760313702821732,
+      "mean_exponent": 0.36859189824079264,
+      "group": "medium"
+    },
+    {
+      "task": "hand-insert-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 300,
+      "n_windows": 3399,
+      "n_episodes": 100,
+      "n_success": 47,
+      "success_rate": 0.47,
+      "mean_cosine": 0.9773920573592185,
+      "mean_exponent": 0.3675682731324389,
+      "group": "medium"
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 50,
+      "n_windows": 1215,
+      "n_episodes": 100,
+      "n_success": 64,
+      "success_rate": 0.64,
+      "mean_cosine": 0.9728739765485127,
+      "mean_exponent": 0.3735828489621234,
+      "group": "medium"
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 100,
+      "n_windows": 2382,
+      "n_episodes": 100,
+      "n_success": 72,
+      "success_rate": 0.72,
+      "mean_cosine": 0.9780644120531423,
+      "mean_exponent": 0.3689542669691982,
+      "group": "medium"
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 200,
+      "n_windows": 4805,
+      "n_episodes": 100,
+      "n_success": 73,
+      "success_rate": 0.73,
+      "mean_cosine": 0.9776001235743363,
+      "mean_exponent": 0.3704418267739404,
+      "group": "medium"
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "p_calibration": 0.38333333333333336,
+      "memory_episodes": 300,
+      "n_windows": 7256,
+      "n_episodes": 100,
+      "n_success": 75,
+      "success_rate": 0.75,
+      "mean_cosine": 0.9766962111840646,
+      "mean_exponent": 0.37149332464589635,
+      "group": "medium"
+    },
+    {
+      "task": "drawer-open-v3",
+      "p_calibration": 0.4,
+      "memory_episodes": 50,
+      "n_windows": 939,
+      "n_episodes": 100,
+      "n_success": 66,
+      "success_rate": 0.66,
+      "mean_cosine": 0.9214083563685418,
+      "mean_exponent": 0.4765985160127935,
+      "group": "medium"
+    },
+    {
+      "task": "drawer-open-v3",
+      "p_calibration": 0.4,
+      "memory_episodes": 100,
+      "n_windows": 1879,
+      "n_episodes": 100,
+      "n_success": 60,
+      "success_rate": 0.6,
+      "mean_cosine": 0.9054899682104588,
+      "mean_exponent": 0.49770413811619263,
+      "group": "medium"
+    },
+    {
+      "task": "drawer-open-v3",
+      "p_calibration": 0.4,
+      "memory_episodes": 200,
+      "n_windows": 3768,
+      "n_episodes": 100,
+      "n_success": 66,
+      "success_rate": 0.66,
+      "mean_cosine": 0.923517050087452,
+      "mean_exponent": 0.47195245384163476,
+      "group": "medium"
+    },
+    {
+      "task": "drawer-open-v3",
+      "p_calibration": 0.4,
+      "memory_episodes": 300,
+      "n_windows": 5649,
+      "n_episodes": 100,
+      "n_success": 63,
+      "success_rate": 0.63,
+      "mean_cosine": 0.9157513251105943,
+      "mean_exponent": 0.4828556619905032,
+      "group": "medium"
+    },
+    {
+      "task": "window-open-v3",
+      "p_calibration": 0.48333333333333334,
+      "memory_episodes": 50,
+      "n_windows": 900,
+      "n_episodes": 100,
+      "n_success": 53,
+      "success_rate": 0.53,
+      "mean_cosine": 0.9711122810641925,
+      "mean_exponent": 0.5434634752034119,
+      "group": "medium"
+    },
+    {
+      "task": "window-open-v3",
+      "p_calibration": 0.48333333333333334,
+      "memory_episodes": 100,
+      "n_windows": 1835,
+      "n_episodes": 100,
+      "n_success": 54,
+      "success_rate": 0.54,
+      "mean_cosine": 0.9738285574913025,
+      "mean_exponent": 0.5403368833610321,
+      "group": "medium"
+    },
+    {
+      "task": "window-open-v3",
+      "p_calibration": 0.48333333333333334,
+      "memory_episodes": 200,
+      "n_windows": 3664,
+      "n_episodes": 100,
+      "n_success": 49,
+      "success_rate": 0.49,
+      "mean_cosine": 0.9733113095859686,
+      "mean_exponent": 0.5407870407932289,
+      "group": "medium"
+    },
+    {
+      "task": "window-open-v3",
+      "p_calibration": 0.48333333333333334,
+      "memory_episodes": 300,
+      "n_windows": 5506,
+      "n_episodes": 100,
+      "n_success": 52,
+      "success_rate": 0.52,
+      "mean_cosine": 0.9750048085848491,
+      "mean_exponent": 0.5388749064586296,
+      "group": "medium"
+    },
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "memory_episodes": 50,
+      "n_windows": 395,
+      "n_episodes": 100,
+      "n_success": 61,
+      "success_rate": 0.61,
+      "mean_cosine": 0.9835142088135084,
+      "mean_exponent": 0.9130188941146593,
+      "group": "high"
+    },
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "memory_episodes": 100,
+      "n_windows": 805,
+      "n_episodes": 100,
+      "n_success": 62,
+      "success_rate": 0.62,
+      "mean_cosine": 0.9845137833952904,
+      "mean_exponent": 0.911119552762475,
+      "group": "high"
+    },
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "memory_episodes": 200,
+      "n_windows": 1620,
+      "n_episodes": 100,
+      "n_success": 61,
+      "success_rate": 0.61,
+      "mean_cosine": 0.984370338221391,
+      "mean_exponent": 0.9114285887529769,
+      "group": "high"
+    },
+    {
+      "task": "reach-wall-v3",
+      "p_calibration": 0.6666666666666666,
+      "memory_episodes": 300,
+      "n_windows": 2453,
+      "n_episodes": 100,
+      "n_success": 62,
+      "success_rate": 0.62,
+      "mean_cosine": 0.9848483195801576,
+      "mean_exponent": 0.9104514087086802,
+      "group": "high"
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "memory_episodes": 50,
+      "n_windows": 855,
+      "n_episodes": 100,
+      "n_success": 74,
+      "success_rate": 0.74,
+      "mean_cosine": 0.9719076840324061,
+      "mean_exponent": 0.98783321326922,
+      "group": "high"
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "memory_episodes": 100,
+      "n_windows": 1731,
+      "n_episodes": 100,
+      "n_success": 72,
+      "success_rate": 0.72,
+      "mean_cosine": 0.9709252789668621,
+      "mean_exponent": 0.9916330063804617,
+      "group": "high"
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "memory_episodes": 200,
+      "n_windows": 3499,
+      "n_episodes": 100,
+      "n_success": 70,
+      "success_rate": 0.7,
+      "mean_cosine": 0.9678960208476536,
+      "mean_exponent": 1.0016087930651605,
+      "group": "high"
+    },
+    {
+      "task": "door-lock-v3",
+      "p_calibration": 0.6833333333333333,
+      "memory_episodes": 300,
+      "n_windows": 5186,
+      "n_episodes": 100,
+      "n_success": 75,
+      "success_rate": 0.75,
+      "mean_cosine": 0.9705409998744726,
+      "mean_exponent": 0.9935116209502709,
+      "group": "high"
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "memory_episodes": 50,
+      "n_windows": 900,
+      "n_episodes": 100,
+      "n_success": 87,
+      "success_rate": 0.87,
+      "mean_cosine": 0.9651593093276024,
+      "mean_exponent": 1.0888443846618425,
+      "group": "high"
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "memory_episodes": 100,
+      "n_windows": 1823,
+      "n_episodes": 100,
+      "n_success": 84,
+      "success_rate": 0.84,
+      "mean_cosine": 0.9638856445153554,
+      "mean_exponent": 1.092977615757843,
+      "group": "high"
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "memory_episodes": 200,
+      "n_windows": 3663,
+      "n_episodes": 100,
+      "n_success": 88,
+      "success_rate": 0.88,
+      "mean_cosine": 0.9694198994636536,
+      "mean_exponent": 1.0776083629032998,
+      "group": "high"
+    },
+    {
+      "task": "sweep-v3",
+      "p_calibration": 0.7166666666666667,
+      "memory_episodes": 300,
+      "n_windows": 5495,
+      "n_episodes": 100,
+      "n_success": 90,
+      "success_rate": 0.9,
+      "mean_cosine": 0.972285576224327,
+      "mean_exponent": 1.0698459105540337,
+      "group": "high"
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "memory_episodes": 50,
+      "n_windows": 1360,
+      "n_episodes": 100,
+      "n_success": 63,
+      "success_rate": 0.63,
+      "mean_cosine": 0.9678868971765041,
+      "mean_exponent": 1.1197551093667852,
+      "group": "high"
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "memory_episodes": 100,
+      "n_windows": 2692,
+      "n_episodes": 100,
+      "n_success": 68,
+      "success_rate": 0.68,
+      "mean_cosine": 0.971111490278017,
+      "mean_exponent": 1.1116189397702905,
+      "group": "high"
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "memory_episodes": 200,
+      "n_windows": 5381,
+      "n_episodes": 100,
+      "n_success": 70,
+      "success_rate": 0.7,
+      "mean_cosine": 0.973568004121383,
+      "mean_exponent": 1.105410719832584,
+      "group": "high"
+    },
+    {
+      "task": "bin-picking-v3",
+      "p_calibration": 0.7333333333333333,
+      "memory_episodes": 300,
+      "n_windows": 8041,
+      "n_episodes": 100,
+      "n_success": 69,
+      "success_rate": 0.69,
+      "mean_cosine": 0.9763821803530057,
+      "mean_exponent": 1.0984888201145175,
+      "group": "high"
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "memory_episodes": 50,
+      "n_windows": 469,
+      "n_episodes": 100,
+      "n_success": 74,
+      "success_rate": 0.74,
+      "mean_cosine": 0.9351383958260219,
+      "mean_exponent": 1.3546383011071654,
+      "group": "high"
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "memory_episodes": 100,
+      "n_windows": 939,
+      "n_episodes": 100,
+      "n_success": 75,
+      "success_rate": 0.75,
+      "mean_cosine": 0.9400298005739848,
+      "mean_exponent": 1.3392407842592953,
+      "group": "high"
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "memory_episodes": 200,
+      "n_windows": 1882,
+      "n_episodes": 100,
+      "n_success": 74,
+      "success_rate": 0.74,
+      "mean_cosine": 0.9433331283926963,
+      "mean_exponent": 1.3288357512700955,
+      "group": "high"
+    },
+    {
+      "task": "plate-slide-v3",
+      "p_calibration": 0.7833333333333333,
+      "memory_episodes": 300,
+      "n_windows": 2825,
+      "n_episodes": 100,
+      "n_success": 74,
+      "success_rate": 0.74,
+      "mean_cosine": 0.9434222808480263,
+      "mean_exponent": 1.32847371171641,
+      "group": "high"
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "memory_episodes": 50,
+      "n_windows": 856,
+      "n_episodes": 100,
+      "n_success": 80,
+      "success_rate": 0.8,
+      "mean_cosine": 0.9732379193504651,
+      "mean_exponent": 1.2909780019680672,
+      "group": "high"
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "memory_episodes": 100,
+      "n_windows": 1702,
+      "n_episodes": 100,
+      "n_success": 82,
+      "success_rate": 0.82,
+      "mean_cosine": 0.971414835592111,
+      "mean_exponent": 1.2984603601483915,
+      "group": "high"
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "memory_episodes": 200,
+      "n_windows": 3330,
+      "n_episodes": 100,
+      "n_success": 85,
+      "success_rate": 0.85,
+      "mean_cosine": 0.9774070115784803,
+      "mean_exponent": 1.280118871388138,
+      "group": "high"
+    },
+    {
+      "task": "push-wall-v3",
+      "p_calibration": 0.8,
+      "memory_episodes": 300,
+      "n_windows": 5011,
+      "n_episodes": 100,
+      "n_success": 86,
+      "success_rate": 0.86,
+      "mean_cosine": 0.9794140507380168,
+      "mean_exponent": 1.2732778484493847,
+      "group": "high"
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "memory_episodes": 50,
+      "n_windows": 1582,
+      "n_episodes": 100,
+      "n_success": 90,
+      "success_rate": 0.9,
+      "mean_cosine": 0.9955535102883976,
+      "mean_exponent": 1.2723950441936203,
+      "group": "high"
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "memory_episodes": 100,
+      "n_windows": 3087,
+      "n_episodes": 100,
+      "n_success": 91,
+      "success_rate": 0.91,
+      "mean_cosine": 0.9966979905466239,
+      "mean_exponent": 1.2690460317554368,
+      "group": "high"
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "memory_episodes": 200,
+      "n_windows": 5993,
+      "n_episodes": 100,
+      "n_success": 91,
+      "success_rate": 0.91,
+      "mean_cosine": 0.9972769432266553,
+      "mean_exponent": 1.267460184454159,
+      "group": "high"
+    },
+    {
+      "task": "disassemble-v3",
+      "p_calibration": 0.8166666666666667,
+      "memory_episodes": 300,
+      "n_windows": 8779,
+      "n_episodes": 100,
+      "n_success": 91,
+      "success_rate": 0.91,
+      "mean_cosine": 0.9974039182861647,
+      "mean_exponent": 1.2671676990674088,
+      "group": "high"
+    }
+  ]
+}

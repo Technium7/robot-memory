@@ -1,0 +1,325 @@
+{
+  "scenes": "online_eval",
+  "success_limit": 0.1,
+  "sizes": [
+    50,
+    100,
+    200,
+    300
+  ],
+  "schedule": "steering_exponent(p_calibration, retrieval_cosine)",
+  "exponent_clip": [
+    0.15,
+    2.5
+  ],
+  "rows": [
+    {
+      "task": "handle-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 50,
+      "n_windows": 1141,
+      "n_episodes": 100,
+      "n_success": 30,
+      "success_rate": 0.3,
+      "mean_cosine": 0.9293882572253546,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 100,
+      "n_windows": 2269,
+      "n_episodes": 100,
+      "n_success": 42,
+      "success_rate": 0.42,
+      "mean_cosine": 0.9439573369423548,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 200,
+      "n_windows": 4591,
+      "n_episodes": 100,
+      "n_success": 48,
+      "success_rate": 0.48,
+      "mean_cosine": 0.9427836259206136,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 300,
+      "n_windows": 6862,
+      "n_episodes": 100,
+      "n_success": 52,
+      "success_rate": 0.52,
+      "mean_cosine": 0.9475365111430486,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "basketball-v3",
+      "p_calibration": 0.08333333333333333,
+      "memory_episodes": 50,
+      "n_windows": 1019,
+      "n_episodes": 100,
+      "n_success": 31,
+      "success_rate": 0.31,
+      "mean_cosine": 0.9234268621504307,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "basketball-v3",
+      "p_calibration": 0.08333333333333333,
+      "memory_episodes": 100,
+      "n_windows": 2029,
+      "n_episodes": 100,
+      "n_success": 41,
+      "success_rate": 0.41,
+      "mean_cosine": 0.9387646568417548,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "basketball-v3",
+      "p_calibration": 0.08333333333333333,
+      "memory_episodes": 200,
+      "n_windows": 4057,
+      "n_episodes": 100,
+      "n_success": 51,
+      "success_rate": 0.51,
+      "mean_cosine": 0.9526515019436677,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "basketball-v3",
+      "p_calibration": 0.08333333333333333,
+      "memory_episodes": 300,
+      "n_windows": 6146,
+      "n_episodes": 100,
+      "n_success": 56,
+      "success_rate": 0.56,
+      "mean_cosine": 0.9625409620304903,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "dial-turn-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 50,
+      "n_windows": 722,
+      "n_episodes": 100,
+      "n_success": 16,
+      "success_rate": 0.16,
+      "mean_cosine": 0.9863933759729068,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "dial-turn-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 100,
+      "n_windows": 1473,
+      "n_episodes": 100,
+      "n_success": 14,
+      "success_rate": 0.14,
+      "mean_cosine": 0.9864670156041782,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "dial-turn-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 200,
+      "n_windows": 2942,
+      "n_episodes": 100,
+      "n_success": 13,
+      "success_rate": 0.13,
+      "mean_cosine": 0.9864365887443225,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "dial-turn-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 300,
+      "n_windows": 4433,
+      "n_episodes": 100,
+      "n_success": 16,
+      "success_rate": 0.16,
+      "mean_cosine": 0.9873692511121432,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 50,
+      "n_windows": 831,
+      "n_episodes": 100,
+      "n_success": 19,
+      "success_rate": 0.19,
+      "mean_cosine": 0.9618798731019099,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 100,
+      "n_windows": 1680,
+      "n_episodes": 100,
+      "n_success": 28,
+      "success_rate": 0.28,
+      "mean_cosine": 0.9656044860680898,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 200,
+      "n_windows": 3385,
+      "n_episodes": 100,
+      "n_success": 33,
+      "success_rate": 0.33,
+      "mean_cosine": 0.9650780252537556,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "p_calibration": 0.03333333333333333,
+      "memory_episodes": 300,
+      "n_windows": 5076,
+      "n_episodes": 100,
+      "n_success": 33,
+      "success_rate": 0.33,
+      "mean_cosine": 0.970404614587625,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "p_calibration": 0.06666666666666667,
+      "memory_episodes": 50,
+      "n_windows": 1273,
+      "n_episodes": 100,
+      "n_success": 53,
+      "success_rate": 0.53,
+      "mean_cosine": 0.933450645617313,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "p_calibration": 0.06666666666666667,
+      "memory_episodes": 100,
+      "n_windows": 2546,
+      "n_episodes": 100,
+      "n_success": 46,
+      "success_rate": 0.46,
+      "mean_cosine": 0.9315166813447362,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "p_calibration": 0.06666666666666667,
+      "memory_episodes": 200,
+      "n_windows": 5087,
+      "n_episodes": 100,
+      "n_success": 50,
+      "success_rate": 0.5,
+      "mean_cosine": 0.9347669702967007,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "p_calibration": 0.06666666666666667,
+      "memory_episodes": 300,
+      "n_windows": 7650,
+      "n_episodes": 100,
+      "n_success": 42,
+      "success_rate": 0.42,
+      "mean_cosine": 0.9248210235834122,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "soccer-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 50,
+      "n_windows": 785,
+      "n_episodes": 100,
+      "n_success": 25,
+      "success_rate": 0.25,
+      "mean_cosine": 0.9835668737689655,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "soccer-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 100,
+      "n_windows": 1437,
+      "n_episodes": 100,
+      "n_success": 24,
+      "success_rate": 0.24,
+      "mean_cosine": 0.9851717889507612,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "soccer-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 200,
+      "n_windows": 2948,
+      "n_episodes": 100,
+      "n_success": 25,
+      "success_rate": 0.25,
+      "mean_cosine": 0.9868661069188799,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "soccer-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 300,
+      "n_windows": 4382,
+      "n_episodes": 100,
+      "n_success": 28,
+      "success_rate": 0.28,
+      "mean_cosine": 0.9877695597012839,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "lever-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 50,
+      "n_windows": 821,
+      "n_episodes": 100,
+      "n_success": 11,
+      "success_rate": 0.11,
+      "mean_cosine": 0.9267680115699768,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "lever-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 100,
+      "n_windows": 1644,
+      "n_episodes": 100,
+      "n_success": 8,
+      "success_rate": 0.08,
+      "mean_cosine": 0.9286499056418737,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "lever-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 200,
+      "n_windows": 3304,
+      "n_episodes": 100,
+      "n_success": 12,
+      "success_rate": 0.12,
+      "mean_cosine": 0.9392493927280108,
+      "mean_exponent": 0.15
+    },
+    {
+      "task": "lever-pull-v3",
+      "p_calibration": 0.05,
+      "memory_episodes": 300,
+      "n_windows": 4940,
+      "n_episodes": 100,
+      "n_success": 14,
+      "success_rate": 0.14,
+      "mean_cosine": 0.9403757440447807,
+      "mean_exponent": 0.15
+    }
+  ]
+}

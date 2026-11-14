@@ -1,0 +1,12 @@
+{
+  "task": "hand-insert-v3",
+  "p_calibration": 0.38333333333333336,
+  "memory_episodes": 200,
+  "n_windows": 2267,
+  "n_episodes": 100,
+  "n_success": 45,
+  "success_rate": 0.45,
+  "mean_cosine": 0.9760313702821732,
+  "mean_exponent": 0.36859189824079264,
+  "group": "medium"
+}

@@ -1,0 +1,12 @@
+{
+  "task": "pick-place-wall-v3",
+  "p_calibration": 0.35,
+  "memory_episodes": 100,
+  "n_windows": 1796,
+  "n_episodes": 100,
+  "n_success": 50,
+  "success_rate": 0.5,
+  "mean_cosine": 0.9573485479851565,
+  "mean_exponent": 0.33350707310046607,
+  "group": "medium"
+}

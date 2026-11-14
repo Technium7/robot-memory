@@ -1,0 +1,12 @@
+{
+  "task": "box-close-v3",
+  "p_calibration": 0.38333333333333336,
+  "memory_episodes": 300,
+  "n_windows": 7170,
+  "n_episodes": 100,
+  "n_success": 57,
+  "success_rate": 0.57,
+  "mean_cosine": 0.9794519952833654,
+  "mean_exponent": 0.36613603058292243,
+  "group": "medium"
+}

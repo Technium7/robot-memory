@@ -1,0 +1,12 @@
+{
+  "task": "push-wall-v3",
+  "p_calibration": 0.8,
+  "memory_episodes": 50,
+  "n_windows": 856,
+  "n_episodes": 100,
+  "n_success": 80,
+  "success_rate": 0.8,
+  "mean_cosine": 0.9732379193504651,
+  "mean_exponent": 1.2909780019680672,
+  "group": "high"
+}

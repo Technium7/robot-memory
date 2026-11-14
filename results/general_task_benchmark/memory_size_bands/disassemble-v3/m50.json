@@ -1,0 +1,12 @@
+{
+  "task": "disassemble-v3",
+  "p_calibration": 0.8166666666666667,
+  "memory_episodes": 50,
+  "n_windows": 1582,
+  "n_episodes": 100,
+  "n_success": 90,
+  "success_rate": 0.9,
+  "mean_cosine": 0.9955535102883976,
+  "mean_exponent": 1.2723950441936203,
+  "group": "high"
+}

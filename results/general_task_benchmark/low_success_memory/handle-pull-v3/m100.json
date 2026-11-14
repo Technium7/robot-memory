@@ -1,0 +1,11 @@
+{
+  "task": "handle-pull-v3",
+  "p_calibration": 0.05,
+  "memory_episodes": 100,
+  "n_windows": 2269,
+  "n_episodes": 100,
+  "n_success": 42,
+  "success_rate": 0.42,
+  "mean_cosine": 0.9439573369423548,
+  "mean_exponent": 0.15
+}

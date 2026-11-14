@@ -77,6 +77,12 @@ results/general_task_benchmark/compressor/checkpoints/*
 !results/general_task_benchmark/online/**
 !results/general_task_benchmark/exponent_sweep/
 !results/general_task_benchmark/exponent_sweep/**
+!results/general_task_benchmark/low_success_memory/
+!results/general_task_benchmark/low_success_memory/**
+!results/general_task_benchmark/memory_size_bands/
+!results/general_task_benchmark/memory_size_bands/**
+!results/general_task_benchmark/shared_memory_m50/
+!results/general_task_benchmark/shared_memory_m50/**
 
 # Editors and OS
 .vscode/
