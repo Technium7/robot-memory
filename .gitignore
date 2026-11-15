@@ -126,3 +126,7 @@ results/general_task_benchmark/raw_vs_compressed/*
 !results/general_task_benchmark/shared_memory_m50_raw/**
 !results/general_task_benchmark/shared_memory_m50_compressed_rerun/
 !results/general_task_benchmark/shared_memory_m50_compressed_rerun/**
+!results/general_task_benchmark/ema_conditions_raw/
+results/general_task_benchmark/ema_conditions_raw/*
+!results/general_task_benchmark/ema_conditions_raw/exclude_task_m50/
+!results/general_task_benchmark/ema_conditions_raw/exclude_task_m50/**

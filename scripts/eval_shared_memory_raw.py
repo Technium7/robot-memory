@@ -76,13 +76,14 @@ class _Tap:
 
 
 class _DualRetriever:
-    """Top-1 from both keys. Steers with ``arm``. Reports the compressed cosine for the exponent."""
+    """Top-1 from both keys. Steers with ``arm``. Reports ``score_key``'s cosine for the exponent."""
 
-    def __init__(self, compressed, raw, tap: _Tap, arm: str) -> None:
+    def __init__(self, compressed, raw, tap: _Tap, arm: str, score_key: str = "compressed") -> None:
         self.compressed = compressed
         self.raw = raw
         self.tap = tap
         self.arm = arm
+        self.score_key = score_key
         self.center_mean = None
         self.last_embedding = None
         self.last_diagnostics = None
@@ -98,7 +99,7 @@ class _DualRetriever:
         steer = raw if self.arm == "raw" else comp
         self.last_embedding = (self.raw if self.arm == "raw" else self.compressed).last_embedding
         diagnostics = dict(steer)
-        diagnostics["scores"] = list(comp["scores"])
+        diagnostics["scores"] = list((raw if self.score_key == "raw" else comp)["scores"])
         diagnostics["steer_arm"] = self.arm
         diagnostics["compressed_pick"] = _pick(comp)
         diagnostics["raw_pick"] = _pick(raw)
