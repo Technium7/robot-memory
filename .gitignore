@@ -99,6 +99,9 @@ results/general_task_benchmark/compressor_ema/checkpoints/*
 !results/general_task_benchmark/compressor_ema/banks/**
 !results/general_task_benchmark/ema_compressor_compare/
 !results/general_task_benchmark/ema_compressor_compare/**
+!results/general_task_benchmark/ema_conditions/
+!results/general_task_benchmark/ema_conditions/**
+results/general_task_benchmark/ema_conditions/run.log
 
 # Editors and OS
 .vscode/
