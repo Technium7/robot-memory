@@ -130,3 +130,5 @@ results/general_task_benchmark/raw_vs_compressed/*
 results/general_task_benchmark/ema_conditions_raw/*
 !results/general_task_benchmark/ema_conditions_raw/exclude_task_m50/
 !results/general_task_benchmark/ema_conditions_raw/exclude_task_m50/**
+!results/general_task_benchmark/ema_conditions_raw/exclude_task_m50_cosine_raw/
+!results/general_task_benchmark/ema_conditions_raw/exclude_task_m50_cosine_raw/**
