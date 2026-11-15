@@ -1,15 +1,17 @@
-"""Task-level steering exponent from an unsteered calibration success rate.
+"""Task-level steering exponent from an unsteered base success rate.
 
-The exponent is fixed once per task:
+The default schedule divides the base success rate by the retrieval cosine
+and keeps the exponent inside ``[0.05, 2]``. The flow weight stays 1:
 
-    alpha(p) = 0.3 + 3.0 / (1 + exp(-6.92219361 * (p - 0.71124581)))
-    gamma(t) = t ** alpha(p)
-    beta = 1
+    p = clip(r / beta, 0.05, 2)
+    gamma(t) = t ** p
 
-``p`` is the calibration success rate, not an online-test outcome. The logistic
-approaches 0.3 and 3.3 outside the unit interval. On [0, 1] it stays strictly
-inside those bounds, including at zero success. Peg-insert-side at p = 0.33 and
-push-wall at p = 0.75 are the calibration anchors, near 0.5 and 2.0.
+``r`` is the calibration or base success rate, not an online-test outcome.
+``beta`` is the cosine similarity of the retrieved memory. A call with no
+cosine uses ``beta = 1``. A non-positive cosine is treated as a vanishing
+positive similarity, so the exponent takes the upper cap when ``r > 0``. The
+published logistic that anchored peg-insert-side at 0.5 and push-wall at 2.0
+is kept as ``alpha_from_success`` for the frozen general-task manifest.
 """
 
 from __future__ import annotations
@@ -27,9 +29,19 @@ BETA = 1.0
 ANCHOR_PEG = (0.33, 0.5)
 ANCHOR_PUSH_WALL = (0.75, 2.0)
 
+# Previous squared schedule, kept for plots and comparisons.
+EXPONENT_LOW = 0.15
+EXPONENT_HIGH = 0.5
+EXPONENT_GAIN = 1.5
+COSINE_FLOOR = 0.4
+
+# Default exponent is r / cosine, clipped to this closed interval.
+EXPONENT_FLOOR = 0.05
+EXPONENT_CAP = 2.0
+
 
 def alpha_from_success(success_rate: float) -> float:
-    """Return the polynomial exponent for one task. ``success_rate`` is in [0, 1]."""
+    """Return the published logistic exponent. ``success_rate`` is in [0, 1]."""
     rate = float(success_rate)
     if not 0.0 <= rate <= 1.0:
         raise ValueError(f"calibration success rate must be in [0, 1], got {rate}")
@@ -59,34 +71,48 @@ def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
 
-def steering_exponent(success_rate: float, cosine: float, gain: float = 1.5) -> float:
-    """Square the shifted success rate and clip the exponent to ``[0.15, 2.5]``.
+def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
+    """Return ``p = clip(r / beta, 0.05, 2)``.
 
-    ``a = gain * ((success_rate + 0.1) / cosine) ** 2``. Retrieval cosine below
-    0.4 is lifted to 0.4. The published ``alpha(p)`` curve is a separate
-    schedule and is not changed here.
+    ``r`` is the base or calibration success rate. ``beta`` is ``cosine``, the
+    retrieval similarity. Omitting ``cosine`` uses ``beta = 1``. A non-positive
+    cosine uses the upper cap when ``r > 0`` and the lower cap when ``r`` is 0.
+    ``gain`` is ignored and remains so older call sites keep working.
     """
-    import numpy as np
-
-    beta = max(float(cosine), 0.4)
-    raw = gain * ((float(success_rate) + 0.1) / beta) ** 2
-    return float(np.clip(raw, 0.15, 2.5))
+    del gain
+    rate = float(success_rate)
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"success rate must be in [0, 1], got {rate}")
+    beta = 1.0 if cosine is None else float(cosine)
+    if not math.isfinite(beta):
+        raise ValueError(f"cosine similarity must be finite, got {cosine}")
+    if beta <= 0.0:
+        raw = math.inf if rate > 0.0 else 0.0
+    else:
+        raw = rate / beta
+    return float(min(max(raw, EXPONENT_FLOOR), EXPONENT_CAP))
 
 
 def gamma_schedule(success_rate: float) -> str:
-    """Schedule string accepted by the flow integrator, ``pow:<exponent>``."""
-    exponent = alpha_from_success(success_rate)
+    """Schedule string accepted by the flow integrator.
+
+    A positive exponent is ``pow:<exponent>``. A zero exponent is ``constant``,
+    which is ``gamma = 1``.
+    """
+    exponent = steering_exponent(success_rate)
+    if exponent <= 0.0:
+        return "constant"
     return f"pow:{exponent:.8f}"
 
 
 def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any]:
-    """Freeze one task's exponent from its calibration counts."""
+    """Freeze one task's default exponent from its calibration counts."""
     if n_episodes < 1:
         raise ValueError("calibration needs at least one episode")
     if not 0 <= successes <= n_episodes:
         raise ValueError(f"successes must be in [0, {n_episodes}], got {successes}")
     rate = successes / n_episodes
-    exponent = alpha_from_success(rate)
+    exponent = steering_exponent(rate)
     return {
         "task": task,
         "p_calibration": rate,
@@ -94,7 +120,7 @@ def steering_record(task: str, successes: int, n_episodes: int) -> dict[str, Any
         "n_calibration_successes": int(successes),
         "alpha": exponent,
         "beta": BETA,
-        "schedule": f"pow:{exponent:.8f}",
+        "schedule": gamma_schedule(rate),
         "similarity_beta": False,
         "cosine_gamma": False,
     }

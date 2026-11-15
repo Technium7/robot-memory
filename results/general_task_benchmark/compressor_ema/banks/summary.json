@@ -1,0 +1,10 @@
+{
+  "checkpoint": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/compressor_ema/checkpoints/general_last_h_ema.pt",
+  "checkpoint_sha256": "1f4073c47652b5218f7c37dbfa772bed8656f8da4a0fcac64c03dc5f2fc392ce",
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/banks/shared_m50.npz",
+  "shared_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/compressor_ema/banks/shared_m50.npz",
+  "n_source_episodes": 1750,
+  "n_windows": 31261,
+  "ema_centered": true,
+  "ema_momentum": 0.99
+}

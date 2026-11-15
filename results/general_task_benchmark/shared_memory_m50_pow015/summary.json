@@ -1,0 +1,283 @@
+{
+  "scenes": "online_eval",
+  "memory": "50 episodes from each of the 35 evaluation tasks, shared",
+  "source_tasks": 35,
+  "episodes_per_source_task": 50,
+  "n_source_episodes": 1750,
+  "n_windows": 31261,
+  "schedule": "pow:0.15",
+  "exponent": 0.15,
+  "task_filter": false,
+  "tasks": [
+    "reach-wall-v3",
+    "door-lock-v3",
+    "sweep-v3",
+    "bin-picking-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "disassemble-v3"
+  ],
+  "per_source_task": [
+    {
+      "task": "hand-insert-v3",
+      "episodes": 50,
+      "windows": 559
+    },
+    {
+      "task": "plate-slide-v3",
+      "episodes": 50,
+      "windows": 469
+    },
+    {
+      "task": "stick-push-v3",
+      "episodes": 50,
+      "windows": 755
+    },
+    {
+      "task": "sweep-into-v3",
+      "episodes": 50,
+      "windows": 515
+    },
+    {
+      "task": "drawer-open-v3",
+      "episodes": 50,
+      "windows": 939
+    },
+    {
+      "task": "bin-picking-v3",
+      "episodes": 50,
+      "windows": 1360
+    },
+    {
+      "task": "coffee-push-v3",
+      "episodes": 50,
+      "windows": 517
+    },
+    {
+      "task": "disassemble-v3",
+      "episodes": 50,
+      "windows": 1582
+    },
+    {
+      "task": "push-v3",
+      "episodes": 50,
+      "windows": 600
+    },
+    {
+      "task": "sweep-v3",
+      "episodes": 50,
+      "windows": 900
+    },
+    {
+      "task": "window-open-v3",
+      "episodes": 50,
+      "windows": 900
+    },
+    {
+      "task": "assembly-v3",
+      "episodes": 50,
+      "windows": 950
+    },
+    {
+      "task": "door-lock-v3",
+      "episodes": 50,
+      "windows": 855
+    },
+    {
+      "task": "reach-wall-v3",
+      "episodes": 50,
+      "windows": 395
+    },
+    {
+      "task": "push-back-v3",
+      "episodes": 50,
+      "windows": 1938
+    },
+    {
+      "task": "push-wall-v3",
+      "episodes": 50,
+      "windows": 856
+    },
+    {
+      "task": "box-close-v3",
+      "episodes": 50,
+      "windows": 1215
+    },
+    {
+      "task": "handle-pull-v3",
+      "episodes": 50,
+      "windows": 1141
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "episodes": 50,
+      "windows": 1300
+    },
+    {
+      "task": "stick-pull-v3",
+      "episodes": 50,
+      "windows": 1383
+    },
+    {
+      "task": "basketball-v3",
+      "episodes": 50,
+      "windows": 1019
+    },
+    {
+      "task": "dial-turn-v3",
+      "episodes": 50,
+      "windows": 722
+    },
+    {
+      "task": "faucet-close-v3",
+      "episodes": 50,
+      "windows": 634
+    },
+    {
+      "task": "hammer-v3",
+      "episodes": 50,
+      "windows": 656
+    },
+    {
+      "task": "shelf-place-v3",
+      "episodes": 50,
+      "windows": 963
+    },
+    {
+      "task": "coffee-pull-v3",
+      "episodes": 50,
+      "windows": 821
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "episodes": 50,
+      "windows": 1215
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "episodes": 50,
+      "windows": 906
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "episodes": 50,
+      "windows": 564
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "episodes": 50,
+      "windows": 831
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "episodes": 50,
+      "windows": 1273
+    },
+    {
+      "task": "soccer-v3",
+      "episodes": 50,
+      "windows": 785
+    },
+    {
+      "task": "lever-pull-v3",
+      "episodes": 50,
+      "windows": 821
+    },
+    {
+      "task": "pick-place-v3",
+      "episodes": 50,
+      "windows": 492
+    },
+    {
+      "task": "reach-v3",
+      "episodes": 50,
+      "windows": 430
+    }
+  ],
+  "rows": [
+    {
+      "task": "reach-wall-v3",
+      "group": "high",
+      "p_calibration": 0.6666666666666666,
+      "published_alpha": 1.5703801477800288,
+      "n_episodes": 100,
+      "n_success": 45,
+      "success_rate": 0.45,
+      "mean_cosine": 0.9835923245549202,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.981
+    },
+    {
+      "task": "door-lock-v3",
+      "group": "high",
+      "p_calibration": 0.6833333333333333,
+      "published_alpha": 1.6555374709023238,
+      "n_episodes": 100,
+      "n_success": 79,
+      "success_rate": 0.79,
+      "mean_cosine": 0.9799163534016836,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.9332380952380953
+    },
+    {
+      "task": "sweep-v3",
+      "group": "high",
+      "p_calibration": 0.7166666666666667,
+      "published_alpha": 1.828139862710431,
+      "n_episodes": 100,
+      "n_success": 81,
+      "success_rate": 0.81,
+      "mean_cosine": 0.9724757011334101,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.8506666666666667
+    },
+    {
+      "task": "bin-picking-v3",
+      "group": "high",
+      "p_calibration": 0.7333333333333333,
+      "published_alpha": 1.914447721497422,
+      "n_episodes": 100,
+      "n_success": 83,
+      "success_rate": 0.83,
+      "mean_cosine": 0.9857862248420716,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.9223333333333333
+    },
+    {
+      "task": "plate-slide-v3",
+      "group": "high",
+      "p_calibration": 0.7833333333333333,
+      "published_alpha": 2.166675571209421,
+      "n_episodes": 100,
+      "n_success": 80,
+      "success_rate": 0.8,
+      "mean_cosine": 0.9703831518387038,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.827015873015873
+    },
+    {
+      "task": "push-wall-v3",
+      "group": "high",
+      "p_calibration": 0.8,
+      "published_alpha": 2.246813557374947,
+      "n_episodes": 100,
+      "n_success": 74,
+      "success_rate": 0.74,
+      "mean_cosine": 0.9761345870494843,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.7896666666666667
+    },
+    {
+      "task": "disassemble-v3",
+      "group": "high",
+      "p_calibration": 0.8166666666666667,
+      "published_alpha": 2.324247001618326,
+      "n_episodes": 100,
+      "n_success": 81,
+      "success_rate": 0.81,
+      "mean_cosine": 0.99486740715305,
+      "mean_exponent": 0.15,
+      "fraction_same_task": 0.966
+    }
+  ]
+}
