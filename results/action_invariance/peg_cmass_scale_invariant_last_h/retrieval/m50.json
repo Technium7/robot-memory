@@ -1,0 +1,18 @@
+{
+  "task": "peg-insert-side-v3",
+  "retrieval_dtw": 0.44861939549446106,
+  "recall_at_1": 0.15928269922733307,
+  "recall_at_5": 0.3544303774833679,
+  "n_queries": 948,
+  "n_memory": 1150,
+  "checkpoint_sha256": "dc7003d4542737d8028cd0d8163107411b75d08bb3bebeeb195f5aa068e226cc",
+  "bank": "results/action_invariance/peg_cmass_scale_invariant_last_h/banks/last_h_cmass_invariant/m50.npz",
+  "allowed_tasks": null,
+  "center_mean_source": null,
+  "probe_source_tasks": [
+    "peg-insert-side-v3"
+  ],
+  "query_tasks": [
+    "peg-insert-side-v3"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "tau_a": 1.5369781255722046,
+  "tau_z": 0.2,
+  "sweep": {},
+  "selection_role": "compressor_val",
+  "tau_z_source": "established_last_h_default",
+  "cmass_invariant": {
+    "action_space": "unnormalized_cmass_angle_arc_length",
+    "angle_normalization": "five-pass subtract-mean modulo-2pi",
+    "scale_invariant": true,
+    "z_weight": 1.0,
+    "gripper_weight": 1.0
+  }
+}
