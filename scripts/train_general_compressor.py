@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Train one shared prefix-output compressor on all 50 Meta-World tasks.
+"""Train one shared prefix-output compressor on Meta-World tasks.
+
+The default task list is all 50. ``--tasks`` trains on a subset, and ``--output``
+keeps that checkpoint away from the published all-task compressor.
 
 The output directory is specific to this experiment. Temperature files from
 older runs are not read. Cross-task pairs are masked, and validation DTW is
@@ -27,10 +30,16 @@ def main() -> int:
     parser.add_argument("--device", default=None)
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--tasks", nargs="*", default=None)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Checkpoint directory. Defaults to the all-task compressor used by the published benchmark.",
+    )
     args = parser.parse_args()
     apply_default_env()
     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
-    output = results_dir() / "general_task_benchmark" / "compressor"
+    output = args.output or (results_dir() / "general_task_benchmark" / "compressor")
     output.mkdir(parents=True, exist_ok=True)
     temperatures = output / "temperatures.json"
     if temperatures.exists():

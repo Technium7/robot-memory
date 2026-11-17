@@ -103,6 +103,21 @@ results/general_task_benchmark/compressor_ema/checkpoints/*
 !results/general_task_benchmark/ema_conditions/**
 results/general_task_benchmark/ema_conditions/run.log
 
+# Ten evaluation tasks held out of compressor training.
+!results/general_task_benchmark/compressor_holdout10/
+results/general_task_benchmark/compressor_holdout10/*
+!results/general_task_benchmark/compressor_holdout10/selection.json
+!results/general_task_benchmark/compressor_holdout10/comparison.json
+!results/general_task_benchmark/compressor_holdout10/online/
+!results/general_task_benchmark/compressor_holdout10/online/**
+!results/general_task_benchmark/compressor_holdout10/compressor/
+results/general_task_benchmark/compressor_holdout10/compressor/*
+!results/general_task_benchmark/compressor_holdout10/compressor/temperatures.json
+!results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/
+results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/*
+!results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/general_last_h.json
+!results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/general_last_h.pt
+
 # Editors and OS
 .vscode/
 .idea/

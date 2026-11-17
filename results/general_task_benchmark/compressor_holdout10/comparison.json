@@ -1,0 +1,241 @@
+{
+  "held_out": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "seed": 42,
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "base": {
+        "n_success": 3,
+        "n_episodes": 100,
+        "success_rate": 0.03
+      },
+      "default_steered": {
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18
+      },
+      "holdout_steered": {
+        "n_success": 17,
+        "n_episodes": 100,
+        "success_rate": 0.17
+      },
+      "default_minus_base": 0.15,
+      "holdout_minus_base": 0.14,
+      "holdout_minus_default": -0.009999999999999981
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "base": {
+        "n_success": 61,
+        "n_episodes": 100,
+        "success_rate": 0.61
+      },
+      "default_steered": {
+        "n_success": 90,
+        "n_episodes": 100,
+        "success_rate": 0.9
+      },
+      "holdout_steered": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "default_minus_base": 0.29000000000000004,
+      "holdout_minus_base": 0.31000000000000005,
+      "holdout_minus_default": 0.020000000000000018
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "base": {
+        "n_success": 54,
+        "n_episodes": 100,
+        "success_rate": 0.54
+      },
+      "default_steered": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
+      },
+      "holdout_steered": {
+        "n_success": 60,
+        "n_episodes": 100,
+        "success_rate": 0.6
+      },
+      "default_minus_base": 0.07999999999999996,
+      "holdout_minus_base": 0.05999999999999994,
+      "holdout_minus_default": -0.020000000000000018
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "base": {
+        "n_success": 47,
+        "n_episodes": 100,
+        "success_rate": 0.47
+      },
+      "default_steered": {
+        "n_success": 56,
+        "n_episodes": 100,
+        "success_rate": 0.56
+      },
+      "holdout_steered": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      },
+      "default_minus_base": 0.09000000000000008,
+      "holdout_minus_base": 0.25,
+      "holdout_minus_default": 0.15999999999999992
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "base": {
+        "n_success": 9,
+        "n_episodes": 100,
+        "success_rate": 0.09
+      },
+      "default_steered": {
+        "n_success": 34,
+        "n_episodes": 100,
+        "success_rate": 0.34
+      },
+      "holdout_steered": {
+        "n_success": 61,
+        "n_episodes": 100,
+        "success_rate": 0.61
+      },
+      "default_minus_base": 0.25,
+      "holdout_minus_base": 0.52,
+      "holdout_minus_default": 0.26999999999999996
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "base": {
+        "n_success": 13,
+        "n_episodes": 100,
+        "success_rate": 0.13
+      },
+      "default_steered": {
+        "n_success": 88,
+        "n_episodes": 100,
+        "success_rate": 0.88
+      },
+      "holdout_steered": {
+        "n_success": 98,
+        "n_episodes": 100,
+        "success_rate": 0.98
+      },
+      "default_minus_base": 0.75,
+      "holdout_minus_base": 0.85,
+      "holdout_minus_default": 0.09999999999999998
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "base": {
+        "n_success": 47,
+        "n_episodes": 100,
+        "success_rate": 0.47
+      },
+      "default_steered": {
+        "n_success": 58,
+        "n_episodes": 100,
+        "success_rate": 0.58
+      },
+      "holdout_steered": {
+        "n_success": 83,
+        "n_episodes": 100,
+        "success_rate": 0.83
+      },
+      "default_minus_base": 0.10999999999999999,
+      "holdout_minus_base": 0.36,
+      "holdout_minus_default": 0.25
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "base": {
+        "n_success": 78,
+        "n_episodes": 100,
+        "success_rate": 0.78
+      },
+      "default_steered": {
+        "n_success": 82,
+        "n_episodes": 100,
+        "success_rate": 0.82
+      },
+      "holdout_steered": {
+        "n_success": 86,
+        "n_episodes": 100,
+        "success_rate": 0.86
+      },
+      "default_minus_base": 0.039999999999999925,
+      "holdout_minus_base": 0.07999999999999996,
+      "holdout_minus_default": 0.040000000000000036
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "base": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "default_steered": {
+        "n_success": 20,
+        "n_episodes": 100,
+        "success_rate": 0.2
+      },
+      "holdout_steered": {
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18
+      },
+      "default_minus_base": -0.08999999999999997,
+      "holdout_minus_base": -0.10999999999999999,
+      "holdout_minus_default": -0.020000000000000018
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "base": {
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39
+      },
+      "default_steered": {
+        "n_success": 65,
+        "n_episodes": 100,
+        "success_rate": 0.65
+      },
+      "holdout_steered": {
+        "n_success": 84,
+        "n_episodes": 100,
+        "success_rate": 0.84
+      },
+      "default_minus_base": 0.26,
+      "holdout_minus_base": 0.44999999999999996,
+      "holdout_minus_default": 0.18999999999999995
+    }
+  ],
+  "macro_default_steered": 0.5730000000000001,
+  "macro_holdout_steered": 0.671,
+  "macro_default_improvement": 0.193,
+  "macro_holdout_improvement": 0.29100000000000004
+}
