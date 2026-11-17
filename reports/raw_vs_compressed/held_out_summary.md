@@ -67,7 +67,7 @@ Full tables: [borrow_map.md](borrow_map.md).
 
 Details: [intent_keys_offline.md](intent_keys_offline.md), [vla_veto_offline.md](vla_veto_offline.md).
 
-## 4. The one signal that works: direction agreement over time
+## 4. The one signal that helps: direction agreement over time
 
 The base VLA knows which way to go even when it fails: direction match with the expert is 0.89–0.99 on every
 task, including tasks at 4–8% success. Twins agree with the VLA only during the shared approach, then diverge.
@@ -75,18 +75,44 @@ Helpful borrows keep agreeing.
 
 ![Divergence](held_out_summary_divergence.png)
 
-**Now running:** a gate that executes the memory-steered chunk only while it agrees with the VLA's own plan
-(direction cosine ≥ 0.4), and otherwise executes the VLA's unsteered chunk. It also replans every 25 steps
-instead of 50, so a diverging twin is cut off sooner. Four arms on 10 tasks (twins, collapsed, good borrows),
-20 episodes each, α capped at 4. Script: `scripts/eval_borrow_gate.py`.
+## 5. Divergence gate, and the effect of replanning on its own
+
+**The gate.** At every replanning step, the VLA's unsteered chunk is sampled with the same noise. The steered chunk is
+executed only if the memory's direction agrees with it (cosine of summed xyz over the first 25 steps ≥ 0.4).
+Otherwise the unsteered chunk is executed. Ten tasks: twins, collapsed tasks, good borrows. Raw key, r/b rule, α
+capped at 4. Script: `scripts/eval_borrow_gate.py`.
+
+**The control.** The gate runs replan every 25 steps instead of 50, so we also ran base and ungated steering at both
+replanning rates to separate the two effects.
+
+![Replanning and gate](held_out_summary_replan.png)
+
+| Paired test (pooled over 10 tasks) | Only first arm succeeds vs only second | p (McNemar) |
+|---|---:|---:|
+| Base: replan 25 vs replan 50 (30 eps/task) | 47 vs 24 | 0.009 |
+| Ungated: replan 25 vs replan 50 (30 eps/task) | 23 vs 10 | 0.035 |
+| Replan 25: gated vs ungated (30 eps/task) | 45 vs 9 | < 0.001 |
+| Replan 50: gated vs ungated (20 eps/task) | 28 vs 6 | < 0.001 |
+| Gated replan 25 vs base replan 50 (50 eps/task) | 97 vs 114 | 0.27 |
+| Gated replan 25 vs base replan 25 (30 eps/task) | 40 vs 74 | 0.002 |
+
+- **Replanning every 25 steps helps the plain VLA by itself:** about +0.08 (0.42 → 0.49–0.52). Plate-slide goes
+  from 0.50 to 1.00 with no memory at all.
+- **The gate is real:** it recovers about +0.11 over ungated steering at either replanning rate.
+- **Gated borrowing still trails base at the same replanning rate** (0.38 vs 0.52). It only looked level with base
+  when compared against base at the slower rate. Only stick-push and pick-place-wall gain from gated borrowing.
+- Other gated arms at replan 25: EMA key 0.265, cosine-only rule 0.21. Both are worse than raw r/b (0.38).
+- No gate threshold fixes this offline. The coffee-push, assembly and disassemble twins agree with the VLA about as
+  much as good borrows do (+0.56 to +0.87 vs +0.88), so a threshold that blocks them also blocks stick-push.
 
 ## Takeaways
 
 1. Memory helps when it comes from the same task. Borrowing is a cold-start aid at best.
-2. Retrieval similarity of any kind cannot tell a helpful borrow from a harmful one. Only outcomes, or agreement
-   with the VLA's own plan over time, can.
-3. Next: bootstrap own-task memory from the robot's own successes, and use gated borrowing only to reach the first
-   successes on hard tasks.
+2. Retrieval similarity of any kind cannot tell a helpful borrow from a harmful one. Agreement with the VLA's plan
+   halves the damage but does not remove it. Only outcomes can tell.
+3. Replanning every 25 steps is a free gain for the base VLA, so it should be the baseline from now on. The
+   own-task steering gains (0.33 → 0.54) were measured at 50 steps and should be rechecked at 25.
+4. Next: bootstrap own-task memory from the robot's own successes, at replan 25.
 
-All numbers use the raw-prefix key unless noted. Episodes: 50 per task (cosine-only), 20–100 elsewhere.
+All numbers use the raw-prefix key unless noted. Episodes: 50 per task (cosine-only), 20–100 elsewhere. Gate results in `results/general_task_benchmark/ema_conditions_raw/borrow_gate/`.
 Caveat: in the borrow map, which task gets borrowed from is decided by retrieval, not randomly assigned.

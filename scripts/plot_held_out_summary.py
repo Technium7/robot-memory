@@ -76,7 +76,37 @@ def divergence_lines() -> None:
     plt.close(fig)
 
 
+def replan_gate_bars() -> None:
+    # online, 10 gate tasks, same first 20 online_eval episodes per task in every arm (borrow_gate runs,
+    # exclude_task_m50 for ungated replan 50, online base for base replan 50).
+    arms = ["No steering (base)", "Borrowed steering + gate", "Borrowed steering, no gate"]
+    r50 = [0.425, 0.320, 0.210]
+    r25 = [0.515, 0.380, 0.265]
+    fig, ax = plt.subplots(figsize=(7.2, 2.9), facecolor=SURFACE)
+    _style(ax)
+    h = 0.34
+    for i in range(len(arms)):
+        for offset, value, color in ((-h / 2 - 0.01, r50[i], GRAY), (h / 2 + 0.01, r25[i], BLUE)):
+            ax.barh(i + offset, value, color=color, height=h)
+            ax.text(value + 0.01, i + offset, f"{value:.2f}", va="center", color=INK, fontsize=9)
+    ax.set_yticks(range(len(arms)), arms, fontsize=9, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 0.62)
+    ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Mean success, 10 tasks, 20 paired episodes each", color=MUTED, fontsize=9)
+    from matplotlib.patches import Patch
+
+    handles = [Patch(color=GRAY, label="Replan every 50 steps"), Patch(color=BLUE, label="Replan every 25 steps")]
+    ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=8, labelcolor=INK)
+    ax.set_title("Faster replanning helps every arm; borrowing still trails base", loc="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(OUT / "held_out_summary_replan.png", dpi=160, facecolor=SURFACE)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     success_bars()
     divergence_lines()
-    print("wrote held_out_summary_success.png and held_out_summary_divergence.png")
+    replan_gate_bars()
+    print("wrote held_out_summary_success.png, held_out_summary_divergence.png and held_out_summary_replan.png")
