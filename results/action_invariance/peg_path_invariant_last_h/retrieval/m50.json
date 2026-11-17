@@ -1,0 +1,18 @@
+{
+  "task": "peg-insert-side-v3",
+  "retrieval_dtw": 0.4803033769130707,
+  "recall_at_1": 0.1054852306842804,
+  "recall_at_5": 0.297468364238739,
+  "n_queries": 948,
+  "n_memory": 1150,
+  "checkpoint_sha256": "5aa8adeb7542c4ef091d5f77f9e040d8c9f96b88285be485343b9de6d6fb456d",
+  "bank": "results/action_invariance/peg_path_invariant_last_h/banks/last_h_path_invariant/m50.npz",
+  "allowed_tasks": null,
+  "center_mean_source": null,
+  "probe_source_tasks": [
+    "peg-insert-side-v3"
+  ],
+  "query_tasks": [
+    "peg-insert-side-v3"
+  ]
+}
