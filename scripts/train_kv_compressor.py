@@ -288,6 +288,12 @@ def main() -> int:
         help="Squared-cost weight of the unchanged gripper channel in --path-invariant.",
     )
     parser.add_argument(
+        "--path-no-transform",
+        action="store_true",
+        help="Use the path-invariant DTW for retrieval only: no rotation head, so steering uses the memory as stored "
+        "and the checkpoint is selected on plain validation DTW.",
+    )
+    parser.add_argument(
         "--cmass-invariant",
         action="store_true",
         help="Train Last-H with cMass Angle/Arc-Length features and DTW (Vlachos et al., KDD 2004).",
@@ -621,13 +627,13 @@ def main() -> int:
 
         from robot_memory.action_invariant import ActionTransformNet, path_invariant_alignment
 
-        index = json.loads((dataset / "features" / "index.json").read_text())
+        index = json.loads((dataset / args.feature_dir / "index.json").read_text())
         signature = index["action_norm"]
         mean = torch.tensor(signature["mean"], dtype=torch.float32, device=namespace.device)
         std = torch.tensor(signature["std"], dtype=torch.float32, device=namespace.device)
         namespace.action_mean = mean
         namespace.action_std = std
-        namespace.transform_module = ActionTransformNet(int(namespace.embedding_dim))
+        namespace.transform_module = None if args.path_no_transform else ActionTransformNet(int(namespace.embedding_dim))
 
         def distance_fn(actions):
             raw = actions * std + mean
@@ -658,10 +664,12 @@ def main() -> int:
         }
         extra_meta = dict(extra_meta)
         extra_meta["path_invariant"] = dict(temperatures["path_invariant"])
-        extra_meta["transform_kind"] = "path_rotation" if not args.path_invariant_scale else "path_similarity"
+        extra_meta["transform_kind"] = (
+            None if args.path_no_transform else "path_rotation" if not args.path_invariant_scale else "path_similarity"
+        )
         (output / "temperatures_path_invariant.json").write_text(json.dumps(temperatures, indent=2) + "\n")
         print(f"path-invariant tau_A={tau_a:.4f} tau_Z={temperatures['tau_z']}")
-        objective = "path_invariant_action_dtw_with_transform"
+        objective = "path_invariant_action_dtw" if args.path_no_transform else "path_invariant_action_dtw_with_transform"
         checkpoint_name = "last_h_path_invariant"
     if args.cmass_invariant:
         if encoders != ("last_h",):

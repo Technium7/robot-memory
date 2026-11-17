@@ -1,4 +1,4 @@
-# Action-invariance ablations on peg-insert-side-v3
+# Action-invariance ablations on peg-insert-side-v3 and peg-unplug-side-v3
 
 **Setting.** Last-H compressor (VLM prefix output, one hidden layer), trained on peg-insert-side-v3 with each
 action-distance objective. Memory bank: the same 50 episodes for every arm. Steering: `last_h`, top-1, beta 1,
@@ -48,6 +48,75 @@ Head-to-head (only first arm / only second arm succeeds):
    the worst, yet online the order is reversed. Only recall@1 ranks scale-invariant first.
 4. Caveats: one task, 100 episodes (intervals about ±0.1). Rotation invariance is not isolated: both cMass arms are
    rotation-invariant.
+
+## Second task: peg-unplug-side-v3
+
+Same four objectives, trained from scratch on peg-unplug-side-v3 with the same settings. Run folders are
+`results/action_invariance/peg_unplug_<arm>_last_h`. Base reuses the 100 unsteered episodes in
+`results/general_task_benchmark/online/peg-unplug-side-v3/base.jsonl`, which have the same episode ids and noise
+seeds.
+
+| Arm | Success | 95% interval | vs base: only arm / only base succeeds | p (McNemar) |
+|---|---:|---|---:|---:|
+| Base (no steering) | 0.42 | 0.33–0.52 | — | — |
+| Plain | **0.70** | 0.60–0.78 | 39 / 11 | < 0.001 |
+| **cMass, scale-invariant** | **0.70** | 0.60–0.78 | 37 / 9 | < 0.001 |
+| cMass, keep scale | 0.68 | 0.58–0.76 | 36 / 10 | < 0.001 |
+| Path-invariant | 0.00 | 0.00–0.04 | 0 / 42 | < 0.001 |
+
+| Comparison | Discordant | p |
+|---|---:|---:|
+| cMass scale-invariant vs plain | 13 / 13 | 1.0 |
+| cMass scale-invariant vs cMass keep scale | 13 / 11 | 0.84 |
+
+Offline retrieval (m50): DTW 0.053 / 0.060 / 0.055 / 0.079 and recall@1 0.240 / 0.222 / 0.231 / 0.175 for plain /
+cMass scale-invariant / cMass keep scale / path-invariant.
+
+- **Every trained arm helps a lot here** (0.42 → 0.68–0.70), and the invariances make no difference. Unplug-side
+  windows are easy to retrieve (DTW about 0.05 vs 0.35–0.48 on insert-side), so plain retrieval already finds good
+  memories and there is nothing left for invariance to fix.
+- **Path-invariant failed to train on this task.** Its best validation epoch was 0, so the saved checkpoint is the
+  initial model, including an untrained rotation head that rotates every retrieved memory before steering. The arm
+  barely reaches the plug (mean max reward 0.05 vs 4.2 for plain). Treat 0.00 as a training failure, not a verdict
+  on path invariance. The insert-side path-invariant run trained normally (best epoch 36).
+
+## Across both tasks
+
+1. Scale-invariant cMass is never worse than plain: +0.13 on insert-side (p = 0.08), equal on unplug-side.
+2. Scale invariance matters where retrieval is hard (insert-side, p = 0.006 vs keep scale) and not where it is easy.
+3. Path invariance is below plain on insert-side and did not train on unplug-side.
+
+## Why path invariance fails, and what to run next
+
+The path-invariant objective trains a rotation head next to the compressor. At steering time the head rotates each
+retrieved memory by a predicted table-plane angle. Two problems:
+
+- **Checkpoint selection uses the rotated memory.** The best epoch is picked by `val_transformed_dtw`, the DTW after
+  the head rotates the retrieved chunk. Rotated memories match far worse than unrotated ones (unplug-side 0.36–0.41 vs
+  0.08 plain; insert-side 0.49–0.76 vs 0.33–0.40) and get worse as training goes on. On unplug-side epoch 0 was never
+  beaten, even though the embedding itself kept improving (recall@1 0.10 → 0.12).
+- **The head regresses one angle for a multimodal target.** The best alignment angle comes from 8 discrete angles and
+  is usually 0 but sometimes 180°. Squared wrapped-angle regression averages these into in-between angles. Within one
+  task the memories are already in the right frame, so any nonzero rotation steers the robot the wrong way. This may
+  also be why path-invariant came last on insert-side.
+
+**Future work:**
+
+1. **Retrieval-only path invariance.** `scripts/train_kv_compressor.py` now has `--path-no-transform` (added, not yet
+   run): it trains the embedding with the path-invariant DTW but drops the rotation head, so steering uses the memory
+   as stored and selection uses plain validation DTW, like the cMass arms. Run it on both tasks:
+   ```bash
+   python scripts/train_kv_compressor.py --config configs/kv_compressor.yaml --dataset data/tasks/$TASK \
+     --feature-dir features_last_h --encoder last_h --path-invariant --path-no-transform \
+     --checkpoint-name last_h_path_invariant_notransform --output $RUN --device cuda
+   ```
+   then the bank, retrieval and online steps below. About 2.5 hours for both tasks on one laptop GPU.
+2. **If the rotation head is kept:** select checkpoints on untransformed DTW or recall, and predict the angle as a
+   classification over the 8 candidate angles instead of a regression.
+3. **Isolate rotation invariance.** Both cMass arms are rotation-invariant, so its effect is not measured on its own.
+   Add a cMass arm without rotation normalization.
+4. **More tasks.** Scale invariance only helped where retrieval is hard (insert-side DTW about 0.4 vs unplug-side
+   0.05). Test on other tasks with high retrieval DTW to confirm.
 
 ## Reproduce
 

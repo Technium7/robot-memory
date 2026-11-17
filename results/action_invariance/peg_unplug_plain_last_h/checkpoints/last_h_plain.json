@@ -1,0 +1,56 @@
+{
+  "encoder": "last_h",
+  "layer_dim": 960,
+  "n_layers": 1,
+  "embedding_dim": 64,
+  "best_epoch": 42,
+  "best_val_mean_dtw": 0.05813290551304817,
+  "tau_a": 0.527728259563446,
+  "tau_z": 0.2,
+  "seed": 42,
+  "center_mean": null,
+  "ema_centered": false,
+  "ema_momentum": null,
+  "ema_mean": null,
+  "mlp_hidden_layers": 1,
+  "objective": "action_dtw",
+  "layer_weights": null,
+  "manifest_sha256": "f5ca07c83a603d9d0220d55a95afb030dc78d75791711ba36cc46209e160806b",
+  "roles_used_for_updates": [
+    "compressor_train"
+  ],
+  "roles_used_for_selection": [
+    "compressor_val"
+  ],
+  "tasks": [
+    "peg-unplug-side-v3"
+  ],
+  "dataset_paths": [
+    "data/tasks/peg-unplug-side-v3"
+  ],
+  "manifest_hashes": {
+    "peg-unplug-side-v3": "f5ca07c83a603d9d0220d55a95afb030dc78d75791711ba36cc46209e160806b"
+  },
+  "balance_tasks": false,
+  "hierarchical_batches": false,
+  "tasks_per_batch": 4,
+  "windows_per_task": 16,
+  "same_task_loss": false,
+  "per_task_validation": false,
+  "validation_queries": 32,
+  "validation_references": 128,
+  "train_episodes_per_task": {
+    "peg-unplug-side-v3": 200
+  },
+  "train_windows_per_task": {
+    "peg-unplug-side-v3": 4835
+  },
+  "representation": "vlm_prefix_output",
+  "standardizer_sha256": "00f5b1413bcdbad26f2c0373bf434722ba479d45133972209b247d4bb6af400a",
+  "standardizer_source_role": "compressor_train",
+  "feature_normalization": "compressor_layernorm_fit_by_training",
+  "external_standardizer_applied_to_last_h": false,
+  "has_transform": false,
+  "sha256": "0017eeccbc4bd2fd381d9e58870189f812e443d52949f6113fee7c8b9c7a0b75",
+  "n_parameters": 264384
+}

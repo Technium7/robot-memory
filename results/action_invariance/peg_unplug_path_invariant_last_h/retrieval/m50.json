@@ -1,0 +1,18 @@
+{
+  "task": "peg-unplug-side-v3",
+  "retrieval_dtw": 0.07903963327407837,
+  "recall_at_1": 0.17520491778850555,
+  "recall_at_5": 0.3299180269241333,
+  "n_queries": 976,
+  "n_memory": 1279,
+  "checkpoint_sha256": "549ceaf8378b27349a6a6ded72797f4d6505a2b940e897f6b9bc9369fb8854d4",
+  "bank": "results/action_invariance/peg_unplug_path_invariant_last_h/banks/last_h_path_invariant/m50.npz",
+  "allowed_tasks": null,
+  "center_mean_source": null,
+  "probe_source_tasks": [
+    "peg-unplug-side-v3"
+  ],
+  "query_tasks": [
+    "peg-unplug-side-v3"
+  ]
+}
