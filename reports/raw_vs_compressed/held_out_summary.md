@@ -8,16 +8,13 @@ is borrowed from another task. Test scenes (`online_eval`) are never in any bank
 
 ![Gated borrowing summary](held_out_share.png)
 
-- **Own-task memory works; borrowed memory hurts.** Steering with the task's own memories lifts success from 0.33 to
-  0.54. With only other tasks' memories it falls to 0.12–0.15, and opposite-direction twins (coffee-push ←
-  coffee-pull, assembly ↔ disassemble, plate-slide ↔ plate-slide-back) are near 0.
-- **No similarity score separates good from bad borrows,** but two hard filters together do most of the job:
-  steer only when the retrieval cosine is at least 0.965 *and* the memory's direction agrees with the VLA's own plan.
-  With both filters, borrowing is **level with no steering** (0.47 vs 0.49, p = 0.60): no net gain, no net loss.
-  Inside that average, stick-push gains +0.40 and coffee-push loses −0.67, because its twin passes both filters.
-- **Replanning every 25 steps instead of 50 helps the plain VLA by itself** (+0.08), so it is the baseline from now on.
-- **The raw VLM prefix is the retrieval key, not the EMA compressor.** It beat the compressor in every head-to-head
-  (section 7).
+- **The filters:** steer only when the retrieval cosine is at least 0.965 *and* the memory's direction agrees with
+  the VLA's own plan.
+- **Overall result:** with both filters, borrowing is level with no steering (0.47 vs 0.49, p = 0.60). That is up
+  from 0.38 with the gate alone and 0.26 with no filter (10 tasks × 30 paired episodes, replan 25).
+- **Per task:** stick-push gains +0.40. Coffee-push loses −0.67, because its coffee-pull twin passes both filters.
+
+Details in section 6.
 
 ## 1. Borrowing from other tasks hurts on average
 
