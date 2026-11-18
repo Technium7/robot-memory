@@ -105,8 +105,71 @@ def replan_gate_bars() -> None:
     plt.close(fig)
 
 
+def share_card() -> None:
+    # online, 10 gate tasks, replan 25, same 30 online_eval episodes per task in every arm
+    # (borrow_gate raw_rb_cap4_gate0.4_replan25[_cut0.965], base replan 25, ungated replan 25).
+    arms = [
+        ("No steering", 0.490, GRAY),
+        ("Cosine cutoff + gate", 0.470, BLUE),
+        ("Gate only", 0.377, RED),
+        ("No filter", 0.257, RED),
+    ]
+    # cutoff + gate minus no steering, per task
+    deltas = sorted(
+        [
+            ("stick-push", 0.40), ("pick-place-wall", 0.10), ("coffee-pull", 0.07), ("sweep-into", 0.03),
+            ("assembly", 0.0), ("sweep", 0.0), ("door-lock", 0.0), ("plate-slide", -0.03),
+            ("disassemble", -0.10), ("coffee-push", -0.67),
+        ],
+        key=lambda r: -r[1],
+    )
+    fig, (top, bottom) = plt.subplots(
+        2, 1, figsize=(6.4, 7.6), facecolor=SURFACE, gridspec_kw={"height_ratios": [1, 2.1]}
+    )
+    fig.suptitle("Borrowing other tasks' memories, with both filters", x=0.04, ha="left", fontsize=12, color=INK,
+                 fontweight="bold", y=0.985)
+    fig.text(0.04, 0.95, "Level with no steering overall (0.47 vs 0.49, p = 0.60), with big swings per task",
+             fontsize=9.5, color=MUTED)
+
+    _style(top)
+    for i, (label, value, color) in enumerate(arms):
+        top.barh(i, value, color=color, height=0.6)
+        top.text(value + 0.01, i, f"{value:.2f}", va="center", color=INK, fontsize=9.5)
+    top.set_yticks(range(len(arms)), [a[0] for a in arms], fontsize=9.5, color=INK)
+    top.invert_yaxis()
+    top.set_xlim(0, 0.6)
+    top.xaxis.grid(True, color=GRID, linewidth=0.8)
+    top.set_axisbelow(True)
+    top.set_title("Mean success, 10 tasks × 30 paired episodes", loc="left", fontsize=9.5, color=MUTED)
+
+    _style(bottom)
+    for i, (task, d) in enumerate(deltas):
+        color = BLUE if d > 0.005 else RED if d < -0.005 else GRAY
+        bottom.barh(i, d if abs(d) > 0.005 else 0.004, left=0 if abs(d) > 0.005 else -0.002, color=color, height=0.6)
+        x = d + (0.02 if d >= 0 else -0.02)
+        bottom.text(x, i, f"{d:+.2f}" if abs(d) > 0.005 else "0", va="center",
+                    ha="left" if d >= 0 else "right", color=INK, fontsize=9)
+    bottom.set_yticks(range(len(deltas)), [t for t, _ in deltas], fontsize=9.5, color=INK)
+    bottom.invert_yaxis()
+    bottom.axvline(0, color=MUTED, linewidth=1)
+    bottom.set_xlim(-0.82, 0.55)
+    bottom.xaxis.grid(True, color=GRID, linewidth=0.8)
+    bottom.set_axisbelow(True)
+    bottom.set_title("Change vs no steering, per task", loc="left", fontsize=9.5, color=MUTED)
+    bottom.text(0.03, len(deltas) - 1, "its coffee-pull twin\npasses both filters", fontsize=8, color=MUTED, va="center")
+
+    fig.text(0.04, 0.012,
+             "Filters: retrieval cosine ≥ 0.965 and memory direction agrees with the VLA's plan. "
+             "Raw VLM-prefix key, replan 25.",
+             fontsize=7.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.025, 1, 0.955))
+    fig.savefig(OUT / "held_out_share.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     success_bars()
     divergence_lines()
     replan_gate_bars()
-    print("wrote held_out_summary_success.png, held_out_summary_divergence.png and held_out_summary_replan.png")
+    share_card()
+    print("wrote held_out_summary_{success,divergence,replan}.png and held_out_share.png")

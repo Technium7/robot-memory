@@ -4,6 +4,21 @@
 50-episode-per-task bank for all 35 tasks, **with the evaluated task's own memories removed**, so every memory
 is borrowed from another task. Test scenes (`online_eval`) are never in any bank.
 
+## Summary
+
+![Gated borrowing summary](held_out_share.png)
+
+- **Own-task memory works; borrowed memory hurts.** Steering with the task's own memories lifts success from 0.33 to
+  0.54. With only other tasks' memories it falls to 0.12–0.15, and opposite-direction twins (coffee-push ←
+  coffee-pull, assembly ↔ disassemble, plate-slide ↔ plate-slide-back) are near 0.
+- **No similarity score separates good from bad borrows,** but two hard filters together do most of the job:
+  steer only when the retrieval cosine is at least 0.965 *and* the memory's direction agrees with the VLA's own plan.
+  With both filters, borrowing is **level with no steering** (0.47 vs 0.49, p = 0.60): no net gain, no net loss.
+  Inside that average, stick-push gains +0.40 and coffee-push loses −0.67, because its twin passes both filters.
+- **Replanning every 25 steps instead of 50 helps the plain VLA by itself** (+0.08), so it is the baseline from now on.
+- **The raw VLM prefix is the retrieval key, not the EMA compressor.** It beat the compressor in every head-to-head
+  (section 7).
+
 ## 1. Borrowing from other tasks hurts on average
 
 ![Success by condition](held_out_summary_success.png)
@@ -144,6 +159,31 @@ harmful ones, and it blocks a different set of twins than the gate does. Same 10
 - **Steering strength is not the lever.** Cosine-only α with the EMA cosine, whose range is wider (0.60–0.96 vs
   0.89–0.98 raw), scored 0.147 vs 0.137 for raw cosine (8 vs 5, p = 0.58) and far below base (0.413 at replan 50,
   p < 10⁻¹⁰). Scaling α never switches steering off, so twins are still followed. Only a yes/no decision to steer helps.
+
+## 7. Raw prefix vs EMA compressor as the retrieval key
+
+Both keys come from the same VLM prefix. The raw key uses it directly; the EMA key passes it through Xing's trained
+compressor. Every comparison below uses the same bank and the same episodes.
+
+| Comparison | Raw prefix | EMA compressor |
+|---|---:|---:|
+| Held out, no gate, r/b rule (20 paired tasks) | **0.121** | 0.084 |
+| Held out, gate, replan 25 (10 tasks × 30) | **0.38** | 0.265 |
+| Sweep-into, held out | **0.56** | 0.16 |
+| Cosine range of top-1 picks (5th–95th pct) | 0.89–0.98 | 0.60–0.96 |
+| Cosine-only α rule, held out (10 tasks × 30) | 0.137 | 0.147 (p = 0.58) |
+
+**Why we use the raw key:**
+
+1. **It wins every outcome comparison.** It is ahead with and without the gate.
+2. **It finds the helpful borrows more often.** On sweep-into the raw key borrowed from hand-insert, a helpful
+   source, while the compressor did so only 11% of the time. The compressor also fell for the same opposite twin
+   84–100% of the time.
+3. **The compressor's wider cosine range does not carry more information.** We expected the spread (0.60–0.96 vs
+   0.89–0.98) to make the cosine a better steering-strength signal. Using it changed nothing (0.147 vs 0.137).
+4. **It needs no training.** Nothing has to be retrained as tasks or memories are added.
+
+The 0.965 cutoff in section 6 is tuned for the raw key's cosine scale. The EMA key would need its own threshold.
 
 ## Takeaways
 
