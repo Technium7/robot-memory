@@ -10,6 +10,8 @@ is borrowed from another task. Test scenes (`online_eval`) are never in any bank
 
 - **The filters:** steer only when the retrieval cosine is at least 0.965 *and* the memory's direction agrees with
   the VLA's own plan.
+- **The cosine is on the raw VLM prefix, not the EMA compressor.** The raw key won every head-to-head (0.38 vs 0.27
+  with the gate; section 7).
 - **Overall result:** with both filters, borrowing is level with no steering (0.47 vs 0.49, p = 0.60). That is up
   from 0.38 with the gate alone and 0.26 with no filter (10 tasks × 30 paired episodes, replan 25).
 - **Per task:** stick-push gains +0.40. Coffee-push loses −0.67, because its coffee-pull twin passes both filters.
