@@ -21,6 +21,8 @@ Options:
                          log-interpolated from --alpha-max down to 0.05
   --alpha-max            exponent cap (default 4, Xing's current cap)
   --replan               actions executed per chunk before replanning (SmolVLA default 50)
+  --min-cosine           also skip steering when the retrieving key's top-1 cosine is below this
+                         (hard cutoff; off by default)
 """
 
 from __future__ import annotations
@@ -74,6 +76,8 @@ class _PriorRetriever(_DualRetriever):
 class _GatedSteerer(RetrievedActionSteerer):
     gate: float = 0.4
     gate_horizon: int = 25
+    min_cosine: float | None = None
+    pick_key: str = "raw_pick"
 
     def _sample_actions(self, images, img_masks, lang_tokens, lang_masks, state, noise=None, **kwargs):
         import torch
@@ -90,9 +94,11 @@ class _GatedSteerer(RetrievedActionSteerer):
                 prior[:h, :3].sum(dim=0), base[0, :h, :3].float().sum(dim=0), dim=0
             )
         )
-        keep = agreement >= self.gate
         entry = dict(self.retrieval_log[-1])
+        cosine_ok = self.min_cosine is None or float(entry[self.pick_key]["cosine"]) >= self.min_cosine
+        keep = agreement >= self.gate and cosine_ok
         entry["gate_agreement"] = agreement
+        entry["cosine_ok"] = bool(cosine_ok)
         entry["steered"] = bool(keep)
         self.retrieval_log[-1] = entry
         return steered if keep else base
@@ -106,6 +112,7 @@ def main() -> int:
     parser.add_argument("--gate", type=float, default=0.4)
     parser.add_argument("--gate-horizon", type=int, default=25)
     parser.add_argument("--replan", type=int, default=25)
+    parser.add_argument("--min-cosine", type=float, default=None)
     parser.add_argument("--tasks", nargs="*", default=DEFAULT_TASKS)
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--worker", type=int, default=0)
@@ -122,6 +129,8 @@ def main() -> int:
     rates = _published_rates(benchmark)
     mine = args.tasks[args.worker :: args.workers]
     run_name = f"{args.key}_{args.rule}_cap{args.alpha_max:g}_gate{args.gate:g}_replan{args.replan}"
+    if args.min_cosine is not None:
+        run_name += f"_cut{args.min_cosine:g}"
     root = benchmark / "ema_conditions_raw" / "borrow_gate" / run_name
     root.mkdir(parents=True, exist_ok=True)
     print(f"worker {args.worker}/{args.workers} {run_name}: {mine}", flush=True)
@@ -176,6 +185,8 @@ def main() -> int:
                 )
                 steerer.gate = args.gate
                 steerer.gate_horizon = args.gate_horizon
+                steerer.min_cosine = args.min_cosine
+                steerer.pick_key = "raw_pick" if args.key == "raw" else "compressed_pick"
                 steerer.install()
                 try:
                     episode = _rollout(
@@ -195,14 +206,15 @@ def main() -> int:
                     {
                         "episode_id": episode_id, "noise_seed": seed, "config_fingerprint": str(record["config_fingerprint"]),
                         "base_success_rate": rate, "run": run_name, "key": args.key, "rule": args.rule,
-                        "alpha_max": args.alpha_max, "gate": args.gate, "gate_horizon": args.gate_horizon, "replan": args.replan,
+                        "alpha_max": args.alpha_max, "gate": args.gate, "gate_horizon": args.gate_horizon, "replan": args.replan, "min_cosine": args.min_cosine,
                         "n_chunks": len(log),
                         "fraction_steered": _mean([float(row["steered"]) for row in log]),
                         "mean_agreement": _mean([float(row["gate_agreement"]) for row in log]),
+                        "fraction_cosine_ok": _mean([float(row["cosine_ok"]) for row in log]),
                         "mean_exponent": _mean([float(row.get("gamma_exponent", float("nan"))) for row in log]),
                         "picks": [
                             {"raw": row["raw_pick"], "compressed": row["compressed_pick"], "exponent": row.get("gamma_exponent"),
-                             "agreement": row["gate_agreement"], "steered": row["steered"]}
+                             "agreement": row["gate_agreement"], "cosine_ok": row["cosine_ok"], "steered": row["steered"]}
                             for row in log
                         ],
                     }

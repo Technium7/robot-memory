@@ -105,14 +105,56 @@ replanning rates to separate the two effects.
 - No gate threshold fixes this offline. The coffee-push, assembly and disassemble twins agree with the VLA about as
   much as good borrows do (+0.56 to +0.87 vs +0.88), so a threshold that blocks them also blocks stick-push.
 
+## 6. Adding a hard cosine cutoff brings gated borrowing level with base
+
+**The cutoff.** On top of the gate, skip steering for a chunk whenever the raw key's top-1 retrieval cosine is below
+0.965 (`--min-cosine 0.965`). Offline, a cutoff near 0.96 kept 77% of steering from helpful borrows but only 32% from
+harmful ones, and it blocks a different set of twins than the gate does. Same 10 tasks, 30 paired episodes each, replan 25.
+
+| Arm (replan 25) | Success |
+|---|---:|
+| Base (no steering) | 0.490 |
+| **Cosine cutoff 0.965 + gate** | **0.470** |
+| Gate only | 0.377 |
+| No gate | 0.257 |
+
+| Paired test | Only first arm succeeds vs only second | p (McNemar) |
+|---|---:|---:|
+| Cutoff + gate vs base replan 25 | 42 vs 48 | 0.60 |
+| Cutoff + gate vs gate only | 39 vs 11 | < 0.001 |
+| Cutoff + gate vs base replan 50 | 67 vs 50 | 0.14 |
+
+| Task | Base | Gate only | Cutoff + gate | Chunks steered |
+|---|---:|---:|---:|---:|
+| stick-push | 0.07 | 0.47 | **0.47** | 91% |
+| pick-place-wall | 0.23 | 0.27 | **0.33** | 39% |
+| coffee-pull | 0.23 | 0.00 | **0.30** | 28% |
+| sweep-into | 0.30 | 0.37 | 0.33 | 50% |
+| assembly | 0.50 | 0.23 | **0.50** | 15% |
+| disassemble | 0.67 | 0.33 | 0.57 | 22% |
+| sweep | 0.70 | 0.70 | 0.70 | 17% |
+| door-lock | 0.50 | 0.40 | 0.50 | 0% |
+| plate-slide | 1.00 | 0.97 | 0.97 | 20% |
+| **coffee-push** | **0.70** | 0.03 | **0.03** | 83% |
+
+- **No detectable difference from base** (0.47 vs 0.49), and +0.09 over the gate alone. It keeps the stick-push gain
+  and repairs assembly, disassemble and coffee-pull.
+- **Coffee-push is the one remaining failure.** Its coffee-pull twin passes both filters, as offline predicted. This
+  one task costs about 0.07 of the mean; without it, cutoff + gate is ahead of base.
+- **Steering strength is not the lever.** Cosine-only α with the EMA cosine, whose range is wider (0.60–0.96 vs
+  0.89–0.98 raw), scored 0.147 vs 0.137 for raw cosine (8 vs 5, p = 0.58) and far below base (0.413 at replan 50,
+  p < 10⁻¹⁰). Scaling α never switches steering off, so twins are still followed. Only a yes/no decision to steer helps.
+
 ## Takeaways
 
 1. Memory helps when it comes from the same task. Borrowing is a cold-start aid at best.
-2. Retrieval similarity of any kind cannot tell a helpful borrow from a harmful one. Agreement with the VLA's plan
-   halves the damage but does not remove it. Only outcomes can tell.
+2. No single signal separates helpful from harmful borrows, but two hard filters together (retrieval cosine ≥ 0.965
+   and direction agreement with the VLA's plan) bring borrowing level with base, with large gains on a few tasks.
+   Twins that pass both filters (coffee-push ← coffee-pull) still need outcome feedback.
 3. Replanning every 25 steps is a free gain for the base VLA, so it should be the baseline from now on. The
    own-task steering gains (0.33 → 0.54) were measured at 50 steps and should be rechecked at 25.
-4. Next: bootstrap own-task memory from the robot's own successes, at replan 25.
+4. Next: bootstrap own-task memory from the robot's own successes at replan 25, with cutoff + gate as the
+   cold-start policy.
 
-All numbers use the raw-prefix key unless noted. Episodes: 50 per task (cosine-only), 20–100 elsewhere. Gate results in `results/general_task_benchmark/ema_conditions_raw/borrow_gate/`.
+All numbers use the raw-prefix key unless noted. Episodes: 50 per task (cosine-only), 20–100 elsewhere. Gate and cutoff results in `results/general_task_benchmark/ema_conditions_raw/borrow_gate/`; EMA-cosine run in `exclude_task_m50_cosine_ema/`.
 Caveat: in the borrow map, which task gets borrowed from is decided by retrieval, not randomly assigned.
