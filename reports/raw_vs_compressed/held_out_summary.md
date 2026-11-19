@@ -8,15 +8,43 @@ is borrowed from another task. Test scenes (`online_eval`) are never in any bank
 
 ![Gated borrowing summary](held_out_share.png)
 
-- **The filters:** steer only when the retrieval cosine is at least 0.965 *and* the memory's direction agrees with
-  the VLA's own plan.
-- **The cosine is on the raw VLM prefix, not the EMA compressor.** The raw key won every head-to-head (0.38 vs 0.27
-  with the gate; section 7).
-- **Overall result:** with both filters, borrowing is level with no steering (0.47 vs 0.49, p = 0.60). That is up
-  from 0.38 with the gate alone and 0.26 with no filter (10 tasks × 30 paired episodes, replan 25).
-- **Per task:** stick-push gains +0.40. Coffee-push loses −0.67, because its coffee-pull twin passes both filters.
+**Cosine gating experiments.** Each chunk is either steered toward the borrowed memory or the plain VLA chunk runs.
+Two filters decide:
 
-Details in section 6.
+- **Cosine cutoff:** the raw-prefix retrieval cosine of the top-1 memory is at least 0.965.
+- **Direction gate:** the memory's direction agrees with the VLA's own plan (cosine of summed xyz over the first 25
+  steps ≥ 0.4).
+
+All arms use the same 10 tasks × 30 paired episodes, raw-prefix key, r/b rule with α capped at 4, and replanning
+every 25 steps.
+
+| Arm | Success | vs no steering (only arm / only base) | p |
+|---|---:|---:|---:|
+| No steering | 0.49 | — | — |
+| **Cutoff + gate** | **0.47** | 42 / 48 | 0.60 |
+| Cutoff only | 0.40 | 47 / 73 | 0.02 |
+| Gate only | 0.38 | 40 / 74 | 0.002 |
+| No filter | 0.26 | — | < 0.001 |
+
+| Other ways to filter (same tasks) | Success |
+|---|---:|
+| Gate with the EMA-compressor key instead of raw prefix | 0.27 |
+| Gate with cosine-only α instead of r/b | 0.21 |
+| Scale α by cosine, no on/off filter (replan 50; raw / EMA cosine) | 0.14 / 0.15 vs 0.41 base |
+
+- **Only cutoff + gate together reach no steering.** Each filter alone stays about 0.1 below it. Cutoff + gate beats
+  cutoff only (31 vs 11 episodes, p = 0.003) and gate only (39 vs 11, p < 0.001).
+- **The two filters catch different failures.** The cutoff blocks the assembly/disassemble twins. The gate protects
+  sweep (0.07 without it, 0.70 with it) and plate-slide, whose harmful memories still have high cosine.
+- **The gate also blocks some helpful steering.** Without it, coffee-pull, pick-place-wall and sweep-into each do
+  0.07–0.20 better than with both filters.
+- **On/off decisions help; scaling the steering strength does not.** Scaling α by cosine never switches steering off,
+  so twins are still followed.
+- **Coffee-push fails in every arm** (0.03 vs 0.70), because its coffee-pull twin passes both filters. Without it,
+  cutoff + gate would be ahead of no steering.
+- **The cosine is on the raw VLM prefix, not the EMA compressor.** The raw key won every head-to-head (section 7).
+
+Details in sections 5 and 6.
 
 ## 1. Borrowing from other tasks hurts on average
 
@@ -129,6 +157,7 @@ harmful ones, and it blocks a different set of twins than the gate does. Same 10
 |---|---:|
 | Base (no steering) | 0.490 |
 | **Cosine cutoff 0.965 + gate** | **0.470** |
+| Cosine cutoff only (gate off) | 0.403 |
 | Gate only | 0.377 |
 | No gate | 0.257 |
 
@@ -136,23 +165,32 @@ harmful ones, and it blocks a different set of twins than the gate does. Same 10
 |---|---:|---:|
 | Cutoff + gate vs base replan 25 | 42 vs 48 | 0.60 |
 | Cutoff + gate vs gate only | 39 vs 11 | < 0.001 |
+| Cutoff + gate vs cutoff only | 31 vs 11 | 0.003 |
+| Cutoff only vs base replan 25 | 47 vs 73 | 0.02 |
+| Cutoff only vs gate only | 45 vs 37 | 0.44 |
 | Cutoff + gate vs base replan 50 | 67 vs 50 | 0.14 |
 
-| Task | Base | Gate only | Cutoff + gate | Chunks steered |
-|---|---:|---:|---:|---:|
-| stick-push | 0.07 | 0.47 | **0.47** | 91% |
-| pick-place-wall | 0.23 | 0.27 | **0.33** | 39% |
-| coffee-pull | 0.23 | 0.00 | **0.30** | 28% |
-| sweep-into | 0.30 | 0.37 | 0.33 | 50% |
-| assembly | 0.50 | 0.23 | **0.50** | 15% |
-| disassemble | 0.67 | 0.33 | 0.57 | 22% |
-| sweep | 0.70 | 0.70 | 0.70 | 17% |
-| door-lock | 0.50 | 0.40 | 0.50 | 0% |
-| plate-slide | 1.00 | 0.97 | 0.97 | 20% |
-| **coffee-push** | **0.70** | 0.03 | **0.03** | 83% |
+Success per task, with the share of chunks steered for the two cutoff arms:
+
+| Task | Base | Gate only | Cutoff only | Cutoff + gate | Steered: cutoff only → cutoff + gate |
+|---|---:|---:|---:|---:|---:|
+| stick-push | 0.07 | 0.47 | 0.47 | **0.47** | 96% → 91% |
+| pick-place-wall | 0.23 | 0.27 | **0.43** | 0.33 | 54% → 39% |
+| coffee-pull | 0.23 | 0.00 | **0.37** | 0.30 | 76% → 28% |
+| sweep-into | 0.30 | 0.37 | **0.53** | 0.33 | 74% → 50% |
+| assembly | 0.50 | 0.23 | 0.43 | **0.50** | 24% → 15% |
+| disassemble | 0.67 | 0.33 | 0.43 | 0.57 | 29% → 22% |
+| sweep | 0.70 | 0.70 | **0.07** | 0.70 | 32% → 17% |
+| door-lock | 0.50 | 0.40 | 0.50 | 0.50 | 1% → 0% |
+| plate-slide | 1.00 | 0.97 | 0.77 | 0.97 | 42% → 20% |
+| **coffee-push** | **0.70** | 0.03 | 0.03 | **0.03** | 98% → 83% |
 
 - **No detectable difference from base** (0.47 vs 0.49), and +0.09 over the gate alone. It keeps the stick-push gain
   and repairs assembly, disassemble and coffee-pull.
+- **The cutoff alone is not enough** (0.40, below base, p = 0.02). Without the gate, sweep collapses (0.70 → 0.07)
+  and plate-slide drops (1.00 → 0.77). Their harmful memories have high cosine, and only the gate catches them.
+- **The gate costs some good borrows.** With the cutoff alone, coffee-pull, pick-place-wall and sweep-into do
+  0.07–0.20 better than with both filters. A gate that spared them would push the total above base.
 - **Coffee-push is the one remaining failure.** Its coffee-pull twin passes both filters, as offline predicted. This
   one task costs about 0.07 of the mean; without it, cutoff + gate is ahead of base.
 - **Steering strength is not the lever.** Cosine-only α with the EMA cosine, whose range is wider (0.60–0.96 vs

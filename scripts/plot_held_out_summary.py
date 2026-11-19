@@ -111,6 +111,7 @@ def share_card() -> None:
     arms = [
         ("No steering", 0.490, GRAY),
         ("Cosine cutoff + gate", 0.470, BLUE),
+        ("Cosine cutoff only", 0.403, RED),
         ("Gate only", 0.377, RED),
         ("No filter", 0.257, RED),
     ]
