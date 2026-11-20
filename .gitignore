@@ -103,6 +103,20 @@ results/general_task_benchmark/compressor_ema/checkpoints/*
 !results/general_task_benchmark/ema_conditions/**
 results/general_task_benchmark/ema_conditions/run.log
 
+# EMA compressor trained with cross-task pairs, compared with the single-task EMA.
+!results/general_task_benchmark/compressor_ema_cross_task/
+results/general_task_benchmark/compressor_ema_cross_task/*
+!results/general_task_benchmark/compressor_ema_cross_task/temperatures.json
+!results/general_task_benchmark/compressor_ema_cross_task/checkpoints/
+results/general_task_benchmark/compressor_ema_cross_task/checkpoints/*
+!results/general_task_benchmark/compressor_ema_cross_task/checkpoints/general_last_h_ema_cross_task.json
+!results/general_task_benchmark/compressor_ema_cross_task/checkpoints/general_last_h_ema_cross_task.pt
+!results/general_task_benchmark/compressor_ema_cross_task/banks/
+!results/general_task_benchmark/compressor_ema_cross_task/banks/**
+!results/general_task_benchmark/ema_cross_task_compare/
+!results/general_task_benchmark/ema_cross_task_compare/**
+results/general_task_benchmark/ema_cross_task_compare/*.log
+
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/
 results/general_task_benchmark/compressor_holdout10/*

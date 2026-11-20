@@ -209,14 +209,14 @@ def _adopt_pow05(benchmark: Path, root: Path) -> None:
         print(f"reuse t^0.5 {task}: {successes}/100 from {source}", flush=True)
 
 
-def _schedule_for(rate: float, kind: str) -> tuple[str, float, object | None]:
+def _schedule_for(rate: float, kind: str, cap: float | None = None) -> tuple[str, float, object | None]:
     if kind == "pow:0.5":
         return "pow:0.5", 0.5, None
-    nominal = float(steering_exponent(rate))
+    nominal = float(steering_exponent(rate, cap=cap))
     schedule = "constant" if nominal <= 0.0 else f"pow:{nominal:.8f}"
 
     def exponent_for(cosine: float, success_rate: float = rate) -> float:
-        return float(steering_exponent(success_rate, cosine))
+        return float(steering_exponent(success_rate, cosine, cap=cap))
 
     return schedule, nominal, exponent_for
 
@@ -242,6 +242,7 @@ def _run_condition(
     runtime,
     module,
     bank: dict,
+    exponent_cap: float | None = None,
 ) -> list[dict]:
     task = str(task_row["task"])
     manifest, online_ids, version = _online_ids(task)
@@ -251,7 +252,7 @@ def _run_condition(
     if finished is not None:
         return finished
     rate = float(task_row["base_success_rate"])
-    schedule, exponent, schedule_from_cosine = _schedule_for(rate, schedule_kind)
+    schedule, exponent, schedule_from_cosine = _schedule_for(rate, schedule_kind, cap=exponent_cap)
     allowed = _allowed(task, memory)
     action_mean, action_std = _action_stats(dataset_dir_for(task))
     from robot_memory.retrieved_steering import RetrievedActionSteerer

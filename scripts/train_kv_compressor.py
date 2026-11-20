@@ -158,6 +158,7 @@ def train_one(
             tasks_per_batch=int(getattr(config, "tasks_per_batch", 4)),
             windows_per_task=int(getattr(config, "windows_per_task", 16)),
             same_task_loss=bool(getattr(config, "same_task_loss", False)),
+            cross_task_loss=bool(getattr(config, "cross_task_loss", False)),
             per_task_validation=bool(getattr(config, "per_task_validation", False)),
             validation_queries=int(getattr(config, "validation_queries", 32)),
             validation_references=int(getattr(config, "validation_references", 128)),
@@ -285,6 +286,11 @@ def main() -> int:
         help="Also learn an xyz command correction and z rotation. similarity adds a scale.",
     )
     parser.add_argument(
+        "--cross-task-loss",
+        action="store_true",
+        help="Keep hierarchical batches, but leave other-task pairs in the soft-DTW loss.",
+    )
+    parser.add_argument(
         "--cross-episode",
         action="store_true",
         help="Drop same-episode pairs from the soft DTW loss. Independent of --action-horizon.",
@@ -328,6 +334,9 @@ def main() -> int:
     dataset = dataset_paths[0]
     if args.cross_episode and args.action_horizon is not None:
         raise SystemExit("run --action-horizon and --cross-episode as separate trainings")
+    if args.cross_task_loss and not args.hierarchical_batches:
+        raise SystemExit("--cross-task-loss keeps the hierarchical batch and only changes which pairs enter the loss")
+    same_task_loss = bool(args.hierarchical_batches) and not bool(args.cross_task_loss)
     if args.action_horizon is not None and args.action_horizon < 1:
         raise SystemExit(f"--action-horizon must be positive, got {args.action_horizon}")
     train_parts = [
@@ -366,7 +375,8 @@ def main() -> int:
         hierarchical_batches=bool(args.hierarchical_batches),
         tasks_per_batch=int(args.tasks_per_batch),
         windows_per_task=int(args.windows_per_task),
-        same_task_loss=bool(args.hierarchical_batches),
+        same_task_loss=same_task_loss,
+        cross_task_loss=bool(args.cross_task_loss),
         per_task_validation=bool(args.hierarchical_batches),
         validation_queries=int(args.validation_queries),
         validation_references=int(args.validation_references),
@@ -481,7 +491,8 @@ def main() -> int:
         "hierarchical_batches": bool(args.hierarchical_batches),
         "tasks_per_batch": int(args.tasks_per_batch),
         "windows_per_task": int(args.windows_per_task),
-        "same_task_loss": bool(args.hierarchical_batches),
+        "same_task_loss": same_task_loss,
+        "cross_task_loss": bool(args.cross_task_loss),
         "per_task_validation": bool(args.hierarchical_batches),
         "validation_queries": int(args.validation_queries),
         "validation_references": int(args.validation_references),
@@ -572,6 +583,8 @@ def main() -> int:
         if args.invariant:
             raise SystemExit("--loss infonce does not combine with the invariant transform")
         objective = "single_positive_infonce"
+    elif args.hierarchical_batches and args.cross_task_loss:
+        objective = "action_dtw_hierarchical_cross_task"
     elif args.hierarchical_batches:
         objective = "action_dtw_hierarchical_same_task"
     elif args.cross_episode:

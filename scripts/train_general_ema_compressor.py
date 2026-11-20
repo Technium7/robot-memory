@@ -2,10 +2,12 @@
 """Train the shared Last-H compressor with stopped-EMA mean subtraction.
 
 Mirrors ``train_general_compressor.py``: same 50-task roster, hierarchical
-batches, soft DTW loss, and within-task temperatures. The only training change
-is ``--ema-centered`` with momentum 0.99, matching the earlier multitask EMA
-compressor. Temperatures are copied from the uncentered general run so the
-loss scale stays identical.
+batches, soft DTW loss, and within-task temperatures. The training change is
+``--ema-centered`` with momentum 0.99. Temperatures are copied from the
+uncentered general run so the loss scale stays identical.
+
+``--cross-task-loss`` leaves other-task pairs in that loss and writes
+``compressor_ema_cross_task``. It does not replace the published EMA checkpoint.
 """
 
 from __future__ import annotations
@@ -32,11 +34,25 @@ def main() -> int:
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--tasks", nargs="*", default=None)
     parser.add_argument("--ema-momentum", type=float, default=0.99)
+    parser.add_argument(
+        "--cross-task-loss",
+        action="store_true",
+        help="Leave other-task pairs in the soft-DTW loss. Writes compressor_ema_cross_task.",
+    )
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
     apply_default_env()
     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
     reference = results_dir() / "general_task_benchmark" / "compressor"
-    output = results_dir() / "general_task_benchmark" / "compressor_ema"
+    published = results_dir() / "general_task_benchmark" / "compressor_ema"
+    if args.cross_task_loss:
+        output = args.output or (results_dir() / "general_task_benchmark" / "compressor_ema_cross_task")
+        if output.resolve() == published.resolve():
+            raise SystemExit("cross-task EMA training must not overwrite the published EMA compressor")
+        checkpoint_name = "general_last_h_ema_cross_task"
+    else:
+        output = args.output or published
+        checkpoint_name = "general_last_h_ema"
     output.mkdir(parents=True, exist_ok=True)
     reference_temperatures = reference / "temperatures.json"
     temperatures = output / "temperatures.json"
@@ -85,12 +101,14 @@ def main() -> int:
         "--ema-momentum",
         str(args.ema_momentum),
         "--checkpoint-name",
-        "general_last_h_ema",
+        checkpoint_name,
         "--output",
         str(output),
         "--loss",
         "soft",
     ]
+    if args.cross_task_loss:
+        command.append("--cross-task-loss")
     if args.device:
         command.extend(["--device", args.device])
     if args.max_epochs is not None:

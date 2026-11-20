@@ -71,18 +71,28 @@ def _alpha(rate: float) -> float:
     return ALPHA_LOW + ALPHA_SPAN / (1.0 + math.exp(-ALPHA_SLOPE * (rate - ALPHA_MIDPOINT)))
 
 
-def steering_exponent(success_rate: float, cosine: float | None = None, gain: float | None = None) -> float:
-    """Return ``p = clip(r / beta, 0.05, 2)``.
+def steering_exponent(
+    success_rate: float,
+    cosine: float | None = None,
+    gain: float | None = None,
+    *,
+    cap: float | None = None,
+) -> float:
+    """Return ``p = clip(r / beta, 0.05, cap)``.
 
     ``r`` is the base or calibration success rate. ``beta`` is ``cosine``, the
     retrieval similarity. Omitting ``cosine`` uses ``beta = 1``. A non-positive
     cosine uses the upper cap when ``r > 0`` and the lower cap when ``r`` is 0.
-    ``gain`` is ignored and remains so older call sites keep working.
+    ``gain`` is ignored and remains so older call sites keep working. The
+    default cap is 2. A caller can raise it, for example to 4.
     """
     del gain
     rate = float(success_rate)
     if not 0.0 <= rate <= 1.0:
         raise ValueError(f"success rate must be in [0, 1], got {rate}")
+    high = EXPONENT_CAP if cap is None else float(cap)
+    if not math.isfinite(high) or high < EXPONENT_FLOOR:
+        raise ValueError(f"exponent cap must be at least {EXPONENT_FLOOR}, got {cap}")
     beta = 1.0 if cosine is None else float(cosine)
     if not math.isfinite(beta):
         raise ValueError(f"cosine similarity must be finite, got {cosine}")
@@ -90,7 +100,7 @@ def steering_exponent(success_rate: float, cosine: float | None = None, gain: fl
         raw = math.inf if rate > 0.0 else 0.0
     else:
         raw = rate / beta
-    return float(min(max(raw, EXPONENT_FLOOR), EXPONENT_CAP))
+    return float(min(max(raw, EXPONENT_FLOOR), high))
 
 
 def gamma_schedule(success_rate: float) -> str:
