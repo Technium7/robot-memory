@@ -130,6 +130,8 @@ def train_one(
         embedding_dim=config.embedding_dim,
         mlp_hidden_layers=int(getattr(config, "mlp_hidden_layers", 1)),
     )
+    # Written after every epoch; --resume continues from it.
+    resume_state_path = output / "checkpoints" / f"{checkpoint_name or encoder}.resume.pt"
     result = train_compressor(
         module,
         encoder,
@@ -165,6 +167,8 @@ def train_one(
             center_embeddings=bool(getattr(config, "center_embeddings", False)),
             ema_centered=bool(getattr(config, "ema_centered", False)),
             ema_momentum=float(getattr(config, "ema_momentum", 0.99)),
+            resume_state_path=str(resume_state_path),
+            resume=bool(getattr(config, "resume", False)),
         ),
     )
     checkpoint_dir = output / "checkpoints"
@@ -349,6 +353,11 @@ def main() -> int:
         default=0.99,
         help="Momentum m in mu <- m * mu + (1 - m) * batch mean. Used with --ema-centered.",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue from checkpoints/<name>.resume.pt, written after every epoch. Raise --max-epochs to extend a finished run.",
+    )
     args = parser.parse_args()
     apply_default_env()
     config = _config(args.config)
@@ -422,6 +431,7 @@ def main() -> int:
         ema_centered=bool(args.ema_centered),
         ema_momentum=float(args.ema_momentum),
         mlp_hidden_layers=int(args.mlp_hidden_layers),
+        resume=bool(args.resume),
     )
     temperature_path = output / "temperatures.json"
     if args.hierarchical_batches:
@@ -694,12 +704,28 @@ def main() -> int:
 
         generator = torch.Generator(device="cpu")
         generator.manual_seed(int(namespace.seed))
-        take = min(128, train.actions.shape[0])
-        choice = torch.randperm(train.actions.shape[0], generator=generator)[:take]
-        sample = distance_fn(train.actions[choice].to(namespace.device))
-        eye = torch.eye(take, dtype=torch.bool, device=sample.device)
         temperatures = dict(temperatures)
-        temperatures["tau_a"] = float(sample[~eye].median().item())
+        if args.within_task_temperature and train.tasks:
+            # Same rule as the plain shared compressor: median of per-task medians, cross-task pairs excluded.
+            per_task = {}
+            labels = list(train.tasks)
+            for task in sorted(set(labels)):
+                rows = torch.tensor([i for i, name in enumerate(labels) if name == task], dtype=torch.long)
+                if len(rows) < 2:
+                    continue
+                rows = rows[torch.randperm(len(rows), generator=generator)[:128]]
+                sample = distance_fn(train.actions.index_select(0, rows).to(namespace.device))
+                eye = torch.eye(len(rows), dtype=torch.bool, device=sample.device)
+                per_task[task] = float(sample[~eye].median().item())
+            temperatures["tau_a"] = float(torch.tensor([per_task[t] for t in sorted(per_task)]).median().item())
+            temperatures["tau_a_source"] = "within_task_median_cmass"
+            temperatures["per_task_median_cmass"] = per_task
+        else:
+            take = min(128, train.actions.shape[0])
+            choice = torch.randperm(train.actions.shape[0], generator=generator)[:take]
+            sample = distance_fn(train.actions[choice].to(namespace.device))
+            eye = torch.eye(take, dtype=torch.bool, device=sample.device)
+            temperatures["tau_a"] = float(sample[~eye].median().item())
         temperatures["cmass_invariant"] = {
             "action_space": "unnormalized_cmass_angle_arc_length",
             "angle_normalization": "five-pass subtract-mean modulo-2pi",
@@ -718,7 +744,7 @@ def main() -> int:
             raise SystemExit("--loss infonce does not combine with an invariant transform")
         objective = "single_positive_infonce"
     elif args.hierarchical_batches:
-        objective = "action_dtw_hierarchical_same_task"
+        objective = f"{objective}_hierarchical_same_task" if args.cmass_invariant else "action_dtw_hierarchical_same_task"
     elif args.cross_episode:
         objective = "action_dtw_cross_episode"
     elif args.action_horizon is not None:

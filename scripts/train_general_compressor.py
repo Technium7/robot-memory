@@ -27,10 +27,20 @@ def main() -> int:
     parser.add_argument("--device", default=None)
     parser.add_argument("--max-epochs", type=int, default=None)
     parser.add_argument("--tasks", nargs="*", default=None)
+    parser.add_argument("--name", default=None,
+                        help="Write to compressor_<name>/checkpoints/general_last_h_<name>.pt (fresh temperatures).")
+    parser.add_argument("--cmass-invariant", action="store_true")
+    parser.add_argument("--cmass-keep-scale", action="store_true")
+    parser.add_argument("--ema-centered", action="store_true")
+    parser.add_argument("--ema-momentum", type=float, default=0.99)
+    parser.add_argument("--skip-missing", action="store_true", help="Leave out tasks with no local features.")
+    parser.add_argument("--resume", action="store_true",
+                        help="Continue from the per-epoch resume file. Raise --max-epochs to extend a finished run.")
     args = parser.parse_args()
     apply_default_env()
     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
-    output = results_dir() / "general_task_benchmark" / "compressor"
+    output = results_dir() / "general_task_benchmark" / ("compressor" if args.name is None else f"compressor_{args.name}")
+    checkpoint_name = "general_last_h" if args.name is None else f"general_last_h_{args.name}"
     output.mkdir(parents=True, exist_ok=True)
     temperatures = output / "temperatures.json"
     if temperatures.exists():
@@ -44,6 +54,9 @@ def main() -> int:
         dataset = dataset_dir_for(task)
         index = dataset / "features_last_h" / "index.json"
         if not index.exists():
+            if args.skip_missing:
+                print(f"skipping {task}: no features_last_h index", flush=True)
+                continue
             raise SystemExit(f"{task} has no features_last_h index")
         import json
 
@@ -71,16 +84,24 @@ def main() -> int:
         "16",
         "--within-task-temperature",
         "--checkpoint-name",
-        "general_last_h",
+        checkpoint_name,
         "--output",
         str(output),
         "--loss",
         "soft",
     ]
+    if args.cmass_invariant:
+        command.append("--cmass-invariant")
+    if args.cmass_keep_scale:
+        command.append("--cmass-keep-scale")
+    if args.ema_centered:
+        command.extend(["--ema-centered", "--ema-momentum", str(args.ema_momentum)])
     if args.device:
         command.extend(["--device", args.device])
     if args.max_epochs is not None:
         command.extend(["--max-epochs", str(args.max_epochs)])
+    if args.resume:
+        command.append("--resume")
     print(" ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
     return 0
