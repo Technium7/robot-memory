@@ -117,6 +117,16 @@ results/general_task_benchmark/compressor_ema_cross_task/checkpoints/*
 !results/general_task_benchmark/ema_cross_task_compare/**
 results/general_task_benchmark/ema_cross_task_compare/*.log
 
+# EMA cMass compressors compared with the published EMA compressor.
+!results/general_task_benchmark/compressor_cmass_ks_ema/
+!results/general_task_benchmark/compressor_cmass_ks_ema/banks/
+!results/general_task_benchmark/compressor_cmass_ks_ema/banks/**
+!results/general_task_benchmark/compressor_cmass_si_ema/
+!results/general_task_benchmark/compressor_cmass_si_ema/banks/
+!results/general_task_benchmark/compressor_cmass_si_ema/banks/**
+!results/general_task_benchmark/cmass_ema_compare/
+!results/general_task_benchmark/cmass_ema_compare/**
+
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/
 results/general_task_benchmark/compressor_holdout10/*
