@@ -1,6 +1,6 @@
 # Shared compressors for the cMass ablation
 
-Five compressors trained on all Meta-World tasks with one shared model each, so plain DTW and the two cMass variants
+Six compressors trained on all Meta-World tasks with one shared model each, so plain DTW and the two cMass variants
 can be compared on every task. All use Xing's general-benchmark setup: VLM prefix output (960-D) → LayerNorm → MLP
 960 → 256 → 64, hierarchical batches of 4 tasks × 16 windows, the same-task contrastive loss (pairs from different
 tasks are masked out), seed 42, `tau_z = 0.2`, `tau_A` = median within-task distance under the arm's own action
@@ -13,8 +13,10 @@ distance, 200 `compressor_train` episodes per task, model selection on `compress
 | `compressor_cmass_ks/checkpoints/general_last_h_cmass_ks.pt` | cMass, keep scale | no | 49 | 75 | 0.111 | 2.556 |
 | `compressor_cmass_si_ema/checkpoints/general_last_h_cmass_si_ema.pt` | cMass, scale-invariant | yes (momentum 0.99) | 50 | **5** | 0.143 | 1.134 |
 | `compressor_cmass_ks_ema/checkpoints/general_last_h_cmass_ks_ema.pt` | cMass, keep scale | yes (momentum 0.99) | 50 | 80 | 0.111 | 2.556 |
+| `compressor_cmass_si_ema_v2/checkpoints/general_last_h_cmass_si_ema_v2.pt` | cMass, scale-invariant | yes (momentum 0.99) | 50 | 37 | 0.113† | 1.134 |
 
 \*Each arm is selected by its own distance, so the validation numbers are not comparable across arms.
+†v2 uses a larger validation set (128 query × 512 reference windows per task) and a 5-epoch moving average, so its number is not comparable to the v1 row either.
 
 The non-EMA runs leave out push-wall (its features were missing locally when they ran). The EMA runs include it and
 match Xing's EMA compressor (`compressor_ema`, 50 tasks, best epoch 87), so for an EMA comparison his checkpoint is
@@ -22,10 +24,12 @@ the plain-DTW arm.
 
 ## Notes
 
-- **cMass scale-invariant EMA is undertrained.** Its validation distance is noisy (±0.005 between epochs) and its best
-  epoch is 5. Resuming with fresh patience to epoch 35 found nothing better. At epoch 5 the EMA centering has not yet
-  separated tasks: the median cosine between windows of different tasks is 0.73, against 0.05 for cMass keep-scale
-  EMA and Xing's EMA. Treat online results for this checkpoint with that in mind.
+- **Use `cmass_si_ema_v2` for the scale-invariant EMA arm.** v1 (`cmass_si_ema`) is undertrained: its validation
+  distance is noisy (±0.005 between epochs), so selection picked epoch 5, before EMA centering had separated tasks
+  (median cosine between windows of different tasks 0.73). v2 retrains it with less noisy selection: 128 query × 512
+  reference validation windows per task, a 5-epoch moving average, patience 30, and no early stop before epoch 40.
+  Its best epoch is 37, and tasks now separate: same task 0.90, different tasks 0.22 (keep-scale EMA 0.86 / 0.05,
+  Xing's EMA 0.83 / 0.05).
 - cMass keep-scale EMA separates tasks like Xing's EMA (different tasks 0.05, same task 0.86, Xing 0.83).
 - Embedding maps: `reports/raw_vs_compressed/task_embedding_map_plain_cmass_ema.png` on the `held-out-experiments`
   branch.
@@ -50,6 +54,8 @@ python scripts/train_general_compressor.py --name cmass_si --cmass-invariant --d
 python scripts/train_general_compressor.py --name cmass_ks --cmass-invariant --cmass-keep-scale --device cuda
 python scripts/train_general_compressor.py --name cmass_si_ema --cmass-invariant --ema-centered --device cuda
 python scripts/train_general_compressor.py --name cmass_ks_ema --cmass-invariant --cmass-keep-scale --ema-centered --device cuda
+python scripts/train_general_compressor.py --name cmass_si_ema_v2 --cmass-invariant --ema-centered --device cuda \
+  --validation-queries 128 --validation-references 512 --patience 30 --min-epochs 40 --selection-window 5
 ```
 
 Training writes `checkpoints/<name>.resume.pt` after every epoch. `--resume` continues a stopped run, and

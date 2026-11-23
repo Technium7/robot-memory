@@ -36,6 +36,11 @@ def main() -> int:
     parser.add_argument("--skip-missing", action="store_true", help="Leave out tasks with no local features.")
     parser.add_argument("--resume", action="store_true",
                         help="Continue from the per-epoch resume file. Raise --max-epochs to extend a finished run.")
+    parser.add_argument("--validation-queries", type=int, default=None)
+    parser.add_argument("--validation-references", type=int, default=None)
+    parser.add_argument("--patience", type=int, default=None)
+    parser.add_argument("--min-epochs", type=int, default=None)
+    parser.add_argument("--selection-window", type=int, default=None)
     args = parser.parse_args()
     apply_default_env()
     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
@@ -102,6 +107,10 @@ def main() -> int:
         command.extend(["--max-epochs", str(args.max_epochs)])
     if args.resume:
         command.append("--resume")
+    for flag, value in (("--validation-queries", args.validation_queries), ("--validation-references", args.validation_references),
+                        ("--patience", args.patience), ("--min-epochs", args.min_epochs), ("--selection-window", args.selection_window)):
+        if value is not None:
+            command.extend([flag, str(value)])
     print(" ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
     return 0

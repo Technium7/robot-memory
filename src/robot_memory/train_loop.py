@@ -69,6 +69,10 @@ class TrainConfig:
     center_embeddings: bool = False
     ema_centered: bool = False
     ema_momentum: float = 0.99
+    # Select the checkpoint by the mean validation score of the last N epochs (1 = the epoch alone).
+    selection_window: int = 1
+    # Never stop early before this many epochs.
+    min_epochs: int = 0
     # When set, the full training state is written here after every epoch.
     resume_state_path: str | None = None
     # Continue from ``resume_state_path`` when that file exists.
@@ -732,7 +736,9 @@ def train_compressor(
             f"offdiag_cosine {row['offdiag_cosine_mean']:.3f}{ema_note}",
             flush=True,
         )
-        score = metrics.get("val_transformed_dtw", metrics["val_mean_dtw"])
+        window = history[-max(1, int(config.selection_window)):]
+        score = float(np.mean([r.get("val_transformed_dtw", r["val_mean_dtw"]) for r in window]))
+        history[-1]["selection_score"] = score
         stop = False
         if score + 1e-6 < best_score:
             best_score = score
@@ -744,7 +750,7 @@ def train_compressor(
                 best_ema_mean = ema.mean.detach().cpu().clone()
         else:
             patience += 1
-            stop = patience >= config.early_stopping_patience
+            stop = patience >= config.early_stopping_patience and epoch + 1 >= config.min_epochs
         if config.resume_state_path:
             _save_resume_state(
                 config.resume_state_path,

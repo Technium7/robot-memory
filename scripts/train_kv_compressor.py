@@ -163,6 +163,8 @@ def train_one(
             per_task_validation=bool(getattr(config, "per_task_validation", False)),
             validation_queries=int(getattr(config, "validation_queries", 32)),
             validation_references=int(getattr(config, "validation_references", 128)),
+            min_epochs=int(getattr(config, "min_epochs", 0)),
+            selection_window=int(getattr(config, "selection_window", 1)),
             correction_mode=getattr(config, "correction_mode", None),
             center_embeddings=bool(getattr(config, "center_embeddings", False)),
             ema_centered=bool(getattr(config, "ema_centered", False)),
@@ -248,6 +250,10 @@ def main() -> int:
         help="Per-task cap on validation queries. Used with hierarchical batches.",
     )
     parser.add_argument("--validation-references", type=int, default=128)
+    parser.add_argument("--patience", type=int, default=None, help="Early-stopping patience (default: config).")
+    parser.add_argument("--min-epochs", type=int, default=0, help="Do not stop early before this many epochs.")
+    parser.add_argument("--selection-window", type=int, default=1,
+                        help="Pick the checkpoint by the mean validation score of the last N epochs.")
     parser.add_argument(
         "--within-task-temperature",
         action="store_true",
@@ -410,7 +416,9 @@ def main() -> int:
         learning_rate=float(config["learning_rate"]),
         weight_decay=float(config["weight_decay"]),
         max_epochs=args.max_epochs or int(config["max_epochs"]),
-        early_stopping_patience=int(config["early_stopping_patience"]),
+        early_stopping_patience=int(args.patience) if args.patience is not None else int(config["early_stopping_patience"]),
+        min_epochs=int(args.min_epochs),
+        selection_window=int(args.selection_window),
         embedding_dim=int(config["embedding_dim"]),
         seed=int(config["seed"]),
         action_horizon=args.action_horizon or int(config["action_horizon"]),
@@ -538,6 +546,9 @@ def main() -> int:
         "same_task_loss": bool(args.hierarchical_batches),
         "per_task_validation": bool(args.hierarchical_batches),
         "validation_queries": int(args.validation_queries),
+        "early_stopping_patience": int(namespace.early_stopping_patience),
+        "min_epochs": int(args.min_epochs),
+        "selection_window": int(args.selection_window),
         "validation_references": int(args.validation_references),
         "train_episodes_per_task": episode_counts,
         "train_windows_per_task": train_counts,

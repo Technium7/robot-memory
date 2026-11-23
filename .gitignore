@@ -160,3 +160,11 @@ results/general_task_benchmark/compressor_cmass_ks_ema/checkpoints/*
 # EMA cMass comparison against the published EMA compressor.
 !results/general_task_benchmark/cmass_ema_compare/
 !results/general_task_benchmark/cmass_ema_compare/**
+
+!results/general_task_benchmark/compressor_cmass_si_ema_v2/
+results/general_task_benchmark/compressor_cmass_si_ema_v2/*
+!results/general_task_benchmark/compressor_cmass_si_ema_v2/temperatures*.json
+!results/general_task_benchmark/compressor_cmass_si_ema_v2/checkpoints/
+results/general_task_benchmark/compressor_cmass_si_ema_v2/checkpoints/*
+!results/general_task_benchmark/compressor_cmass_si_ema_v2/checkpoints/general_last_h_cmass_si_ema_v2.pt
+!results/general_task_benchmark/compressor_cmass_si_ema_v2/checkpoints/general_last_h_cmass_si_ema_v2.json
