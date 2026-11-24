@@ -1,0 +1,266 @@
+diff --git a/scripts/train_general_ema_compressor.py b/scripts/train_general_ema_compressor.py
+index bf7adf6..5efb498 100644
+--- a/scripts/train_general_ema_compressor.py
++++ b/scripts/train_general_ema_compressor.py
+@@ -40,6 +40,13 @@ def main() -> int:
+         help="Leave other-task pairs in the soft-DTW loss. Writes compressor_ema_cross_task.",
+     )
+     parser.add_argument("--output", type=Path, default=None)
++    parser.add_argument("--twin-batches", type=int, default=0,
++                        help="Twin-aware batches: pair each anchor task with one of its K nearest other tasks.")
++    parser.add_argument("--validation-queries", type=int, default=None)
++    parser.add_argument("--validation-references", type=int, default=None)
++    parser.add_argument("--patience", type=int, default=None)
++    parser.add_argument("--min-epochs", type=int, default=None)
++    parser.add_argument("--selection-window", type=int, default=None)
+     args = parser.parse_args()
+     apply_default_env()
+     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
+@@ -49,7 +56,7 @@ def main() -> int:
+         output = args.output or (results_dir() / "general_task_benchmark" / "compressor_ema_cross_task")
+         if output.resolve() == published.resolve():
+             raise SystemExit("cross-task EMA training must not overwrite the published EMA compressor")
+-        checkpoint_name = "general_last_h_ema_cross_task"
++        checkpoint_name = "general_last_h_ema_cross_task" + ("_twin" if args.twin_batches > 0 else "")
+     else:
+         output = args.output or published
+         checkpoint_name = "general_last_h_ema"
+@@ -109,10 +116,16 @@ def main() -> int:
+     ]
+     if args.cross_task_loss:
+         command.append("--cross-task-loss")
++    if args.twin_batches > 0:
++        command.extend(["--twin-batches", str(args.twin_batches)])
+     if args.device:
+         command.extend(["--device", args.device])
+     if args.max_epochs is not None:
+         command.extend(["--max-epochs", str(args.max_epochs)])
++    for flag, value in (("--validation-queries", args.validation_queries), ("--validation-references", args.validation_references),
++                        ("--patience", args.patience), ("--min-epochs", args.min_epochs), ("--selection-window", args.selection_window)):
++        if value is not None:
++            command.extend([flag, str(value)])
+     print(" ".join(command), flush=True)
+     subprocess.run(command, cwd=ROOT, check=True)
+     return 0
+diff --git a/scripts/train_kv_compressor.py b/scripts/train_kv_compressor.py
+index f508ef0..062a236 100644
+--- a/scripts/train_kv_compressor.py
++++ b/scripts/train_kv_compressor.py
+@@ -159,9 +159,12 @@ def train_one(
+             windows_per_task=int(getattr(config, "windows_per_task", 16)),
+             same_task_loss=bool(getattr(config, "same_task_loss", False)),
+             cross_task_loss=bool(getattr(config, "cross_task_loss", False)),
++            twin_batches=int(getattr(config, "twin_batches", 0)),
+             per_task_validation=bool(getattr(config, "per_task_validation", False)),
+             validation_queries=int(getattr(config, "validation_queries", 32)),
+             validation_references=int(getattr(config, "validation_references", 128)),
++            min_epochs=int(getattr(config, "min_epochs", 0)),
++            selection_window=int(getattr(config, "selection_window", 1)),
+             correction_mode=getattr(config, "correction_mode", None),
+             center_embeddings=bool(getattr(config, "center_embeddings", False)),
+             ema_centered=bool(getattr(config, "ema_centered", False)),
+@@ -237,6 +240,8 @@ def main() -> int:
+         help="Each batch draws 4 tasks and 16 windows from each, rotating across the epoch.",
+     )
+     parser.add_argument("--tasks-per-batch", type=int, default=4)
++    parser.add_argument("--twin-batches", type=int, default=0,
++                        help="Pair each anchor task in a hierarchical batch with one of its K nearest other tasks (0 = off).")
+     parser.add_argument("--windows-per-task", type=int, default=16)
+     parser.add_argument(
+         "--validation-queries",
+@@ -245,6 +250,10 @@ def main() -> int:
+         help="Per-task cap on validation queries. Used with hierarchical batches.",
+     )
+     parser.add_argument("--validation-references", type=int, default=128)
++    parser.add_argument("--patience", type=int, default=None, help="Early-stopping patience (default: config).")
++    parser.add_argument("--min-epochs", type=int, default=0, help="Do not stop early before this many epochs.")
++    parser.add_argument("--selection-window", type=int, default=1,
++                        help="Pick the checkpoint by the mean validation score of the last N epochs.")
+     parser.add_argument(
+         "--within-task-temperature",
+         action="store_true",
+@@ -334,6 +343,8 @@ def main() -> int:
+     dataset = dataset_paths[0]
+     if args.cross_episode and args.action_horizon is not None:
+         raise SystemExit("run --action-horizon and --cross-episode as separate trainings")
++    if args.twin_batches and not args.hierarchical_batches:
++        raise SystemExit("--twin-batches needs --hierarchical-batches")
+     if args.cross_task_loss and not args.hierarchical_batches:
+         raise SystemExit("--cross-task-loss keeps the hierarchical batch and only changes which pairs enter the loss")
+     same_task_loss = bool(args.hierarchical_batches) and not bool(args.cross_task_loss)
+@@ -366,7 +377,9 @@ def main() -> int:
+         learning_rate=float(config["learning_rate"]),
+         weight_decay=float(config["weight_decay"]),
+         max_epochs=args.max_epochs or int(config["max_epochs"]),
+-        early_stopping_patience=int(config["early_stopping_patience"]),
++        early_stopping_patience=int(args.patience) if args.patience is not None else int(config["early_stopping_patience"]),
++        min_epochs=int(args.min_epochs),
++        selection_window=int(args.selection_window),
+         embedding_dim=int(config["embedding_dim"]),
+         seed=int(config["seed"]),
+         action_horizon=args.action_horizon or int(config["action_horizon"]),
+@@ -377,6 +390,7 @@ def main() -> int:
+         windows_per_task=int(args.windows_per_task),
+         same_task_loss=same_task_loss,
+         cross_task_loss=bool(args.cross_task_loss),
++        twin_batches=int(args.twin_batches),
+         per_task_validation=bool(args.hierarchical_batches),
+         validation_queries=int(args.validation_queries),
+         validation_references=int(args.validation_references),
+@@ -493,8 +507,12 @@ def main() -> int:
+         "windows_per_task": int(args.windows_per_task),
+         "same_task_loss": same_task_loss,
+         "cross_task_loss": bool(args.cross_task_loss),
++        "twin_batches": int(args.twin_batches),
+         "per_task_validation": bool(args.hierarchical_batches),
+         "validation_queries": int(args.validation_queries),
++        "early_stopping_patience": int(namespace.early_stopping_patience),
++        "min_epochs": int(args.min_epochs),
++        "selection_window": int(args.selection_window),
+         "validation_references": int(args.validation_references),
+         "train_episodes_per_task": episode_counts,
+         "train_windows_per_task": train_counts,
+@@ -584,7 +602,7 @@ def main() -> int:
+             raise SystemExit("--loss infonce does not combine with the invariant transform")
+         objective = "single_positive_infonce"
+     elif args.hierarchical_batches and args.cross_task_loss:
+-        objective = "action_dtw_hierarchical_cross_task"
++        objective = "action_dtw_hierarchical_cross_task" + ("_twin_batches" if args.twin_batches > 0 else "")
+     elif args.hierarchical_batches:
+         objective = "action_dtw_hierarchical_same_task"
+     elif args.cross_episode:
+diff --git a/src/robot_memory/train_loop.py b/src/robot_memory/train_loop.py
+index ada6e56..dbe8ffa 100644
+--- a/src/robot_memory/train_loop.py
++++ b/src/robot_memory/train_loop.py
+@@ -61,6 +61,9 @@ class TrainConfig:
+     windows_per_task: int = 16
+     same_task_loss: bool = False
+     cross_task_loss: bool = False
++    # Twin-aware batches: each batch pairs anchor tasks with one of their K nearest other tasks
++    # (by raw-feature centroid cosine), so look-alike tasks meet in the loss. 0 = off.
++    twin_batches: int = 0
+     per_task_validation: bool = False
+     validation_queries: int = 32
+     validation_references: int = 128
+@@ -68,6 +71,10 @@ class TrainConfig:
+     center_embeddings: bool = False
+     ema_centered: bool = False
+     ema_momentum: float = 0.99
++    # Select the checkpoint by the mean validation score of the last N epochs (1 = the epoch alone).
++    selection_window: int = 1
++    # Never stop early before this many epochs.
++    min_epochs: int = 0
+ 
+ 
+ def uses_same_task_loss(config: TrainConfig) -> bool:
+@@ -213,6 +220,7 @@ def make_hierarchical_task_batches(
+     tasks_per_batch: int = 4,
+     windows_per_task: int = 16,
+     rotation: int = 0,
++    partners: dict[str, list[str]] | None = None,
+ ) -> list[list[int]]:
+     """Draw a few tasks per batch, with several windows from each.
+ 
+@@ -282,6 +290,40 @@ def make_hierarchical_task_batches(
+         return selected
+ 
+     batches: list[list[int]] = []
++    if partners:
++        # Same number of batches as the plain sampler. Each batch alternates an anchor from the
++        # rotated sequence with one of that anchor's look-alike partners, so half the slots go to
++        # tasks the anchor is easily confused with. Tasks that run out of windows are skipped.
++        n_batches = len(sequence) // tasks_per_batch
++        cursor = 0
++        for _ in range(n_batches):
++            batch: list[int] = []
++            chosen: list[str] = []
++            while len(chosen) < tasks_per_batch and cursor < len(sequence) * 2:
++                anchor = sequence[cursor % len(sequence)]
++                cursor += 1
++                if anchor in chosen:
++                    continue
++                windows = take(anchor, windows_per_task, batch)
++                if windows is None:
++                    continue
++                chosen.append(anchor)
++                batch.extend(windows)
++                if len(chosen) >= tasks_per_batch:
++                    break
++                options = [name for name in partners.get(anchor, []) if name not in chosen and name in pools]
++                rng.shuffle(options)
++                for partner in options:
++                    windows = take(partner, windows_per_task, batch)
++                    if windows is not None:
++                        chosen.append(partner)
++                        batch.extend(windows)
++                        break
++            if len(chosen) == tasks_per_batch:
++                batches.append(batch)
++        if not batches:
++            raise ValueError("twin-aware sampling produced no batches")
++        return batches
+     for start in range(0, len(sequence), tasks_per_batch):
+         chosen = sequence[start : start + tasks_per_batch]
+         batch: list[int] = []
+@@ -518,6 +560,9 @@ def train_compressor(
+     history: list[dict] = []
+     rng = np.random.default_rng(config.seed)
+ 
++    twin_partners = nearest_task_partners(train, config.twin_batches) if config.twin_batches > 0 else None
++    if twin_partners:
++        print('twin-aware batches: ' + '; '.join(f"{t}->{','.join(p)}" for t, p in sorted(twin_partners.items())), flush=True)
+     for epoch in range(config.max_epochs):
+         module.train()
+         if config.transform_module is not None:
+@@ -533,6 +578,7 @@ def train_compressor(
+                 config.min_timestep_gap,
+                 tasks_per_batch=config.tasks_per_batch,
+                 windows_per_task=config.windows_per_task,
++                partners=twin_partners,
+                 rotation=epoch,
+             )
+         elif config.balance_tasks:
+@@ -696,7 +742,9 @@ def train_compressor(
+             f"offdiag_cosine {row['offdiag_cosine_mean']:.3f}{ema_note}",
+             flush=True,
+         )
+-        score = metrics.get("val_transformed_dtw", metrics["val_mean_dtw"])
++        window = history[-max(1, int(config.selection_window)):]
++        score = float(np.mean([r.get("val_transformed_dtw", r["val_mean_dtw"]) for r in window]))
++        history[-1]["selection_score"] = score
+         if score + 1e-6 < best_score:
+             best_score = score
+             best_epoch = epoch
+@@ -707,7 +755,7 @@ def train_compressor(
+                 best_ema_mean = ema.mean.detach().cpu().clone()
+         else:
+             patience += 1
+-            if patience >= config.early_stopping_patience:
++            if patience >= config.early_stopping_patience and epoch + 1 >= config.min_epochs:
+                 break
+ 
+     module.load_state_dict(best_state)
+@@ -934,3 +982,22 @@ def retrieval_dtw_against_bank(
+         "n_queries": int(query.shape[0]),
+         "n_memory": int(bank.shape[0]),
+     }
++
++
++def nearest_task_partners(split: SplitTensors, k: int) -> dict[str, list[str]]:
++    """Each task's ``k`` nearest other tasks by cosine between raw-feature centroids.
++
++    These are the look-alike tasks (opposite-direction twins rank first in every key),
++    the negatives the plain sampler almost never puts in the same batch.
++    """
++    if not split.tasks:
++        raise ValueError("twin-aware batches need a task label on every window")
++    features = torch.nn.functional.normalize(split.features.reshape(split.features.shape[0], -1).float(), dim=-1)
++    names = sorted(set(split.tasks))
++    labels = np.array(split.tasks)
++    centroids = torch.stack([features[torch.from_numpy(labels == name)].mean(dim=0) for name in names])
++    centroids = torch.nn.functional.normalize(centroids, dim=-1)
++    similarity = centroids @ centroids.T
++    similarity.fill_diagonal_(-2.0)
++    nearest = similarity.topk(min(k, len(names) - 1), dim=1).indices
++    return {name: [names[j] for j in nearest[i].tolist()] for i, name in enumerate(names)}

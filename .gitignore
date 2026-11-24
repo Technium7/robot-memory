@@ -134,6 +134,20 @@ results/general_task_benchmark/ema_conditions_raw/*
 !results/general_task_benchmark/ema_conditions_raw/exclude_task_m50_cosine_raw/**
 !results/general_task_benchmark/ema_conditions_raw/exclude_task_m50_cosine_ema/
 !results/general_task_benchmark/ema_conditions_raw/exclude_task_m50_cosine_ema/**
+
+# Held-out borrowing with the cross-task key and the VLA-plan rerank (reports/heldout_rerank).
+!results/general_task_benchmark/heldout_borrowing/
+results/general_task_benchmark/heldout_borrowing/*
+!results/general_task_benchmark/heldout_borrowing/cross_task/
+!results/general_task_benchmark/heldout_borrowing/cross_task/**
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5/
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5/**
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5_free/
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5_free/**
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5_bonly/
+!results/general_task_benchmark/heldout_borrowing/cross_task_rerank5_bonly/**
+!results/general_task_benchmark/heldout_borrowing/cross_twin_rerank5/
+!results/general_task_benchmark/heldout_borrowing/cross_twin_rerank5/**
 !results/general_task_benchmark/ema_conditions_raw/borrow_gate/
 results/general_task_benchmark/ema_conditions_raw/borrow_gate/*
 !results/general_task_benchmark/ema_conditions_raw/borrow_gate/*_replan*/
