@@ -22,9 +22,30 @@ The non-EMA runs leave out push-wall (its features were missing locally when the
 match Xing's EMA compressor (`compressor_ema`, 50 tasks, best epoch 87), so for an EMA comparison his checkpoint is
 the plain-DTW arm.
 
+## Online results (EMA arms)
+
+Shared 50-episode bank for the 35 evaluation tasks (own task included), top-1 retrieval, flow weight 1,
+`p = clip(r / b, 0.05, 4)`, 100 `online_eval` episodes per task (3,500 paired episodes). Default, keep-scale and
+scale-invariant v1 are from `scripts/compare_cmass_ema.py`; v2 uses the same protocol through
+`scripts/compare_cmass_si_v2.py`. Per-episode results are in `results/general_task_benchmark/cmass_ema_compare/`.
+
+| Arm | Success | vs default EMA (only arm / only default) | p |
+|---|---:|---|---:|
+| Default EMA (Xing's `compressor_ema`, plain DTW) | 0.559 | | |
+| cMass keep-scale EMA | 0.553 | 344 / 364 | 0.48 |
+| cMass scale-invariant EMA v1 (epoch 5) | 0.520 | 356 / 493 | 3e-6 |
+| cMass scale-invariant EMA v2 (epoch 37) | 0.522 | 365 / 494 | 1e-5 |
+
+- **Keep-scale ties plain DTW.** Its embedding separates tasks almost exactly like Xing's EMA compressor, so it
+  likely retrieves much the same memories.
+- **Scale-invariant loses about 4 points, and retraining did not change that.** v2 separates tasks where v1 did not,
+  yet v2 vs v1 is 437 / 429 episodes (p = 0.81). The loss comes from the scale-invariant distance itself, not from
+  undertraining: memories that match in shape but not in size get retrieved.
+- With the task's own memory in the bank, cMass offers no gain over plain DTW.
+
 ## Notes
 
-- **Use `cmass_si_ema_v2` for the scale-invariant EMA arm.** v1 (`cmass_si_ema`) is undertrained: its validation
+- **`cmass_si_ema_v2` is the properly trained scale-invariant EMA arm** (same online result as v1, see above). v1 (`cmass_si_ema`) is undertrained: its validation
   distance is noisy (±0.005 between epochs), so selection picked epoch 5, before EMA centering had separated tasks
   (median cosine between windows of different tasks 0.73). v2 retrains it with less noisy selection: 128 query × 512
   reference validation windows per task, a 5-epoch moving average, patience 30, and no early stop before epoch 40.
