@@ -148,6 +148,12 @@ results/general_task_benchmark/heldout_borrowing/*
 !results/general_task_benchmark/heldout_borrowing/cross_task_rerank5_bonly/**
 !results/general_task_benchmark/heldout_borrowing/cross_twin_rerank5/
 !results/general_task_benchmark/heldout_borrowing/cross_twin_rerank5/**
+!results/general_task_benchmark/heldout_borrowing/cross_twin2_rerank5/
+!results/general_task_benchmark/heldout_borrowing/cross_twin2_rerank5/**
+!results/general_task_benchmark/compressor_ema_cross_task_twin_v2/
+results/general_task_benchmark/compressor_ema_cross_task_twin_v2/*
+!results/general_task_benchmark/compressor_ema_cross_task_twin_v2/checkpoints/
+!results/general_task_benchmark/compressor_ema_cross_task_twin_v2/checkpoints/**
 !results/general_task_benchmark/ema_conditions_raw/borrow_gate/
 results/general_task_benchmark/ema_conditions_raw/borrow_gate/*
 !results/general_task_benchmark/ema_conditions_raw/borrow_gate/*_replan*/

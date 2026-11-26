@@ -103,6 +103,8 @@ def main() -> int:
                         help="General view: all windows in grey, every task's centroid marked and labelled, no pair "
                         "highlights (writes task_embedding_map_plain.png, skips the heatmap)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--label", nargs="*", default=[], help="Panel title for each --compressors entry, in order.")
+    parser.add_argument("--suffix", default="", help="Appended to every output file name, e.g. _cross_task.")
     args = parser.parse_args()
     from robot_memory.compressors import compressor_input
     from robot_memory.embedding_geometry import apply_mean_center
@@ -130,8 +132,9 @@ def main() -> int:
         "Compressor (Xing, same-task loss)": embed(benchmark / "compressor" / "checkpoints" / "general_last_h.pt"),
         "EMA compressor (Xing, same-task loss)": embed(benchmark / "compressor_ema" / "checkpoints" / "general_last_h_ema.pt"),
     }
-    for path in args.compressors:
-        keys[Path(path).stem.removeprefix("general_last_h_ema_")] = embed(Path(path))
+    for index, path in enumerate(args.compressors):
+        name = args.label[index] if index < len(args.label) else Path(path).stem.removeprefix("general_last_h_ema_")
+        keys[name] = embed(Path(path))
 
     order = sorted(set(tasks))
     rng = np.random.default_rng(0)
@@ -238,7 +241,7 @@ def main() -> int:
         fig.suptitle(f"How the 35 tasks cluster in each retrieval key's embedding space ({method}, {args.per_task} windows per task)",
                      x=0.01, ha="left", fontsize=11, color=INK)
         fig.tight_layout(rect=(0, 0.04, 1, 0.96))
-        fig.savefig(OUT / "task_embedding_map_plain.png", dpi=160, facecolor=SURFACE)
+        fig.savefig(OUT / f"task_embedding_map_plain{args.suffix}.png", dpi=160, facecolor=SURFACE)
         plt.close(fig)
         return 0
     handles = []
@@ -251,7 +254,7 @@ def main() -> int:
     fig.suptitle(f"Where tasks sit in each retrieval key's embedding space ({method}, {args.per_task} windows per task)",
                  x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout(rect=(0, 0.09, 1, 0.95))
-    fig.savefig(OUT / "task_embedding_map.png", dpi=160, facecolor=SURFACE)
+    fig.savefig(OUT / f"task_embedding_map{args.suffix}.png", dpi=160, facecolor=SURFACE)
     plt.close(fig)
 
     # Figure 2: top-1 borrow heatmaps (held out: own task excluded)
@@ -280,9 +283,9 @@ def main() -> int:
     fig.suptitle("Who each held-out task borrows from (share of top-1 picks among the other 34 tasks)",
                  x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    fig.savefig(OUT / "task_borrow_heatmap.png", dpi=160, facecolor=SURFACE, bbox_inches="tight", pad_inches=0.2)
+    fig.savefig(OUT / f"task_borrow_heatmap{args.suffix}.png", dpi=160, facecolor=SURFACE, bbox_inches="tight", pad_inches=0.2)
     plt.close(fig)
-    (OUT / "task_embedding_stats.json").write_text(json.dumps(stats, indent=1))
+    (OUT / f"task_embedding_stats{args.suffix}.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps(stats, indent=1))
     return 0
 

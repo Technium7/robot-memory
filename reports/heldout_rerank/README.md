@@ -26,7 +26,8 @@ key keeps proposing memories from opposite-direction twin tasks.
 | **Cross-task key + rerank (top 5)** | EMA, cross-task loss | **0.213** | vs top-1: 76 / 46 | 0.008 |
 | Rerank with the free first-step plan | EMA, cross-task loss | 0.208 | vs full-plan rerank: 24 / 30 | 0.5 |
 | Rerank, `b` only (`r` fixed) | EMA, cross-task loss | 0.176 | vs rerank: 38 / 77 | 4e-4 |
-| Twin-aware key + rerank | EMA, cross-task loss, twin batches | 0.204 | vs rerank: 116 / 126 | 0.56 |
+| Twin-aware key v1 + rerank | EMA, cross-task loss, twin batches | 0.204 | vs rerank: 116 / 126 | 0.56 |
+| Twin-aware key v2 + rerank | same, less noisy model selection | 0.213 | vs rerank: 112 / 112 | 1.0 |
 
 Against no steering, the best arm still loses: 108 episodes succeed only with rerank, 218 only without steering
 (p = 1e-9). With rerank, 13 of 35 tasks match or beat their base.
@@ -82,12 +83,38 @@ a quarter of batches contain a twin pair. Offline, with own memories removed:
 | Twin-aware v1 (best epoch 8) | 0.50 | 0.70 | 9% | 1.13 |
 | Twin-aware v2 (best epoch 95) | 0.29 | 0.73 | 6% | 1.07 |
 
-Online, v1 + rerank tied the cross-task rerank (0.204 vs 0.213). It reshuffled the twin pairs rather than fixing them:
-\*For the 8 tasks that have an opposite-direction twin (coffee push/pull, assembly/disassemble, plate-slide/back, stick push/pull), the share of
-top-1 picks taken from that twin. The other columns average all 35 tasks.
+\*For the 8 tasks that have an opposite-direction twin (coffee push/pull, assembly/disassemble, plate-slide/back,
+stick push/pull), the share of top-1 picks taken from that twin. The other columns average all 35 tasks.
 
-plate-slide rose from 0 to 17 of 30, while plate-slide-back fell from 27 to 0. v1 stopped at epoch 8 because its
-validation was noisy. v2 was retrained with less noisy model selection, and its held-out eval is running.
+v1 stopped at epoch 8 because its validation was noisy; v2 was retrained with less noisy model selection (128 query ×
+512 reference validation, 5-epoch moving average, patience 30). Online, both tied the cross-task rerank: v1 0.204,
+v2 0.213 (112 / 112 episodes vs cross-task + rerank, p = 1.0). v2's rerank still cleaned up direction (agreement 0.53 →
+0.70 per chunk, opposite 15% → 7%), but that did not raise success.
+
+### Opposite-twin borrowing online
+
+Successes out of 30 on the 8 twin tasks, and the share of steered chunks taken from the opposite twin.
+
+| Task | Base | Cross-task top-1 | Cross-task + rerank | Twin v1 + rerank | Twin v2 + rerank |
+|---|---:|---|---|---|---|
+| coffee-push | 20 | 7 · 54% | 10 · 58% | 12 · 51% | 9 · 19% |
+| coffee-pull | 6 | 1 · 15% | 0 · 10% | 2 · 15% | 3 · 4% |
+| assembly | 14 | 0 · 60% | 0 · 65% | 0 · 75% | 0 · 4% |
+| disassemble | 17 | 10 · 22% | 9 · 28% | 9 · 21% | 8 · 10% |
+| plate-slide | 15 | 0 · 100% | 0 · 100% | 17 · 57% | 22 · 30% |
+| plate-slide-back | 6 | 27 · 9% | 27 · 7% | 0 · 20% | 8 · 82% |
+| stick-push | 2 | 15 · 50% | 18 · 65% | 3 · 62% | 0 · 36% |
+| stick-pull | 0 | 1 · 32% | 1 · 24% | 1 · 22% | 1 · 21% |
+| **Total successes · mean twin share** | **80** | 61 · 43% | **65** · 45% | 44 · 40% | 51 · 26% |
+
+The original same-task EMA run did not log chunk sources (offline, 92% of its top-1 picks come from the twin); it
+scores 23 of 240 on these tasks.
+
+- **Twin v2 cuts twin borrowing** (45% → 26%; assembly 65% → 4%), but success does not follow: assembly stays 0/30.
+- **Some twin borrowing helps.** stick-push ← stick-pull (18/30 vs base 2) is the biggest gain in the held-out set, and
+  v2 loses it. Each key moves the helpful memories between the two tasks of a pair instead of fixing both.
+
+Borrow map: [borrow_map_cross_twin2_rerank5.png](borrow_map_cross_twin2_rerank5.png).
 
 ## Offline checks that ruled out other fixes
 
@@ -103,12 +130,30 @@ These replay retrieval on the bank, using each window's true 25-step motion as t
 - **Previous executed action as the plan** (no extra sample): agreement 0.70 vs 0.69. The past 25 steps agree with the
   next 25 steps only 0.41, so past motion is a weak plan.
 
+- **Rerank with the task's own memories in the bank** (the normal, not held-out, setting): all three keys already pick
+  the own task 100% of the time with 0.96–0.97 direction agreement, and the rerank adds nothing (`code/rerank_sim_fullbank.py`).
+- **Rerank on top of twin v2:** offline it still lifts agreement 0.73 → 0.79 and halves opposite picks (6% → 3%) with a
+  realistic plan (`code/rerank_sim_twin2.py`). Online, that did not change success.
+
 ## Takeaways
 
 1. With own memories removed, borrowing from other tasks still costs about 0.10 on average.
 2. The cross-task key and the rerank each help. Use the free first-step plan: it costs nothing and is as good.
-3. The remaining loss comes from opposite-direction twins in the key's top 5. The fix has to be in the key (or a
-   sign-aware loss), not in reranking more candidates.
+3. Better direction does not convert to success: twin v2 halves twin borrowing and opposite picks and still ties
+   (0.213). Key and rerank changes have plateaued at about 0.21; the next lever is deciding *when* to borrow.
+
+## Runs in progress
+
+| Run | Setup | Why |
+|---|---|---|
+| Twin v2, top-1 (`heldout_borrowing/cross_twin2`) | Same protocol as the table above, no rerank | Whether the key alone already does the rerank's job |
+| No steering, replan 25 (`borrow_gate/raw_rb_cap4_gate1.01_replan25`) | Filled from 23 to all 35 tasks × 30 | Control for the gated arms below |
+| Twin v2 + rerank + gate + cutoff, r/b | `eval_borrow_gate.py --key ema --rerank-k 5 --gate 0.4 --min-cosine 0.955 --replan 25`, cap 4 | The cutoff + gate tied no steering with the raw key on 10 tasks (0.47 vs 0.49); first test on all 35 with the new key |
+| Same, b only | `--fixed-rate 0.3266` (mean base rate over the 35 tasks) | Needs nothing from the new task, as for a truly novel task |
+
+The rerank plan in the gated arms is the gate's own unsteered chunk (same noise), so it costs nothing extra. The
+cutoff 0.955 passes the same share of held-out chunks (43%) as the raw key's 0.965 (`code/cutoff_calib.py`). Queue:
+`code/run_twin2_top1.sh`, then `code/run_gate_twin2.sh`.
 
 ## Files
 
@@ -118,3 +163,7 @@ These replay retrieval on the bank, using each window's true 25-step motion as t
 - `code/eval_heldout_borrowing.py`, `code/build_shared_bank.py`, `code/report_heldout_borrow_map.py`: the eval, bank and
   borrow-map scripts. They run on `general-task-benchmark`, not on this branch.
 - `code/twin_batches.patch`: the twin-aware batch sampler, as a diff against `general-task-benchmark` `1dd5325`.
+- `results/general_task_benchmark/compressor_ema_cross_task_twin_v2/checkpoints/`: the twin v2 key (best epoch 95).
+- `code/twin_borrow_compare.py`: the opposite-twin table. `code/rerank_sim_twin2.py`, `code/rerank_sim_fullbank.py`,
+  `code/cutoff_calib.py`: the offline checks.
+- `scripts/eval_borrow_gate.py` (this branch): the gate, with `--rerank-k`, `--fixed-rate` and `--compressor`.

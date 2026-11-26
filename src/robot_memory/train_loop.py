@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import math
+import os
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -60,6 +62,7 @@ class TrainConfig:
     tasks_per_batch: int = 4
     windows_per_task: int = 16
     same_task_loss: bool = False
+    cross_task_loss: bool = False
     per_task_validation: bool = False
     validation_queries: int = 32
     validation_references: int = 128
@@ -67,6 +70,19 @@ class TrainConfig:
     center_embeddings: bool = False
     ema_centered: bool = False
     ema_momentum: float = 0.99
+    # When set, the full training state is written here after every epoch.
+    resume_state_path: str | None = None
+    # Continue from ``resume_state_path`` when that file exists.
+    resume: bool = False
+
+
+def _save_resume_state(path: str, state: dict) -> None:
+    """Write the resume file atomically, so a kill mid-write keeps the previous epoch."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(target.name + ".tmp")
+    torch.save(state, temporary)
+    os.replace(temporary, target)
 
 
 def set_seed(seed: int) -> None:
@@ -505,8 +521,41 @@ def train_compressor(
     patience = 0
     history: list[dict] = []
     rng = np.random.default_rng(config.seed)
+    start_epoch = 0
+    if config.resume and config.resume_state_path and Path(config.resume_state_path).exists():
+        state = torch.load(config.resume_state_path, map_location="cpu", weights_only=False)
+        for key in ("tau_a", "tau_z", "seed"):
+            if not math.isclose(float(state[key]), float(getattr(config, key)), rel_tol=1e-6):
+                raise ValueError(f"{config.resume_state_path} has {key}={state[key]}, this run has {getattr(config, key)}")
+        module.load_state_dict(state["module"])
+        optimizer.load_state_dict(state["optimizer"])
+        if config.transform_module is not None and state.get("transform") is not None:
+            config.transform_module.load_state_dict(state["transform"])
+        if ema is not None:
+            if state.get("ema_mean") is None:
+                raise ValueError(f"{config.resume_state_path} has no EMA mean, but this run is EMA-centered")
+            ema.mean.copy_(state["ema_mean"].to(ema.mean.device))
+        best_score = float(state["best_score"])
+        best_state = state["best_state"]
+        best_transform = state.get("best_transform")
+        best_ema_mean = state.get("best_ema_mean")
+        best_epoch = int(state["best_epoch"])
+        history = list(state["history"])
+        rng.bit_generator.state = state["numpy_rng"]
+        random.setstate(state["python_rng"])
+        torch.set_rng_state(state["torch_rng"])
+        if torch.cuda.is_available() and state.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
+        start_epoch = int(state["epoch"]) + 1
+        # A run that stopped early gets a fresh patience window, so resuming extends it.
+        patience = 0 if state.get("stopped_early") else int(state["patience"])
+        print(
+            f"resumed from {config.resume_state_path}: next epoch {start_epoch}, best epoch {best_epoch} "
+            f"(val {best_score:.4f}), patience {patience}/{config.early_stopping_patience}",
+            flush=True,
+        )
 
-    for epoch in range(config.max_epochs):
+    for epoch in range(start_epoch, config.max_epochs):
         module.train()
         if config.transform_module is not None:
             config.transform_module.train()
@@ -561,7 +610,7 @@ def train_compressor(
             elif config.loss_name == "soft":
                 batch_episodes = [train.episode_ids[index] for index in indexes] if config.cross_episode else None
                 batch_tasks = None
-                if (config.same_task_loss or config.hierarchical_batches) and train.tasks:
+                if (config.same_task_loss or config.hierarchical_batches) and not config.cross_task_loss and train.tasks:
                     batch_tasks = [train.tasks[index] for index in indexes]
                 try:
                     loss, _distances = action_contrastive_loss(
@@ -685,6 +734,7 @@ def train_compressor(
             flush=True,
         )
         score = metrics.get("val_transformed_dtw", metrics["val_mean_dtw"])
+        stop = False
         if score + 1e-6 < best_score:
             best_score = score
             best_epoch = epoch
@@ -695,8 +745,35 @@ def train_compressor(
                 best_ema_mean = ema.mean.detach().cpu().clone()
         else:
             patience += 1
-            if patience >= config.early_stopping_patience:
-                break
+            stop = patience >= config.early_stopping_patience
+        if config.resume_state_path:
+            _save_resume_state(
+                config.resume_state_path,
+                {
+                    "epoch": epoch,
+                    "stopped_early": stop,
+                    "module": {key: value.detach().cpu().clone() for key, value in module.state_dict().items()},
+                    "optimizer": optimizer.state_dict(),
+                    "transform": _transform_state(config.transform_module),
+                    "ema_mean": None if ema is None else ema.mean.detach().cpu().clone(),
+                    "best_score": best_score,
+                    "best_state": best_state,
+                    "best_transform": best_transform,
+                    "best_ema_mean": best_ema_mean,
+                    "best_epoch": best_epoch,
+                    "patience": patience,
+                    "history": history,
+                    "numpy_rng": rng.bit_generator.state,
+                    "python_rng": random.getstate(),
+                    "torch_rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                    "tau_a": config.tau_a,
+                    "tau_z": config.tau_z,
+                    "seed": config.seed,
+                },
+            )
+        if stop:
+            break
 
     module.load_state_dict(best_state)
     module.to(device)
