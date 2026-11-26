@@ -45,6 +45,9 @@ class LiveOracleSteerer(OracleActionSteerer):
         action_mean: Tensor | None = None,
         action_std: Tensor | None = None,
         dim_mask: Tensor | None = None,
+        mask_type: str = "hard",
+        intervention_every: int = 1,
+        record_plans: bool = False,
     ) -> None:
         width = int(bank_chunks.shape[-1])
         super().__init__(
@@ -54,6 +57,9 @@ class LiveOracleSteerer(OracleActionSteerer):
             schedule=schedule,
             steer_steps=steer_steps,
             dim_mask=dim_mask,
+            mask_type=mask_type,
+            intervention_every=intervention_every,
+            record_plans=record_plans,
         )
         if align_mode not in {"none", "scale", "rotation", "both"}:
             raise ValueError(f"align_mode must be none, scale, rotation, or both, got {align_mode!r}")

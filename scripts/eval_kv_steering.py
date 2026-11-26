@@ -39,6 +39,7 @@ def _rollout(
     fingerprint_version: int = 1,
     task: str | None = None,
     captured: dict | None = None,
+    motion_trace: list | None = None,
 ) -> dict:
     import time
 
@@ -73,6 +74,10 @@ def _rollout(
                 captured["scene"] = scene
         if video_path is not None:
             frames.append(np.asarray(runtime["env"].envs[0].render()).copy())
+        if motion_trace is not None:
+            from robot_memory.motion_trace import snapshot_simulator
+
+            motion_trace.append(snapshot_simulator(runtime["env"]))
 
     runtime["policy"].eval()
     started = time.perf_counter()
@@ -84,7 +89,7 @@ def _rollout(
         preprocessor=runtime["preprocessor"],
         postprocessor=runtime["postprocessor"],
         seeds=[seed],
-        render_callback=render if (video_path is not None or expected_fingerprint is not None or captured is not None) else None,
+        render_callback=render if (video_path is not None or expected_fingerprint is not None or captured is not None or motion_trace is not None) else None,
     )
     if expected_fingerprint is not None and seen.get("fingerprint") != expected_fingerprint:
         raise SystemExit(
@@ -99,7 +104,7 @@ def _rollout(
         video_path.parent.mkdir(parents=True, exist_ok=True)
         fps = int(runtime["env"].unwrapped.metadata["render_fps"])
         write_video(video_path, frames[: keep + 1], fps)
-    return {
+    result = {
         "seed": seed,
         "success": success,
         "n_steps": int(keep),
@@ -108,6 +113,11 @@ def _rollout(
         "wall_seconds": time.perf_counter() - started,
         "video_path": None if video_path is None else str(video_path),
     }
+    if motion_trace is not None:
+        result["action"] = data["action"][0, :keep].detach().cpu()
+        result["success_trace"] = data["success"][0, :keep].detach().cpu()
+        result["done_trace"] = data["done"][0, :keep].detach().cpu()
+    return result
 
 
 def _oracle_prior(runtime, task: str, seed: int):

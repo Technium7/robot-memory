@@ -13,6 +13,7 @@ with a weighted aggregate of the same shape.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 
 import numpy as np
@@ -155,7 +156,8 @@ class CosineRetriever:
         self.last_selected_embeddings: Tensor | None = None
         self.last_weights: Tensor | None = None
 
-    def retrieve(self, embedding: Tensor) -> Tensor:
+    def _scores(self, embedding: Tensor) -> Tensor:
+        """Cosine scores, with disallowed tasks set to ``-inf``."""
         query = torch.nn.functional.normalize(embedding.float().reshape(1, -1), dim=-1)
         if self.center_mean is not None:
             query = apply_mean_center(query, self.center_mean)
@@ -168,6 +170,21 @@ class CosineRetriever:
                 device=flat_scores.device,
             )
             flat_scores = flat_scores.masked_fill(~keep, float("-inf"))
+        return flat_scores
+
+    def rank(self, embedding: Tensor, k: int) -> tuple[Tensor, Tensor]:
+        """Highest-scoring finite rows, best first. ``k`` may exceed ``top_k``."""
+        if int(k) < 1:
+            raise ValueError(f"k must be positive, got {k}")
+        flat_scores = self._scores(embedding)
+        available = int(torch.isfinite(flat_scores).sum().item())
+        if available < 1:
+            raise RuntimeError("no allowed memory has a finite cosine")
+        chosen_scores, chosen_index = torch.topk(flat_scores, k=min(int(k), available), largest=True, sorted=True)
+        return chosen_index.detach().cpu().long(), chosen_scores.detach().float().cpu()
+
+    def retrieve(self, embedding: Tensor) -> Tensor:
+        flat_scores = self._scores(embedding)
         if self.mode == "top1":
             index = int(flat_scores.argmax(dim=-1).item())
             self.last_embedding = self.embeddings[index]
@@ -288,6 +305,11 @@ class RetrievedActionSteerer:
         prior_builder=None,
         dim_mask: Tensor | None = None,
         action_fuse: nn.Module | None = None,
+        mask_type: str = "hard",
+        intervention_every: int = 1,
+        record_plans: bool = False,
+        intent_consensus: bool = False,
+        diagnostic_unsteered: bool = False,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -318,6 +340,16 @@ class RetrievedActionSteerer:
         self.prior_builder = prior_builder
         self.dim_mask = dim_mask
         self.action_fuse = action_fuse
+        if mask_type not in ("hard", "linear", "cosine"):
+            raise ValueError(f"mask type must be hard, linear, or cosine, got {mask_type!r}")
+        if int(intervention_every) < 1:
+            raise ValueError(f"intervention_every must be positive, got {intervention_every}")
+        self.mask_type = mask_type
+        self.intervention_every = int(intervention_every)
+        self.record_plans = bool(record_plans)
+        self.intent_consensus = bool(intent_consensus)
+        self.diagnostic_unsteered = bool(diagnostic_unsteered)
+        self.plan_log: list[dict] = []
         if action_fuse is not None and encoder not in {"last_h", "full_h"}:
             raise ValueError("action-conditioned retrieval reads the pooled VLM prefix")
         self.transform = transform
@@ -379,6 +411,113 @@ class RetrievedActionSteerer:
         # Clear in place. The residual builder keeps this list and reads the
         # index appended during the same rollout.
         self.retrieval_log.clear()
+        self.plan_log.clear()
+
+    def _sync(self, device) -> None:
+        if torch.cuda.is_available() and str(device).startswith("cuda"):
+            torch.cuda.synchronize(device)
+
+    def _remember_plan(
+        self,
+        actions: Tensor,
+        *,
+        memory_active: bool,
+        retrieval_s: float,
+        planning_s: float,
+        prior: Tensor | None = None,
+        diagnostics: dict | None = None,
+        unsteered: Tensor | None = None,
+    ) -> None:
+        if not self.record_plans:
+            return
+        from robot_memory.flow_steering import mask_weight_sum
+
+        chunks = getattr(self.retriever, "last_selected_chunks", None)
+        prefix = actions.shape[-2] if self.steer_steps is None else int(self.steer_steps)
+        candidate_prefix = None
+        if chunks is not None:
+            width = min(int(prefix), int(chunks.shape[-2]))
+            candidate_prefix = chunks[:, :width, :4].detach().float().cpu()
+        self.plan_log.append(
+            {
+                "replan_index": len(self.plan_log),
+                "actions": actions.detach().float().cpu(),
+                "memory_active": bool(memory_active),
+                "steer_steps": 0 if not memory_active else (int(actions.shape[-2]) if self.steer_steps is None else int(self.steer_steps)),
+                "full_chunk": bool(memory_active and self.steer_steps is None),
+                "retrieval_s": float(retrieval_s),
+                "planning_s": float(planning_s),
+                "prior": None if prior is None else prior.detach().float().cpu(),
+                "candidate_prefix": candidate_prefix,
+                "diagnostics": diagnostics,
+                "unsteered": None if unsteered is None else unsteered.detach().float().cpu(),
+                "mask_type": self.mask_type,
+                "mask_weight_sum": 0.0
+                if not memory_active
+                else mask_weight_sum(int(actions.shape[-2]), self.steer_steps, self.mask_type),
+            }
+        )
+
+    def _record_unsteered(self, images, img_masks, lang_tokens, lang_masks, state, noise, device) -> Tensor:
+        started = time.perf_counter()
+        self._sync(device)
+        actions = self._original_sample(images, img_masks, lang_tokens, lang_masks, state, noise)
+        self._sync(device)
+        self._remember_plan(
+            actions,
+            memory_active=False,
+            retrieval_s=0.0,
+            planning_s=time.perf_counter() - started,
+        )
+        self.n_chunks += 1
+        return actions
+
+    def _first_velocity_hook(self, diagnostics: dict | None):
+        """Rebuild the blend from the clean-action estimate at t = 1, inside that same pass."""
+        if not self.intent_consensus:
+            return None
+        apply_intent = getattr(self.retriever, "apply_intent", None)
+        if apply_intent is None:
+            raise RuntimeError("intent consensus requires a retriever with apply_intent")
+        if self.action_mean is None or self.action_std is None:
+            raise RuntimeError("intent consensus needs the action mean and std")
+        if diagnostics is None:
+            raise RuntimeError("intent consensus needs retrieval diagnostics")
+
+        def hook(x_t: Tensor, v_base: Tensor, prior: Tensor, mask: Tensor | None):
+            from robot_memory.action_metrics import unnormalize_commands
+            from robot_memory.flow_steering import assemble_steering_inputs
+            from robot_memory.residual_memory import first_step_clean_action
+
+            estimate = first_step_clean_action(x_t, v_base)[0]
+            width = estimate.shape[0] if self.steer_steps is None else min(int(self.steer_steps), int(estimate.shape[0]))
+            command = unnormalize_commands(estimate[:width].unsqueeze(0), self.action_mean, self.action_std)[0]
+            intent = command[:, :3].sum(dim=0)
+            new_prior, keep = apply_intent(intent)
+            diagnostics["intent_estimate"] = [float(value) for value in estimate[:width, :4].detach().cpu().reshape(-1).tolist()]
+            diagnostics["intent_displacement"] = [float(value) for value in intent.detach().cpu().tolist()]
+            diagnostics["intent_kept"] = bool(keep)
+            refreshed = getattr(self.retriever, "last_diagnostics", None)
+            if isinstance(refreshed, dict):
+                for key, value in refreshed.items():
+                    if key != "top1_cosine":
+                        diagnostics[key] = value
+                diagnostics["top1_cosine"] = refreshed.get("top1_cosine", diagnostics.get("top1_cosine"))
+            if not keep or new_prior is None:
+                self._executed_prior = None
+                zeros = torch.zeros(x_t.shape[0], x_t.shape[1], 1, device=x_t.device, dtype=x_t.dtype)
+                return prior, zeros
+            fitted, new_mask = assemble_steering_inputs(
+                new_prior.to(device=x_t.device, dtype=x_t.dtype),
+                x_t,
+                self.steer_steps,
+                self.mask_type,
+                self.dim_mask,
+            )
+            self._executed_prior = new_prior.detach()
+            return fitted, new_mask
+
+        return hook
 
     def _fused_query(
         self,
@@ -455,11 +594,17 @@ class RetrievedActionSteerer:
         **kwargs,
     ) -> Tensor:
         del kwargs
+        from robot_memory.smoothness_protocol import memory_due
+
         model = self.policy.model
         bsize = state.shape[0]
         device = state.device
         chunk_size = model.config.chunk_size
         action_dim = model.config.max_action_dim
+        if not memory_due(self.n_chunks, self.intervention_every):
+            return self._record_unsteered(images, img_masks, lang_tokens, lang_masks, state, noise, device)
+        started = time.perf_counter()
+        self._sync(device)
         if noise is None:
             noise = model.sample_noise((bsize, chunk_size, action_dim), device)
         else:
@@ -491,7 +636,11 @@ class RetrievedActionSteerer:
             )
             pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
             embedding = self.compressor(compressor_input(pooled.features, self.encoder))
+        retrieval_started = time.perf_counter()
         prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
+        self._sync(device)
+        retrieval_s = time.perf_counter() - retrieval_started
+        self._retrieval_s = retrieval_s
         diagnostics = getattr(self.retriever, "last_diagnostics", None)
         beta = self.beta
         cosine = None
@@ -499,7 +648,7 @@ class RetrievedActionSteerer:
         if self.schedule_from_cosine is not None:
             if not diagnostics or not diagnostics.get("scores") or diagnostics["scores"][0] is None:
                 raise RuntimeError("a per-retrieval exponent needs the retrieved cosine")
-            retrieved_cosine = float(diagnostics["scores"][0])
+            retrieved_cosine = float(diagnostics.get("top1_cosine", diagnostics["scores"][0]))
             exponent = float(self.schedule_from_cosine(retrieved_cosine))
             if exponent < 0.0:
                 raise RuntimeError(f"per-retrieval exponent must be non-negative, got {exponent}")
@@ -619,9 +768,9 @@ class RetrievedActionSteerer:
         else:
             if self.steer_steps is None and prior.shape[0] != noise.shape[1]:
                 raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
-            if self.steer_steps is not None:
-                prior = prior[: self.steer_steps]
-            prior = prior.unsqueeze(0).expand(bsize, -1, -1)
+            stored_prior = prior.detach()
+            self._executed_prior = stored_prior
+            hook = self._first_velocity_hook(diagnostics)
             actions = integrate_noise_at_one(
                 denoise_fn,
                 noise,
@@ -632,6 +781,33 @@ class RetrievedActionSteerer:
                 cosine=cosine,
                 steer_steps=self.steer_steps,
                 dim_mask=self.dim_mask,
+                mask_type=self.mask_type,
+                on_first_velocity=hook,
+            )
+            self._sync(device)
+            planning_s = time.perf_counter() - started
+            unsteered = None
+            if self.diagnostic_unsteered:
+                from lerobot.policies.common.flow_matching import FlowConvention, euler_integrate
+
+                # A second denoising pass for offline comparison. It is not part of deployment latency.
+                unsteered = euler_integrate(
+                    denoise_fn,
+                    noise,
+                    model.config.num_steps,
+                    convention=FlowConvention.NOISE_AT_ONE,
+                ).detach()
+            memory_active = True
+            if diagnostics is not None and diagnostics.get("intent_kept") is False:
+                memory_active = False
+            self._remember_plan(
+                actions,
+                memory_active=memory_active,
+                retrieval_s=retrieval_s,
+                planning_s=planning_s,
+                prior=self._executed_prior,
+                diagnostics=diagnostics,
+                unsteered=unsteered,
             )
         self.n_chunks += 1
         return actions

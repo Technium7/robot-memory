@@ -19,6 +19,8 @@ demo through the same sampler.
 
 from __future__ import annotations
 
+import math
+import time
 from collections.abc import Callable
 
 import torch
@@ -174,6 +176,91 @@ def apply_dimension_mask(mask: Tensor | None, dim_mask: Tensor | None, noise: Te
     return mask * view
 
 
+MASK_TYPES = ("hard", "linear", "cosine")
+
+# Called once inside the Euler loop with the velocity already evaluated at
+# t = 1. It may replace the prior and the mask. Returning a zero mask leaves
+# the rest of that same pass on the base field.
+FirstVelocityFn = Callable[[Tensor, Tensor, Tensor, Tensor | None], tuple[Tensor, Tensor | None]]
+
+
+def temporal_mask_values(chunk: int, steer_steps: int, kind: str) -> Tensor:
+    """Per-step memory mask ``m_k`` on a chunk of length ``chunk``.
+
+    ``hard`` is 1 on the first ``steer_steps`` positions and 0 after that.
+    ``linear`` and ``cosine`` decay from 1 at the first position to 0 at the
+    last prefix position. ``K = 1`` is a single 1 for every kind: there is no
+    interior of the prefix to fade across.
+
+    The prior weight in the velocity mix is ``m_k * t^a``. A hard prefix
+    therefore keeps the published schedule on the steered positions and the
+    base velocity everywhere else. Multiplying by ``m_k`` is the decay that
+    returns control to the VLA. The complement ``1 - m_k * (1 - t^a)`` matches
+    ``t^a`` at ``m_k = 1`` but equals 1 at ``m_k = 0``, which would keep
+    steering past the prefix, so it is not the mask used here.
+    """
+    if kind not in MASK_TYPES:
+        raise ValueError(f"mask type must be one of {MASK_TYPES}, got {kind!r}")
+    steps = int(steer_steps)
+    length = int(chunk)
+    if length < 1 or steps < 1 or steps > length:
+        raise ValueError(f"steer_steps must be in 1..{length}, got {steer_steps}")
+    values = torch.zeros(length, dtype=torch.float32)
+    if kind == "hard" or steps == 1:
+        values[:steps] = 1.0
+        return values
+    index = torch.arange(steps, dtype=torch.float32)
+    if kind == "linear":
+        ramp = 1.0 - index / float(steps - 1)
+    else:
+        ramp = 0.5 * (1.0 + torch.cos(math.pi * index / float(steps - 1)))
+    values[:steps] = ramp
+    return values
+
+
+def mask_weight_sum(chunk: int, steer_steps: int | None, kind: str = "hard") -> float:
+    """Sum of ``m_k``. A missing prefix has sum 0. A full hard chunk sums to its length."""
+    if steer_steps is None:
+        return float(chunk) if kind == "hard" else float("nan")
+    return float(temporal_mask_values(int(chunk), int(steer_steps), kind).sum().item())
+
+
+def temporal_mask_batch(
+    batch: int,
+    chunk: int,
+    steer_steps: int,
+    kind: str,
+    device,
+    dtype,
+) -> Tensor:
+    """Broadcast ``temporal_mask_values`` to ``(batch, chunk, 1)``."""
+    values = temporal_mask_values(chunk, steer_steps, kind).to(device=device, dtype=dtype)
+    return values.view(1, chunk, 1).expand(int(batch), -1, -1)
+
+
+def assemble_steering_inputs(
+    prior: Tensor,
+    noise: Tensor,
+    steer_steps: int | None,
+    mask_type: str = "hard",
+    dim_mask: Tensor | None = None,
+) -> tuple[Tensor, Tensor | None]:
+    """Fit ``prior`` to ``noise`` and build the temporal and dimension masks."""
+    if mask_type not in MASK_TYPES:
+        raise ValueError(f"mask type must be one of {MASK_TYPES}, got {mask_type!r}")
+    if prior.ndim == 2:
+        prior = prior.unsqueeze(0).expand(noise.shape[0], -1, -1)
+    fitted, mask = prepare_masked_prior(prior, noise, steer_steps)
+    if mask_type != "hard":
+        if steer_steps is None:
+            raise ValueError("a smooth temporal mask needs steer_steps")
+        mask = temporal_mask_batch(
+            noise.shape[0], noise.shape[1], int(steer_steps), mask_type, noise.device, noise.dtype
+        )
+    mask = apply_dimension_mask(mask, dim_mask, noise)
+    return fitted, mask
+
+
 def integrate_noise_at_one(
     denoise_fn: DenoiseFn,
     noise: Tensor,
@@ -185,6 +272,8 @@ def integrate_noise_at_one(
     cosine: float | None = None,
     steer_steps: int | None = None,
     dim_mask: Tensor | None = None,
+    mask_type: str = "hard",
+    on_first_velocity: FirstVelocityFn | None = None,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
@@ -194,11 +283,13 @@ def integrate_noise_at_one(
     the last step lands on ``prior`` for any denoiser. ``steer_steps`` keeps
     that landing on the prefix and leaves the remaining steps on ``v_base``.
     ``dim_mask`` further limits which action dimensions receive that prior.
+    ``mask_type`` replaces the hard prefix with a linear or cosine decay.
+    ``on_first_velocity`` runs after the ``t = 1`` evaluation and may replace
+    the prior. That evaluation is not repeated.
     """
     if num_steps < 1:
         raise ValueError(f"num_steps must be positive, got {num_steps}")
-    prior, mask = prepare_masked_prior(prior, noise, steer_steps)
-    mask = apply_dimension_mask(mask, dim_mask, noise)
+    prior, mask = assemble_steering_inputs(prior, noise, steer_steps, mask_type, dim_mask)
     bsize = noise.shape[0]
     device = noise.device
     dt = -1.0 / num_steps
@@ -206,6 +297,12 @@ def integrate_noise_at_one(
     for step in range(num_steps):
         time = torch.full((bsize,), 1.0 + step * dt, dtype=torch.float32, device=device)
         v_base = denoise_fn(x_t, time)
+        if step == 0 and on_first_velocity is not None:
+            prior, mask = on_first_velocity(x_t, v_base, prior, mask)
+            if prior.shape != x_t.shape:
+                raise ValueError(
+                    f"adjusted prior shape {tuple(prior.shape)} != noise shape {tuple(x_t.shape)}"
+                )
         v_guided = guided_velocity(
             v_base, x_t, prior, time, beta=beta, schedule=schedule, cosine=cosine, mask=mask
         )
@@ -255,6 +352,9 @@ class OracleActionSteerer:
         schedule: str,
         steer_steps: int | None = None,
         dim_mask: Tensor | None = None,
+        mask_type: str = "hard",
+        intervention_every: int = 1,
+        record_plans: bool = False,
     ) -> None:
         self.policy = policy
         self.beta = float(beta)
@@ -263,6 +363,14 @@ class OracleActionSteerer:
             raise ValueError(f"steer_steps must be positive, got {steer_steps}")
         self.steer_steps = None if steer_steps is None else int(steer_steps)
         self.dim_mask = dim_mask
+        if mask_type not in MASK_TYPES:
+            raise ValueError(f"mask type must be one of {MASK_TYPES}, got {mask_type!r}")
+        if int(intervention_every) < 1:
+            raise ValueError(f"intervention_every must be positive, got {intervention_every}")
+        self.mask_type = mask_type
+        self.intervention_every = int(intervention_every)
+        self.record_plans = bool(record_plans)
+        self.plan_log: list[dict] = []
         self.demo_actions = self._as_demo(demo_actions)
         self.cursor = 0
         self.n_chunks = 0
@@ -311,6 +419,53 @@ class OracleActionSteerer:
         self._original_reset()
         self.cursor = 0
         self.n_chunks = 0
+        self.plan_log.clear()
+
+    def _sync(self, device) -> None:
+        if torch.cuda.is_available() and str(device).startswith("cuda"):
+            torch.cuda.synchronize(device)
+
+    def _remember_plan(
+        self,
+        actions: Tensor,
+        *,
+        memory_active: bool,
+        retrieval_s: float,
+        planning_s: float,
+        prior: Tensor | None = None,
+        diagnostics: dict | None = None,
+    ) -> None:
+        if not self.record_plans:
+            return
+        self.plan_log.append(
+            {
+                "replan_index": len(self.plan_log),
+                "actions": actions.detach().float().cpu(),
+                "memory_active": bool(memory_active),
+                "steer_steps": 0 if not memory_active or self.steer_steps is None else int(self.steer_steps),
+                "full_chunk": bool(memory_active and self.steer_steps is None),
+                "retrieval_s": float(retrieval_s),
+                "planning_s": float(planning_s),
+                "prior": None if prior is None else prior.detach().float().cpu(),
+                "diagnostics": diagnostics,
+                "mask_type": self.mask_type,
+                "mask_weight_sum": 0.0
+                if not memory_active
+                else mask_weight_sum(int(actions.shape[-2]), self.steer_steps, self.mask_type),
+            }
+        )
+
+    def _unsteered_chunk(self, images, img_masks, lang_tokens, lang_masks, state, noise) -> Tensor:
+        """Run the frozen sampler. Noise is drawn inside it, matching an unsteered replan."""
+        started = time.perf_counter()
+        self._sync(state.device)
+        actions = self._original_sample(images, img_masks, lang_tokens, lang_masks, state, noise)
+        self._sync(state.device)
+        elapsed = time.perf_counter() - started
+        self._remember_plan(actions, memory_active=False, retrieval_s=0.0, planning_s=elapsed)
+        self.cursor += self.policy.config.n_action_steps
+        self.n_chunks += 1
+        return actions
 
     def _sample_actions(
         self,
@@ -325,11 +480,19 @@ class OracleActionSteerer:
         del kwargs
         from lerobot.policies.common.vla_utils import make_att_2d_masks
 
+        from robot_memory.smoothness_protocol import memory_due
+
         model = self.policy.model
         bsize = state.shape[0]
         device = state.device
         chunk_size = model.config.chunk_size
         action_dim = model.config.max_action_dim
+        if not memory_due(self.n_chunks, self.intervention_every):
+            return self._unsteered_chunk(
+                images, img_masks, lang_tokens, lang_masks, state, noise
+            )
+        started = time.perf_counter()
+        self._sync(device)
         if noise is None:
             noise = model.sample_noise((bsize, chunk_size, action_dim), device)
         else:
@@ -357,8 +520,13 @@ class OracleActionSteerer:
                 timestep=time_tensor,
             )
 
+        logged_before = len(getattr(self, "retrieval_log", []) or [])
         if velocity_target is None:
+            retrieval_started = time.perf_counter()
             prior = self._prior_chunk(chunk_size)
+            self._sync(device)
+            retrieval_s = time.perf_counter() - retrieval_started
+            stored_prior = prior.detach()
             prior = prior.to(device=device, dtype=noise.dtype).unsqueeze(0).expand(bsize, -1, -1)
             actions = integrate_noise_at_one(
                 denoise_fn,
@@ -369,10 +537,13 @@ class OracleActionSteerer:
                 schedule=self.schedule,
                 steer_steps=self.steer_steps,
                 dim_mask=self.dim_mask,
+                mask_type=self.mask_type,
             )
         else:
             from robot_memory.residual_memory import integrate_toward_target
 
+            retrieval_s = 0.0
+            stored_prior = None
             actions = integrate_toward_target(
                 denoise_fn,
                 noise,
@@ -383,6 +554,20 @@ class OracleActionSteerer:
                 steer_steps=self.steer_steps,
                 dim_mask=self.dim_mask,
             )
+        self._sync(device)
+        planning_s = time.perf_counter() - started
+        diagnostics = None
+        retrieval_log = getattr(self, "retrieval_log", None)
+        if retrieval_log is not None and len(retrieval_log) > logged_before:
+            diagnostics = retrieval_log[-1]
+        self._remember_plan(
+            actions,
+            memory_active=True,
+            retrieval_s=retrieval_s,
+            planning_s=planning_s,
+            prior=stored_prior,
+            diagnostics=diagnostics,
+        )
         self.cursor += self.policy.config.n_action_steps
         self.n_chunks += 1
         return actions
