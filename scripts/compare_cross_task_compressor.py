@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from robot_memory.adaptive_steering import EXPONENT_CAP  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
 from robot_memory.reporting import wilson_interval  # noqa: E402
 from robot_memory.task_roster import EVAL_TASKS, tier_of  # noqa: E402
@@ -35,7 +36,6 @@ CONDITIONS = (
     ("default", "default", "shared50", "default"),
     ("cross_task", "cross-task", "shared50", "default"),
 )
-EXPONENT_CAP = 4.0
 
 
 def benchmark_dir() -> Path:

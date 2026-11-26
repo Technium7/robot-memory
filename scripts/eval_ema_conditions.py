@@ -2,7 +2,7 @@
 """EMA-compressor conditions on all 35 evaluation tasks.
 
 The compressor is the EMA-centered general Last-H model. Retrieval is top-1
-with flow weight 1. The default exponent is ``p = clip(r / beta, 0.05, 2)``, where
+with flow weight 1. The default exponent is ``p = clip(r / beta, 0.05, 4)``, where
 ``r`` is the published held-out base success rate and ``beta`` is the retrieval
 cosine. ``r = 0`` uses the constant schedule.
 
@@ -377,7 +377,7 @@ def _write_summary(root: Path, rates: dict[str, dict]) -> bool:
             rows.append(_row(rates[task], condition, label, episodes, path.with_suffix(".reused").exists()))
     payload = {
         "compressor": "ema_centered",
-        "exponent": "clip(base_success_rate / retrieval_cosine, 0.05, 2)",
+        "exponent": "clip(base_success_rate / retrieval_cosine, 0.05, 4)",
         "flow_weight": 1.0,
         "retrieval": "top1",
         "conditions": [name for name, _label, _memory, _kind in CONDITIONS],
@@ -427,7 +427,7 @@ def _write_markdown(payload: dict) -> None:
         "# EMA compressor conditions",
         "",
         "EMA-centered compressor, top-1 retrieval, flow weight 1.",
-        "Default exponent: `p = clip(r / beta, 0.05, 2)` with `r` the published base success rate and `beta` the retrieval cosine.",
+        "Default exponent: `p = clip(r / beta, 0.05, 4)` with `r` the published base success rate and `beta` the retrieval cosine.",
         "Constant strength: `gamma(t) = t^0.5` on the shared 50-episode bank.",
         "Other-task and same-task memories are filters of that 50-episode bank.",
         "The 300-episode bank pools the first 300 stored episodes of every evaluation task.",

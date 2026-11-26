@@ -80,9 +80,9 @@ def main() -> int:
     import yaml
 
     from robot_memory.features import save_episode_features
-    from robot_memory.kv_cache import pooled_prefix_output
     from robot_memory.manifest import DEMO_ROLES, load_manifest
-    from robot_memory.policy_runtime import action_norm_signature, load_runtime, prefix_inputs_from_batch, prepare_policy_batch
+    from robot_memory.policy_runtime import action_norm_signature, load_runtime
+    from robot_memory.prefix_store import pool_windows, write_prefix_index
     from robot_memory.tasks import dataset_dir_for, episode_task
 
     config = yaml.safe_load(args.config.read_text())
@@ -100,8 +100,6 @@ def main() -> int:
     for role in args.roles:
         if role not in DEMO_ROLES:
             raise SystemExit(f"{role} is not a demonstration role")
-    runtime = load_runtime(str(task), config["policy"], device)
-    signature = action_norm_signature(runtime["normalizer"])
     out_dir = dataset / args.feature_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     index_path = out_dir / "index.json"
@@ -112,65 +110,73 @@ def main() -> int:
                 f"{index_path} records {recorded}, not vlm_prefix_output. "
                 "Delete that feature directory before extracting the prefix output."
             )
-    try:
-        for role in args.roles:
-            episode_ids = list(manifest["roles"][role])
-            if args.max_episodes is not None:
-                episode_ids = episode_ids[: args.max_episodes]
-            for episode_id in episode_ids:
-                destination = out_dir / f"{episode_id}.npz"
-                if destination.exists():
-                    print(f"skip {episode_id}")
-                    continue
-                meta = json.loads((dataset / "episodes" / episode_id / "meta.json").read_text())
-                kv_path = dataset / "features" / f"{episode_id}.npz"
-                if kv_path.exists():
-                    times, actions_norm, actions_padded, horizon = _windows_from_kv(dataset, episode_id, action_horizon)
-                else:
-                    times, actions_norm, actions_padded, horizon = _windows_from_episode(
-                        runtime, dataset, episode_id, action_horizon, sample_stride
-                    )
-                images = np.load(dataset / "episodes" / episode_id / "images.npy", mmap_mode="r")
-                agent_pos = np.load(dataset / "episodes" / episode_id / "agent_pos.npy")
-                rows = []
-                for start in range(0, len(times), batch_size):
-                    batch_times = times[start : start + batch_size]
-                    batch_images = np.stack([np.array(images[step], copy=True) for step in batch_times], axis=0)
-                    batch_state = np.stack([agent_pos[step] for step in batch_times], axis=0)
-                    batch = prepare_policy_batch(runtime, batch_images, batch_state, meta["task_description"])
-                    model_inputs = prefix_inputs_from_batch(runtime["policy"], batch)
-                    with torch.inference_mode():
-                        _cache, _mask, pooled = pooled_prefix_output(runtime["policy"].model, *model_inputs)
-                    rows.append(pooled.detach().cpu().to(torch.float16))
-                stacked = torch.cat(rows, dim=0).unsqueeze(1).numpy()
-                save_episode_features(
-                    destination,
-                    pooled=stacked,
-                    timesteps=np.asarray(times, dtype=np.int32),
-                    actions_norm=np.asarray(actions_norm),
-                    actions_padded=np.asarray(actions_padded),
-                    action_horizon=horizon,
-                    task=episode_task(manifest, episode_id),
+    pending: list[tuple[str, str]] = []
+    for role in args.roles:
+        episode_ids = list(manifest["roles"][role])
+        if args.max_episodes is not None:
+            episode_ids = episode_ids[: args.max_episodes]
+        for episode_id in episode_ids:
+            destination = out_dir / f"{episode_id}.npz"
+            if destination.exists():
+                continue
+            images = dataset / "episodes" / episode_id / "images.npy"
+            if not images.exists():
+                raise SystemExit(
+                    f"{episode_id} has no {args.feature_dir} file and no images.npy. "
+                    "Recollect that demonstration."
                 )
-                print(f"{role} {episode_id}: {stacked.shape} last-H dim {stacked.shape[-1]}")
-        index_path = out_dir / "index.json"
-        payload = {}
+            pending.append((role, episode_id))
+    if not pending:
+        recorded_norm = {}
         if index_path.exists():
-            payload.update(json.loads(index_path.read_text()))
-        roles = list(dict.fromkeys([*(payload.get("roles") or []), *args.roles]))
-        payload.update(
-            {
-                "representation": "vlm_prefix_output",
-                "pooling": "masked mean over valid prefix tokens",
-                "action_horizon": action_horizon,
-                "sample_stride": sample_stride,
-                "action_norm": signature,
-                "task": str(task),
-                "roles": roles,
-            }
+            recorded_norm = json.loads(index_path.read_text()).get("action_norm") or {}
+        if not recorded_norm:
+            raise SystemExit(f"{index_path} is missing action_norm and there is nothing left to extract")
+        write_prefix_index(
+            index_path,
+            action_horizon=action_horizon,
+            sample_stride=sample_stride,
+            action_norm=recorded_norm,
+            task=str(task),
+            roles=list(args.roles),
         )
-        index_path.write_text(json.dumps(payload, indent=2) + "\n")
-        print(f"Wrote {out_dir / 'index.json'}")
+        print(f"prefix features already stored; wrote {index_path}")
+        return 0
+    runtime = load_runtime(str(task), config["policy"], device)
+    signature = action_norm_signature(runtime["normalizer"])
+    try:
+        for role, episode_id in pending:
+            destination = out_dir / f"{episode_id}.npz"
+            meta = json.loads((dataset / "episodes" / episode_id / "meta.json").read_text())
+            kv_path = dataset / "features" / f"{episode_id}.npz"
+            if kv_path.exists():
+                times, actions_norm, actions_padded, horizon = _windows_from_kv(dataset, episode_id, action_horizon)
+            else:
+                times, actions_norm, actions_padded, horizon = _windows_from_episode(
+                    runtime, dataset, episode_id, action_horizon, sample_stride
+                )
+            images = np.load(dataset / "episodes" / episode_id / "images.npy", mmap_mode="r")
+            agent_pos = np.load(dataset / "episodes" / episode_id / "agent_pos.npy")
+            stacked = pool_windows(runtime, images, agent_pos, times, meta["task_description"], batch_size)
+            save_episode_features(
+                destination,
+                pooled=stacked,
+                timesteps=np.asarray(times, dtype=np.int32),
+                actions_norm=np.asarray(actions_norm),
+                actions_padded=np.asarray(actions_padded),
+                action_horizon=horizon,
+                task=episode_task(manifest, episode_id),
+            )
+            print(f"{role} {episode_id}: {stacked.shape} last-H dim {stacked.shape[-1]}")
+        write_prefix_index(
+            index_path,
+            action_horizon=action_horizon,
+            sample_stride=sample_stride,
+            action_norm=signature,
+            task=str(task),
+            roles=list(args.roles),
+        )
+        print(f"Wrote {index_path}")
     finally:
         from lerobot.envs import close_envs
 

@@ -27,6 +27,7 @@ from robot_memory.flow_steering import (
     require_schedule,
     similarity_steering_beta,
 )
+from robot_memory.residual_memory import integrate_toward_target
 from robot_memory.kv_cache import pool_prefix_kv, prefill_prefix
 
 RETRIEVAL_MODES = ("top1", "uniform", "softmax")
@@ -283,6 +284,10 @@ class RetrievedActionSteerer:
         cosine_gamma: bool = False,
         representation: str = "vlm_prefix_output",
         schedule_from_cosine: Callable[[float], float] | None = None,
+        steer_steps: int | None = None,
+        prior_builder=None,
+        dim_mask: Tensor | None = None,
+        action_fuse: nn.Module | None = None,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -307,6 +312,14 @@ class RetrievedActionSteerer:
         if self.schedule_from_cosine is not None and (self.similarity_beta or self.cosine_gamma):
             raise ValueError("a per-retrieval exponent cannot be combined with similarity beta or cosine gamma")
         self.schedule = schedule
+        if steer_steps is not None and int(steer_steps) < 1:
+            raise ValueError(f"steer_steps must be positive, got {steer_steps}")
+        self.steer_steps = None if steer_steps is None else int(steer_steps)
+        self.prior_builder = prior_builder
+        self.dim_mask = dim_mask
+        self.action_fuse = action_fuse
+        if action_fuse is not None and encoder not in {"last_h", "full_h"}:
+            raise ValueError("action-conditioned retrieval reads the pooled VLM prefix")
         self.transform = transform
         self.action_mean = None if action_mean is None else action_mean.float()
         self.action_std = None if action_std is None else action_std.float()
@@ -329,6 +342,11 @@ class RetrievedActionSteerer:
             self.compressor.to(device)
             self.compressor.eval()
             for parameter in self.compressor.parameters():
+                parameter.requires_grad_(False)
+        if self.action_fuse is not None and self.action_fuse is not self.compressor:
+            self.action_fuse.to(device)
+            self.action_fuse.eval()
+            for parameter in self.action_fuse.parameters():
                 parameter.requires_grad_(False)
         if self.transform is not None:
             self.transform.to(device)
@@ -358,7 +376,42 @@ class RetrievedActionSteerer:
     def _reset(self) -> None:
         self._original_reset()
         self.n_chunks = 0
-        self.retrieval_log = []
+        # Clear in place. The residual builder keeps this list and reads the
+        # index appended during the same rollout.
+        self.retrieval_log.clear()
+
+    def _fused_query(
+        self,
+        pooled_h: Tensor,
+        model,
+        prefix_pad_masks: Tensor,
+        past_key_values,
+        noise: Tensor,
+    ) -> Tensor:
+        """Embed the live prefix and, when the mode asks for it, the first-step action.
+
+        The first-step action is ``x_1 - v(x_1, t=1)`` on the same noise the
+        later integration starts from. Scene-only mode skips that denoise.
+        """
+        fuse = self.action_fuse
+        scene = pooled_h.float()
+        if scene.ndim != 2 or scene.shape[-1] != fuse.scene_dim:
+            raise RuntimeError(
+                f"pooled prefix shape {tuple(scene.shape)} does not match scene dim {fuse.scene_dim}"
+            )
+        actions = None
+        if fuse.mode in {"action", "both"}:
+            from robot_memory.residual_memory import first_step_clean_action
+
+            time = torch.ones(noise.shape[0], dtype=torch.float32, device=noise.device)
+            velocity = model.denoise_step(
+                prefix_pad_masks=prefix_pad_masks,
+                past_key_values=past_key_values,
+                x_t=noise,
+                timestep=time,
+            )
+            actions = first_step_clean_action(noise, velocity)
+        return fuse(None if fuse.mode == "action" else scene, actions)
 
     def _transform_query(self, raw_query: Tensor) -> Tensor:
         """Use the centered query when retrieval subtracted the training mean."""
@@ -424,7 +477,11 @@ class RetrievedActionSteerer:
                 past_key_values, prefix_pad_masks, pooled_h = pooled_prefix_output(
                     model, images, img_masks, lang_tokens, lang_masks, state
                 )
-            if self.encoder == "full_h":
+            if self.action_fuse is not None:
+                embedding = self._fused_query(
+                    pooled_h, model, prefix_pad_masks, past_key_values, noise
+                )
+            elif self.encoder == "full_h":
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
             else:
                 embedding = self.compressor(compressor_input(pooled_h.unsqueeze(1), self.encoder))
@@ -528,9 +585,12 @@ class RetrievedActionSteerer:
                     scale, theta = predicted
                     prior = apply_padded_prior(prior, scale.reshape(()), theta.reshape(()), self.action_mean, self.action_std)
                 prior = prior.to(dtype=noise.dtype)
-        if prior.shape != noise.shape[1:]:
+        if prior.ndim != 2 or prior.shape[-1] != noise.shape[-1]:
             raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
-        prior = prior.unsqueeze(0).expand(bsize, -1, -1)
+        if self.steer_steps is not None and prior.shape[0] < self.steer_steps:
+            raise ValueError(
+                f"retrieved prior has {prior.shape[0]} steps, shorter than steer_steps {self.steer_steps}"
+            )
 
         def denoise_fn(x_t: Tensor, time_tensor: Tensor) -> Tensor:
             return model.denoise_step(
@@ -540,14 +600,38 @@ class RetrievedActionSteerer:
                 timestep=time_tensor,
             )
 
-        actions = integrate_noise_at_one(
-            denoise_fn,
-            noise,
-            prior,
-            model.config.num_steps,
-            beta=beta,
-            schedule=schedule,
-            cosine=cosine,
-        )
+        if self.prior_builder is not None:
+            retrieved_prior = prior
+
+            def target(x_t: Tensor, v_base: Tensor, retrieved: Tensor = retrieved_prior) -> Tensor:
+                return self.prior_builder(retrieved, x_t, v_base)
+
+            actions = integrate_toward_target(
+                denoise_fn,
+                noise,
+                target,
+                model.config.num_steps,
+                beta=beta,
+                schedule=schedule,
+                steer_steps=self.steer_steps,
+                dim_mask=self.dim_mask,
+            )
+        else:
+            if self.steer_steps is None and prior.shape[0] != noise.shape[1]:
+                raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
+            if self.steer_steps is not None:
+                prior = prior[: self.steer_steps]
+            prior = prior.unsqueeze(0).expand(bsize, -1, -1)
+            actions = integrate_noise_at_one(
+                denoise_fn,
+                noise,
+                prior,
+                model.config.num_steps,
+                beta=beta,
+                schedule=schedule,
+                cosine=cosine,
+                steer_steps=self.steer_steps,
+                dim_mask=self.dim_mask,
+            )
         self.n_chunks += 1
         return actions

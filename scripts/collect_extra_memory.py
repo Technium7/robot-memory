@@ -34,6 +34,10 @@ def main() -> int:
     parser.add_argument("--start-seed", type=int, required=True)
     parser.add_argument("--max-attempts", type=int, default=5000)
     parser.add_argument("--attempt-log", type=Path, default=None)
+    parser.add_argument("--prefix-only", action="store_true")
+    parser.add_argument("--config", type=Path, default=ROOT / "configs" / "general_task_benchmark.yaml")
+    parser.add_argument("--device", default=None)
+    parser.add_argument("--batch-size", type=int, default=None)
     args = parser.parse_args()
     apply_default_env()
     from lerobot.envs.metaworld import TASK_POLICY_MAPPING, MetaworldEnv
@@ -56,11 +60,25 @@ def main() -> int:
         for key in ("policy_id", "policy_revision", "lerobot_commit", "lerobot_version", "metaworld_version", "mujoco_version", "camera", "obs_type", "image_dtype", "expert")
         if key in template
     }
+    import yaml
+
+    config = yaml.safe_load(args.config.read_text())
+    device = args.device or config["device"]
+    batch_size = int(config["extract_batch_size"] if args.batch_size is None else args.batch_size)
+    action_horizon = int(config["action_horizon"])
+    sample_stride = int(config["sample_stride"])
     env = MetaworldEnv(task=task, obs_type="pixels_agent_pos", render_mode="rgb_array")
+    runtime = None
+    signature = None
     seed = args.start_seed
     attempts = 0
     added = []
     try:
+        if args.prefix_only:
+            from robot_memory.policy_runtime import action_norm_signature, load_runtime
+
+            runtime = load_runtime(task, str(config["policy"]), device)
+            signature = action_norm_signature(runtime["normalizer"])
         while len(added) < args.count:
             if attempts >= args.max_attempts:
                 raise SystemExit(f"stopped after {attempts} seeds with {len(added)} new demos")
@@ -80,6 +98,13 @@ def main() -> int:
                 print(f"seed {current}: expert failed")
                 _log_attempt(args.attempt_log, {"task": task, "seed": current, "outcome": "expert_failed"})
                 continue
+            if int(demo["n_steps"]) < action_horizon:
+                print(f"seed {current}: {demo['n_steps']} steps is shorter than the action horizon {action_horizon}")
+                _log_attempt(
+                    args.attempt_log,
+                    {"task": task, "seed": current, "outcome": "shorter_than_horizon", "n_steps": int(demo["n_steps"])},
+                )
+                continue
             if demo["config_fingerprint"] in fingerprints:
                 print(f"seed {current}: duplicate configuration")
                 _log_attempt(args.attempt_log, {"task": task, "seed": current, "outcome": "duplicate_config"})
@@ -90,7 +115,21 @@ def main() -> int:
             demo["task"] = task
             demo["episode_id"] = episode_id
             demo["role"] = "memory_pool"
-            save_demo_episode(args.dataset / "episodes" / episode_id, demo)
+            if args.prefix_only:
+                from robot_memory.prefix_store import store_prefix_demo
+
+                shape = store_prefix_demo(
+                    args.dataset,
+                    demo,
+                    runtime,
+                    action_horizon=action_horizon,
+                    sample_stride=sample_stride,
+                    batch_size=batch_size,
+                )
+                demo.pop("images", None)
+                print(f"prefix {episode_id}: {shape}")
+            else:
+                save_demo_episode(args.dataset / "episodes" / episode_id, demo)
             fingerprints.add(demo["config_fingerprint"])
             used_seeds.add(current)
             added.append(episode_id)
@@ -114,11 +153,27 @@ def main() -> int:
                 args.attempt_log,
                 {"task": task, "seed": current, "outcome": "accepted_memory", "episode_id": episode_id},
             )
+            manifest["expected_sizes"]["memory_pool"] = len(manifest["roles"]["memory_pool"])
+            manifest.setdefault("extra_memory_note", "memory_pool was extended with held-out scripted successes")
+            write_manifest(args.dataset / "manifest.json", manifest)
     finally:
         env.close()
-    manifest["expected_sizes"]["memory_pool"] = len(manifest["roles"]["memory_pool"])
-    manifest.setdefault("extra_memory_note", "memory_pool was extended with held-out scripted successes")
-    write_manifest(args.dataset / "manifest.json", manifest)
+        if runtime is not None:
+            from lerobot.envs import close_envs
+
+            close_envs(runtime["envs"])
+    if args.prefix_only:
+        from robot_memory.manifest import DEMO_ROLES
+        from robot_memory.prefix_store import write_prefix_index
+
+        write_prefix_index(
+            args.dataset / "features_last_h" / "index.json",
+            action_horizon=action_horizon,
+            sample_stride=sample_stride,
+            action_norm=signature,
+            task=task,
+            roles=list(DEMO_ROLES),
+        )
     print(f"memory_pool now {len(manifest['roles']['memory_pool'])}")
     return 0
 

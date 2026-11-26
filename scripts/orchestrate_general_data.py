@@ -47,6 +47,12 @@ def main() -> int:
     parser.add_argument("--tasks", nargs="*", default=None)
     parser.add_argument("--skip-extract", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--prefix-only",
+        action="store_true",
+        help="Keep VLM prefix features and action windows. Do not write camera images.",
+    )
+    parser.add_argument("--batch-size", type=int, default=8)
     args = parser.parse_args()
     apply_default_env()
     tasks = list(args.tasks) if args.tasks else list(ALL_TASKS)
@@ -64,50 +70,60 @@ def main() -> int:
         if args.dry_run:
             continue
         if action == "collect":
-            _run(
-                [
-                    python,
-                    "scripts/collect_kv_episodes.py",
-                    "--config",
-                    str(args.config),
-                    "--task",
-                    task,
-                    "--output",
-                    str(dataset),
-                    "--train",
-                    str(sizes["compressor_train"]),
-                    "--val",
-                    str(sizes["compressor_val"]),
-                    "--test",
-                    str(sizes["retrieval_test"]),
-                    "--memory",
-                    str(sizes["memory_pool"]),
-                    "--online",
-                    str(sizes["online_eval"]),
-                    "--attempt-log",
-                    str(log),
-                ]
-            )
+            command = [
+                python,
+                "scripts/collect_kv_episodes.py",
+                "--config",
+                str(args.config),
+                "--task",
+                task,
+                "--output",
+                str(dataset),
+                "--train",
+                str(sizes["compressor_train"]),
+                "--val",
+                str(sizes["compressor_val"]),
+                "--test",
+                str(sizes["retrieval_test"]),
+                "--memory",
+                str(sizes["memory_pool"]),
+                "--online",
+                str(sizes["online_eval"]),
+                "--attempt-log",
+                str(log),
+                "--max-attempts",
+                "100000",
+                "--batch-size",
+                str(args.batch_size),
+            ]
+            if args.prefix_only:
+                command.append("--prefix-only")
+            _run(command)
             manifest = _manifest(dataset)
         elif action == "extend_memory":
             need = memory_episodes_still_needed(task, manifest)
             used = [int(episode["seed"]) for episode in manifest["episodes"].values()]
-            _run(
-                [
-                    python,
-                    "scripts/collect_extra_memory.py",
-                    "--dataset",
-                    str(dataset),
-                    "--count",
-                    str(need),
-                    "--start-seed",
-                    str(max(used) + 1),
-                    "--max-attempts",
-                    "20000",
-                    "--attempt-log",
-                    str(log),
-                ]
-            )
+            command = [
+                python,
+                "scripts/collect_extra_memory.py",
+                "--dataset",
+                str(dataset),
+                "--count",
+                str(need),
+                "--start-seed",
+                str(max(used) + 1),
+                "--max-attempts",
+                "100000",
+                "--attempt-log",
+                str(log),
+                "--config",
+                str(args.config),
+                "--batch-size",
+                str(args.batch_size),
+            ]
+            if args.prefix_only:
+                command.append("--prefix-only")
+            _run(command)
         if not args.skip_extract and (dataset / "manifest.json").exists():
             _run(
                 [
@@ -121,6 +137,8 @@ def main() -> int:
                     str(dataset),
                     "--feature-dir",
                     "features_last_h",
+                    "--batch-size",
+                    str(args.batch_size),
                 ]
             )
         if (dataset / "manifest.json").exists():

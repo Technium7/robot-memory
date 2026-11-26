@@ -57,8 +57,9 @@ class RetrievalSteerer(OracleActionSteerer):
         *,
         beta: float,
         schedule: str,
+        steer_steps: int | None = None,
     ) -> None:
-        super().__init__(policy, torch.zeros(1, 1), beta=beta, schedule=schedule)
+        super().__init__(policy, torch.zeros(1, 1), beta=beta, schedule=schedule, steer_steps=steer_steps)
         self.select = select
         self.plans: list[dict] = []
 
@@ -113,6 +114,7 @@ class RetrievalSteerer(OracleActionSteerer):
             model.config.num_steps,
             beta=self.beta,
             schedule=self.schedule,
+            steer_steps=self.steer_steps,
         )
         self.n_chunks += 1
         return actions

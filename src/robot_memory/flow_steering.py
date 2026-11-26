@@ -75,17 +75,24 @@ def guided_velocity(
     beta: float,
     schedule: str,
     cosine: float | None = None,
+    mask: Tensor | None = None,
 ) -> Tensor:
     """Mix the policy velocity with the field pointing at ``prior``.
 
     ``time`` has shape (batch,). ``x_t``, ``v_base``, and ``prior`` share
     (batch, chunk, action_dim). When ``cosine`` is set, ``gamma(t) = t **
-    (1 + max(0, cosine))`` and ``beta`` is not applied.
+    (1 + max(0, cosine))`` and ``beta`` is not applied. ``mask`` broadcasts
+    over the chunk and is multiplied into gamma, so a prefix of ones steers
+    only those action steps.
     """
     if beta < 0:
         raise ValueError(f"beta must be >= 0, got {beta}")
     if time.ndim != 1 or time.shape[0] != x_t.shape[0]:
         raise ValueError(f"time must have shape ({x_t.shape[0]},), got {tuple(time.shape)}")
+    if prior.shape != x_t.shape or v_base.shape != x_t.shape:
+        raise ValueError(
+            f"v_base {tuple(v_base.shape)}, x_t {tuple(x_t.shape)}, and prior {tuple(prior.shape)} must match"
+        )
     safe_time = time.clamp_min(1e-5)
     v_prior = (x_t - prior) / safe_time[:, None, None]
     if cosine is None:
@@ -93,7 +100,78 @@ def guided_velocity(
     else:
         gamma = time.clamp(min=0).pow(cosine_gamma_exponent(cosine)).clamp(0, 1)
     gamma = gamma[:, None, None]
+    if mask is not None:
+        gamma = gamma * mask.to(device=gamma.device, dtype=gamma.dtype)
     return (1.0 - gamma) * v_base + gamma * v_prior
+
+
+def prepare_masked_prior(
+    prior: Tensor,
+    noise: Tensor,
+    steer_steps: int | None,
+) -> tuple[Tensor, Tensor | None]:
+    """Fit ``prior`` to ``noise`` and optionally keep only a steered prefix.
+
+    A prior shorter than the sampled chunk is zero-padded. ``steer_steps``
+    copies only that prefix and returns a mask that is 1 on those steps.
+    The tail is not read, so a bank can store just that prefix.
+    """
+    if prior.ndim != 3 or noise.ndim != 3:
+        raise ValueError(f"prior and noise must be (batch, time, dim), got {tuple(prior.shape)} and {tuple(noise.shape)}")
+    if prior.shape[0] != noise.shape[0] or prior.shape[2] != noise.shape[2]:
+        raise ValueError(f"prior shape {tuple(prior.shape)} does not match noise shape {tuple(noise.shape)}")
+    chunk = int(noise.shape[1])
+    stored = int(prior.shape[1])
+    if steer_steps is None and stored == chunk:
+        return prior, None
+    steps = stored if steer_steps is None else int(steer_steps)
+    if steps < 1 or steps > chunk:
+        raise ValueError(f"steer_steps must be in 1..{chunk}, got {steps}")
+    if stored < steps:
+        raise ValueError(f"prior has {stored} steps, shorter than the steered horizon {steps}")
+    if stored == chunk and steps == chunk:
+        return prior, None
+    fitted = torch.zeros_like(noise)
+    fitted[:, :steps] = prior[:, :steps]
+    mask = torch.zeros(noise.shape[0], chunk, 1, device=noise.device, dtype=noise.dtype)
+    mask[:, :steps] = 1.0
+    return fitted, mask
+
+
+def steering_prior_weight(time: Tensor, step_mask: Tensor, exponent: float) -> Tensor:
+    """Prior weight ``m_k * t^a`` for the existing velocity mix.
+
+    The mix is ``(1 - gamma) * v_base + gamma * v_prior``. ``step_mask`` is 1
+    on action steps that may follow the retrieved chunk. A step with mask 0
+    has prior weight 0, so that step is the base velocity. On a mask of all
+    ones this is the published schedule ``gamma(t) = t^a``.
+    """
+    if exponent <= 0:
+        raise ValueError(f"steering exponent must be positive, got {exponent}")
+    weight = time.clamp(min=0).pow(float(exponent))
+    while weight.ndim < step_mask.ndim:
+        weight = weight.unsqueeze(-1)
+    return weight * step_mask.to(dtype=weight.dtype, device=weight.device)
+
+
+def apply_dimension_mask(mask: Tensor | None, dim_mask: Tensor | None, noise: Tensor) -> Tensor | None:
+    """Keep steering on selected action dimensions.
+
+    ``dim_mask`` is 0 or 1 with one entry per action dimension. XYZ and the
+    gripper can therefore be steered for different horizons. A missing time
+    mask means every step is eligible.
+    """
+    if dim_mask is None:
+        return mask
+    dim = dim_mask.to(device=noise.device, dtype=noise.dtype).reshape(-1)
+    if dim.numel() != noise.shape[-1]:
+        raise ValueError(f"dim_mask length {dim.numel()} != action dim {noise.shape[-1]}")
+    if not torch.all((dim == 0) | (dim == 1)):
+        raise ValueError("dim_mask entries must be 0 or 1")
+    view = dim.reshape(1, 1, -1)
+    if mask is None:
+        mask = torch.ones(noise.shape[0], noise.shape[1], 1, device=noise.device, dtype=noise.dtype)
+    return mask * view
 
 
 def integrate_noise_at_one(
@@ -105,18 +183,22 @@ def integrate_noise_at_one(
     beta: float,
     schedule: str,
     cosine: float | None = None,
+    steer_steps: int | None = None,
+    dim_mask: Tensor | None = None,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
     The grid matches LeRobot's ``euler_integrate`` for ``NOISE_AT_ONE``:
     ``dt = -1/num_steps`` and the velocity is evaluated at
     ``t = 1 + step * dt``. With ``beta == 1`` and ``schedule == "constant"``
-    the last step lands on ``prior`` for any denoiser.
+    the last step lands on ``prior`` for any denoiser. ``steer_steps`` keeps
+    that landing on the prefix and leaves the remaining steps on ``v_base``.
+    ``dim_mask`` further limits which action dimensions receive that prior.
     """
     if num_steps < 1:
         raise ValueError(f"num_steps must be positive, got {num_steps}")
-    if prior.shape != noise.shape:
-        raise ValueError(f"prior shape {tuple(prior.shape)} != noise shape {tuple(noise.shape)}")
+    prior, mask = prepare_masked_prior(prior, noise, steer_steps)
+    mask = apply_dimension_mask(mask, dim_mask, noise)
     bsize = noise.shape[0]
     device = noise.device
     dt = -1.0 / num_steps
@@ -125,7 +207,7 @@ def integrate_noise_at_one(
         time = torch.full((bsize,), 1.0 + step * dt, dtype=torch.float32, device=device)
         v_base = denoise_fn(x_t, time)
         v_guided = guided_velocity(
-            v_base, x_t, prior, time, beta=beta, schedule=schedule, cosine=cosine
+            v_base, x_t, prior, time, beta=beta, schedule=schedule, cosine=cosine, mask=mask
         )
         x_t = x_t + dt * v_guided
     return x_t
@@ -164,10 +246,23 @@ class OracleActionSteerer:
     will run before asking again.
     """
 
-    def __init__(self, policy, demo_actions: Tensor, *, beta: float, schedule: str) -> None:
+    def __init__(
+        self,
+        policy,
+        demo_actions: Tensor,
+        *,
+        beta: float,
+        schedule: str,
+        steer_steps: int | None = None,
+        dim_mask: Tensor | None = None,
+    ) -> None:
         self.policy = policy
         self.beta = float(beta)
         self.schedule = require_schedule(schedule)
+        if steer_steps is not None and int(steer_steps) < 1:
+            raise ValueError(f"steer_steps must be positive, got {steer_steps}")
+        self.steer_steps = None if steer_steps is None else int(steer_steps)
+        self.dim_mask = dim_mask
         self.demo_actions = self._as_demo(demo_actions)
         self.cursor = 0
         self.n_chunks = 0
@@ -239,8 +334,7 @@ class OracleActionSteerer:
             noise = model.sample_noise((bsize, chunk_size, action_dim), device)
         else:
             noise = noise.to(device=device, dtype=torch.float32)
-        prior = self._prior_chunk(chunk_size)
-        prior = prior.to(device=device, dtype=noise.dtype).unsqueeze(0).expand(bsize, -1, -1)
+        velocity_target = getattr(self, "build_target_from_velocity", None)
 
         prefix_embs, prefix_pad_masks, prefix_att_masks = model.embed_prefix(
             images, img_masks, lang_tokens, lang_masks, state=state
@@ -263,14 +357,32 @@ class OracleActionSteerer:
                 timestep=time_tensor,
             )
 
-        actions = integrate_noise_at_one(
-            denoise_fn,
-            noise,
-            prior,
-            model.config.num_steps,
-            beta=self.beta,
-            schedule=self.schedule,
-        )
+        if velocity_target is None:
+            prior = self._prior_chunk(chunk_size)
+            prior = prior.to(device=device, dtype=noise.dtype).unsqueeze(0).expand(bsize, -1, -1)
+            actions = integrate_noise_at_one(
+                denoise_fn,
+                noise,
+                prior,
+                model.config.num_steps,
+                beta=self.beta,
+                schedule=self.schedule,
+                steer_steps=self.steer_steps,
+                dim_mask=self.dim_mask,
+            )
+        else:
+            from robot_memory.residual_memory import integrate_toward_target
+
+            actions = integrate_toward_target(
+                denoise_fn,
+                noise,
+                lambda x_t, v_base, _chunk=chunk_size: velocity_target(x_t, v_base, _chunk),
+                model.config.num_steps,
+                beta=self.beta,
+                schedule=self.schedule,
+                steer_steps=self.steer_steps,
+                dim_mask=self.dim_mask,
+            )
         self.cursor += self.policy.config.n_action_steps
         self.n_chunks += 1
         return actions
@@ -304,8 +416,9 @@ class ClosestActionSteerer(OracleActionSteerer):
         beta: float,
         schedule: str,
         episode_ids: list[str] | None = None,
+        steer_steps: int | None = None,
     ) -> None:
-        super().__init__(policy, demo_actions, beta=beta, schedule=schedule)
+        super().__init__(policy, demo_actions, beta=beta, schedule=schedule, steer_steps=steer_steps)
         if bank_chunks.ndim != 3 or bank_chunks.shape[0] < 1:
             raise ValueError(f"bank chunks must be (n, time, dim), got {tuple(bank_chunks.shape)}")
         if episode_ids is not None and len(episode_ids) != bank_chunks.shape[0]:

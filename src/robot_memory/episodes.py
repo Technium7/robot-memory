@@ -18,7 +18,7 @@ from robot_memory.manifest import config_fingerprint
 from robot_memory.scene import snapshot_raw_env
 
 
-def save_demo_episode(directory: Path, episode: dict[str, Any]) -> None:
+def save_demo_episode(directory: Path, episode: dict[str, Any], *, keep_images: bool = True) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     np.save(directory / "actions.npy", np.asarray(episode["actions"], dtype=np.float32))
     np.save(directory / "agent_pos.npy", np.asarray(episode["agent_pos"], dtype=np.float32))
@@ -31,10 +31,14 @@ def save_demo_episode(directory: Path, episode: dict[str, Any]) -> None:
         )
     if images.shape[0] != episode["agent_pos"].shape[0]:
         raise ValueError("agent_pos is not aligned with actions")
-    np.save(directory / "images.npy", images)
+    if keep_images:
+        np.save(directory / "images.npy", images)
+    elif (directory / "images.npy").exists():
+        (directory / "images.npy").unlink()
     meta = {key: value for key, value in episode.items() if key not in {"actions", "agent_pos", "images"}}
     meta["alignment"] = "observation[t] is the camera and agent_pos before actions[t]"
     meta["has_demo"] = True
+    meta["images_stored"] = bool(keep_images)
     (directory / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 

@@ -105,6 +105,54 @@ def test_similarity_beta_is_the_positive_part_of_the_retrieved_cosine():
     assert similarity_steering_beta(-0.4) == 0.0
 
 
+def test_masked_gamma_leaves_the_tail_on_the_base_field():
+    x_t = torch.zeros(1, 4, 1)
+    prior = torch.ones(1, 4, 1)
+    v_base = torch.full((1, 4, 1), 3.0)
+    time = torch.tensor([0.5])
+    mask = torch.tensor([[[1.0], [1.0], [0.0], [0.0]]])
+    mixed = guided_velocity(v_base, x_t, prior, time, beta=1.0, schedule="early", mask=mask)
+    # gamma = 0.5 on the prefix. v_c = (0 - 1) / 0.5 = -2.
+    # v = 0.5 * 3 + 0.5 * -2 = 0.5. The tail has gamma 0, so it stays on v_base.
+    assert torch.allclose(mixed[:, :2], torch.full((1, 2, 1), 0.5))
+    assert torch.allclose(mixed[:, 2:], v_base[:, 2:])
+
+
+def test_constant_prefix_steering_lands_on_the_stored_prefix_only():
+    torch.manual_seed(0)
+    noise = torch.randn(2, 6, 4)
+    full = torch.randn(2, 6, 4)
+    short = full[:, :2].contiguous()
+
+    def denoise(x, _time):
+        return torch.zeros_like(x)
+
+    from_full = integrate_noise_at_one(
+        denoise, noise, full, num_steps=8, beta=1.0, schedule="constant", steer_steps=2
+    )
+    from_short = integrate_noise_at_one(
+        denoise, noise, short, num_steps=8, beta=1.0, schedule="constant"
+    )
+    assert torch.allclose(from_full[:, :2], full[:, :2], atol=1e-5)
+    assert torch.allclose(from_full[:, 2:], noise[:, 2:], atol=1e-5)
+    assert torch.allclose(from_full, from_short, atol=1e-5)
+
+
+def test_full_horizon_mask_matches_unmasked_steering():
+    torch.manual_seed(1)
+    noise = torch.randn(1, 5, 2)
+    prior = torch.randn(1, 5, 2)
+
+    def denoise(x, _time):
+        return x * 0.1
+
+    masked = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=6, beta=0.7, schedule="sqrt", steer_steps=5
+    )
+    plain = integrate_noise_at_one(denoise, noise, prior, num_steps=6, beta=0.7, schedule="sqrt")
+    assert torch.allclose(masked, plain, atol=1e-5)
+
+
 def test_action_chunk_repeats_the_last_action():
     actions = torch.arange(6, dtype=torch.float32).reshape(3, 2)
     chunk = action_chunk(actions, start=2, chunk_size=4)

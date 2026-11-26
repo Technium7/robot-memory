@@ -1,0 +1,35 @@
+{
+ "Raw VLM prefix": {
+  "centroid_cosine_median_all_pairs": 0.9253129959106445,
+  "pairs": {
+   "coffee-push~coffee-pull": 0.9850597977638245,
+   "assembly~disassemble": 0.9638127088546753,
+   "plate-slide~plate-slide-back": 0.9715378880500793,
+   "stick-push~stick-pull": 0.986676037311554,
+   "sweep-into~hand-insert": 0.9857759475708008
+  },
+  "mean_top_source_share": 0.6855610609054565
+ },
+ "Compressor (Xing, same-task loss)": {
+  "centroid_cosine_median_all_pairs": 0.8255005478858948,
+  "pairs": {
+   "coffee-push~coffee-pull": 0.9764804840087891,
+   "assembly~disassemble": 0.95357745885849,
+   "plate-slide~plate-slide-back": 0.8989005088806152,
+   "stick-push~stick-pull": 0.9428037405014038,
+   "sweep-into~hand-insert": 0.8723081350326538
+  },
+  "mean_top_source_share": 0.4304286241531372
+ },
+ "EMA compressor (Xing, same-task loss)": {
+  "centroid_cosine_median_all_pairs": 0.08992402255535126,
+  "pairs": {
+   "coffee-push~coffee-pull": 0.950361967086792,
+   "assembly~disassemble": 0.9615517854690552,
+   "plate-slide~plate-slide-back": 0.8589107990264893,
+   "stick-push~stick-pull": 0.9260817170143127,
+   "sweep-into~hand-insert": 0.7011754512786865
+  },
+  "mean_top_source_share": 0.7611129879951477
+ }
+}

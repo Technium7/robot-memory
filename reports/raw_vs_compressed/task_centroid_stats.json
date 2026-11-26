@@ -1,0 +1,233 @@
+{
+ "Raw VLM prefix": {
+  "median_pair_cosine": 0.9253129959106445,
+  "pairs": {
+   "coffee-push -> coffee-pull": {
+    "kind": "twin",
+    "cosine": 0.9850597977638245,
+    "rank_of_34": 1,
+    "z": 2.1907753944396973
+   },
+   "coffee-pull -> coffee-push": {
+    "kind": "twin",
+    "cosine": 0.9850597977638245,
+    "rank_of_34": 1,
+    "z": 2.1907753944396973
+   },
+   "assembly -> disassemble": {
+    "kind": "twin",
+    "cosine": 0.9638127088546753,
+    "rank_of_34": 1,
+    "z": 1.4526574611663818
+   },
+   "disassemble -> assembly": {
+    "kind": "twin",
+    "cosine": 0.9638127088546753,
+    "rank_of_34": 1,
+    "z": 1.4526574611663818
+   },
+   "plate-slide -> plate-slide-back": {
+    "kind": "twin",
+    "cosine": 0.9715378880500793,
+    "rank_of_34": 1,
+    "z": 1.7210280895233154
+   },
+   "plate-slide-back -> plate-slide": {
+    "kind": "twin",
+    "cosine": 0.9715378880500793,
+    "rank_of_34": 1,
+    "z": 1.7210280895233154
+   },
+   "stick-push -> stick-pull": {
+    "kind": "helpful",
+    "cosine": 0.986676037311554,
+    "rank_of_34": 1,
+    "z": 2.2469232082366943
+   },
+   "stick-pull -> stick-push": {
+    "kind": "helpful",
+    "cosine": 0.986676037311554,
+    "rank_of_34": 1,
+    "z": 2.2469232082366943
+   },
+   "sweep-into -> hand-insert": {
+    "kind": "helpful",
+    "cosine": 0.9857759475708008,
+    "rank_of_34": 1,
+    "z": 2.2156543731689453
+   },
+   "hand-insert -> sweep-into": {
+    "kind": "helpful",
+    "cosine": 0.9857761859893799,
+    "rank_of_34": 1,
+    "z": 2.215662717819214
+   },
+   "pick-place-wall -> pick-place": {
+    "kind": "helpful",
+    "cosine": 0.9728919863700867,
+    "rank_of_34": 1,
+    "z": 1.7680690288543701
+   },
+   "pick-place -> pick-place-wall": {
+    "kind": "helpful",
+    "cosine": 0.9728919863700867,
+    "rank_of_34": 2,
+    "z": 1.7680690288543701
+   }
+  }
+ },
+ "Compressor (Xing, same-task loss)": {
+  "median_pair_cosine": 0.8255005478858948,
+  "pairs": {
+   "coffee-push -> coffee-pull": {
+    "kind": "twin",
+    "cosine": 0.9764804840087891,
+    "rank_of_34": 1,
+    "z": 1.9207969903945923
+   },
+   "coffee-pull -> coffee-push": {
+    "kind": "twin",
+    "cosine": 0.9764804840087891,
+    "rank_of_34": 1,
+    "z": 1.9207969903945923
+   },
+   "assembly -> disassemble": {
+    "kind": "twin",
+    "cosine": 0.95357745885849,
+    "rank_of_34": 1,
+    "z": 1.6530333757400513
+   },
+   "disassemble -> assembly": {
+    "kind": "twin",
+    "cosine": 0.95357745885849,
+    "rank_of_34": 1,
+    "z": 1.6530333757400513
+   },
+   "plate-slide -> plate-slide-back": {
+    "kind": "twin",
+    "cosine": 0.8989005088806152,
+    "rank_of_34": 2,
+    "z": 1.0137948989868164
+   },
+   "plate-slide-back -> plate-slide": {
+    "kind": "twin",
+    "cosine": 0.8989005088806152,
+    "rank_of_34": 2,
+    "z": 1.0137948989868164
+   },
+   "stick-push -> stick-pull": {
+    "kind": "helpful",
+    "cosine": 0.9428037405014038,
+    "rank_of_34": 3,
+    "z": 1.5270758867263794
+   },
+   "stick-pull -> stick-push": {
+    "kind": "helpful",
+    "cosine": 0.9428037405014038,
+    "rank_of_34": 1,
+    "z": 1.5270758867263794
+   },
+   "sweep-into -> hand-insert": {
+    "kind": "helpful",
+    "cosine": 0.8723081350326538,
+    "rank_of_34": 5,
+    "z": 0.7028984427452087
+   },
+   "hand-insert -> sweep-into": {
+    "kind": "helpful",
+    "cosine": 0.8723081946372986,
+    "rank_of_34": 10,
+    "z": 0.702899158000946
+   },
+   "pick-place-wall -> pick-place": {
+    "kind": "helpful",
+    "cosine": 0.8850295543670654,
+    "rank_of_34": 3,
+    "z": 0.851626992225647
+   },
+   "pick-place -> pick-place-wall": {
+    "kind": "helpful",
+    "cosine": 0.8850295543670654,
+    "rank_of_34": 15,
+    "z": 0.851626992225647
+   }
+  }
+ },
+ "EMA compressor (Xing, same-task loss)": {
+  "median_pair_cosine": 0.08992402255535126,
+  "pairs": {
+   "coffee-push -> coffee-pull": {
+    "kind": "twin",
+    "cosine": 0.950361967086792,
+    "rank_of_34": 1,
+    "z": 2.148557424545288
+   },
+   "coffee-pull -> coffee-push": {
+    "kind": "twin",
+    "cosine": 0.950361967086792,
+    "rank_of_34": 1,
+    "z": 2.148557424545288
+   },
+   "assembly -> disassemble": {
+    "kind": "twin",
+    "cosine": 0.9615517854690552,
+    "rank_of_34": 1,
+    "z": 2.1763370037078857
+   },
+   "disassemble -> assembly": {
+    "kind": "twin",
+    "cosine": 0.9615517854690552,
+    "rank_of_34": 1,
+    "z": 2.1763370037078857
+   },
+   "plate-slide -> plate-slide-back": {
+    "kind": "twin",
+    "cosine": 0.8589107990264893,
+    "rank_of_34": 1,
+    "z": 1.9215220212936401
+   },
+   "plate-slide-back -> plate-slide": {
+    "kind": "twin",
+    "cosine": 0.8589107990264893,
+    "rank_of_34": 1,
+    "z": 1.9215220212936401
+   },
+   "stick-push -> stick-pull": {
+    "kind": "helpful",
+    "cosine": 0.9260817170143127,
+    "rank_of_34": 1,
+    "z": 2.0882794857025146
+   },
+   "stick-pull -> stick-push": {
+    "kind": "helpful",
+    "cosine": 0.9260817170143127,
+    "rank_of_34": 1,
+    "z": 2.0882794857025146
+   },
+   "sweep-into -> hand-insert": {
+    "kind": "helpful",
+    "cosine": 0.7011754512786865,
+    "rank_of_34": 4,
+    "z": 1.5299304723739624
+   },
+   "hand-insert -> sweep-into": {
+    "kind": "helpful",
+    "cosine": 0.701175332069397,
+    "rank_of_34": 9,
+    "z": 1.5299302339553833
+   },
+   "pick-place-wall -> pick-place": {
+    "kind": "helpful",
+    "cosine": 0.713678777217865,
+    "rank_of_34": 2,
+    "z": 1.5609710216522217
+   },
+   "pick-place -> pick-place-wall": {
+    "kind": "helpful",
+    "cosine": 0.713678777217865,
+    "rank_of_34": 8,
+    "z": 1.5609710216522217
+   }
+  }
+ }
+}

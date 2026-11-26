@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plot the default steering exponent against base success.
 
-The default is ``p = clip(r / beta, 0.05, 2)``, with ``beta`` the retrieval cosine.
+The default is ``p = clip(r / beta, 0.05, 4)``, with ``beta`` the retrieval cosine.
 The curve drawn for the default uses ``beta = 1``.
 """
 

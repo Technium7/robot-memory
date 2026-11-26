@@ -1,9 +1,9 @@
 """Task-level steering exponent from an unsteered base success rate.
 
 The default schedule divides the base success rate by the retrieval cosine
-and keeps the exponent inside ``[0.05, 2]``. The flow weight stays 1:
+and keeps the exponent inside ``[0.05, 4]``. The flow weight stays 1:
 
-    p = clip(r / beta, 0.05, 2)
+    p = clip(r / beta, 0.05, 4)
     gamma(t) = t ** p
 
 ``r`` is the calibration or base success rate, not an online-test outcome.
@@ -37,7 +37,7 @@ COSINE_FLOOR = 0.4
 
 # Default exponent is r / cosine, clipped to this closed interval.
 EXPONENT_FLOOR = 0.05
-EXPONENT_CAP = 2.0
+EXPONENT_CAP = 4.0
 
 
 def alpha_from_success(success_rate: float) -> float:
@@ -84,7 +84,7 @@ def steering_exponent(
     retrieval similarity. Omitting ``cosine`` uses ``beta = 1``. A non-positive
     cosine uses the upper cap when ``r > 0`` and the lower cap when ``r`` is 0.
     ``gain`` is ignored and remains so older call sites keep working. The
-    default cap is 2. A caller can raise it, for example to 4.
+    default cap is 4. A caller can pass a different cap.
     """
     del gain
     rate = float(success_rate)
