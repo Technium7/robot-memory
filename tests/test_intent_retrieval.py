@@ -2,13 +2,16 @@
 
 import torch
 
+from robot_memory.dtw import paired_dtw
 from robot_memory.flow_steering import (
     bounded_prior_weight,
     guided_velocity,
     integrate_noise_at_one,
     steering_prior_weight,
+    temporal_mask_values,
 )
 from robot_memory.heldout import candidate_mask
+from robot_memory.oracle_retrieval import dtw_distances
 from robot_memory.intent_retrieval import (
     AsymmetricCompressor,
     abstain_from_intention,
@@ -21,16 +24,26 @@ from robot_memory.intent_retrieval import (
     cosine_rank,
     cross_encoder_contrastive_loss,
     cross_task_pair_mask,
+    direction_candidate_indices,
     finite_softmax_weights,
     fit_standardizer,
     is_near_oracle,
     oracle_distance_recovery,
     pairwise_ranking_loss,
     prefix_signals,
+    net_command_displacement,
+    select_episode_slice,
     select_hard_negatives,
+    select_union_member,
     signal_preset,
+    union_candidate_records,
 )
-from robot_memory.intent_steering import IntentionReranker, count_velocity_evaluations, preserve_global_rng
+from robot_memory.intent_steering import (
+    IntentionReranker,
+    best_union_row,
+    count_velocity_evaluations,
+    preserve_global_rng,
+)
 
 
 def _stats():
@@ -293,6 +306,73 @@ def test_diagnostic_rng_does_not_change_the_rollout_stream():
 
     preserve_global_rng(draw_extra)
     assert torch.equal(torch.randn(4), expected)
+
+
+def test_realistic_union_selection_does_not_use_a_privileged_distance():
+    signals = {
+        "l2": torch.tensor([0.2, 0.9, 0.4]),
+        "direction": torch.tensor([0.1, 0.95, float("nan")]),
+    }
+    assert select_union_member(signals, "l2") == 0
+    assert select_union_member(signals, "direction") == 1
+    undefined = {
+        "l2": torch.tensor([0.4, 0.2]),
+        "direction": torch.tensor([float("nan"), float("nan")]),
+    }
+    assert select_union_member(undefined, "direction") == 1
+
+
+def test_union_row_selects_the_expert_match_outside_the_visual_list():
+    bank = torch.zeros(3, 5, 4)
+    bank[1, :, 0] = 1.0
+    bank[2, :, 1] = 1.0
+    query = bank[2]
+    index, distance, local = best_union_row(query, bank, torch.tensor([0, 1, 2]))
+    assert index == 2 and local == 2 and distance < 1e-5
+    missed = best_union_row(query, bank, torch.tensor([0, 1]))
+    assert missed[0] != 2
+    assert missed[1] > distance
+
+
+def test_steering_prefix_and_dtw_definitions_agree():
+    mask = temporal_mask_values(50, 5, "hard")
+    assert torch.equal(mask[:5], torch.ones(5))
+    assert torch.equal(mask[5:], torch.zeros(45))
+    weight = bounded_prior_weight(torch.tensor([0.4]), mask.unsqueeze(-1), 0.5, 0.5)
+    assert float(weight[0]) == torch.tensor(0.4).pow(0.5).mul(0.5).item()
+    assert float(weight[5]) == 0.0
+    left = torch.tensor([[[0.0, 0.0, 1.0, 0.0], [1.0, 0.0, 0.0, 0.0]]])
+    right = torch.tensor([[[0.0, 0.0, 1.0, 0.0], [0.0, 1.0, 0.0, 0.0]]])
+    assert torch.allclose(dtw_distances(left, right)[0, 0], paired_dtw(left, right)[0])
+
+
+def test_action_path_retrieves_the_matching_direction_and_dedupes():
+    mean = torch.zeros(4)
+    std = torch.ones(4)
+    actions = torch.zeros(4, 5, 4)
+    actions[0, :, 0] = 1.0
+    actions[1, :, 1] = 1.0
+    actions[2] = 0
+    displacement = net_command_displacement(actions, mean, std, horizon=5)
+    allowed = torch.tensor([True, True, True, False])
+    chosen = direction_candidate_indices(displacement[0], displacement, allowed, 2)
+    assert chosen["mode"] == "direction"
+    assert int(chosen["index"][0]) == 0
+    still = direction_candidate_indices(torch.zeros(3), displacement, allowed, 2)
+    assert still["mode"] == "stationary"
+    assert still["index"].tolist() == [2]
+    merged = union_candidate_records(
+        [
+            ("visual", torch.tensor([1, 0]), torch.tensor([0.9, 0.8])),
+            ("action", torch.tensor([0, 2]), torch.tensor([0.7, 0.6])),
+        ]
+    )
+    assert merged["index"] == [1, 0, 2]
+    assert merged["source"] == ["visual", "visual", "action"]
+    development = [f"ep-{index}" for index in range(100)]
+    assert select_episode_slice(development, 0, 30)[-1] == "ep-29"
+    assert select_episode_slice(development, 30, 30)[0] == "ep-30"
+    assert select_episode_slice(development, 30, 30)[-1] == "ep-59"
 
 
 def test_blend_weights_reject_a_partial_sum():

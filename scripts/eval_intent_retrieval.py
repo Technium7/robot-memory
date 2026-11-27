@@ -21,7 +21,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from robot_memory.action_blend import BlendedRetriever  # noqa: E402
 from robot_memory.adaptive_steering import gamma_schedule, steering_exponent  # noqa: E402
 from robot_memory.heldout import DIAGNOSTIC_TASKS  # noqa: E402
-from robot_memory.intent_steering import IntentionProbeSteerer, IntentionReranker, RestrictedOracleSteerer  # noqa: E402
+from robot_memory.intent_steering import (  # noqa: E402
+    DualPathOracleSteerer,
+    IntentionProbeSteerer,
+    IntentionReranker,
+    RestrictedOracleSteerer,
+)
 from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.memory_bank import load_bank  # noqa: E402
 from robot_memory.online_oracle import LiveOracleSteerer  # noqa: E402
@@ -65,7 +70,45 @@ ARMS = {
     "O10": _spec(kind="restricted", retrieval="oracle_top10", candidate_m=10),
     "O20": _spec(kind="restricted", retrieval="oracle_top20", candidate_m=20),
     "O50": _spec(kind="restricted", retrieval="oracle_top50", candidate_m=50),
+    "O100": _spec(kind="restricted", retrieval="oracle_top100", candidate_m=100),
+    "O500": _spec(kind="restricted", retrieval="oracle_top500", candidate_m=500),
+    "O1000": _spec(kind="restricted", retrieval="oracle_top1000", candidate_m=1000),
     "OG": _spec(kind="global_oracle", retrieval="oracle"),
+    "D50": _spec(kind="dual", retrieval="dual_50_50", visual_m=50, action_m=50, candidate_m=50),
+    "A50": _spec(kind="dual", retrieval="action_50", visual_m=0, action_m=50, candidate_m=1),
+    "U25": _spec(kind="dual", retrieval="dual_25_25", visual_m=25, action_m=25, candidate_m=25),
+    "RD50": _spec(
+        kind="dual",
+        retrieval="union_direction",
+        visual_m=50,
+        action_m=50,
+        selector="direction",
+        memory_scale=0.5,
+    ),
+    "RA50": _spec(
+        kind="dual",
+        retrieval="action_direction",
+        visual_m=0,
+        action_m=50,
+        selector="direction",
+        memory_scale=0.5,
+    ),
+    "RL50": _spec(
+        kind="dual",
+        retrieval="union_l2",
+        visual_m=50,
+        action_m=50,
+        selector="l2",
+        memory_scale=0.5,
+    ),
+    "RV500": _spec(
+        kind="dual",
+        retrieval="visual500_l2",
+        visual_m=500,
+        action_m=0,
+        selector="l2",
+        memory_scale=0.5,
+    ),
     "P": _spec(kind="probe", retrieval="intention_probe", prefix=0, exponent="none", memory_scale=0.0),
     "I1": _spec(kind="rerank", retrieval="direction", signal="direction", candidate_m=50),
     "I2": _spec(kind="rerank", retrieval="l2", signal="l2", candidate_m=50),
@@ -155,6 +198,30 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
         top_k=1,
         mode="top1",
     )
+    if arm["kind"] == "dual":
+        return DualPathOracleSteerer(
+            policy,
+            runtime["env"],
+            bank["action_chunk"],
+            list(bank["task_id"]),
+            task,
+            runtime["normalizer"],
+            retriever,
+            module,
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            distance=arm["distance"],
+            memory_scale=float(arm["memory_scale"]),
+            mask_type=arm["mask"],
+            record_plans=True,
+            dim_mask=dim_mask,
+            action_mean=mean,
+            action_std=std,
+            visual_m=int(arm["visual_m"]),
+            action_m=int(arm["action_m"]),
+            selector=str(arm.get("selector") or "oracle"),
+        )
     if arm["kind"] == "restricted":
         return RestrictedOracleSteerer(
             policy,
@@ -264,6 +331,7 @@ def main() -> int:
     parser.add_argument("--tasks", nargs="*", default=list(DIAGNOSTIC_TASKS))
     parser.add_argument("--arms", nargs="+", default=["R1", "O3", "O10", "O20", "O50"])
     parser.add_argument("--limit", type=int, default=30)
+    parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
@@ -299,7 +367,13 @@ def main() -> int:
             raise SystemExit(f"steering manifest has no base rate for {task}")
         dataset = dataset_dir_for(task)
         manifest = load_manifest(dataset / "manifest.json")
-        online_ids = list(manifest["roles"]["online_eval"])[: int(args.limit)]
+        from robot_memory.intent_retrieval import select_episode_slice
+
+        online_ids = select_episode_slice(list(manifest["roles"]["online_eval"]), int(args.offset), int(args.limit))
+        split_path = output / "episode_slice.json"
+        recorded_split = json.loads(split_path.read_text()) if split_path.exists() else {}
+        recorded_split[task] = online_ids
+        split_path.write_text(json.dumps(recorded_split, indent=2) + "\n")
         runtime = load_runtime(task, config["policy"], args.device)
         policy = runtime["policy"]
         if int(policy.config.chunk_size) != 50:

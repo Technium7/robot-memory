@@ -17,15 +17,31 @@ from robot_memory.intent_retrieval import (
     blend_action_chunks,
     combined_retrieval_score,
     consensus_keep_mask,
+    direction_candidate_indices,
     finite_softmax_weights,
     intention_horizon_metrics,
+    net_command_displacement,
     prefix_signals,
+    select_union_member,
     signal_preset,
+    union_candidate_records,
 )
 from robot_memory.kv_cache import pool_hidden
 from robot_memory.online_oracle import LiveOracleSteerer
 from robot_memory.oracle_retrieval import argmin_dtw, dtw_distances
 from robot_memory.residual_memory import first_step_clean_action
+
+
+def best_union_row(query: Tensor, bank_prefix: Tensor, indices: Tensor) -> tuple[int, float, int]:
+    """Index, distance, and position of the closest prefix inside ``indices``."""
+    if query.ndim != 2 or bank_prefix.ndim != 3:
+        raise ValueError("best_union_row expects query (time, dim) and bank (n, time, dim)")
+    if indices.ndim != 1 or indices.numel() < 1:
+        raise ValueError("best_union_row needs at least one candidate")
+    subset = bank_prefix.index_select(0, indices.long())
+    distances = dtw_distances(query.unsqueeze(0), subset).reshape(-1)
+    local = int(torch.argmin(distances).item())
+    return int(indices[local].item()), float(distances[local].item()), local
 
 
 def _time_aligned_l2(query: Tensor, bank: Tensor) -> Tensor:
@@ -162,6 +178,146 @@ class RestrictedOracleSteerer(LiveOracleSteerer):
             }
         )
         return self.bank[index]
+
+
+class DualPathOracleSteerer(RestrictedOracleSteerer):
+    """Expert selects inside the union of a visual shortlist and an intention search.
+
+    The action path ranks the whole eligible bank by the one-shot intention's
+    five-step XYZ displacement. The expert chunk only chooses among those
+    candidates. It is not executed. The first flow velocity is the deployed
+    ``t = 1`` evaluation and is not repeated.
+    """
+
+    def __init__(
+        self,
+        *args,
+        action_mean: Tensor,
+        action_std: Tensor,
+        visual_m: int,
+        action_m: int,
+        selector: str = "oracle",
+        **kwargs,
+    ) -> None:
+        kwargs.pop("candidate_m", None)
+        super().__init__(*args, candidate_m=max(int(visual_m), 1), **kwargs)
+        if int(visual_m) < 0 or int(action_m) < 0:
+            raise ValueError(f"candidate counts must be non-negative, got {visual_m}, {action_m}")
+        if int(visual_m) + int(action_m) < 1:
+            raise ValueError("the dual path needs at least one visual or action candidate")
+        if selector not in {"oracle", "direction", "l2"}:
+            raise ValueError(f"selector must be oracle, direction, or l2, got {selector!r}")
+        self.selector = selector
+        self.visual_m = int(visual_m)
+        self.action_m = int(action_m)
+        self.command_mean = action_mean.detach().float().cpu()
+        self.command_std = action_std.detach().float().cpu()
+        self._memory_displacement = net_command_displacement(
+            self.bank[:, :5, :4].detach().float().cpu(),
+            self.command_mean,
+            self.command_std,
+            horizon=5,
+        )
+        self._allowed = torch.tensor(
+            candidate_mask(self.task_ids, self.query_task, same_task=False),
+            dtype=torch.bool,
+        )
+        self.on_first_velocity = self._select_from_intention
+        self._visual_index = torch.zeros(0, dtype=torch.long)
+        self._visual_score = torch.zeros(0)
+
+    def _prior_chunk(self, chunk_size: int) -> Tensor:
+        width = int(self.policy.model.config.max_action_dim)
+        if self.visual_m > 0:
+            embedding = self._query_embedding()
+            indices, scores = self.retriever.rank(embedding, self.visual_m)
+            self._visual_index = indices.detach().cpu().long()
+            self._visual_score = scores.detach().float().cpu()
+        else:
+            self._visual_index = torch.zeros(0, dtype=torch.long)
+            self._visual_score = torch.zeros(0)
+        return torch.zeros(chunk_size, width)
+
+    def _select_from_intention(self, x_t: Tensor, v_base: Tensor, prior: Tensor, mask: Tensor | None):
+        estimate = first_step_clean_action(x_t, v_base)[0].detach().float().cpu()
+        displacement = net_command_displacement(estimate[:, :4], self.command_mean, self.command_std, horizon=5)
+        if self.action_m > 0:
+            action = direction_candidate_indices(
+                displacement,
+                self._memory_displacement,
+                self._allowed,
+                self.action_m,
+            )
+            action_index = action["index"]
+            action_score = action["score"]
+            action_mode = str(action["mode"])
+        else:
+            action_index = torch.zeros(0, dtype=torch.long)
+            action_score = torch.zeros(0)
+            action_mode = "skipped"
+        merged = union_candidate_records(
+            [
+                ("visual", self._visual_index, self._visual_score),
+                ("action", action_index, action_score),
+            ]
+        )
+        if not merged["index"]:
+            self.retrieval_log.append({"mode": "dual_path_empty", "expert_complete": False, "selector": self.selector})
+            return prior, mask
+        horizon = 5 if self.steer_steps is None else min(5, int(self.steer_steps))
+        indices = torch.tensor(merged["index"], dtype=torch.long)
+        distance = None
+        if self.selector == "oracle":
+            commands = preserve_global_rng(lambda: self._expert_commands(horizon))
+            normalized = normalize_env_actions(torch.as_tensor(commands), self.normalizer)
+            query = normalized[:, :4].to(dtype=torch.float32)
+            if query.shape[0] < horizon:
+                query = action_chunk(query, 0, horizon)
+            index, distance, local = best_union_row(query, self.bank[:, :horizon, :4].float(), indices)
+        else:
+            signals = prefix_signals(
+                estimate[:, :4],
+                self.bank.index_select(0, indices)[:, :horizon, :4].float(),
+                self.command_mean,
+                self.command_std,
+                horizon=horizon,
+            )
+            local = select_union_member(signals, self.selector)
+            index = int(indices[local].item())
+        chosen = self.bank[index].to(device=prior.device, dtype=prior.dtype)
+        if chosen.ndim == 2:
+            chosen = chosen.unsqueeze(0).expand(prior.shape[0], -1, -1).clone()
+        if chosen.shape != prior.shape:
+            fitted = torch.zeros_like(prior)
+            time = min(chosen.shape[-2], prior.shape[-2])
+            dim = min(chosen.shape[-1], prior.shape[-1])
+            fitted[..., :time, :dim] = chosen[..., :time, :dim]
+            chosen = fitted
+        visual_set = set(self._visual_index.tolist())
+        action_set = set(action_index.tolist())
+        union = visual_set | action_set
+        self.retrieval_log.append(
+            {
+                "mode": "dual_path_" + self.selector,
+                "action_mode": action_mode,
+                "visual_m": self.visual_m,
+                "action_m": self.action_m,
+                "unique": len(union),
+                "overlap": (len(visual_set & action_set) / len(union)) if union else None,
+                "selected_index": index,
+                "selected_source": merged["source"][local],
+                "source_tasks": [self.task_ids[index]],
+                "dtw": distance,
+                "expert_complete": (
+                    None
+                    if self.selector != "oracle" or self.last_expert_info is None
+                    else bool(self.last_expert_info.get("complete"))
+                ),
+                "memory_scale": self.memory_scale,
+                "horizon": horizon,
+            }
+        )
+        return chosen, mask
 
 
 class IntentionReranker:

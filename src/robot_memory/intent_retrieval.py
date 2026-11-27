@@ -180,6 +180,124 @@ def prefix_signals(
     }
 
 
+def net_command_displacement(actions: Tensor, mean: Tensor, std: Tensor, *, horizon: int = 5) -> Tensor:
+    """Summed XYZ displacement in environment command space.
+
+    ``actions`` is normalized, shaped ``(time, dim)`` or ``(n, time, dim)``.
+    The return is ``(3,)`` or ``(n, 3)``.
+    """
+    if horizon < 1:
+        raise ValueError(f"horizon must be positive, got {horizon}")
+    single = actions.ndim == 2
+    batch = actions.unsqueeze(0) if single else actions
+    if batch.ndim != 3:
+        raise ValueError(f"actions must be (time, dim) or (n, time, dim), got {tuple(actions.shape)}")
+    if batch.shape[1] < horizon:
+        raise ValueError("the action prefix is shorter than the horizon")
+    displacement = _command_displacement(meaningful_actions(batch[:, :horizon]), mean, std)
+    return displacement[0] if single else displacement
+
+
+def direction_candidate_indices(
+    query_displacement: Tensor,
+    memory_displacement: Tensor,
+    allowed: Tensor,
+    count: int,
+    *,
+    stationary_eps: float = STATIONARY_COMMAND_EPS,
+) -> dict[str, Tensor | str]:
+    """Top ``count`` memories by cosine of net XYZ displacement.
+
+    A near-zero query skips direction search and ranks the stationary memories
+    by how little they move. Same-task rows must already be false in ``allowed``.
+    """
+    if query_displacement.shape != (3,) or memory_displacement.ndim != 2 or memory_displacement.shape[1] != 3:
+        raise ValueError("displacements must be (3,) and (n, 3)")
+    if allowed.shape != (memory_displacement.shape[0],) or allowed.dtype != torch.bool:
+        raise ValueError("allowed must be a bool mask over the memory rows")
+    if count < 1:
+        raise ValueError(f"count must be positive, got {count}")
+    if stationary_eps < 0:
+        raise ValueError(f"stationary epsilon must be non-negative, got {stationary_eps}")
+    query_norm = query_displacement.float().norm()
+    memory_norm = memory_displacement.float().norm(dim=-1)
+    if float(query_norm) < stationary_eps:
+        mode = "stationary"
+        scores = -memory_norm
+        scores = scores.masked_fill(~allowed | (memory_norm >= stationary_eps), float("-inf"))
+    else:
+        mode = "direction"
+        denom = query_norm * memory_norm
+        scores = (memory_displacement.float() * query_displacement.float()).sum(dim=-1) / denom.clamp_min(1e-8)
+        scores = scores.masked_fill(~allowed | (memory_norm < stationary_eps), float("-inf"))
+    available = int(torch.isfinite(scores).sum().item())
+    if available < 1:
+        empty = torch.zeros(0, dtype=torch.long)
+        return {"index": empty, "score": torch.zeros(0), "mode": mode}
+    chosen_score, chosen_index = torch.topk(scores, k=min(int(count), available), largest=True, sorted=True)
+    return {"index": chosen_index, "score": chosen_score, "mode": mode}
+
+
+def select_union_member(signals: dict[str, Tensor], selector: str) -> int:
+    """Index of the realistic choice inside one candidate union.
+
+    ``direction`` takes the largest finite direction cosine and falls back to
+    the smallest normalized L2 when every direction is undefined. ``l2`` takes
+    the smallest normalized L2. Neither selector sees the expert action.
+    """
+    if selector not in {"direction", "l2"}:
+        raise ValueError(f"selector must be direction or l2, got {selector!r}")
+    distance = signals["l2"]
+    if distance.ndim != 1 or distance.numel() < 1:
+        raise ValueError("l2 signal must be a non-empty vector")
+    if selector == "l2":
+        return int(torch.argmin(distance).item())
+    direction = signals["direction"]
+    if direction.shape != distance.shape:
+        raise ValueError("direction and l2 signals must share a shape")
+    scores = direction.float().masked_fill(~torch.isfinite(direction), float("-inf"))
+    if not bool(torch.isfinite(scores).any()):
+        return int(torch.argmin(distance).item())
+    return int(torch.argmax(scores).item())
+
+
+def union_candidate_records(
+    paths: Sequence[tuple[str, Tensor, Tensor]],
+) -> dict[str, list]:
+    """Merge ranked paths. The first path to name an index keeps the source."""
+    order: list[int] = []
+    source: list[str] = []
+    rank: list[int] = []
+    score: list[float] = []
+    seen: set[int] = set()
+    for name, indices, scores in paths:
+        if indices.ndim != 1 or scores.shape != indices.shape:
+            raise ValueError(f"{name} indices and scores must be matching vectors")
+        for place, (index, value) in enumerate(zip(indices.tolist(), scores.tolist(), strict=True), start=1):
+            key = int(index)
+            if key in seen:
+                continue
+            seen.add(key)
+            order.append(key)
+            source.append(str(name))
+            rank.append(place)
+            score.append(float(value))
+    return {"index": order, "source": source, "rank_in_path": rank, "score": score}
+
+
+def select_episode_slice(episode_ids: Sequence[str], offset: int, limit: int) -> list[str]:
+    """Take a contiguous unused slice. Development is ``[0:30]``; validation starts at 30."""
+    if offset < 0 or limit < 1:
+        raise ValueError(f"offset and limit must be non-negative and positive, got {offset}, {limit}")
+    stop = int(offset) + int(limit)
+    if stop > len(episode_ids):
+        raise ValueError(f"requested episodes [{offset}:{stop}) but only {len(episode_ids)} are available")
+    chosen = [str(episode_ids[index]) for index in range(int(offset), stop)]
+    if len(set(chosen)) != len(chosen):
+        raise ValueError("the episode slice contains duplicates")
+    return chosen
+
+
 def combined_retrieval_score(
     cosine: Tensor,
     signals: dict[str, Tensor],
