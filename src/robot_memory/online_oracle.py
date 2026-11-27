@@ -48,6 +48,7 @@ class LiveOracleSteerer(OracleActionSteerer):
         mask_type: str = "hard",
         intervention_every: int = 1,
         record_plans: bool = False,
+        memory_scale: float = 1.0,
     ) -> None:
         width = int(bank_chunks.shape[-1])
         super().__init__(
@@ -60,6 +61,7 @@ class LiveOracleSteerer(OracleActionSteerer):
             mask_type=mask_type,
             intervention_every=intervention_every,
             record_plans=record_plans,
+            memory_scale=memory_scale,
         )
         if align_mode not in {"none", "scale", "rotation", "both"}:
             raise ValueError(f"align_mode must be none, scale, rotation, or both, got {align_mode!r}")

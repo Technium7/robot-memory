@@ -13,6 +13,7 @@ with a weighted aggregate of the same shape.
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable
 
@@ -310,6 +311,7 @@ class RetrievedActionSteerer:
         record_plans: bool = False,
         intent_consensus: bool = False,
         diagnostic_unsteered: bool = False,
+        memory_scale: float = 1.0,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -349,6 +351,9 @@ class RetrievedActionSteerer:
         self.record_plans = bool(record_plans)
         self.intent_consensus = bool(intent_consensus)
         self.diagnostic_unsteered = bool(diagnostic_unsteered)
+        if memory_scale < 0.0 or memory_scale > 1.0 or not math.isfinite(float(memory_scale)):
+            raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
+        self.memory_scale = float(memory_scale)
         self.plan_log: list[dict] = []
         if action_fuse is not None and encoder not in {"last_h", "full_h"}:
             raise ValueError("action-conditioned retrieval reads the pooled VLM prefix")
@@ -473,7 +478,10 @@ class RetrievedActionSteerer:
         return actions
 
     def _first_velocity_hook(self, diagnostics: dict | None):
-        """Rebuild the blend from the clean-action estimate at t = 1, inside that same pass."""
+        """Rebuild the prior from the clean-action estimate at t = 1, inside that same pass."""
+        rerank = getattr(self.retriever, "rerank_clean_action", None)
+        if rerank is not None:
+            return self._rerank_hook(rerank, diagnostics)
         if not self.intent_consensus:
             return None
         apply_intent = getattr(self.retriever, "apply_intent", None)
@@ -515,6 +523,45 @@ class RetrievedActionSteerer:
                 self.dim_mask,
             )
             self._executed_prior = new_prior.detach()
+            return fitted, new_mask
+
+        return hook
+
+    def _rerank_hook(self, rerank, diagnostics: dict | None):
+        """Replace the cosine prior using the first velocity, without a second denoising pass."""
+        if diagnostics is None:
+            raise RuntimeError("intention reranking needs retrieval diagnostics")
+
+        def hook(x_t: Tensor, v_base: Tensor, prior: Tensor, mask: Tensor | None):
+            from robot_memory.flow_steering import assemble_steering_inputs
+            from robot_memory.residual_memory import first_step_clean_action
+
+            estimate = first_step_clean_action(x_t, v_base)[0]
+            new_prior = rerank(estimate)
+            refreshed = getattr(self.retriever, "last_diagnostics", None)
+            if isinstance(refreshed, dict):
+                diagnostics.clear()
+                diagnostics.update(refreshed)
+            diagnostics["memory_scale"] = float(self.memory_scale)
+            width = estimate.shape[0] if self.steer_steps is None else min(int(self.steer_steps), int(estimate.shape[0]))
+            diagnostics["intent_estimate"] = [
+                float(value) for value in estimate[:width, :4].detach().cpu().reshape(-1).tolist()
+            ]
+            if new_prior is None or diagnostics.get("abstain"):
+                diagnostics["intent_kept"] = False
+                diagnostics["abstain"] = True
+                self._executed_prior = None
+                zeros = torch.zeros(x_t.shape[0], x_t.shape[1], 1, device=x_t.device, dtype=x_t.dtype)
+                return prior, zeros
+            fitted, new_mask = assemble_steering_inputs(
+                new_prior.to(device=x_t.device, dtype=x_t.dtype),
+                x_t,
+                self.steer_steps,
+                self.mask_type,
+                self.dim_mask,
+            )
+            self._executed_prior = new_prior.detach()
+            diagnostics["intent_kept"] = True
             return fitted, new_mask
 
         return hook
@@ -656,6 +703,7 @@ class RetrievedActionSteerer:
             diagnostics = dict(diagnostics)
             diagnostics["gamma_exponent"] = exponent
             diagnostics["retrieval_cosine"] = retrieved_cosine
+            diagnostics["memory_scale"] = float(self.memory_scale)
         elif self.similarity_beta or self.cosine_gamma:
             if not diagnostics or not diagnostics.get("scores"):
                 raise RuntimeError("cosine steering needs the retrieved cosine")
@@ -667,6 +715,8 @@ class RetrievedActionSteerer:
                 cosine = float(diagnostics["scores"][0])
                 diagnostics["gamma_exponent"] = cosine_gamma_exponent(cosine)
         if diagnostics is not None:
+            diagnostics = dict(diagnostics)
+            diagnostics["memory_scale"] = float(self.memory_scale)
             self.retrieval_log.append(diagnostics)
         if self.transform is not None and getattr(self.transform, "predicts_trajectory_correction", False):
             from robot_memory.trajectory_correction import (
@@ -783,6 +833,7 @@ class RetrievedActionSteerer:
                 dim_mask=self.dim_mask,
                 mask_type=self.mask_type,
                 on_first_velocity=hook,
+                memory_scale=self.memory_scale,
             )
             self._sync(device)
             planning_s = time.perf_counter() - started

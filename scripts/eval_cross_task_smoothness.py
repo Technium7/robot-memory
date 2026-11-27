@@ -375,6 +375,8 @@ def _store_episode(directory, summary_path, arm_name, arm, task, episode_id, see
         "time_delta_median_s": float(np.median(time_delta)) if time_delta.size else None,
         "terminal_reset_excluded": bool(terminal_reset),
         "base_success_rate": float(rate),
+        "memory_scale": float(arm.get("memory_scale", 1.0)),
+        "candidate_m": arm.get("candidate_m"),
         "smoothness": smoothness,
         "retrieval": retrieval,
         "replans": replans,
@@ -433,6 +435,17 @@ def _replan_row(plan: dict, rate: float, arm: dict) -> dict:
         "intent_kept": diagnostics.get("intent_kept"),
         "dtw": _jsonify(diagnostics.get("dtw")),
         "fallback_top1": diagnostics.get("fallback_top1"),
+        "candidate_m": _jsonify(diagnostics.get("candidate_m")),
+        "selected_rank": _jsonify(diagnostics.get("selected_rank")),
+        "dtw_top1": _jsonify(diagnostics.get("dtw_top1")),
+        "abstain": diagnostics.get("abstain"),
+        "memory_scale": _jsonify(diagnostics.get("memory_scale")),
+        "signal": diagnostics.get("signal"),
+        "expert_complete": diagnostics.get("expert_complete"),
+        "horizons": _jsonify(diagnostics.get("horizons")),
+        "full_denoise": _jsonify(diagnostics.get("full_denoise")),
+        "noise_variance": _jsonify(diagnostics.get("noise_variance")),
+        "rerank_scores": _jsonify(diagnostics.get("rerank_scores")),
     }
 
 

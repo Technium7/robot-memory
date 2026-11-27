@@ -78,6 +78,7 @@ def guided_velocity(
     schedule: str,
     cosine: float | None = None,
     mask: Tensor | None = None,
+    memory_scale: float = 1.0,
 ) -> Tensor:
     """Mix the policy velocity with the field pointing at ``prior``.
 
@@ -85,16 +86,21 @@ def guided_velocity(
     (batch, chunk, action_dim). When ``cosine`` is set, ``gamma(t) = t **
     (1 + max(0, cosine))`` and ``beta`` is not applied. ``mask`` broadcasts
     over the chunk and is multiplied into gamma, so a prefix of ones steers
-    only those action steps.
+    only those action steps. ``memory_scale`` multiplies that prior weight.
+    Zero leaves the base field. One is the existing masked schedule.
     """
     if beta < 0:
         raise ValueError(f"beta must be >= 0, got {beta}")
+    if memory_scale < 0.0 or memory_scale > 1.0 or not math.isfinite(memory_scale):
+        raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
     if time.ndim != 1 or time.shape[0] != x_t.shape[0]:
         raise ValueError(f"time must have shape ({x_t.shape[0]},), got {tuple(time.shape)}")
     if prior.shape != x_t.shape or v_base.shape != x_t.shape:
         raise ValueError(
             f"v_base {tuple(v_base.shape)}, x_t {tuple(x_t.shape)}, and prior {tuple(prior.shape)} must match"
         )
+    if memory_scale == 0.0:
+        return v_base
     safe_time = time.clamp_min(1e-5)
     v_prior = (x_t - prior) / safe_time[:, None, None]
     if cosine is None:
@@ -104,6 +110,8 @@ def guided_velocity(
     gamma = gamma[:, None, None]
     if mask is not None:
         gamma = gamma * mask.to(device=gamma.device, dtype=gamma.dtype)
+    if memory_scale != 1.0:
+        gamma = gamma * float(memory_scale)
     return (1.0 - gamma) * v_base + gamma * v_prior
 
 
@@ -154,6 +162,21 @@ def steering_prior_weight(time: Tensor, step_mask: Tensor, exponent: float) -> T
     while weight.ndim < step_mask.ndim:
         weight = weight.unsqueeze(-1)
     return weight * step_mask.to(dtype=weight.dtype, device=weight.device)
+
+
+def bounded_prior_weight(time: Tensor, step_mask: Tensor, exponent: float, memory_scale: float) -> Tensor:
+    """Prior weight ``lambda_m * m_k * t^a``.
+
+    ``memory_scale`` is ``lambda_m``. Zero is the unsteered field on every
+    step. One is ``steering_prior_weight``. The complement
+    ``1 - lambda_m * m_k * (1 - t^a)`` equals ``t^a`` only when both factors
+    are 1, and it equals 1 when ``lambda_m`` is 0. That complement cannot be
+    the prior weight and also satisfy both endpoint checks, so the weight
+    used here scales the existing schedule.
+    """
+    if memory_scale < 0.0 or memory_scale > 1.0 or not math.isfinite(memory_scale):
+        raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
+    return float(memory_scale) * steering_prior_weight(time, step_mask, exponent)
 
 
 def apply_dimension_mask(mask: Tensor | None, dim_mask: Tensor | None, noise: Tensor) -> Tensor | None:
@@ -274,6 +297,7 @@ def integrate_noise_at_one(
     dim_mask: Tensor | None = None,
     mask_type: str = "hard",
     on_first_velocity: FirstVelocityFn | None = None,
+    memory_scale: float = 1.0,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
@@ -304,7 +328,15 @@ def integrate_noise_at_one(
                     f"adjusted prior shape {tuple(prior.shape)} != noise shape {tuple(x_t.shape)}"
                 )
         v_guided = guided_velocity(
-            v_base, x_t, prior, time, beta=beta, schedule=schedule, cosine=cosine, mask=mask
+            v_base,
+            x_t,
+            prior,
+            time,
+            beta=beta,
+            schedule=schedule,
+            cosine=cosine,
+            mask=mask,
+            memory_scale=memory_scale,
         )
         x_t = x_t + dt * v_guided
     return x_t
@@ -355,10 +387,14 @@ class OracleActionSteerer:
         mask_type: str = "hard",
         intervention_every: int = 1,
         record_plans: bool = False,
+        memory_scale: float = 1.0,
     ) -> None:
         self.policy = policy
         self.beta = float(beta)
         self.schedule = require_schedule(schedule)
+        if memory_scale < 0.0 or memory_scale > 1.0 or not math.isfinite(memory_scale):
+            raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
+        self.memory_scale = float(memory_scale)
         if steer_steps is not None and int(steer_steps) < 1:
             raise ValueError(f"steer_steps must be positive, got {steer_steps}")
         self.steer_steps = None if steer_steps is None else int(steer_steps)
@@ -504,13 +540,15 @@ class OracleActionSteerer:
         )
         prefix_att_2d_masks = make_att_2d_masks(prefix_pad_masks, prefix_att_masks)
         prefix_position_ids = torch.cumsum(prefix_pad_masks, dim=1) - 1
-        _, past_key_values = model.vlm_with_expert.forward(
+        prefix_outputs, past_key_values = model.vlm_with_expert.forward(
             attention_mask=prefix_att_2d_masks,
             position_ids=prefix_position_ids,
             past_key_values=None,
             inputs_embeds=[prefix_embs, None],
             use_cache=model.config.use_cache,
         )
+        self._prefix_tokens = prefix_outputs[0]
+        self._prefix_pad_masks = prefix_pad_masks
 
         def denoise_fn(x_t: Tensor, time_tensor: Tensor) -> Tensor:
             return model.denoise_step(
@@ -520,6 +558,7 @@ class OracleActionSteerer:
                 timestep=time_tensor,
             )
 
+        self._denoise_fn = denoise_fn
         logged_before = len(getattr(self, "retrieval_log", []) or [])
         if velocity_target is None:
             retrieval_started = time.perf_counter()
@@ -538,7 +577,12 @@ class OracleActionSteerer:
                 steer_steps=self.steer_steps,
                 dim_mask=self.dim_mask,
                 mask_type=self.mask_type,
+                memory_scale=self.memory_scale,
+                on_first_velocity=getattr(self, "on_first_velocity", None),
             )
+            after = getattr(self, "after_integrate", None)
+            if after is not None:
+                after(denoise_fn, noise, actions)
         else:
             from robot_memory.residual_memory import integrate_toward_target
 
@@ -562,10 +606,10 @@ class OracleActionSteerer:
             diagnostics = retrieval_log[-1]
         self._remember_plan(
             actions,
-            memory_active=True,
+            memory_active=self.memory_scale > 0.0,
             retrieval_s=retrieval_s,
             planning_s=planning_s,
-            prior=stored_prior,
+            prior=None if self.memory_scale == 0.0 else stored_prior,
             diagnostics=diagnostics,
         )
         self.cursor += self.policy.config.n_action_steps

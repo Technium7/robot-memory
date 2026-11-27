@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Online restricted-oracle, intention, and bounded-steering screens.
+
+Replan 20 and a five-step prefix. The task exponent is ``clip(r, 0.05, 4)``
+for every retrieval method, with no dependence on the candidate cosine.
+Episode seeds match the smoothness screen. New JSONL files are written under
+``results/cross_task_intent_retrieval`` and do not replace published runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from robot_memory.action_blend import BlendedRetriever  # noqa: E402
+from robot_memory.adaptive_steering import gamma_schedule, steering_exponent  # noqa: E402
+from robot_memory.heldout import DIAGNOSTIC_TASKS  # noqa: E402
+from robot_memory.intent_steering import IntentionProbeSteerer, IntentionReranker, RestrictedOracleSteerer  # noqa: E402
+from robot_memory.manifest import load_manifest  # noqa: E402
+from robot_memory.memory_bank import load_bank  # noqa: E402
+from robot_memory.online_oracle import LiveOracleSteerer  # noqa: E402
+from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
+from robot_memory.policy_runtime import action_norm_signature, load_runtime  # noqa: E402
+from robot_memory.retrieved_steering import CosineRetriever, RetrievedActionSteerer  # noqa: E402
+from robot_memory.tasks import dataset_dir_for  # noqa: E402
+from eval_cross_task_smoothness import _dimension_mask, _done, _silence_rollout_progress, _store_episode  # noqa: E402
+from eval_kv_steering import _load_encoder, _rollout  # noqa: E402
+
+
+def _spec(**overrides) -> dict:
+    spec = {
+        "replan": 20,
+        "prefix": 5,
+        "retrieval": "top1",
+        "top_k": 1,
+        "temperature": 1.0,
+        "every": 1,
+        "gripper": "both",
+        "mask": "hard",
+        "exponent": "base",
+        "consensus": 0.0,
+        "memory_scale": 1.0,
+        "candidate_m": 20,
+        "kind": "top1",
+        "signal": "cosine",
+        "blend": "top1",
+        "abstain": False,
+        "distance": "dtw",
+    }
+    spec.update(overrides)
+    spec["duty_cycle"] = 0.0 if int(spec["prefix"]) == 0 else float(spec["prefix"]) / float(spec["replan"])
+    return spec
+
+
+ARMS = {
+    "R1": _spec(kind="top1", retrieval="top1"),
+    "R3": _spec(kind="top3", retrieval="uniform", top_k=3),
+    "O3": _spec(kind="restricted", retrieval="oracle_top3", candidate_m=3),
+    "O10": _spec(kind="restricted", retrieval="oracle_top10", candidate_m=10),
+    "O20": _spec(kind="restricted", retrieval="oracle_top20", candidate_m=20),
+    "O50": _spec(kind="restricted", retrieval="oracle_top50", candidate_m=50),
+    "OG": _spec(kind="global_oracle", retrieval="oracle"),
+    "P": _spec(kind="probe", retrieval="intention_probe", prefix=0, exponent="none", memory_scale=0.0),
+    "I1": _spec(kind="rerank", retrieval="direction", signal="direction", candidate_m=50),
+    "I2": _spec(kind="rerank", retrieval="l2", signal="l2", candidate_m=50),
+    "I3": _spec(kind="rerank", retrieval="cosine_l2", signal="cosine_l2", candidate_m=50),
+    "I4": _spec(kind="rerank", retrieval="intent_blend", signal="l2", blend="softmax", candidate_m=50),
+    "I5": _spec(
+        kind="rerank",
+        retrieval="intent_abstain",
+        signal="l2",
+        blend="softmax",
+        abstain=True,
+        candidate_m=50,
+    ),
+    "I4x": _spec(
+        kind="rerank",
+        retrieval="intent_xyz",
+        signal="l2",
+        blend="softmax",
+        gripper="xyz",
+        candidate_m=50,
+    ),
+}
+for _scale_name, _scale in (("00", 0.0), ("25", 0.25), ("50", 0.5), ("75", 0.75), ("100", 1.0)):
+    ARMS[f"S_R1_{_scale_name}"] = _spec(kind="top1", retrieval="top1", memory_scale=_scale)
+    ARMS[f"S_R3_{_scale_name}"] = _spec(kind="top3", retrieval="uniform", top_k=3, memory_scale=_scale)
+    ARMS[f"S_OG_{_scale_name}"] = _spec(kind="global_oracle", retrieval="oracle", memory_scale=_scale)
+    ARMS[f"S_I1_{_scale_name}"] = _spec(
+        kind="rerank",
+        retrieval="direction",
+        signal="direction",
+        candidate_m=50,
+        memory_scale=_scale,
+    )
+
+
+def _calibration(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    payload = json.loads(path.read_text())
+    return {"stats": payload["stats"], "lambdas": payload["lambdas"]}
+
+
+def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, calibration, episode_index):
+    import torch
+
+    policy = runtime["policy"]
+    schedule = gamma_schedule(rate)
+    action_dim = int(policy.model.config.max_action_dim)
+    dim_mask = _dimension_mask(arm, action_dim, torch)
+    if arm["kind"] == "probe":
+        return IntentionProbeSteerer(
+            policy,
+            runtime["env"],
+            task,
+            runtime["normalizer"],
+            mean,
+            std,
+            full_denoise_replans=8 if episode_index < 4 else 0,
+            noise_samples=4 if episode_index < 4 else 1,
+        )
+    if arm["kind"] == "global_oracle":
+        return LiveOracleSteerer(
+            policy,
+            runtime["env"],
+            bank["action_chunk"],
+            list(bank["task_id"]),
+            task,
+            runtime["normalizer"],
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            action_mean=mean,
+            action_std=std,
+            mask_type=arm["mask"],
+            record_plans=True,
+            dim_mask=dim_mask,
+            memory_scale=float(arm["memory_scale"]),
+        )
+    retriever = CosineRetriever(
+        bank["z"],
+        bank["action_chunk"],
+        episode_ids=list(bank["episode_id"]),
+        task_ids=list(bank["task_id"]),
+        timesteps=[int(value) for value in bank["timestep"].tolist()],
+        allowed_tasks=allowed,
+        center_mean=module.center_mean,
+        top_k=1,
+        mode="top1",
+    )
+    if arm["kind"] == "restricted":
+        return RestrictedOracleSteerer(
+            policy,
+            runtime["env"],
+            bank["action_chunk"],
+            list(bank["task_id"]),
+            task,
+            runtime["normalizer"],
+            retriever,
+            module,
+            beta=1.0,
+            schedule=schedule,
+            candidate_m=int(arm["candidate_m"]),
+            steer_steps=int(arm["prefix"]),
+            distance=arm["distance"],
+            memory_scale=float(arm["memory_scale"]),
+            mask_type=arm["mask"],
+            record_plans=True,
+            dim_mask=dim_mask,
+        )
+    if arm["kind"] == "top3":
+        blended = BlendedRetriever(
+            bank["z"],
+            bank["action_chunk"],
+            episode_ids=list(bank["episode_id"]),
+            task_ids=list(bank["task_id"]),
+            timesteps=[int(value) for value in bank["timestep"].tolist()],
+            allowed_tasks=allowed,
+            center_mean=module.center_mean,
+            top_k=int(arm["top_k"]),
+            mode="uniform",
+            temperature=float(arm["temperature"]),
+            prefix_steps=int(arm["prefix"]),
+            gripper_mode=arm["gripper"],
+            action_mean=mean,
+            action_std=std,
+        )
+        return RetrievedActionSteerer(
+            policy,
+            module,
+            "last_h",
+            blended,
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            representation=getattr(module, "feature_representation", "vlm_prefix_output"),
+            dim_mask=dim_mask,
+            mask_type=arm["mask"],
+            record_plans=True,
+            memory_scale=float(arm["memory_scale"]),
+            action_mean=mean,
+            action_std=std,
+        )
+    if arm["kind"] == "rerank":
+        if calibration is None:
+            raise SystemExit("intention reranking needs results/cross_task_intent_retrieval/offline_coverage/summary.json")
+        reranker = IntentionReranker(
+            retriever,
+            signal=arm["signal"],
+            stats=calibration["stats"],
+            mean=mean,
+            std=std,
+            horizon=int(arm["prefix"]),
+            candidate_m=int(arm["candidate_m"]),
+            blend=arm["blend"],
+            abstain=bool(arm["abstain"]),
+            lambdas=calibration["lambdas"] if arm["signal"] == "calibrated" else None,
+        )
+        return RetrievedActionSteerer(
+            policy,
+            module,
+            "last_h",
+            reranker,
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            representation=getattr(module, "feature_representation", "vlm_prefix_output"),
+            dim_mask=dim_mask,
+            mask_type=arm["mask"],
+            record_plans=True,
+            memory_scale=float(arm["memory_scale"]),
+            action_mean=mean,
+            action_std=std,
+        )
+    return RetrievedActionSteerer(
+        policy,
+        module,
+        "last_h",
+        retriever,
+        beta=1.0,
+        schedule=schedule,
+        steer_steps=int(arm["prefix"]),
+        representation=getattr(module, "feature_representation", "vlm_prefix_output"),
+        dim_mask=dim_mask,
+        mask_type=arm["mask"],
+        record_plans=True,
+        memory_scale=float(arm["memory_scale"]),
+        action_mean=mean,
+        action_std=std,
+    )
+
+
+def main() -> int:
+    _silence_rollout_progress()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "configs" / "general_task_benchmark.yaml")
+    parser.add_argument("--tasks", nargs="*", default=list(DIAGNOSTIC_TASKS))
+    parser.add_argument("--arms", nargs="+", default=["R1", "O3", "O10", "O20", "O50"])
+    parser.add_argument("--limit", type=int, default=30)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args()
+    apply_default_env()
+    import torch
+    import yaml
+
+    unknown = [arm for arm in args.arms if arm not in ARMS]
+    if unknown:
+        raise SystemExit(f"unknown arms {unknown}")
+    config = yaml.safe_load(args.config.read_text())
+    manifest_path = results_dir() / "general_task_benchmark" / "steering_manifest.json"
+    rates = {row["task"]: float(row["p_calibration"]) for row in json.loads(manifest_path.read_text())["tasks"]}
+    bank_path = results_dir() / "general_task_benchmark" / "compressor_ema_cross_task" / "banks" / "shared_m50.npz"
+    checkpoint = (
+        results_dir()
+        / "general_task_benchmark"
+        / "compressor_ema_cross_task"
+        / "checkpoints"
+        / "general_last_h_ema_cross_task.pt"
+    )
+    bank = load_bank(bank_path)
+    output = args.output or (results_dir() / "cross_task_intent_retrieval" / "online")
+    output.mkdir(parents=True, exist_ok=True)
+    arms_path = output / "arms.json"
+    recorded = json.loads(arms_path.read_text()) if arms_path.exists() else {}
+    recorded.update({arm: ARMS[arm] for arm in args.arms})
+    arms_path.write_text(json.dumps(recorded, indent=2) + "\n")
+    calibration = _calibration(results_dir() / "cross_task_intent_retrieval" / "offline_coverage" / "summary.json")
+    needs_encoder = any(ARMS[arm]["kind"] not in {"probe", "global_oracle"} for arm in args.arms)
+    for task in args.tasks:
+        if task not in rates:
+            raise SystemExit(f"steering manifest has no base rate for {task}")
+        dataset = dataset_dir_for(task)
+        manifest = load_manifest(dataset / "manifest.json")
+        online_ids = list(manifest["roles"]["online_eval"])[: int(args.limit)]
+        runtime = load_runtime(task, config["policy"], args.device)
+        policy = runtime["policy"]
+        if int(policy.config.chunk_size) != 50:
+            raise SystemExit(f"expected a 50-step chunk, got {policy.config.chunk_size}")
+        if int(policy.model.config.num_steps) != 10:
+            raise SystemExit(f"expected 10 flow steps, got {policy.model.config.num_steps}")
+        module = None
+        if needs_encoder:
+            module = _load_encoder(
+                results_dir() / "general_task_benchmark" / "compressor_ema_cross_task",
+                "last_h",
+                args.device,
+                checkpoint_path=checkpoint,
+            )
+        action_stats = action_norm_signature(runtime["normalizer"])
+        mean = torch.tensor(action_stats["mean"][:4], dtype=torch.float32)
+        std = torch.tensor(action_stats["std"][:4], dtype=torch.float32)
+        allowed = sorted({str(value) for value in bank["task_id"] if str(value) != task})
+        try:
+            for arm_name in args.arms:
+                arm = ARMS[arm_name]
+                directory = output / arm_name / task
+                directory.mkdir(parents=True, exist_ok=True)
+                summary_path = directory / "episodes.jsonl"
+                done = _done(summary_path)
+                policy.config.n_action_steps = int(arm["replan"])
+                for index, episode_id in enumerate(online_ids):
+                    if episode_id in done:
+                        continue
+                    record = manifest["episodes"][episode_id]
+                    seed = int(record["seed"])
+                    steerer = _make_steerer(
+                        arm, runtime, bank, module, task, allowed, rates[task], mean, std, calibration, index
+                    )
+                    steerer.install()
+                    trace: list = []
+                    try:
+                        episode = _rollout(
+                            runtime,
+                            seed,
+                            seed,
+                            None,
+                            expected_fingerprint=str(record["config_fingerprint"]),
+                            fingerprint_version=int(record.get("fingerprint_version") or manifest.get("fingerprint_version", 2)),
+                            task=task,
+                            motion_trace=trace,
+                        )
+                    finally:
+                        plans = list(getattr(steerer, "plan_log", []))
+                        steerer.uninstall()
+                    stored = dict(arm)
+                    stored["exponent"] = "base" if arm["kind"] != "probe" else "none"
+                    _store_episode(
+                        directory,
+                        summary_path,
+                        arm_name,
+                        stored,
+                        task,
+                        episode_id,
+                        seed,
+                        episode,
+                        trace,
+                        plans,
+                        mean.numpy(),
+                        std.numpy(),
+                        rates[task],
+                    )
+                    print(
+                        f"{arm_name} {task} {episode_id} success={episode['success']} steps={episode['n_steps']} "
+                        f"exponent={steering_exponent(rates[task]):.3f}",
+                        flush=True,
+                    )
+        finally:
+            runtime["env"].close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
