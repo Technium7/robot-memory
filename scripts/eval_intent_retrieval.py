@@ -242,6 +242,20 @@ ARMS["RL2C"] = _spec(
 )
 
 
+def _arm_schedule(arm: dict, rate: float) -> str:
+    """Task calibration schedule, or one fixed exponent when the arm sets it."""
+    from robot_memory.broad_protocol import exponent_schedule
+
+    return exponent_schedule(rate, arm.get("fixed_exponent"))
+
+
+def _rerank_horizon(arm: dict) -> int:
+    horizon = int(arm.get("rerank_horizon", arm["prefix"]))
+    if horizon < 1:
+        raise ValueError(f"rerank horizon must be positive, got {horizon}")
+    return horizon
+
+
 def _calibration(path: Path) -> dict | None:
     if not path.exists():
         return None
@@ -260,7 +274,7 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
     import torch
 
     policy = runtime["policy"]
-    schedule = gamma_schedule(rate)
+    schedule = _arm_schedule(arm, rate)
     action_dim = int(policy.model.config.max_action_dim)
     dim_mask = _dimension_mask(arm, action_dim, torch)
     if arm["kind"] == "probe":
@@ -454,7 +468,7 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             stats=calibration["stats"],
             mean=mean,
             std=std,
-            horizon=int(arm["prefix"]),
+            horizon=_rerank_horizon(arm),
             candidate_m=int(arm["candidate_m"]),
             blend=arm["blend"],
             abstain=bool(arm["abstain"]),

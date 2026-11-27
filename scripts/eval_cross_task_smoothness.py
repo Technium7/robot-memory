@@ -318,7 +318,22 @@ class _UnsteeredTap:
         self.policy.reset = self._original_reset
 
 
-def _store_episode(directory, summary_path, arm_name, arm, task, episode_id, seed, episode, trace, plans, mean, std, rate) -> None:
+def _store_episode(
+    directory,
+    summary_path,
+    arm_name,
+    arm,
+    task,
+    episode_id,
+    seed,
+    episode,
+    trace,
+    plans,
+    mean,
+    std,
+    rate,
+    extra: dict | None = None,
+) -> None:
     keep = int(episode["n_steps"])
     if not trace or "control_dt_s" not in trace[0]:
         raise RuntimeError(f"{episode_id} has no simulator timing")
@@ -377,10 +392,14 @@ def _store_episode(directory, summary_path, arm_name, arm, task, episode_id, see
         "base_success_rate": float(rate),
         "memory_scale": float(arm.get("memory_scale", 1.0)),
         "candidate_m": arm.get("candidate_m"),
+        "rerank_horizon": None if arm.get("rerank_horizon") is None else int(arm["rerank_horizon"]),
+        "fixed_exponent": None if arm.get("fixed_exponent") is None else float(arm["fixed_exponent"]),
         "smoothness": smoothness,
         "retrieval": retrieval,
         "replans": replans,
     }
+    if extra:
+        payload.update(extra)
     trajectory = directory / "trajectories" / f"{episode_id}.npz"
     trajectory.parent.mkdir(parents=True, exist_ok=True)
     _write_trajectory(
@@ -412,6 +431,18 @@ def _replan_row(plan: dict, rate: float, arm: dict) -> dict:
         "steer_steps": int(plan["steer_steps"]),
         "retrieval_s": float(plan["retrieval_s"]),
         "planning_s": float(plan["planning_s"]),
+        "vlm_s": _jsonify(plan.get("vlm_s")),
+        "compressor_s": _jsonify(plan.get("compressor_s")),
+        "flow_s": _jsonify(plan.get("flow_s")),
+        "selected_source_task": diagnostics.get("selected_source_task"),
+        "selected_episode_id": diagnostics.get("selected_episode_id"),
+        "selected_timestep": _jsonify(diagnostics.get("selected_timestep")),
+        "selected_cosine": _jsonify(diagnostics.get("selected_cosine")),
+        "selected_direction": _jsonify(diagnostics.get("selected_direction")),
+        "selected_direction_valid": diagnostics.get("selected_direction_valid"),
+        "selected_magnitude": _jsonify(diagnostics.get("selected_magnitude")),
+        "selected_gripper": _jsonify(diagnostics.get("selected_gripper")),
+        "selected_displacement": _jsonify(diagnostics.get("selected_displacement")),
         "mask_weight_sum": plan.get("mask_weight_sum"),
         "indices": diagnostics.get("indices"),
         "source_tasks": diagnostics.get("source_tasks"),

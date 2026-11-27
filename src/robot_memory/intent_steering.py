@@ -463,6 +463,28 @@ class IntentionReranker:
         self._finish(prior, scores, signals, abstained=abstained, kept=keep, weights=weights, anchor=anchor)
         return prior
 
+    def _record_selected(self, diagnostics: dict, signals: dict[str, Tensor], anchor: int) -> None:
+        """Store the chosen memory's identity and five-step compatibility."""
+        valid = bool(signals["direction_valid"][anchor].item())
+        direction = signals["direction"][anchor]
+        diagnostics["selected_direction_valid"] = valid
+        diagnostics["selected_direction"] = None if not valid else float(direction.item())
+        diagnostics["selected_displacement"] = float(signals["displacement"][anchor].item())
+        diagnostics["selected_magnitude"] = float(signals["memory_magnitude"][anchor].item())
+        gripper = float(signals["memory_gripper"][anchor].item())
+        diagnostics["selected_gripper"] = float(self.mean[3]) + float(self.std[3]) * gripper
+        diagnostics["selected_cosine"] = float(self._cosine[anchor].item())
+        diagnostics["rerank_horizon"] = int(self.horizon)
+        source = diagnostics.get("source_tasks")
+        episodes = diagnostics.get("episode_ids")
+        times = diagnostics.get("timesteps")
+        if source is not None:
+            diagnostics["selected_source_task"] = source[anchor]
+        if episodes is not None:
+            diagnostics["selected_episode_id"] = episodes[anchor]
+        if times is not None:
+            diagnostics["selected_timestep"] = times[anchor]
+
     def _direction_to_anchor(self, signals: dict[str, Tensor], anchor: int) -> tuple[Tensor, Tensor]:
         """Direction of every candidate against the anchor, in command space."""
         anchor_chunk = self._chunks[anchor : anchor + 1]
@@ -481,11 +503,15 @@ class IntentionReranker:
         assert indices is not None and self._cosine is not None
         task_ids = getattr(self.retriever, "task_ids", None)
         episode_ids = getattr(self.retriever, "episode_ids", None)
+        timesteps = getattr(self.retriever, "timesteps", None)
         return {
             "scores": [float(value) for value in self._cosine.tolist()],
             "indices": [int(value) for value in indices.tolist()],
             "source_tasks": None if task_ids is None else [task_ids[int(value)] for value in indices.tolist()],
             "episode_ids": None if episode_ids is None else [episode_ids[int(value)] for value in indices.tolist()],
+            "timesteps": None
+            if not timesteps
+            else [int(timesteps[int(value)]) for value in indices.tolist()],
             "weights": [1.0] + [0.0] * (int(indices.numel()) - 1),
             "disagreement": 0.0,
             "n_distinct_episodes": None
@@ -511,6 +537,7 @@ class IntentionReranker:
         if anchor is not None:
             diagnostics["selected_rank"] = int(anchor) + 1
             diagnostics["selected_index"] = int(self._indices[anchor].item())
+            self._record_selected(diagnostics, signals, anchor)
         if self._indices is not None:
             aligned = [0.0] * int(self._indices.numel())
             if weights is not None and not abstained and kept is not None:

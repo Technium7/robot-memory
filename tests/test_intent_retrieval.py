@@ -154,6 +154,10 @@ def test_intention_rerank_prefers_the_matching_prefix_and_can_abstain():
     assert chosen is not None
     assert torch.allclose(chosen[:5, 0], torch.ones(5))
     assert reranker.last_diagnostics["selected_index"] == 1
+    assert reranker.last_diagnostics["selected_source_task"] == "b"
+    assert reranker.last_diagnostics["selected_episode_id"] == "e1"
+    assert reranker.last_diagnostics["selected_direction_valid"] is True
+    assert reranker.last_diagnostics["selected_direction"] > 0.99
     assert len(reranker.last_diagnostics["weights"]) == len(reranker.last_diagnostics["source_tasks"])
     assert abs(sum(reranker.last_diagnostics["weights"]) - 1.0) < 1e-6
     opposing = IntentionReranker(

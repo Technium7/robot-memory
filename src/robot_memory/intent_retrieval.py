@@ -177,6 +177,8 @@ def prefix_signals(
         "query_stationary": query_still.expand_as(valid),
         "memory_stationary": memory_still,
         "xyz_l2": delta[..., :3].norm(dim=-1).mean(dim=-1),
+        "memory_magnitude": memory_norm,
+        "memory_gripper": right[..., 3].mean(dim=-1),
     }
 
 

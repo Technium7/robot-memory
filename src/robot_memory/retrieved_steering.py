@@ -224,8 +224,9 @@ class CosineRetriever:
         self.last_selected_chunks = chunks
         self.last_selected_embeddings = selected_embeddings
         self.last_weights = weights.detach().cpu().float()
+        score_values = [float(value) for value in scores.detach().cpu().reshape(-1).tolist()]
         self.last_diagnostics = {
-            "scores": [float(value) for value in scores.detach().cpu().reshape(-1).tolist()],
+            "scores": score_values,
             "indices": [int(value) for value in selected.tolist()],
             "episode_ids": episode_ids,
             "source_tasks": source_tasks,
@@ -236,6 +237,11 @@ class CosineRetriever:
             "mode": self.mode,
             "top_k": int(selected.numel()),
             "temperature": None if self.mode != "softmax" else self.temperature,
+            "selected_rank": 1,
+            "selected_source_task": None if not source_tasks else source_tasks[0],
+            "selected_episode_id": None if not episode_ids else episode_ids[0],
+            "selected_timestep": None if not chosen_times else chosen_times[0],
+            "selected_cosine": None if not score_values else score_values[0],
         }
 
 
@@ -364,6 +370,8 @@ class RetrievedActionSteerer:
             raise ValueError("applying the action transform requires the action mean and std")
         self.n_chunks = 0
         self.retrieval_log: list[dict] = []
+        self._phase: dict[str, float] = {}
+        self.record_intention_agreement = False
         self._installed = False
         self._original_sample = None
         self._original_reset = None
@@ -432,6 +440,7 @@ class RetrievedActionSteerer:
         prior: Tensor | None = None,
         diagnostics: dict | None = None,
         unsteered: Tensor | None = None,
+        phase: dict | None = None,
     ) -> None:
         if not self.record_plans:
             return
@@ -452,6 +461,9 @@ class RetrievedActionSteerer:
                 "full_chunk": bool(memory_active and self.steer_steps is None),
                 "retrieval_s": float(retrieval_s),
                 "planning_s": float(planning_s),
+                "vlm_s": None if phase is None else phase.get("vlm_s"),
+                "compressor_s": None if phase is None else phase.get("compressor_s"),
+                "flow_s": None if phase is None else phase.get("flow_s"),
                 "prior": None if prior is None else prior.detach().float().cpu(),
                 "candidate_prefix": candidate_prefix,
                 "diagnostics": diagnostics,
@@ -482,6 +494,10 @@ class RetrievedActionSteerer:
         rerank = getattr(self.retriever, "rerank_clean_action", None)
         if rerank is not None:
             return self._rerank_hook(rerank, diagnostics)
+        if self.record_intention_agreement:
+            agreement = self._agreement_hook(diagnostics)
+            if agreement is not None:
+                return agreement
         if not self.intent_consensus:
             return None
         apply_intent = getattr(self.retriever, "apply_intent", None)
@@ -524,6 +540,43 @@ class RetrievedActionSteerer:
             )
             self._executed_prior = new_prior.detach()
             return fitted, new_mask
+
+        return hook
+
+    def _agreement_hook(self, diagnostics: dict | None):
+        """Record direction agreement during the existing first velocity evaluation.
+
+        The returned prior and mask are the ones already passed in, so the
+        guided field is unchanged.
+        """
+        if diagnostics is None or self.action_mean is None or self.action_std is None:
+            return None
+
+        def hook(x_t: Tensor, v_base: Tensor, prior: Tensor, mask: Tensor | None):
+            from robot_memory.intent_retrieval import prefix_signals
+            from robot_memory.residual_memory import first_step_clean_action
+
+            estimate = first_step_clean_action(x_t, v_base)[0]
+            horizon = min(5, int(estimate.shape[0]), int(prior.shape[1]))
+            if horizon < 1:
+                return prior, mask
+            signals = prefix_signals(
+                estimate.detach().float().cpu(),
+                prior[:1].detach().float().cpu(),
+                self.action_mean.detach().float().cpu(),
+                self.action_std.detach().float().cpu(),
+                horizon=horizon,
+            )
+            valid = bool(signals["direction_valid"][0].item())
+            diagnostics["selected_direction_valid"] = valid
+            diagnostics["selected_direction"] = None if not valid else float(signals["direction"][0].item())
+            diagnostics["selected_displacement"] = float(signals["displacement"][0].item())
+            diagnostics["selected_magnitude"] = float(signals["memory_magnitude"][0].item())
+            gripper = float(signals["memory_gripper"][0].item())
+            diagnostics["selected_gripper"] = float(self.action_mean[3].detach().cpu()) + float(
+                self.action_std[3].detach().cpu()
+            ) * gripper
+            return prior, mask
 
         return hook
 
@@ -660,6 +713,7 @@ class RetrievedActionSteerer:
         if self.encoder in {"last_h", "full_h"}:
             from robot_memory.kv_cache import pool_hidden, pooled_prefix_output, prefill_last_attention
 
+            vlm_started = time.perf_counter()
             if self.representation == "last_layer_qkv_attention_output":
                 past_key_values, prefix_pad_masks, hidden = prefill_last_attention(
                     model, images, img_masks, lang_tokens, lang_masks, state
@@ -669,6 +723,8 @@ class RetrievedActionSteerer:
                 past_key_values, prefix_pad_masks, pooled_h = pooled_prefix_output(
                     model, images, img_masks, lang_tokens, lang_masks, state
                 )
+            self._sync(device)
+            vlm_done = time.perf_counter()
             if self.action_fuse is not None:
                 embedding = self._fused_query(
                     pooled_h, model, prefix_pad_masks, past_key_values, noise
@@ -677,12 +733,25 @@ class RetrievedActionSteerer:
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
             else:
                 embedding = self.compressor(compressor_input(pooled_h.unsqueeze(1), self.encoder))
+            self._sync(device)
+            self._phase = {
+                "vlm_s": vlm_done - vlm_started,
+                "compressor_s": time.perf_counter() - vlm_done,
+            }
         else:
+            vlm_started = time.perf_counter()
             past_key_values, prefix_pad_masks, _prefix_out = prefill_prefix(
                 model, images, img_masks, lang_tokens, lang_masks, state
             )
             pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
+            self._sync(device)
+            vlm_done = time.perf_counter()
             embedding = self.compressor(compressor_input(pooled.features, self.encoder))
+            self._sync(device)
+            self._phase = {
+                "vlm_s": vlm_done - vlm_started,
+                "compressor_s": time.perf_counter() - vlm_done,
+            }
         retrieval_started = time.perf_counter()
         prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
         self._sync(device)
@@ -799,6 +868,7 @@ class RetrievedActionSteerer:
                 timestep=time_tensor,
             )
 
+        flow_started = time.perf_counter()
         if self.prior_builder is not None:
             retrieved_prior = prior
 
@@ -836,6 +906,7 @@ class RetrievedActionSteerer:
                 memory_scale=self.memory_scale,
             )
             self._sync(device)
+            self._phase["flow_s"] = time.perf_counter() - flow_started
             planning_s = time.perf_counter() - started
             unsteered = None
             if self.diagnostic_unsteered:
@@ -859,6 +930,7 @@ class RetrievedActionSteerer:
                 prior=self._executed_prior,
                 diagnostics=diagnostics,
                 unsteered=unsteered,
+                phase=self._phase,
             )
         self.n_chunks += 1
         return actions
