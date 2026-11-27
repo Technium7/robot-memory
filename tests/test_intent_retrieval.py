@@ -173,6 +173,45 @@ def test_intention_rerank_prefers_the_matching_prefix_and_can_abstain():
     sideways[:, 1] = 1.0
     assert opposing.rerank_clean_action(sideways) is None
     assert opposing.last_diagnostics["abstain"] is True
+    raw = torch.zeros(2, 6, 4)
+    raw[0, :, 0] = 0.2
+    raw[0, :, 1] = 3.0
+    raw[1, :, 0] = 1.0
+    raw[1, :, 1] = 1.0
+    clipped = raw.clone()
+    clipped[..., :2] = clipped[..., :2].clamp(-1.0, 1.0)
+
+    class _SplitRetriever(_Retriever):
+        def __init__(self):
+            super().__init__()
+            self.action_chunks = raw
+
+        def rank(self, embedding, k):
+            del embedding
+            return torch.arange(k), torch.tensor([0.99, 0.5])
+
+    query = torch.zeros(6, 4)
+    query[:, 0] = 1.2
+    query[:, 1] = 4.0
+    split = IntentionReranker(
+        _SplitRetriever(),
+        signal="direction",
+        stats=_stats(),
+        mean=mean,
+        std=std,
+        horizon=5,
+        candidate_m=2,
+        blend="top1",
+        lambdas=preset["lambdas"],
+        score_chunks=clipped,
+        prior_chunks=raw,
+        clip_intention=True,
+    )
+    split.retrieve(torch.ones(4))
+    selected = split.rerank_clean_action(query)
+    assert selected is not None
+    assert split.last_diagnostics["selected_index"] == 1
+    assert torch.allclose(selected[:, :2], torch.ones(6, 2))
     assert len(opposing.last_diagnostics["weights"]) == 3
     assert sum(opposing.last_diagnostics["weights"]) == 0.0
     keep = consensus_keep_mask(
@@ -373,6 +412,44 @@ def test_action_path_retrieves_the_matching_direction_and_dedupes():
     assert select_episode_slice(development, 0, 30)[-1] == "ep-29"
     assert select_episode_slice(development, 30, 30)[0] == "ep-30"
     assert select_episode_slice(development, 30, 30)[-1] == "ep-59"
+
+
+def test_distilled_reranker_overrides_the_visual_top1():
+    from robot_memory.oracle_selector import CandidateScorer, DistilledReranker, selector_features
+
+    mean = torch.zeros(4)
+    std = torch.ones(4)
+    chunks = torch.zeros(2, 6, 4)
+    chunks[0, :, 0] = 1.0
+    chunks[1, :, 0] = -1.0
+    estimate = torch.zeros(6, 4)
+    estimate[:, 0] = 1.0
+    signals = prefix_signals(estimate, chunks, mean, std, horizon=5)
+    features = selector_features(torch.tensor([0.2, 0.9]), signals)
+    assert features.shape == (2, 8)
+    assert float(features[0, 3]) < float(features[1, 3])
+
+    class _LowL2(CandidateScorer):
+        def forward(self, values):
+            return -values[:, 3]
+
+    class _Retriever:
+        def __init__(self):
+            self.action_chunks = chunks
+            self.embeddings = torch.eye(2)
+            self.task_ids = ["a", "b"]
+            self.episode_ids = ["e0", "e1"]
+
+        def rank(self, embedding, k):
+            del embedding, k
+            return torch.tensor([1, 0]), torch.tensor([0.9, 0.2])
+
+    reranker = DistilledReranker(_Retriever(), _LowL2(), mean, std, horizon=5, candidate_m=2)
+    assert torch.allclose(reranker.retrieve(torch.ones(4))[:, 0], -torch.ones(6))
+    chosen = reranker.rerank_clean_action(estimate)
+    assert chosen is not None
+    assert torch.allclose(chosen[:, 0], torch.ones(6))
+    assert reranker.last_diagnostics["selected_index"] == 0
 
 
 def test_blend_weights_reject_a_partial_sum():

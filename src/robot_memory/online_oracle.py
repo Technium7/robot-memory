@@ -49,6 +49,9 @@ class LiveOracleSteerer(OracleActionSteerer):
         intervention_every: int = 1,
         record_plans: bool = False,
         memory_scale: float = 1.0,
+        prior_chunks: Tensor | None = None,
+        expert_representation: str = "raw",
+        distance: str = "dtw",
     ) -> None:
         width = int(bank_chunks.shape[-1])
         super().__init__(
@@ -76,6 +79,18 @@ class LiveOracleSteerer(OracleActionSteerer):
             raise ValueError("task ids and bank chunks have different lengths")
         self.env = env
         self.bank = bank_chunks.detach().to(dtype=torch.float32, device="cpu").contiguous()
+        if expert_representation not in {"raw", "clipped"}:
+            raise ValueError(f"expert representation must be raw or clipped, got {expert_representation!r}")
+        if distance not in {"dtw", "l2"}:
+            raise ValueError(f"oracle distance must be dtw or l2, got {distance!r}")
+        self.expert_representation = expert_representation
+        self.distance = distance
+        if prior_chunks is None:
+            self.prior_bank = self.bank
+        else:
+            if prior_chunks.shape[0] != self.bank.shape[0] or prior_chunks.shape[-1] != self.bank.shape[-1]:
+                raise ValueError("the steering prior bank must have one row per distance-bank memory")
+            self.prior_bank = prior_chunks.detach().to(dtype=torch.float32, device="cpu").contiguous()
         self.task_ids = [str(task) for task in task_ids]
         self.query_task = str(query_task)
         self.normalizer = normalizer
@@ -109,7 +124,10 @@ class LiveOracleSteerer(OracleActionSteerer):
 
             self.expert = TASK_POLICY_MAPPING[self.query_task]()
         raw = live_raw_env(self.env)
-        commands, info = self.expert_chunk_fn(raw, self.expert, n_steps)
+        if self.expert_representation == "clipped":
+            commands, info = expert_action_chunk(raw, self.expert, n_steps, representation="clipped")
+        else:
+            commands, info = self.expert_chunk_fn(raw, self.expert, n_steps)
         self.last_expert_info = info
         if commands.shape[0] < 1:
             raise RuntimeError(f"online expert chunk failed: {info.get('error')}")
@@ -137,12 +155,18 @@ class LiveOracleSteerer(OracleActionSteerer):
             query_episode=self._query_episode if self.same_task else None,
         )
         allowed = torch.tensor(allowed_list, dtype=torch.bool, device=device)
-        index, distance = argmin_dtw(
-            query.to(device),
-            bank,
-            allowed,
-            block=self.distance_block,
-        )
+        if self.distance == "dtw":
+            index, distance = argmin_dtw(
+                query.to(device),
+                bank,
+                allowed,
+                block=self.distance_block,
+            )
+        else:
+            scores = (bank - query.to(device).unsqueeze(0)).pow(2).sum(dim=-1).mean(dim=-1)
+            scores = scores.masked_fill(~allowed, float("inf"))
+            index = int(torch.argmin(scores).item())
+            distance = float(scores[index].item())
         self.retrieval_log.append(
             {
                 "scores": [float(-distance)],
@@ -158,9 +182,11 @@ class LiveOracleSteerer(OracleActionSteerer):
                 "dtw": float(distance),
                 "expert_complete": None if self.last_expert_info is None else bool(self.last_expert_info.get("complete")),
                 "horizon": horizon,
+                "expert_representation": self.expert_representation,
+                "distance_name": self.distance,
             }
         )
-        chosen = self.bank[index]
+        chosen = self.prior_bank[index]
         if self.align_mode == "none":
             return chosen
         prefix = min(horizon, chosen.shape[0], query.shape[0])
@@ -264,7 +290,7 @@ class ActionDistanceSteerer(OracleActionSteerer):
                 "mode": "action_distance",
             }
         )
-        return self.bank[index]
+        return self.prior_bank[index]
 
     def build_target_from_velocity(self, noise: Tensor, velocity: Tensor, chunk_size: int) -> Tensor:
         estimate = first_step_clean_action(noise[0], velocity[0])

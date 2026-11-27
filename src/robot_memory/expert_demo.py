@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 
+from robot_memory.action_clip import action_representation_metadata, clip_environment_commands
 from robot_memory.scene import snapshot_raw_env
 
 
@@ -31,6 +32,7 @@ def record_expert_demo(
     expert = TASK_POLICY_MAPPING[task]()
     frames: list[np.ndarray] = []
     actions: list[np.ndarray] = []
+    raw_actions: list[np.ndarray] = []
     rewards: list[float] = []
     try:
         observation, _info = env.reset(seed=int(seed))
@@ -40,15 +42,18 @@ def record_expert_demo(
         success = False
         for _step in range(limit):
             raw_obs = np.asarray(env._env._get_obs())
-            action = np.asarray(expert.get_action(raw_obs), dtype=np.float32)
-            observation, reward, terminated, truncated, info = env.step(action)
-            actions.append(action)
+            action_raw = np.asarray(expert.get_action(raw_obs), dtype=np.float32)
+            action_exec = clip_environment_commands(action_raw)
+            observation, reward, terminated, truncated, info = env.step(action_exec.copy())
+            actions.append(action_exec.copy())
+            raw_actions.append(action_raw.copy())
             rewards.append(float(reward))
             frames.append(_as_uint8(observation["pixels"]))
             success = bool(info.get("is_success", False))
             if terminated or truncated:
                 break
         action_array = np.stack(actions, axis=0) if actions else np.zeros((0, 4), dtype=np.float32)
+        raw_array = np.stack(raw_actions, axis=0) if raw_actions else np.zeros((0, 4), dtype=np.float32)
         if video_path is not None and frames:
             video_path.parent.mkdir(parents=True, exist_ok=True)
             write_video(video_path, frames, int(env.metadata["render_fps"]))
@@ -60,6 +65,8 @@ def record_expert_demo(
             "sum_reward": float(np.sum(rewards)) if rewards else 0.0,
             "max_reward": float(np.max(rewards)) if rewards else 0.0,
             "actions": action_array,
+            "raw_actions": raw_array,
+            "action_metadata": action_representation_metadata(source="expert_demo"),
             "scene": scene,
             "video_path": str(video_path) if video_path is not None else None,
         }
@@ -71,8 +78,16 @@ def save_demo(demo: dict[str, Any], directory: Path) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     actions_path = directory / "actions.npy"
     np.save(actions_path, demo["actions"])
-    payload = {key: value for key, value in demo.items() if key != "actions"}
+    payload = {}
+    for key, value in demo.items():
+        if key in {"actions", "raw_actions"} or isinstance(value, np.ndarray):
+            continue
+        payload[key] = value
     payload["actions_path"] = str(actions_path)
+    if "raw_actions" in demo:
+        raw_path = directory / "raw_actions.npy"
+        np.save(raw_path, demo["raw_actions"])
+        payload["raw_actions_path"] = str(raw_path)
     (directory / "demo.json").write_text(json.dumps(payload, indent=2))
     return directory
 

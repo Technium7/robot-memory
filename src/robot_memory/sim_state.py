@@ -77,27 +77,43 @@ def restore_env_state(raw_env: Any, token: dict[str, Any]) -> None:
     mujoco.mj_forward(raw_env.model, raw_env.data)
 
 
-def expert_action_chunk(raw_env: Any, expert: Any, n_steps: int) -> tuple[np.ndarray, dict[str, Any]]:
+def expert_action_chunk(
+    raw_env: Any,
+    expert: Any,
+    n_steps: int,
+    *,
+    representation: str = "raw",
+) -> tuple[np.ndarray, dict[str, Any]]:
     """Roll ``expert`` for ``n_steps`` and restore ``raw_env``.
 
-    The returned array is ``(n_steps, 4)`` environment commands. If the
-    horizon cannot be finished, the chunk is shorter and ``info['complete']``
-    is false. The environment is restored either way.
+    The returned array is ``(n_steps, 4)`` environment commands. ``raw`` keeps
+    the scripted command that older banks stored. ``clipped`` steps and returns
+    the action-space-bounded command. The environment is restored either way.
     """
     if n_steps < 1:
         raise ValueError(f"n_steps must be positive, got {n_steps}")
+    if representation not in {"raw", "clipped"}:
+        raise ValueError(f"representation must be raw or clipped, got {representation!r}")
+    from robot_memory.action_clip import clip_environment_commands
+
     token = capture_env_state(raw_env)
     actions: list[np.ndarray] = []
-    info: dict[str, Any] = {"complete": True, "n_steps": n_steps, "error": None}
+    info: dict[str, Any] = {
+        "complete": True,
+        "n_steps": n_steps,
+        "error": None,
+        "representation": representation,
+    }
     try:
         for _step in range(int(n_steps)):
             observation = np.asarray(raw_env._get_obs(), dtype=np.float64)
             action = np.asarray(expert.get_action(observation), dtype=np.float32).reshape(-1)
             if action.shape[0] < 4:
                 raise RuntimeError(f"expert action has shape {action.shape}")
-            command = action[:4].copy()
-            actions.append(command)
-            raw_env.step(command)
+            raw_command = action[:4].copy()
+            executed = raw_command if representation == "raw" else clip_environment_commands(raw_command)
+            actions.append(np.array(executed, dtype=np.float32, copy=True))
+            raw_env.step(np.array(executed, dtype=np.float32, copy=True))
     except Exception as exc:  # noqa: BLE001 - the caller needs the failure mode, then a restored env
         info["complete"] = False
         info["error"] = f"{type(exc).__name__}: {exc}"

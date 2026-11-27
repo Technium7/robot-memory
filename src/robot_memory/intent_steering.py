@@ -177,7 +177,8 @@ class RestrictedOracleSteerer(LiveOracleSteerer):
                 "selected_index": index,
             }
         )
-        return self.bank[index]
+        source = getattr(self, "prior_bank", None)
+        return (self.bank if source is None else source)[index]
 
 
 class DualPathOracleSteerer(RestrictedOracleSteerer):
@@ -344,6 +345,9 @@ class IntentionReranker:
         displacement_max: float | None = None,
         consensus_threshold: float = 0.0,
         lambdas: dict[str, float] | None = None,
+        score_chunks: Tensor | None = None,
+        prior_chunks: Tensor | None = None,
+        clip_intention: bool = False,
     ) -> None:
         preset = signal_preset(signal)
         if blend not in {"top1", "uniform", "softmax"}:
@@ -365,6 +369,11 @@ class IntentionReranker:
         self.direction_min = float(direction_min)
         self.displacement_max = None if displacement_max is None else float(displacement_max)
         self.consensus_threshold = float(consensus_threshold)
+        self.score_chunks = None if score_chunks is None else score_chunks.detach().float().cpu()
+        self.prior_chunks = None if prior_chunks is None else prior_chunks.detach().float().cpu()
+        self.clip_intention = bool(clip_intention)
+        if self.clip_intention and self.score_chunks is None:
+            raise ValueError("clipped intention reranking needs clipped candidate chunks")
         self.last_diagnostics: dict | None = None
         self.last_selected_chunks: Tensor | None = None
         self.last_weights: Tensor | None = None
@@ -377,17 +386,24 @@ class IntentionReranker:
         indices, cosine = self.retriever.rank(embedding, self.candidate_m)
         self._indices = indices
         self._cosine = cosine
-        self._chunks = self.retriever.action_chunks.index_select(0, indices)
+        score_bank = self.retriever.action_chunks if self.score_chunks is None else self.score_chunks
+        prior_bank = score_bank if self.prior_chunks is None else self.prior_chunks
+        self._chunks = score_bank.index_select(0, indices)
+        self._prior_rows = prior_bank.index_select(0, indices)
         self.last_embedding = self.retriever.embeddings[int(indices[0].item())]
-        self.last_selected_chunks = self._chunks[:1]
+        self.last_selected_chunks = self._prior_rows[:1]
         self.last_weights = torch.ones(1)
         self.last_diagnostics = self._base_diagnostics()
-        return self._chunks[0]
+        return self._prior_rows[0]
 
     def rerank_clean_action(self, estimate: Tensor) -> Tensor | None:
         if self._chunks is None or self._cosine is None or self._indices is None:
             raise RuntimeError("reranking ran before cosine retrieval")
         estimate = estimate.detach().float().cpu()
+        if self.clip_intention:
+            from robot_memory.action_clip import clipped_normalized_actions
+
+            estimate = clipped_normalized_actions(estimate, self.mean, self.std)
         signals = prefix_signals(
             estimate,
             self._chunks,
@@ -443,7 +459,7 @@ class IntentionReranker:
             abstained = True
             prior = None
         else:
-            prior = blend_action_chunks(self._chunks.index_select(0, kept_index), weights)
+            prior = blend_action_chunks(self._prior_rows.index_select(0, kept_index), weights)
         self._finish(prior, scores, signals, abstained=abstained, kept=keep, weights=weights, anchor=anchor)
         return prior
 

@@ -14,6 +14,7 @@ from typing import Any
 
 import numpy as np
 
+from robot_memory.action_clip import action_representation_metadata, clip_environment_commands
 from robot_memory.manifest import config_fingerprint
 from robot_memory.scene import snapshot_raw_env
 
@@ -35,7 +36,13 @@ def save_demo_episode(directory: Path, episode: dict[str, Any], *, keep_images: 
         np.save(directory / "images.npy", images)
     elif (directory / "images.npy").exists():
         (directory / "images.npy").unlink()
-    meta = {key: value for key, value in episode.items() if key not in {"actions", "agent_pos", "images"}}
+    if "raw_actions" in episode:
+        np.save(directory / "raw_actions.npy", np.asarray(episode["raw_actions"], dtype=np.float32))
+    meta = {
+        key: value
+        for key, value in episode.items()
+        if key not in {"actions", "raw_actions", "agent_pos", "images"} and not isinstance(value, np.ndarray)
+    }
     meta["alignment"] = "observation[t] is the camera and agent_pos before actions[t]"
     meta["has_demo"] = True
     meta["images_stored"] = bool(keep_images)
@@ -76,14 +83,17 @@ def record_successful_demo(
     images = [_as_uint8(observation["pixels"])]
     agent_pos = [np.asarray(observation["agent_pos"], dtype=np.float32)]
     actions: list[np.ndarray] = []
+    raw_actions: list[np.ndarray] = []
     rewards: list[float] = []
     limit = int(env._max_episode_steps if max_steps is None else max_steps)
     success = False
     for _step in range(limit):
         raw_obs = np.asarray(env._env._get_obs())
-        action = np.asarray(expert.get_action(raw_obs), dtype=np.float32)
-        observation, reward, terminated, truncated, info = env.step(action)
-        actions.append(action)
+        action_raw = np.asarray(expert.get_action(raw_obs), dtype=np.float32)
+        action_exec = clip_environment_commands(action_raw)
+        observation, reward, terminated, truncated, info = env.step(action_exec.copy())
+        actions.append(action_exec.copy())
+        raw_actions.append(action_raw.copy())
         rewards.append(float(reward))
         success = bool(info.get("is_success", False))
         if terminated or truncated:
@@ -94,6 +104,7 @@ def record_successful_demo(
         return None
     image_array = np.stack(images, axis=0)
     action_array = np.stack(actions, axis=0)
+    raw_array = np.stack(raw_actions, axis=0)
     state_array = np.stack(agent_pos, axis=0)
     if image_array.shape[0] != action_array.shape[0]:
         raise RuntimeError("observation/action alignment broke while recording")
@@ -104,6 +115,8 @@ def record_successful_demo(
         "sum_reward": float(np.sum(rewards)),
         "max_reward": float(np.max(rewards)),
         "actions": action_array,
+        "raw_actions": raw_array,
+        "action_metadata": action_representation_metadata(source="episodes"),
         "agent_pos": state_array,
         "images": image_array,
         "scene": scene,

@@ -30,6 +30,8 @@ from robot_memory.intent_steering import (  # noqa: E402
 from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.memory_bank import load_bank  # noqa: E402
 from robot_memory.online_oracle import LiveOracleSteerer  # noqa: E402
+from robot_memory.oracle_selector import AsymmetricQueryEncoder, CandidateScorer, DistilledReranker  # noqa: E402
+from robot_memory.intent_retrieval import AsymmetricCompressor  # noqa: E402
 from robot_memory.paths import apply_default_env, results_dir  # noqa: E402
 from robot_memory.policy_runtime import action_norm_signature, load_runtime  # noqa: E402
 from robot_memory.retrieved_steering import CosineRetriever, RetrievedActionSteerer  # noqa: E402
@@ -74,6 +76,46 @@ ARMS = {
     "O500": _spec(kind="restricted", retrieval="oracle_top500", candidate_m=500),
     "O1000": _spec(kind="restricted", retrieval="oracle_top1000", candidate_m=1000),
     "OG": _spec(kind="global_oracle", retrieval="oracle"),
+    "ORR": _spec(
+        kind="global_oracle",
+        retrieval="oracle_raw_dtw_raw_prior",
+        distance_actions="raw",
+        prior_actions="raw",
+        expert_representation="raw",
+        distance="dtw",
+    ),
+    "OCR": _spec(
+        kind="global_oracle",
+        retrieval="oracle_clipped_dtw_raw_prior",
+        distance_actions="clipped",
+        prior_actions="raw",
+        expert_representation="clipped",
+        distance="dtw",
+    ),
+    "ORC": _spec(
+        kind="global_oracle",
+        retrieval="oracle_raw_dtw_clipped_prior",
+        distance_actions="raw",
+        prior_actions="clipped",
+        expert_representation="raw",
+        distance="dtw",
+    ),
+    "OCC": _spec(
+        kind="global_oracle",
+        retrieval="oracle_clipped_dtw_clipped_prior",
+        distance_actions="clipped",
+        prior_actions="clipped",
+        expert_representation="clipped",
+        distance="dtw",
+    ),
+    "OL2C": _spec(
+        kind="global_oracle",
+        retrieval="oracle_clipped_l2_clipped_prior",
+        distance_actions="clipped",
+        prior_actions="clipped",
+        expert_representation="clipped",
+        distance="l2",
+    ),
     "D50": _spec(kind="dual", retrieval="dual_50_50", visual_m=50, action_m=50, candidate_m=50),
     "A50": _spec(kind="dual", retrieval="action_50", visual_m=0, action_m=50, candidate_m=1),
     "U25": _spec(kind="dual", retrieval="dual_25_25", visual_m=25, action_m=25, candidate_m=25),
@@ -142,6 +184,62 @@ for _scale_name, _scale in (("00", 0.0), ("25", 0.25), ("50", 0.5), ("75", 0.75)
         candidate_m=50,
         memory_scale=_scale,
     )
+ARMS["RRR"] = _spec(
+    kind="rerank",
+    retrieval="raw_direction_raw_prior",
+    signal="direction",
+    candidate_m=50,
+    memory_scale=0.5,
+    intention_actions="raw",
+    prior_actions="raw",
+)
+ARMS["RCR"] = _spec(
+    kind="rerank",
+    retrieval="clipped_direction_raw_prior",
+    signal="direction",
+    candidate_m=50,
+    memory_scale=0.5,
+    intention_actions="clipped",
+    prior_actions="raw",
+)
+ARMS["RRC"] = _spec(
+    kind="rerank",
+    retrieval="raw_direction_clipped_prior",
+    signal="direction",
+    candidate_m=50,
+    memory_scale=0.5,
+    intention_actions="raw",
+    prior_actions="clipped",
+)
+ARMS["RCC"] = _spec(
+    kind="rerank",
+    retrieval="clipped_direction_clipped_prior",
+    signal="direction",
+    candidate_m=50,
+    memory_scale=0.5,
+    intention_actions="clipped",
+    prior_actions="clipped",
+)
+ARMS["SEL"] = _spec(
+    kind="distilled",
+    retrieval="oracle_distilled_top50",
+    candidate_m=50,
+    memory_scale=0.5,
+)
+ARMS["ASY"] = _spec(
+    kind="asymmetric",
+    retrieval="asymmetric_top1",
+    memory_scale=0.5,
+)
+ARMS["RL2C"] = _spec(
+    kind="rerank",
+    retrieval="clipped_l2_clipped_prior",
+    signal="l2",
+    candidate_m=50,
+    memory_scale=0.5,
+    intention_actions="clipped",
+    prior_actions="clipped",
+)
 
 
 def _calibration(path: Path) -> dict | None:
@@ -149,6 +247,13 @@ def _calibration(path: Path) -> dict | None:
         return None
     payload = json.loads(path.read_text())
     return {"stats": payload["stats"], "lambdas": payload["lambdas"]}
+
+
+def _representation_chunks(bank, name: str):
+    key = "action_chunk" if name == "raw" else "action_chunk_clipped"
+    if key not in bank:
+        raise KeyError(f"memory bank has no {key} representation")
+    return bank[key]
 
 
 def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, calibration, episode_index):
@@ -170,10 +275,14 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             noise_samples=4 if episode_index < 4 else 1,
         )
     if arm["kind"] == "global_oracle":
+        distance_name = str(arm.get("distance_actions", "raw"))
+        prior_name = str(arm.get("prior_actions", "raw"))
+        distance_bank = _representation_chunks(bank, distance_name)
+        prior_bank = None if prior_name == distance_name else _representation_chunks(bank, prior_name)
         return LiveOracleSteerer(
             policy,
             runtime["env"],
-            bank["action_chunk"],
+            distance_bank,
             list(bank["task_id"]),
             task,
             runtime["normalizer"],
@@ -186,6 +295,40 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             record_plans=True,
             dim_mask=dim_mask,
             memory_scale=float(arm["memory_scale"]),
+            prior_chunks=prior_bank,
+            expert_representation=str(arm.get("expert_representation", "raw")),
+            distance=str(arm.get("distance", "dtw")),
+        )
+    if arm["kind"] == "asymmetric":
+        asymmetric = bank["asymmetric_module"]
+        asymmetric_bank = bank["asymmetric_bank"]
+        fuse = AsymmetricQueryEncoder(asymmetric)
+        asymmetric_retriever = CosineRetriever(
+            asymmetric_bank["z"],
+            asymmetric_bank["action_chunk"],
+            episode_ids=list(asymmetric_bank["episode_id"]),
+            task_ids=list(asymmetric_bank["task_id"]),
+            timesteps=[int(value) for value in asymmetric_bank["timestep"].tolist()],
+            allowed_tasks=allowed,
+            top_k=1,
+            mode="top1",
+        )
+        return RetrievedActionSteerer(
+            policy,
+            asymmetric,
+            "last_h",
+            asymmetric_retriever,
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            representation="vlm_prefix_output",
+            dim_mask=dim_mask,
+            mask_type=arm["mask"],
+            record_plans=True,
+            memory_scale=float(arm["memory_scale"]),
+            action_mean=mean,
+            action_std=std,
+            action_fuse=fuse,
         )
     retriever = CosineRetriever(
         bank["z"],
@@ -275,9 +418,36 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             action_mean=mean,
             action_std=std,
         )
+    if arm["kind"] == "distilled":
+        reranker = DistilledReranker(
+            retriever,
+            bank["distilled_scorer"],
+            mean,
+            std,
+            horizon=int(arm["prefix"]),
+            candidate_m=int(arm["candidate_m"]),
+        )
+        return RetrievedActionSteerer(
+            policy,
+            module,
+            "last_h",
+            reranker,
+            beta=1.0,
+            schedule=schedule,
+            steer_steps=int(arm["prefix"]),
+            representation=getattr(module, "feature_representation", "vlm_prefix_output"),
+            dim_mask=dim_mask,
+            mask_type=arm["mask"],
+            record_plans=True,
+            memory_scale=float(arm["memory_scale"]),
+            action_mean=mean,
+            action_std=std,
+        )
     if arm["kind"] == "rerank":
         if calibration is None:
             raise SystemExit("intention reranking needs results/cross_task_intent_retrieval/offline_coverage/summary.json")
+        intention_actions = str(arm.get("intention_actions", "raw"))
+        prior_actions = str(arm.get("prior_actions", "raw"))
         reranker = IntentionReranker(
             retriever,
             signal=arm["signal"],
@@ -289,6 +459,9 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             blend=arm["blend"],
             abstain=bool(arm["abstain"]),
             lambdas=calibration["lambdas"] if arm["signal"] == "calibrated" else None,
+            score_chunks=None if intention_actions == "raw" else _representation_chunks(bank, intention_actions),
+            prior_chunks=None if prior_actions == "raw" else _representation_chunks(bank, prior_actions),
+            clip_intention=intention_actions == "clipped",
         )
         return RetrievedActionSteerer(
             policy,
@@ -324,6 +497,28 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
     )
 
 
+def _load_distilled_models(bank) -> None:
+    import torch
+
+    root = results_dir() / "oracle_distilled_selector"
+    if "distilled_scorer" not in bank and (root / "selector" / "checkpoint.pt").exists():
+        payload = torch.load(root / "selector" / "checkpoint.pt", map_location="cpu", weights_only=False)
+        scorer = CandidateScorer(width=int(payload["width"]))
+        scorer.load_state_dict(payload["state_dict"])
+        scorer.eval()
+        bank["distilled_scorer"] = scorer
+    if "asymmetric_module" not in bank and (root / "asymmetric" / "checkpoint.pt").exists():
+        payload = torch.load(root / "asymmetric" / "checkpoint.pt", map_location="cpu", weights_only=False)
+        module = AsymmetricCompressor(
+            query_steps=int(payload["query_steps"]),
+            memory_steps=int(payload["memory_steps"]),
+        )
+        module.load_state_dict(payload["state_dict"])
+        module.eval()
+        bank["asymmetric_module"] = module
+        bank["asymmetric_bank"] = load_bank(root / "asymmetric" / "bank.npz")
+
+
 def main() -> int:
     _silence_rollout_progress()
     parser = argparse.ArgumentParser()
@@ -336,6 +531,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
     apply_default_env()
+    import numpy as np
     import torch
     import yaml
 
@@ -354,6 +550,13 @@ def main() -> int:
         / "general_last_h_ema_cross_task.pt"
     )
     bank = load_bank(bank_path)
+    if any(ARMS[arm].get("distance_actions") == "clipped" or ARMS[arm].get("prior_actions") == "clipped" for arm in args.arms):
+        clipped_path = results_dir() / "clipped_action_memory" / "banks" / "shared_m50.npz"
+        clipped = np.load(clipped_path, allow_pickle=False)
+        clipped_ids = [str(value) for value in clipped["episode_id"].tolist()]
+        if clipped_ids != [str(value) for value in bank["episode_id"]]:
+            raise SystemExit(f"clipped bank episode order differs from {bank_path}")
+        bank["action_chunk_clipped"] = torch.from_numpy(np.asarray(clipped["action_chunk_clipped"], dtype=np.float32))
     output = args.output or (results_dir() / "cross_task_intent_retrieval" / "online")
     output.mkdir(parents=True, exist_ok=True)
     arms_path = output / "arms.json"
@@ -361,7 +564,9 @@ def main() -> int:
     recorded.update({arm: ARMS[arm] for arm in args.arms})
     arms_path.write_text(json.dumps(recorded, indent=2) + "\n")
     calibration = _calibration(results_dir() / "cross_task_intent_retrieval" / "offline_coverage" / "summary.json")
-    needs_encoder = any(ARMS[arm]["kind"] not in {"probe", "global_oracle"} for arm in args.arms)
+    needs_encoder = any(ARMS[arm]["kind"] not in {"probe", "global_oracle", "asymmetric"} for arm in args.arms)
+    if any(ARMS[arm]["kind"] in {"distilled", "asymmetric"} for arm in args.arms):
+        _load_distilled_models(bank)
     for task in args.tasks:
         if task not in rates:
             raise SystemExit(f"steering manifest has no base rate for {task}")
