@@ -1,0 +1,336 @@
+"""Continual memory banks, few-shot nesting, and learning metrics."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+import torch
+
+from robot_memory.broad_protocol import ARMS
+from robot_memory.continual import (
+    ADDITIONAL_FEW_SHOT_TASKS,
+    DynamicMemoryBank,
+    abstention_matches_unsteered,
+    assert_episode_roles_disjoint,
+    assert_slice_is_screen,
+    build_executed_windows,
+    condition_episodes,
+    continual_metrics,
+    executed_actions_from_plans,
+    experiences_to_threshold,
+    few_shot_jobs,
+    intervention_gate,
+    learning_curve_area,
+    materialize_condition,
+    memory_storage_bytes,
+    nested_memory_episodes,
+    prior_contribution,
+    related_sources,
+    rescued_and_lost,
+    retrieval_arm,
+    select_fixed_exponent,
+    shortlist_displacement,
+    shortlist_size,
+    source_fractions,
+    steered_weight,
+)
+from robot_memory.continual_report import render_few_shot_report
+from robot_memory.heldout import DIAGNOSTIC_TASKS
+
+
+def _static_bank() -> dict:
+    episodes: list[str] = []
+    tasks: list[str] = []
+    embeddings = []
+    actions = []
+    times = []
+    roster = ("push-v3", "sweep-v3", "hammer-v3", "stick-push-v3")
+    for task_index, task in enumerate(roster):
+        for episode_index in range(4):
+            episode_id = f"{task}-e{episode_index}"
+            for time in (0, 10):
+                episodes.append(episode_id)
+                tasks.append(task)
+                embeddings.append(torch.tensor([float(task_index), float(episode_index), float(time)]))
+                actions.append(torch.full((5, 3), float(episode_index)))
+                times.append(time)
+    return {
+        "z": torch.stack(embeddings),
+        "action_chunk": torch.stack(actions),
+        "timestep": np.asarray(times, dtype=np.int32),
+        "episode_id": episodes,
+        "task_id": tasks,
+    }
+
+
+def _episode(task: str, episode_id: str, *, stage: int, signature: str, policy: str = "expert") -> dict:
+    return {
+        "source_task": task,
+        "source_episode": episode_id,
+        "success": True,
+        "acquisition_stage": stage,
+        "acquisition_policy": policy,
+        "normalization_signature": signature,
+        "action_representation": "raw_normalized",
+        "parent_memory_ids": ["parent-0"],
+    }
+
+
+def _windows(episode_id: str, count: int = 2) -> list[dict]:
+    return [
+        {
+            "z": torch.tensor([float(index), 0.0, 0.0, 1.0]),
+            "action_chunk": torch.arange(8, dtype=torch.float32).reshape(4, 2) + index,
+            "timestep": index * 20,
+            "observation_time": index * 20,
+            "replan_boundary": True,
+        }
+        for index in range(count)
+    ]
+
+
+def test_empty_bank_is_the_unsteered_policy():
+    arm = retrieval_arm("bounded_intention", 0)
+    assert arm["kind"] == "base"
+    assert arm["memory_scale"] == 0.0
+    assert arm["empty_bank"] is True
+    assert arm["replan"] == ARMS["B20"]["replan"]
+    assert shortlist_size(0) == 0
+    bank = materialize_condition(_static_bank(), [])
+    assert bank["episode_id"] == []
+    assert bank["z"].shape[0] == 0
+
+
+def test_nested_target_sets_share_one_acquisition_order():
+    pool = [f"e{index}" for index in range(6)]
+    first = nested_memory_episodes(pool, [0, 1, 3, 5], seed=0)
+    second = nested_memory_episodes(pool, [0, 1, 3, 5], seed=1)
+    assert first[0] == []
+    assert set(first[1]) <= set(first[3]) <= set(first[5])
+    assert first[1][0] == first[3][0] == first[5][0]
+    assert first != second
+
+
+def test_target_and_cross_task_conditions_are_nested_and_disjoint_from_eval():
+    bank = _static_bank()
+    target = condition_episodes(bank, condition="T", target_task="stick-push-v3", size=3, seed=0)
+    cross = condition_episodes(bank, condition="C", target_task="stick-push-v3", size=0, seed=0)
+    both = condition_episodes(bank, condition="TC", target_task="stick-push-v3", size=3, seed=0)
+    smaller = condition_episodes(bank, condition="T", target_task="stick-push-v3", size=1, seed=0)
+    assert set(smaller) <= set(target)
+    assert set(target).isdisjoint(set(cross))
+    assert set(both) == set(cross) | set(target)
+    assert all(not episode.startswith("stick-push") for episode in cross)
+    evaluation = ["stick-push-v3-eval"]
+    assert_episode_roles_disjoint(both, evaluation)
+    with pytest.raises(AssertionError):
+        assert_episode_roles_disjoint(both + evaluation, evaluation)
+
+
+def test_related_and_unrelated_sources_are_predefined_and_size_matched():
+    assert "soccer-v3" in ADDITIONAL_FEW_SHOT_TASKS
+    assert related_sources("hammer-v3") == ()
+    assert "stick-pull-v3" in related_sources("stick-push-v3")
+    assert "hammer-v3" not in related_sources("stick-push-v3")
+    bank = _static_bank()
+    related = condition_episodes(bank, condition="S", target_task="stick-push-v3", size=2, seed=0)
+    unrelated = condition_episodes(bank, condition="R", target_task="stick-push-v3", size=2, seed=0)
+    related_source = [episode for episode in related if not episode.startswith("stick-push")]
+    unrelated_source = [episode for episode in unrelated if not episode.startswith("stick-push")]
+    assert len(related_source) == len(unrelated_source) == 4
+    assert set(related_source).isdisjoint(set(unrelated_source))
+    jobs = few_shot_jobs(("hammer-v3", "stick-push-v3"), [0, 1], [0], ("B", "R", "S"), ("bounded_intention",))
+    assert not any(job["task"] == "hammer-v3" and job["condition"] in {"R", "S"} for job in jobs)
+    assert any(job["task"] == "stick-push-v3" and job["condition"] == "S" and job["size"] == 0 for job in jobs)
+
+
+def test_shortlist_uses_the_whole_bank_when_it_is_smaller_than_50():
+    small = retrieval_arm("bounded_intention", 3)
+    large = retrieval_arm("bounded_intention", 80)
+    original = retrieval_arm("original_ema", 10)
+    assert small["candidate_m"] == 3
+    assert large["candidate_m"] == 50
+    assert small["memory_scale"] == 0.5 and small["prefix"] == 5
+    assert original["prefix"] == 50 and original["memory_scale"] == 1.0
+    assert original["cosine_scaled_exponent"] is True
+    assert original["replan"] == small["replan"] == 20
+
+
+def test_reserved_diagnostic_tail_stays_unused():
+    assert_slice_is_screen(DIAGNOSTIC_TASKS[0], 0)
+    with pytest.raises(ValueError):
+        assert_slice_is_screen(DIAGNOSTIC_TASKS[0], 30)
+    with pytest.raises(ValueError):
+        assert_slice_is_screen(DIAGNOSTIC_TASKS[0], 60)
+
+
+def test_executed_windows_cross_replans_and_repeat_the_terminal_action():
+    first = torch.zeros(50, 2)
+    second = torch.ones(50, 2)
+    first[20] = 9
+    second[0] = 3
+    executed = executed_actions_from_plans([first, second], replan=20, n_executed=25)
+    assert executed.shape == (25, 2)
+    assert torch.equal(executed[20], second[0])
+    assert not torch.equal(executed[20], first[20])
+    embeddings = torch.eye(2, 4)
+    windows = build_executed_windows(executed, embeddings, [0, 20], chunk_size=8, replan=20, boundaries_only=True)
+    assert [window["timestep"] for window in windows] == [0, 20]
+    assert windows[0]["observation_time"] == 0
+    assert torch.equal(windows[1]["action_chunk"][0], second[0])
+    terminal = windows[1]["action_chunk"]
+    assert torch.equal(terminal[4], executed[-1])
+    assert torch.equal(terminal[-1], executed[-1])
+    with pytest.raises(ValueError, match="observation 1"):
+        build_executed_windows(executed, embeddings, [0, 20], chunk_size=8, replan=20, boundaries_only=False)
+
+
+def test_failed_episodes_and_mismatched_normalization_do_not_enter():
+    signature = "norm-a"
+    bank = DynamicMemoryBank(ema_mean=torch.zeros(4), normalization_signature=signature, embedding_dim=4, chunk_size=4)
+    episode = _episode("push-v3", "ep-fail", stage=0, signature=signature)
+    episode["success"] = False
+    assert bank.add_windows(_windows("ep-fail"), success=False, episode=episode) == 0
+    assert len(bank) == 0
+    added = bank.add_windows(_windows("ep-ok"), success=True, episode=_episode("push-v3", "ep-ok", stage=0, signature=signature))
+    assert added == 2
+    rejected = _episode("push-v3", "ep-other", stage=0, signature="norm-b")
+    with pytest.raises(ValueError, match="normalization"):
+        bank.add_windows(_windows("ep-other"), success=True, episode=rejected)
+    assert len(bank.episodes()) == 1
+    bank.assert_ema_frozen()
+    bank.ema_mean.add_(1)
+    with pytest.raises(AssertionError, match="EMA"):
+        bank.assert_ema_frozen()
+
+
+def test_future_tasks_and_evaluation_episodes_are_excluded():
+    signature = "norm-a"
+    bank = DynamicMemoryBank(ema_mean=torch.arange(4, dtype=torch.float32), normalization_signature=signature, embedding_dim=4, chunk_size=4)
+    bank.set_frontier(("push-v3", "hammer-v3"), stage=1)
+    bank.forbid_episodes(["eval-0"])
+    with pytest.raises(AssertionError, match="not an acquired"):
+        bank.add_windows(
+            _windows("ham"),
+            success=True,
+            episode=_episode("hammer-v3", "ham", stage=1, signature=signature),
+        )
+    with pytest.raises(AssertionError, match="evaluation"):
+        bank.add_windows(
+            _windows("eval-0"),
+            success=True,
+            episode=_episode("push-v3", "eval-0", stage=0, signature=signature),
+        )
+    bank.add_windows(_windows("ok"), success=True, episode=_episode("push-v3", "ok", stage=0, signature=signature))
+    bank.assert_no_future_memories()
+    bank.assert_no_evaluation_episodes()
+    view = bank.as_bank(excluded_tasks=["push-v3"])
+    assert view["episode_id"] == []
+    kept = bank.as_bank(excluded_episodes=["other"])
+    assert kept["episode_id"] == ["ok", "ok"]
+    assert kept["observation_time"] == [0, 20]
+
+
+def test_snapshots_round_trip_and_eviction_respects_capacity(tmp_path):
+    signature = "norm-a"
+    mean = torch.tensor([0.25, 0.0, 0.0, 1.0])
+    bank = DynamicMemoryBank(ema_mean=mean, normalization_signature=signature, embedding_dim=4, chunk_size=4)
+    bank.set_frontier(("push-v3", "sweep-v3"), stage=2)
+    bank.forbid_episodes(["eval-1"])
+    for index, task in enumerate(("push-v3", "push-v3", "sweep-v3", "sweep-v3")):
+        bank.add_windows(
+            _windows(f"e{index}", count=1),
+            success=True,
+            episode=_episode(task, f"e{index}", stage=index // 2, signature=signature, policy="expert" if index < 3 else "vla"),
+        )
+    path = tmp_path / "bank.npz"
+    bank.save(path)
+    restored = DynamicMemoryBank.load(path)
+    assert torch.equal(restored.ema_mean, mean)
+    assert restored.provenance()["n_episodes"] == 4
+    assert restored.as_bank()["episode_id"] == bank.as_bank()["episode_id"]
+    assert torch.equal(restored.as_bank()["z"], bank.as_bank()["z"])
+    assert restored.as_bank()["parent_memory_ids"][0] == ["parent-0"]
+    removed = restored.evict(2, "fifo")
+    assert removed == 2
+    assert restored.episodes() == [("sweep-v3", "e2"), ("sweep-v3", "e3")]
+    balanced = DynamicMemoryBank.load(path)
+    balanced.evict(2, "task_balanced")
+    assert [task for task, _episode in balanced.episodes()].count("push-v3") == 1
+    assert [task for task, _episode in balanced.episodes()].count("sweep-v3") == 1
+    diverse = DynamicMemoryBank.load(path)
+    first = diverse.evict(2, "diversity", seed=0)
+    second = DynamicMemoryBank.load(path)
+    second.evict(2, "diversity", seed=0)
+    assert first == 2
+    assert diverse.episodes() == second.episodes()
+    random_a = DynamicMemoryBank.load(path)
+    random_b = DynamicMemoryBank.load(path)
+    random_a.evict(2, "random", seed=4)
+    random_b.evict(2, "random", seed=4)
+    assert random_a.episodes() == random_b.episodes()
+    assert len(random_a.episodes()) == 2
+
+
+def test_closed_gate_is_zero_memory_weight_and_the_base_velocity():
+    assert steered_weight(0.5, 0.0) == 0.0
+    assert intervention_gate("G0", {}, {}) == 1.0
+    assert intervention_gate("G1", {"cosine": 0.9}, {"cosine": 0.95}) == 0.0
+    assert intervention_gate("G3", {"cosine": 0.99, "direction": 0.2}, {"cosine": 0.9, "direction": 0.5}) == 0.0
+    assert intervention_gate("G5", {}, {}) == 0.0
+    assert intervention_gate("G5", {"direction": 1.0, "direction_margin": 1.0}, {}) == 1.0
+    v_base = torch.zeros(1, 2, 2)
+    x_t = torch.ones(1, 2, 2)
+    prior = torch.full((1, 2, 2), 3.0)
+    time = torch.ones(1)
+    assert abstention_matches_unsteered(0.5, 0.0, v_base, x_t, prior, time, "pow:1.00000000")
+    mixed = steered_weight(0.5, intervention_gate("G2", {"direction": 0.9}, {"direction": 0.5}))
+    assert mixed == 0.5
+
+
+def test_continual_metrics_do_not_assume_a_rising_curve():
+    area = learning_curve_area([0, 1, 2], [0.0, 1.0, 0.0])
+    assert area == pytest.approx(1.0)
+    reached = experiences_to_threshold([0, 1, 3], [0.0, 0.8, 0.2], 0.5)
+    assert reached == {"first_n": 1, "sustained": False}
+    assert prior_contribution(0.4, 0.5) == pytest.approx(-0.1)
+    paired = rescued_and_lost([False, True, True], [True, True, False])
+    assert paired == {"rescued": 1, "lost": 1, "n": 3}
+    matrix = [
+        [0.2, 0.0, 0.0],
+        [0.9, 0.5, 0.4],
+        [0.4, 0.7, 0.6],
+    ]
+    metrics = continual_metrics(matrix, [0.2, 0.1, 0.3])
+    assert metrics["acc"][0] == pytest.approx(0.2)
+    assert metrics["acc"][2] == pytest.approx((0.4 + 0.7 + 0.6) / 3)
+    assert metrics["fwt"] == pytest.approx(((0.0 - 0.1) + (0.4 - 0.3)) / 2)
+    assert metrics["bwt"] == pytest.approx(((0.4 - 0.2) + (0.7 - 0.5)) / 2)
+    assert metrics["forgetting"] == pytest.approx([0.5, -0.2])
+    fractions = source_fractions(["push-v3", "hammer-v3", "push-v3"], "push-v3")
+    assert fractions["current"] == pytest.approx(2 / 3)
+    assert fractions["previous"] == pytest.approx(1 / 3)
+    assert memory_storage_bytes(2, embedding_dim=64, chunk_size=50, action_dim=32) == 2 * (128 + 6400)
+    changed = shortlist_displacement(
+        {"top1": ("e0", 0), "selected": ("e0", 0), "source_task": "push-v3", "cosine": 0.9, "direction": 0.2},
+        {
+            "shortlist": [("e1", 0), ("e0", 0)],
+            "selected": ("e1", 0),
+            "source_task": "hammer-v3",
+            "cosine": 0.95,
+            "direction": 0.1,
+            "added": [("e1", 0)],
+        },
+    )
+    assert changed["top1_retained"] is True
+    assert changed["selected_changed"] is True
+    assert changed["replaced_by_new"] is True
+    assert changed["cosine_delta"] == pytest.approx(0.05)
+    assert select_fixed_exponent({0.25: 0.4, 0.5: 0.4, 1.0: 0.2}) == 0.25
+
+
+def test_empty_few_shot_report_does_not_invent_results():
+    text = render_few_shot_report({"n_episodes": 0, "cells": []}, None)
+    assert "No few-shot episodes have been recorded" in text
+    assert "online_eval[30:100]" in text
+    assert "`hammer-v3`" in text
