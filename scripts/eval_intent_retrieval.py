@@ -511,12 +511,15 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
     )
 
 
-def _load_distilled_models(bank) -> None:
+def _load_distilled_models(bank, selector_checkpoint: Path | None = None) -> None:
     import torch
 
     root = results_dir() / "oracle_distilled_selector"
-    if "distilled_scorer" not in bank and (root / "selector" / "checkpoint.pt").exists():
-        payload = torch.load(root / "selector" / "checkpoint.pt", map_location="cpu", weights_only=False)
+    selector_path = Path(selector_checkpoint) if selector_checkpoint else root / "selector" / "checkpoint.pt"
+    if selector_checkpoint is not None and not selector_path.exists():
+        raise SystemExit(f"missing selector checkpoint {selector_path}")
+    if "distilled_scorer" not in bank and selector_path.exists():
+        payload = torch.load(selector_path, map_location="cpu", weights_only=False)
         scorer = CandidateScorer(width=int(payload["width"]))
         scorer.load_state_dict(payload["state_dict"])
         scorer.eval()
@@ -543,6 +546,7 @@ def main() -> int:
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--selector-checkpoint", type=Path, default=None)
     args = parser.parse_args()
     apply_default_env()
     import numpy as np
@@ -580,7 +584,7 @@ def main() -> int:
     calibration = _calibration(results_dir() / "cross_task_intent_retrieval" / "offline_coverage" / "summary.json")
     needs_encoder = any(ARMS[arm]["kind"] not in {"probe", "global_oracle", "asymmetric"} for arm in args.arms)
     if any(ARMS[arm]["kind"] in {"distilled", "asymmetric"} for arm in args.arms):
-        _load_distilled_models(bank)
+        _load_distilled_models(bank, args.selector_checkpoint)
     for task in args.tasks:
         if task not in rates:
             raise SystemExit(f"steering manifest has no base rate for {task}")
