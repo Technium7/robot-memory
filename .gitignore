@@ -150,6 +150,8 @@ results/general_task_benchmark/heldout_borrowing/*
 !results/general_task_benchmark/heldout_borrowing/cross_twin_rerank5/**
 !results/general_task_benchmark/heldout_borrowing/cross_twin2_rerank5/
 !results/general_task_benchmark/heldout_borrowing/cross_twin2_rerank5/**
+!results/general_task_benchmark/heldout_borrowing/cross_twin2/
+!results/general_task_benchmark/heldout_borrowing/cross_twin2/**
 !results/general_task_benchmark/compressor_ema_cross_task_twin_v2/
 results/general_task_benchmark/compressor_ema_cross_task_twin_v2/*
 !results/general_task_benchmark/compressor_ema_cross_task_twin_v2/checkpoints/

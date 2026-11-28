@@ -149,6 +149,7 @@ class _GatedSteerer(RetrievedActionSteerer):
     self_below: float | None = None
     episode_seed: int = 0
     rerank: bool = False
+    skip_first: int = 0
 
     def _self_agreement(self, base, images, img_masks, lang_tokens, lang_masks, state) -> float | None:
         import torch
@@ -222,7 +223,17 @@ class _GatedSteerer(RetrievedActionSteerer):
         blocked = self._randomly_blocked()
         self_agreement = self._self_agreement(base, images, img_masks, lang_tokens, lang_masks, state)
         unsure = self.self_below is None or (self_agreement is not None and self_agreement < self.self_below)
-        keep = agreement >= self.gate and cosine_ok and needs_help and rate_ok and not blocked and unsure
+        early = len(self.retrieval_log) <= self.skip_first  # chunk index (1-based) within the first skip_first chunks
+        entry["early_blocked"] = bool(early)
+        # Plan logging (normalized action space): summed xyz over 25 and 50 steps and mean gripper over 25 steps,
+        # for the unsteered plan and the retrieved memory, so endpoint and gripper checks can be tested offline.
+        r4 = lambda t: [round(float(x), 4) for x in t]
+        entry["plan_log"] = {
+            "plan_xyz25": r4(base[0, :25, :3].float().sum(dim=0)), "mem_xyz25": r4(prior[:25, :3].sum(dim=0)),
+            "plan_xyz50": r4(base[0, :50, :3].float().sum(dim=0)), "mem_xyz50": r4(prior[:50, :3].sum(dim=0)),
+            "plan_grip25": round(float(base[0, :25, 3].float().mean()), 4), "mem_grip25": round(float(prior[:25, 3].mean()), 4),
+        }
+        keep = not early and agreement >= self.gate and cosine_ok and needs_help and rate_ok and not blocked and unsure
         entry["rate_ok"] = bool(rate_ok)
         entry["random_blocked"] = bool(blocked)
         entry["self_agreement"] = self_agreement
@@ -254,10 +265,13 @@ def main() -> int:
     parser.add_argument("--self-below", type=float, default=None)
     parser.add_argument("--fixed-rate", type=float, default=None,
                         help="use this r for every task in r/b instead of its published base rate (b-only: no task-specific prior)")
+    parser.add_argument("--skip-first", type=int, default=0,
+                        help="never steer the first N chunks of an episode (the approach phase)")
     parser.add_argument("--rerank-k", type=int, default=0,
                         help="rerank the compressed key's top k by direction agreement with the gate's unsteered chunk (needs --key ema)")
     parser.add_argument("--tasks", nargs="*", default=DEFAULT_TASKS)
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--offset", type=int, default=0, help="skip the first N online_eval episodes (fresh-episode confirmation)")
     parser.add_argument("--worker", type=int, default=0)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--device", default="cuda")
@@ -279,6 +293,8 @@ def main() -> int:
         run_name += f"_cut{args.min_cosine:g}"
     if args.fixed_rate is not None:
         run_name += f"_r{args.fixed_rate:g}"
+    if args.skip_first > 0:
+        run_name += f"_skip{args.skip_first}"
     if args.rerank_k > 0:
         if args.key != "ema":
             raise SystemExit("--rerank-k reranks the compressed key; use --key ema")
@@ -322,7 +338,7 @@ def main() -> int:
 
     for task in mine:
         manifest, online_ids, version = _online_ids(task)
-        online_ids = online_ids[: args.limit]
+        online_ids = online_ids[args.offset : args.offset + args.limit]
         log_path = root / f"{task}.jsonl"
         done = {str(r["episode_id"]) for r in read_jsonl(log_path)} if log_path.exists() else set()
         if set(online_ids) <= done:
@@ -364,6 +380,7 @@ def main() -> int:
                 if args.rerank_k > 0:
                     _plan_rerank(retriever.compressed, args.rerank_k, args.gate_horizon)
                     steerer.rerank = True
+                steerer.skip_first = args.skip_first
                 steerer.gate = args.gate
                 steerer.gate_horizon = args.gate_horizon
                 steerer.min_cosine = args.min_cosine
@@ -400,7 +417,7 @@ def main() -> int:
                         "alpha_max": args.alpha_max, "gate": args.gate, "gate_horizon": args.gate_horizon, "replan": args.replan, "min_cosine": args.min_cosine,
                         "fail_model": args.fail_model, "memory": args.memory,
                         "r_gate": args.r_gate, "random_block": args.random_block, "self_samples": args.self_samples,
-                        "self_below": args.self_below, "compressor": args.compressor, "rerank_k": args.rerank_k, "fixed_rate": args.fixed_rate, "steer_below": args.steer_below if fail is not None else None,
+                        "self_below": args.self_below, "compressor": args.compressor, "rerank_k": args.rerank_k, "fixed_rate": args.fixed_rate, "skip_first": args.skip_first, "steer_below": args.steer_below if fail is not None else None,
                         "n_chunks": len(log),
                         "fraction_steered": _mean([float(row["steered"]) for row in log]),
                         "mean_agreement": _mean([float(row["gate_agreement"]) for row in log]),
@@ -412,7 +429,8 @@ def main() -> int:
                              "agreement": row["gate_agreement"], "cosine_ok": row["cosine_ok"], "p_success": row["p_success"],
                              "self_agreement": row.get("self_agreement"), "random_blocked": row.get("random_blocked"),
                              "steered": row["steered"], "rerank_rank": row.get("rerank_rank"),
-                             "top1_source_task": row.get("top1_source_task"), "top1_plan_agreement": row.get("top1_plan_agreement")}
+                             "top1_source_task": row.get("top1_source_task"), "top1_plan_agreement": row.get("top1_plan_agreement"),
+                             "early_blocked": row.get("early_blocked"), "plan_log": row.get("plan_log")}
                             for row in log
                         ],
                     }

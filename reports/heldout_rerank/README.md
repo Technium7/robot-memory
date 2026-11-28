@@ -3,7 +3,9 @@
 **Question.** When a task's own memories are removed from the bank, every memory is borrowed from another task. Can a
 better key, or a check against the VLA's own plan, make that borrowing help?
 
-**Short answer.** Both help, but borrowing still loses to no steering. The cross-task key beats the original EMA key,
+**Short answer.** Both help, but ungated borrowing still loses to no steering. Gating which chunks are steered, and
+not steering during the first 50 steps, gives the first held-out arm above no steering (0.461 vs 0.447 at replan 25,
+p = 0.04; see "Gating, and not steering during the approach"). Without the gate, the cross-task key beats the original EMA key,
 and the rerank adds 3 more points on top of it. Held-out steering is still 0.10 below the unsteered VLA, because the
 key keeps proposing memories from opposite-direction twin tasks.
 
@@ -142,18 +144,86 @@ These replay retrieval on the bank, using each window's true 25-step motion as t
 3. Better direction does not convert to success: twin v2 halves twin borrowing and opposite picks and still ties
    (0.213). Key and rerank changes have plateaued at about 0.21; the next lever is deciding *when* to borrow.
 
+## Twin v2 without the rerank
+
+Twin v2 top-1 scores 0.180, no better than cross-task top-1 (0.185; 116 / 121, p = 0.8). The rerank adds the whole
+gain on either key: twin v2 0.180 → 0.213 (91 / 56, p = 0.005). Twin v2's better offline direction agreement did not
+carry over online.
+
+## Gating, and not steering during the approach
+
+All arms below replan every 25 steps and use the twin v2 key + rerank. The **cosine cutoff** skips steering when the
+chosen memory's cosine is below 0.955, a threshold that passes 43% of held-out chunks, the same share as the raw key's
+0.965. The **direction gate** skips steering when the memory's first 25 steps disagree with the VLA's own unsteered
+chunk (agreement < 0.4). Same 1,050 episodes; the baseline is no steering at replan 25.
+
+| Arm | Success | Chunks steered | Only arm / only no steering | p |
+|---|---:|---:|---|---:|
+| No steering, replan 25 | 0.447 | — | | |
+| Gated r/b | 0.405 | 31% | 62 / 106 | 0.001 |
+| Gated b-only (r fixed at 0.3266) | 0.398 | 31% | 74 / 125 | 0.0004 |
+| **Gated, no steering in the first 50 steps** | **0.461** | 18% | **31 / 16** | **0.04** |
+
+- Replanning every 25 steps alone lifts the unsteered VLA from 0.318 to 0.447.
+- **Most borrows are rejected, and the more a task is steered, the more it loses** (Spearman −0.35, p = 0.04 across
+  tasks). In the gated r/b arm the cosine cutoff blocks 66% of chunks and the direction gate only 3%, because the
+  rerank already picks plan-agreeing memories.
+- **Assembly, hammer and push** account for 30 of the gated arm's 44 lost episodes. Their memories pass on direction
+  (agreement 0.80–0.93) but are steered from the first chunk, while the unsteered VLA solves these tasks within
+  62–97 steps. Not steering in the first 50 steps restores them exactly (27 → 57 of 90, the same as no steering).
+- **The no-early-steering win comes from the episodes the VLA is struggling with.** 553 episodes are never steered,
+  and 552 of them end exactly as with no steering. In the 497 steered episodes, where no steering succeeds only 29%
+  of the time, the arm gains 30 and loses 16.
+- b-only ≈ r/b (29 / 36, p = 0.46), so the task's own base rate is not needed once the gate is on.
+- The 50-step cutoff was chosen after seeing the failures. A confirmation on fresh episodes 31–60 is queued.
+
+### Plan-level checks that do not separate good borrows from bad
+
+These steered chunks come from the no-early-steering arm, grouped by episode outcome compared with no steering:
+
+| Outcome | Chunks | Endpoint gap / plan length | 50-step direction | Gripper gap |
+|---|---:|---:|---:|---:|
+| Won (only this arm succeeds) | 77 | 0.55 | +0.68 | 0.07 |
+| Lost (only no steering succeeds) | 156 | 0.45 | +0.87 | 0.13 |
+
+Memories in lost episodes agree with the VLA's plan *more* than those in won episodes, so endpoint, direction and
+gripper filters would block the helpful borrows.
+
+## By difficulty tier
+
+These are the roster's tiers from the VLA survey: very hard < 0.2 (6 tasks), hard 0.2–0.5 (13), medium (16). Each cell
+gives arm success vs no steering on the first 30 episodes per task; \* marks paired McNemar p < 0.05.
+
+| Key / arm | Very hard | Hard + very hard | Medium |
+|---|---|---|---|
+| Raw prefix, cosine-only (replan 50) | 0.161 vs 0.100 | 0.112 vs 0.186\* | 0.183 vs 0.475\* |
+| Original EMA | 0.033 vs 0.100\* | 0.044 vs 0.186\* | 0.225 vs 0.475\* |
+| Cross-task + rerank | 0.083 vs 0.100 | 0.151 vs 0.186 | 0.287 vs 0.475\* |
+| Twin v2 + rerank | 0.061 vs 0.100 | 0.116 vs 0.186\* | 0.329 vs 0.475\* |
+| Gated, no early steering (replan 25) | 0.167 vs 0.189 | 0.339 vs 0.328 | 0.606 vs 0.588 |
+
+No key helps the weakest tasks. The raw cosine-only gain on the very-hard tier is almost all pick-out-of-hole (23 vs 8
+of 50). The policy was trained on all 50 Meta-World tasks, so these "held-out" tasks are new only to the memory bank,
+not to the VLA.
+
+## Offline checks of RAGu-style fixes
+
+- **Language category filter** (borrow only from tasks whose instruction shares a verb): direction agreement drops
+  from 0.73 to 0.47–0.54 for twin v2, and it removes only the coffee twin pair. Meta-World verbs do not encode
+  direction (push and push-back are both "push"). `code/category_filter.py`.
+- **Warping by object offset:** we replayed every bank episode in the simulator to get real hand paths
+  (`code/replay_hand_paths.py`). Warping makes the paths further from the true motion, not closer: held-out 3.8 → 5.5 cm
+  over 25 steps, own task 1.5 → 1.8 cm. Across tasks, "the object" is a different thing in each scene.
+  `code/warp_offline.py`.
+
 ## Runs in progress
 
-| Run | Setup | Why |
-|---|---|---|
-| Twin v2, top-1 (`heldout_borrowing/cross_twin2`) | Same protocol as the table above, no rerank | Whether the key alone already does the rerank's job |
-| No steering, replan 25 (`borrow_gate/raw_rb_cap4_gate1.01_replan25`) | Filled from 23 to all 35 tasks × 30 | Control for the gated arms below |
-| Twin v2 + rerank + gate + cutoff, r/b | `eval_borrow_gate.py --key ema --rerank-k 5 --gate 0.4 --min-cosine 0.955 --replan 25`, cap 4 | The cutoff + gate tied no steering with the raw key on 10 tasks (0.47 vs 0.49); first test on all 35 with the new key |
-| Same, b only | `--fixed-rate 0.3266` (mean base rate over the 35 tasks) | Needs nothing from the new task, as for a truly novel task |
-
-The rerank plan in the gated arms is the gate's own unsteered chunk (same noise), so it costs nothing extra. The
-cutoff 0.955 passes the same share of held-out chunks (43%) as the raw key's 0.965 (`code/cutoff_calib.py`). Queue:
-`code/run_twin2_top1.sh`, then `code/run_gate_twin2.sh`.
+| Run | Why |
+|---|---|
+| Own-task random memory, any timestep / matched timestep (35 × 50, `code/eval_own_random.py`) | Does the key beat a random memory of the right task and phase? |
+| Twin v2 key with own memories in the bank (35 × 50, `code/eval_own_twin2.py`) | Do cross-task keys still use the task's own memories? |
+| Gated, no early steering, b-only (episodes 1–30) | Novel-task version of the best arm |
+| No steering + gated no-early-steering on fresh episodes 31–60 | Confirms the 50-step cutoff |
 
 ## Files
 
@@ -166,4 +236,6 @@ cutoff 0.955 passes the same share of held-out chunks (43%) as the raw key's 0.9
 - `results/general_task_benchmark/compressor_ema_cross_task_twin_v2/checkpoints/`: the twin v2 key (best epoch 95).
 - `code/twin_borrow_compare.py`: the opposite-twin table. `code/rerank_sim_twin2.py`, `code/rerank_sim_fullbank.py`,
   `code/cutoff_calib.py`: the offline checks.
-- `scripts/eval_borrow_gate.py` (this branch): the gate, with `--rerank-k`, `--fixed-rate` and `--compressor`.
+- `scripts/eval_borrow_gate.py` (this branch): the gate, with `--rerank-k`, `--fixed-rate`, `--compressor`,
+  `--skip-first`, `--offset`, and per-chunk plan logging.
+- `code/gate_and_tier_tables.py`: recomputes the gating and tier tables.
