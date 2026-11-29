@@ -314,6 +314,13 @@ def main() -> int:
     parser.add_argument("--retrieval-k", type=int, default=None)
     parser.add_argument("--retrieval-mode", choices=["top1", "uniform", "softmax"], default=None)
     parser.add_argument("--retrieval-temperature", type=float, default=None)
+    parser.add_argument("--rerank-cmass-weight", type=float, default=None,
+                        help="Enable top-K action reranking; 0 is raw DTW, 1 is cMass, intermediate values mix both.")
+    parser.add_argument("--rerank-k", type=int, default=5)
+    parser.add_argument("--rerank-horizon", type=int, default=16)
+    parser.add_argument("--rerank-raw-scale", type=float, default=None)
+    parser.add_argument("--rerank-cmass-scale", type=float, default=None)
+    parser.add_argument("--rerank-cmass-keep-scale", action="store_true")
     parser.add_argument("--result-dir", type=Path, default=None)
     parser.add_argument(
         "--similarity-beta",
@@ -337,6 +344,22 @@ def main() -> int:
         help="Append each finished episode to a jsonl and skip ids already in that file.",
     )
     args = parser.parse_args()
+    rerank = None
+    if args.rerank_cmass_weight is not None:
+        weight = args.rerank_cmass_weight
+        if not 0 <= weight <= 1 or args.rerank_k < 1 or args.rerank_horizon < 1:
+            raise SystemExit("rerank weight must be in [0,1], and K and horizon must be positive")
+        if any(x is not None and x <= 0 for x in (args.rerank_raw_scale, args.rerank_cmass_scale)):
+            raise SystemExit("rerank distance scales must be positive")
+        if 0 < weight < 1 and (args.rerank_raw_scale is None or args.rerank_cmass_scale is None):
+            raise SystemExit("hybrid reranking requires independently calibrated --rerank-raw-scale and --rerank-cmass-scale")
+        if args.retrieval_k is not None or args.retrieval_mode is not None or args.retrieval_temperature is not None:
+            raise SystemExit("use --rerank-k instead of the aggregation retrieval options")
+        if args.correction_checkpoint is not None:
+            raise SystemExit("reranking cannot be combined with an action correction head")
+        rerank = {"cmass_weight": weight, "horizon": args.rerank_horizon,
+                  "raw_scale": args.rerank_raw_scale or 1.0, "cmass_scale": args.rerank_cmass_scale or 1.0,
+                  "cmass_keep_scale": args.rerank_cmass_keep_scale, "k": args.rerank_k}
     apply_default_env()
     config = _config(args.config)
     import numpy as np
@@ -457,6 +480,10 @@ def main() -> int:
                 label = f"{label}_{args.variant}"
             if retrieval_explicit and method in retrieved_methods:
                 label = f"{label}_{retrieval_result_suffix(retrieval_k, retrieval_mode, retrieval_temperature)}"
+            if rerank is not None and method in retrieved_methods:
+                label += (f"_rerank_k{rerank['k']}_h{rerank['horizon']}_w{rerank['cmass_weight']:g}"
+                          f"_r{rerank['raw_scale']:g}_c{rerank['cmass_scale']:g}"
+                          f"_{'keep' if rerank['cmass_keep_scale'] else 'scaleinv'}")
             if args.similarity_beta and method in retrieved_methods:
                 label = f"{label}_simbeta"
             if args.cosine_gamma and method in retrieved_methods:
@@ -589,8 +616,8 @@ def main() -> int:
                     checkpoint_center = getattr(module, "center_mean", None)
                     retriever = _bank_retriever(
                         bank,
-                        retrieval_k=retrieval_k if retrieval_explicit else 1,
-                        retrieval_mode=retrieval_mode if retrieval_explicit else "top1",
+                        retrieval_k=rerank["k"] if rerank else (retrieval_k if retrieval_explicit else 1),
+                        retrieval_mode="uniform" if rerank else (retrieval_mode if retrieval_explicit else "top1"),
                         retrieval_temperature=retrieval_temperature,
                         allowed_tasks=args.allowed_tasks,
                         center=bool(args.center_embeddings) and checkpoint_center is None,
@@ -610,6 +637,7 @@ def main() -> int:
                         cosine_gamma=args.cosine_gamma,
                         representation=getattr(module, "feature_representation", "vlm_prefix_output"),
                         schedule_from_cosine=exponent_for,
+                        rerank=rerank,
                     )
                 if steerer is not None:
                     steerer.install()
@@ -648,6 +676,8 @@ def main() -> int:
                 )
                 if retrieval is not None:
                     episode["retrieval"] = retrieval
+                if rerank is not None and steerer is not None and hasattr(steerer, "retrieval_log"):
+                    episode["rerank_details"] = [row["rerank"] for row in steerer.retrieval_log if "rerank" in row]
                 episodes.append(episode)
                 if log_path is not None:
                     from robot_memory.general_benchmark import append_unique_jsonl
@@ -675,6 +705,7 @@ def main() -> int:
                     [float(episode["wall_seconds"]) for episode in episodes if episode.get("wall_seconds") is not None]
                 ),
                 "policy": config["policy"],
+                "action_rerank": rerank if method in retrieved_methods else None,
             }
             if method == "closest_action":
                 extra.update(
@@ -692,8 +723,8 @@ def main() -> int:
             elif method in retrieved_methods:
                 extra.update(
                     {
-                        "retrieval_k": retrieval_k if retrieval_explicit else 1,
-                        "retrieval_mode": retrieval_mode if retrieval_explicit else "top1",
+                        "retrieval_k": rerank["k"] if rerank else (retrieval_k if retrieval_explicit else 1),
+                        "retrieval_mode": "action_rerank" if rerank else (retrieval_mode if retrieval_explicit else "top1"),
                         "retrieval_temperature": retrieval_temperature if retrieval_explicit and retrieval_mode == "softmax" else None,
                         "checkpoint_sha256": checkpoint_sha,
                         "bank_path": None if bank_path is None else str(bank_path),

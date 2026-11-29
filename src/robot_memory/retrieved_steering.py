@@ -175,7 +175,7 @@ class CosineRetriever:
             chosen_scores = flat_scores[index].detach().float().cpu().reshape(1)
             weights = torch.ones(1, dtype=torch.float32)
         else:
-            k = min(self.top_k, int(flat_scores.numel()))
+            k = min(self.top_k, int(torch.isfinite(flat_scores).sum().item()))
             chosen_scores, chosen_index = torch.topk(flat_scores, k=k, largest=True, sorted=True)
             chosen_index = chosen_index.detach().cpu().long()
             chosen_scores = chosen_scores.detach().float().cpu()
@@ -283,6 +283,7 @@ class RetrievedActionSteerer:
         cosine_gamma: bool = False,
         representation: str = "vlm_prefix_output",
         schedule_from_cosine: Callable[[float], float] | None = None,
+        rerank: dict | None = None,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
@@ -307,6 +308,9 @@ class RetrievedActionSteerer:
         if self.schedule_from_cosine is not None and (self.similarity_beta or self.cosine_gamma):
             raise ValueError("a per-retrieval exponent cannot be combined with similarity beta or cosine gamma")
         self.schedule = schedule
+        self.rerank = rerank
+        if rerank is not None and (transform is not None or action_mean is None or action_std is None):
+            raise ValueError("action reranking requires normalization statistics and no transform head")
         self.transform = transform
         self.action_mean = None if action_mean is None else action_mean.float()
         self.action_std = None if action_std is None else action_std.float()
@@ -434,7 +438,47 @@ class RetrievedActionSteerer:
             )
             pooled = pool_prefix_kv(past_key_values, prefix_pad_masks, expect_smolvla=True)
             embedding = self.compressor(compressor_input(pooled.features, self.encoder))
-        prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
+        if self.rerank is not None:
+            if bsize != 1:
+                raise ValueError("action reranking currently requires batch size 1")
+            from robot_memory.action_reranking import action_rerank_distances
+
+            def unsteered_denoise(x_t: Tensor, time_tensor: Tensor) -> Tensor:
+                return model.denoise_step(prefix_pad_masks=prefix_pad_masks, past_key_values=past_key_values,
+                                          x_t=x_t, timestep=time_tensor)
+
+            planned = integrate_noise_at_one(unsteered_denoise, noise, torch.zeros_like(noise),
+                                             model.config.num_steps, beta=0.0, schedule=self.schedule)
+            self.retriever.retrieve(embedding[0])
+            candidates = self.retriever.last_selected_chunks.to(device=device)
+            horizon = int(self.rerank["horizon"])
+            if horizon < 1 or horizon > min(planned.shape[1], candidates.shape[1]):
+                raise ValueError("rerank horizon exceeds the available chunk length")
+            mean = self.action_mean[:4].to(device=device)
+            std = self.action_std[:4].to(device=device)
+            query_raw = planned[0, :horizon, :4].float() * std + mean
+            candidates_raw = candidates[:, :horizon, :4].float() * std + mean
+            combined, raw, cmass = action_rerank_distances(
+                query_raw, candidates_raw, cmass_weight=self.rerank["cmass_weight"],
+                raw_scale=self.rerank["raw_scale"], cmass_scale=self.rerank["cmass_scale"],
+                cmass_keep_scale=self.rerank["cmass_keep_scale"],
+            )
+            rank = int(combined.argmin().item())
+            previous = self.retriever.last_diagnostics
+            index = previous["indices"][rank]
+            score = previous["scores"][rank]
+            prior = self.retriever.action_chunks[index]
+            self.retriever.last_embedding = self.retriever.embeddings[index]
+            self.retriever._remember(torch.tensor([index]), torch.tensor([score]), torch.ones(1), prior)
+            self.retriever.last_diagnostics["rerank"] = {
+                "candidate_indices": previous["indices"], "candidate_cosines": previous["scores"],
+                "selected_rank": rank + 1, "raw_distances": raw.detach().cpu().tolist(),
+                "cmass_distances": cmass.detach().cpu().tolist(),
+                "combined_distances": combined.detach().cpu().tolist(),
+            }
+            prior = prior.to(device=device, dtype=noise.dtype)
+        else:
+            prior = self.retriever.retrieve(embedding[0]).to(device=device, dtype=noise.dtype)
         diagnostics = getattr(self.retriever, "last_diagnostics", None)
         beta = self.beta
         cosine = None
