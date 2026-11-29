@@ -35,6 +35,31 @@ SELECTOR_MEAN = (0.2547329068183899, 0.509698212146759, -0.12689979374408722, 0.
 SELECTOR_STD = (2.026134490966797, 2.0074992179870605, 3.3881943225860596, 0.7099483609199524)
 
 
+def executed_prefix_lengths(
+    n_steps: int,
+    n_replans: int,
+    *,
+    replan: int = 20,
+    stored: int = INTENTION_STEPS,
+) -> list[int]:
+    """How many saved chunk steps the environment actually consumed.
+
+    Collection stored the first ``stored`` steps of each generated chunk and
+    sent ``replan`` of them. Steps after ``n_steps`` were generated and never
+    executed. A five-step memory keeps a replan only when this length is at
+    least five.
+    """
+    if int(n_steps) < 0 or int(n_replans) < 0:
+        raise ValueError(f"episode length and replan count must be non-negative, got {n_steps}, {n_replans}")
+    if int(replan) < 1 or int(stored) < 1:
+        raise ValueError(f"replan and stored horizon must be positive, got {replan}, {stored}")
+    lengths = []
+    for index in range(int(n_replans)):
+        remaining = int(n_steps) - index * int(replan)
+        lengths.append(0 if remaining <= 0 else min(int(stored), int(replan), remaining))
+    return lengths
+
+
 def source_tasks() -> list[str]:
     """Fifty Meta-World tasks minus the eight diagnostic tasks."""
     blocked = set(DIAGNOSTIC_TASKS)

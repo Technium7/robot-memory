@@ -9,6 +9,7 @@ from robot_memory.rollout_state import (
     LABEL_STEPS,
     bank_selector_indices,
     demo_windows,
+    executed_prefix_lengths,
     label_flags,
     phase_name,
     ranking_metrics,
@@ -17,6 +18,20 @@ from robot_memory.rollout_state import (
     spearman,
     stratified_take,
 )
+
+
+def test_saved_chunk_prefix_drops_steps_after_termination():
+    # 45 steps is three replans: 20, 20, and 5. The file stores 16 generated steps.
+    assert executed_prefix_lengths(45, 3) == [16, 16, 5]
+    assert executed_prefix_lengths(22, 2) == [16, 2]
+    usable = [length for length in executed_prefix_lengths(22, 2) if length >= LABEL_STEPS]
+    assert usable == [16]
+    try:
+        executed_prefix_lengths(-1, 1)
+    except ValueError as exc:
+        assert "non-negative" in str(exc)
+    else:
+        raise AssertionError("a negative episode length was accepted")
 
 
 def test_source_tasks_exclude_the_diagnostic_eight():
