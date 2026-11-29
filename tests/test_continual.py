@@ -479,3 +479,31 @@ def test_sequential_eligibility_does_not_expose_the_published_pool():
     assert sample_source_tasks(EVAL_TASKS, "stick-push-v3", 4, seed=3) == sources
     assert retrieval_switching(["e0", "e0", "e1"]) == pytest.approx(0.5)
     assert new_memory_contribution(0.6, 0.5) == pytest.approx(0.1)
+
+
+def test_shared_report_reuses_published_top50_and_hides_unfinished_cells():
+    from robot_memory.continual import diagnostic_tasks
+    from robot_memory.continual_report import render_optimized_shared_report
+
+    rows = []
+    for task in diagnostic_tasks():
+        for index in range(30):
+            rows.append(
+                {
+                    "retrieval_method": "bounded_intention",
+                    "condition": "TC",
+                    "task": task,
+                    "memory_size": 1,
+                    "acquisition_seed": 0,
+                    "episode_id": f"{task}-{index:06d}",
+                    "success": True,
+                    "n_steps": 10,
+                    "n_memory_windows": 100,
+                    "replans": [],
+                }
+            )
+    text = render_optimized_shared_report(rows)
+    assert "| K50 | — | — | — | — |" in text
+    assert "| K50 | 100.0% | — | — | — |" in text
+    assert "| K3 | — | — | — | — |" in text
+    assert "prior-only bank is not in this screen" in text

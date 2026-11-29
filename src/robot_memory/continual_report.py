@@ -309,19 +309,34 @@ _SCREEN_SIZES = (1, 5, 20)
 _FOCUS_TASKS = ("pick-place-wall-v3", "hand-insert-v3")
 
 
-def _with_published_k50(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Label the published target-only top-50 rows as K50 without copying them on disk."""
+def _with_published_k50(
+    rows: list[dict[str, Any]], conditions: Sequence[str] = ("T",)
+) -> list[dict[str, Any]]:
+    """Label published top-50 rows as K50 without copying them on disk."""
+    accepted = {str(condition) for condition in conditions}
     explicit = {
-        (str(row["task"]), int(row.get("memory_size", 0)), int(row.get("acquisition_seed", 0)), str(row["episode_id"]))
+        (
+            str(row["task"]),
+            str(row.get("condition")),
+            int(row.get("memory_size", 0)),
+            int(row.get("acquisition_seed", 0)),
+            str(row["episode_id"]),
+        )
         for row in rows
-        if row.get("retrieval_method") == "K50" and row.get("condition") == "T"
+        if row.get("retrieval_method") == "K50" and str(row.get("condition")) in accepted
     }
     aliased = []
     for row in rows:
-        if row.get("retrieval_method") != "bounded_intention" or row.get("condition") != "T":
+        if row.get("retrieval_method") != "bounded_intention" or str(row.get("condition")) not in accepted:
             aliased.append(row)
             continue
-        key = (str(row["task"]), int(row.get("memory_size", 0)), int(row.get("acquisition_seed", 0)), str(row["episode_id"]))
+        key = (
+            str(row["task"]),
+            str(row.get("condition")),
+            int(row.get("memory_size", 0)),
+            int(row.get("acquisition_seed", 0)),
+            str(row["episode_id"]),
+        )
         if key in explicit:
             continue
         copied = dict(row)
@@ -413,13 +428,23 @@ def _retrieval_summary(rows: list[dict[str, Any]]) -> dict[str, float | None]:
     return summary
 
 
-def _complete_cells(cells: list[dict[str, Any]], method: str, size: int, tasks: Sequence[str]) -> list[dict[str, Any]]:
+def _complete_cells(
+    cells: list[dict[str, Any]],
+    method: str,
+    size: int,
+    tasks: Sequence[str],
+    condition: str = "T",
+) -> list[dict[str, Any]]:
     chosen = []
     for task in tasks:
         matches = [
             cell
             for cell in cells
-            if cell["method"] == method and cell["condition"] == "T" and cell["size"] == size and cell["seed"] == 0 and cell["task"] == task
+            if cell["method"] == method
+            and cell["condition"] == condition
+            and cell["size"] == size
+            and cell["seed"] == 0
+            and cell["task"] == task
         ]
         if len(matches) == 1 and int(matches[0]["n"]) >= SCREEN_EPISODES and matches[0]["success"] is not None:
             chosen.append(matches[0])
@@ -643,6 +668,155 @@ def render_adaptive_shortlist_report(rows: list[dict[str, Any]]) -> str:
         lines.append("No adaptive or similarity-constrained cell has finished all eight tasks.")
     lines.append("")
     return "\n".join(lines)
+
+
+_SHARED_METHODS = ("K3", "KA_0p1", "KS_0p05", "K50")
+_SHARED_SIZES = (1, 5, 20, 50)
+
+
+def _macro_rate(
+    cells: list[dict[str, Any]], method: str, condition: str, size: int, tasks: Sequence[str]
+) -> float | None:
+    complete = _complete_cells(cells, method, size, tasks, condition)
+    if len(complete) != len(tasks):
+        return None
+    return sum(float(cell["success"]) for cell in complete) / len(complete)
+
+
+def _baseline_rate(cells: list[dict[str, Any]], tasks: Sequence[str]) -> float | None:
+    chosen = [
+        cell
+        for cell in cells
+        if cell["method"] == "unsteered" and cell["condition"] == "B" and cell["size"] == 0 and cell["seed"] == 0 and cell["task"] in set(tasks)
+    ]
+    if len(chosen) != len(tasks) or any(int(cell["n"]) < SCREEN_EPISODES or cell["success"] is None for cell in chosen):
+        return None
+    return sum(float(cell["success"]) for cell in chosen) / len(chosen)
+
+
+def render_optimized_shared_report(rows: list[dict[str, Any]]) -> str:
+    """Seed-0 shared memory against the matched target-only shortlist.
+
+    A dash is an unfinished cell. K50 is the published bounded-intention run.
+    """
+    tasks = list(diagnostic_tasks())
+    aliased = _with_published_k50(rows, ("T", "TC"))
+    cells = summarize_few_shot(aliased)["cells"]
+    baseline = _baseline_rate(cells, tasks)
+    lines = [
+        "# Optimized shared memory",
+        "",
+        "Seed 0, eight diagnostic tasks, `online_eval[0:30]`. Target-only and shared conditions use the same nested target episodes. The shared bank adds the published successful episodes from the other 34 tasks. K3, adaptive 10%, and the 0.05 similarity band are the development-screen selections. K50 is the published top-50 reference and is not repeated.",
+        "",
+        "Steering stays prefix 5, memory weight 0.5, replan 20, and one selected memory. Adaptive 10% is capped at 50, so on the full prior bank its shortlist can match K50 even though it is much smaller on a one-episode target bank.",
+        "",
+        f"Unsteered macro success: {_fmt(baseline)}.",
+        "",
+        "## Target-only",
+        "",
+        "| Method | N=1 | N=5 | N=20 | N=50 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for method in _SHARED_METHODS:
+        rates = [_fmt(_macro_rate(cells, method, "T", size, tasks)) for size in _SHARED_SIZES]
+        lines.append(f"| {method} | {' | '.join(rates)} |")
+    lines.extend(
+        [
+            "",
+            "## Shared memory",
+            "",
+            "| Method | N=1 | N=5 | N=20 | N=50 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for method in _SHARED_METHODS:
+        rates = [_fmt(_macro_rate(cells, method, "TC", size, tasks)) for size in _SHARED_SIZES]
+        lines.append(f"| {method} | {' | '.join(rates)} |")
+    lines.extend(
+        [
+            "",
+            "## Previous-task contribution",
+            "",
+            "Each entry is shared success minus the matched target-only success. Positive means the other-task memories help.",
+            "",
+            "| Method | N=1 | N=5 | N=20 | N=50 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for method in _SHARED_METHODS:
+        gains = []
+        for size in _SHARED_SIZES:
+            shared = _macro_rate(cells, method, "TC", size, tasks)
+            target = _macro_rate(cells, method, "T", size, tasks)
+            gains.append("—" if shared is None or target is None else _fmt(shared - target, "+.1%"))
+        lines.append(f"| {method} | {' | '.join(gains)} |")
+    lines.extend(
+        [
+            "",
+            "## Target-memory gain over the unsteered policy",
+            "",
+            "| Method | N=1 | N=5 | N=20 | N=50 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    for method in _SHARED_METHODS:
+        gains = []
+        for size in _SHARED_SIZES:
+            target = _macro_rate(cells, method, "T", size, tasks)
+            gains.append("—" if target is None or baseline is None else _fmt(target - baseline, "+.1%"))
+        lines.append(f"| {method} | {' | '.join(gains)} |")
+    lines.extend(
+        [
+            "",
+            "The gain from adding target episodes to a prior-only bank is not in this screen. That comparison needs the same retrieval rule on the prior-only bank.",
+            "",
+            "Stage B multi-seed, additional tasks, prior-budget scaling, and sequential acquisition have not been started.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def write_optimized_shared_report(result_root: Path, report_path: Path) -> None:
+    rows = load_few_shot_rows(result_root)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(render_optimized_shared_report(rows))
+    _write_shared_figure(rows, report_path.parent / "figures" / "optimized_shared_memory.png")
+
+
+def _write_shared_figure(rows: list[dict[str, Any]], path: Path) -> None:
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    tasks = list(diagnostic_tasks())
+    cells = summarize_few_shot(_with_published_k50(rows, ("T", "TC")))["cells"]
+    figure, axis = plt.subplots(figsize=(7, 4))
+    drawn = False
+    for method, style in (("K3", "-"), ("KA_0p1", "--"), ("KS_0p05", ":"), ("K50", "-.")):
+        for condition, marker in (("T", "o"), ("TC", "s")):
+            xs = []
+            ys = []
+            for size in _SHARED_SIZES:
+                rate = _macro_rate(cells, method, condition, size, tasks)
+                if rate is None:
+                    continue
+                xs.append(size)
+                ys.append(rate)
+            if len(xs) == len(_SHARED_SIZES):
+                axis.plot(xs, ys, linestyle=style, marker=marker, label=f"{method} {condition}")
+                drawn = True
+    if not drawn:
+        plt.close(figure)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    axis.set_xlabel("Successful target episodes")
+    axis.set_ylabel("Macro success")
+    axis.set_ylim(0, 1)
+    axis.legend(fontsize=7)
+    figure.tight_layout()
+    figure.savefig(path)
+    plt.close(figure)
 
 
 def write_small_bank_report(result_root: Path, report_path: Path) -> None:

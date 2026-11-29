@@ -95,6 +95,7 @@ def main() -> int:
     if unknown_methods:
         raise SystemExit(f"unknown retrieval methods {unknown_methods}")
     shortlist_screen = any(name not in RETRIEVAL_METHODS for name in args.methods)
+    shared_screen = shortlist_screen and "TC" in args.conditions
     tasks = list(args.tasks or few_shot_roster(bool(args.extended)))
     for task in tasks:
         assert_slice_is_screen(task, int(args.offset), allow_reserved=bool(args.allow_reserved))
@@ -121,7 +122,7 @@ def main() -> int:
         manifest = load_manifest(dataset_dir_for(task) / "manifest.json")
         episode_ids[task] = select_episode_slice(list(manifest["roles"]["online_eval"]), int(args.offset), int(args.limit))
     protocol = {
-        "stage": "few_shot",
+        "stage": "optimized_shared" if shared_screen else "few_shot",
         "tasks": tasks,
         "extended": bool(args.extended),
         "sizes": [int(size) for size in args.sizes],
@@ -141,13 +142,19 @@ def main() -> int:
         "compressor": "frozen cross-task EMA",
         "evaluation_episodes_inserted": False,
     }
-    protocol_name = "small_bank_protocol.json" if shortlist_screen else "protocol.json"
+    protocol_name = (
+        "optimized_shared_protocol.json"
+        if shared_screen
+        else "small_bank_protocol.json"
+        if shortlist_screen
+        else "protocol.json"
+    )
     (output / protocol_name).write_text(json.dumps(protocol, indent=2) + "\n")
     by_task: dict[str, list[dict]] = {task: [] for task in tasks}
     for job in jobs:
         by_task[job["task"]].append(job)
     if shortlist_screen:
-        _write_screen_reports(output, shortlist_screen)
+        _write_screen_reports(output, shortlist_screen, shared_screen)
     groups: list[tuple[str, list[dict]]] = []
     if args.order == "method":
         for method in args.methods:
@@ -165,7 +172,7 @@ def main() -> int:
         if not pending_jobs:
             print(f"complete {task_jobs[0]['method']} {task}", flush=True)
             if shortlist_screen and args.order == "method" and task == tasks[-1]:
-                _write_screen_reports(output, shortlist_screen)
+                _write_screen_reports(output, shortlist_screen, shared_screen)
             continue
         manifest = load_manifest(dataset_dir_for(task) / "manifest.json")
         runtime = load_runtime(task, config["policy"], args.device)
@@ -324,21 +331,25 @@ def main() -> int:
                     raise SystemExit("few-shot evaluation changed the EMA mean")
             runtime["env"].close()
         if shortlist_screen and args.order == "method" and task == tasks[-1]:
-            _write_screen_reports(output, shortlist_screen)
+            _write_screen_reports(output, shortlist_screen, shared_screen)
     print("FEW_SHOT_MEMORY_DONE", flush=True)
-    _write_screen_reports(output, shortlist_screen)
+    _write_screen_reports(output, shortlist_screen, shared_screen)
     return 0
 
 
-def _write_screen_reports(output: Path, shortlist_screen: bool) -> None:
+def _write_screen_reports(output: Path, shortlist_screen: bool, shared_screen: bool = False) -> None:
     """Refresh the report for this screen without rewriting a different published report."""
     from robot_memory.continual_report import (
         write_adaptive_shortlist_report,
         write_few_shot_report,
+        write_optimized_shared_report,
         write_small_bank_report,
     )
 
     report_root = reports_dir() / "continual_memory_learning"
+    if shared_screen:
+        write_optimized_shared_report(output, report_root / "optimized_shared_memory.md")
+        return
     if not shortlist_screen:
         write_few_shot_report(output, report_root / "few_shot_memory_scaling.md")
         return
