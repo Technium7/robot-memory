@@ -1,0 +1,15 @@
+{
+  "tau_a": 23.644203186035156,
+  "tau_z": 0.2,
+  "sweep": {},
+  "selection_role": "compressor_val",
+  "tau_z_source": "established_last_h_default",
+  "path_invariant": {
+    "action_space": "unnormalized_cumulative_xyz_path_plus_gripper",
+    "angles": 8,
+    "scales": [
+      1.0
+    ],
+    "gripper_weight": 1.0
+  }
+}
