@@ -9,6 +9,21 @@ from robot_memory.action_invariant import _cmass_aal_features, _dtw_against_cand
 from robot_memory.dtw import dtw_between
 
 
+def fit_planar_rotation(query: Tensor, memory: Tensor) -> Tensor:
+    """Least-squares yaw mapping memory XY commands to time-aligned query XY.
+
+    The fit uses fixed timestep correspondence, no translation or scale, and
+    returns zero when the rotation is undetermined. Inputs are raw actions.
+    """
+    if query.ndim != 2 or query.shape != memory.shape or query.shape[-1] != 4 or query.shape[0] < 1:
+        raise ValueError("expected matching nonempty (time, 4) action chunks")
+    q = query.float()[:, :2]
+    m = memory.to(device=q.device, dtype=q.dtype)[:, :2]
+    dot = (m * q).sum()
+    cross = (m[:, 0] * q[:, 1] - m[:, 1] * q[:, 0]).sum()
+    return torch.atan2(cross, dot)
+
+
 def action_rerank_distances(
     query: Tensor,
     candidates: Tensor,

@@ -315,7 +315,7 @@ def main() -> int:
     parser.add_argument("--retrieval-mode", choices=["top1", "uniform", "softmax"], default=None)
     parser.add_argument("--retrieval-temperature", type=float, default=None)
     parser.add_argument("--rerank-cmass-weight", type=float, default=None,
-                        help="Enable top-K action reranking; 0 is raw DTW, 1 is cMass, intermediate values mix both.")
+                        help="Rerank top-K by action DTW (0), cMass (1), or a mixture, then rotate the selected steering chunk to fit the planned actions.")
     parser.add_argument("--rerank-k", type=int, default=5)
     parser.add_argument("--rerank-horizon", type=int, default=16)
     parser.add_argument("--rerank-raw-scale", type=float, default=None)
@@ -359,7 +359,8 @@ def main() -> int:
             raise SystemExit("reranking cannot be combined with an action correction head")
         rerank = {"cmass_weight": weight, "horizon": args.rerank_horizon,
                   "raw_scale": args.rerank_raw_scale or 1.0, "cmass_scale": args.rerank_cmass_scale or 1.0,
-                  "cmass_keep_scale": args.rerank_cmass_keep_scale, "k": args.rerank_k}
+                  "cmass_keep_scale": args.rerank_cmass_keep_scale, "k": args.rerank_k,
+                  "steering_transform": "least_squares_xy_command_rotation"}
     apply_default_env()
     config = _config(args.config)
     import numpy as np
@@ -481,7 +482,7 @@ def main() -> int:
             if retrieval_explicit and method in retrieved_methods:
                 label = f"{label}_{retrieval_result_suffix(retrieval_k, retrieval_mode, retrieval_temperature)}"
             if rerank is not None and method in retrieved_methods:
-                label += (f"_rerank_k{rerank['k']}_h{rerank['horizon']}_w{rerank['cmass_weight']:g}"
+                label += (f"_rerank_yaw_k{rerank['k']}_h{rerank['horizon']}_w{rerank['cmass_weight']:g}"
                           f"_r{rerank['raw_scale']:g}_c{rerank['cmass_scale']:g}"
                           f"_{'keep' if rerank['cmass_keep_scale'] else 'scaleinv'}")
             if args.similarity_beta and method in retrieved_methods:

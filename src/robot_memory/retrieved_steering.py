@@ -441,7 +441,8 @@ class RetrievedActionSteerer:
         if self.rerank is not None:
             if bsize != 1:
                 raise ValueError("action reranking currently requires batch size 1")
-            from robot_memory.action_reranking import action_rerank_distances
+            from robot_memory.action_invariant import apply_padded_prior
+            from robot_memory.action_reranking import action_rerank_distances, fit_planar_rotation
 
             def unsteered_denoise(x_t: Tensor, time_tensor: Tensor) -> Tensor:
                 return model.denoise_step(prefix_pad_masks=prefix_pad_masks, past_key_values=past_key_values,
@@ -470,11 +471,18 @@ class RetrievedActionSteerer:
             prior = self.retriever.action_chunks[index]
             self.retriever.last_embedding = self.retriever.embeddings[index]
             self.retriever._remember(torch.tensor([index]), torch.tensor([score]), torch.ones(1), prior)
+            theta = fit_planar_rotation(query_raw, candidates_raw[rank])
+            prior = apply_padded_prior(
+                prior.to(device=device, dtype=noise.dtype), theta.new_ones(()), theta,
+                self.action_mean, self.action_std,
+            )
             self.retriever.last_diagnostics["rerank"] = {
                 "candidate_indices": previous["indices"], "candidate_cosines": previous["scores"],
                 "selected_rank": rank + 1, "raw_distances": raw.detach().cpu().tolist(),
                 "cmass_distances": cmass.detach().cpu().tolist(),
                 "combined_distances": combined.detach().cpu().tolist(),
+                "steering_yaw_radians": float(theta.detach().cpu()),
+                "steering_transform": "least_squares_xy_command_rotation",
             }
             prior = prior.to(device=device, dtype=noise.dtype)
         else:
