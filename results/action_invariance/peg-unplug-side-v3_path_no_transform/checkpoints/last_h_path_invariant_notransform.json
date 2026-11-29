@@ -1,0 +1,68 @@
+{
+  "encoder": "last_h",
+  "layer_dim": 960,
+  "n_layers": 1,
+  "embedding_dim": 64,
+  "best_epoch": 63,
+  "best_val_mean_dtw": 0.061248067766427994,
+  "tau_a": 12.582527160644531,
+  "tau_z": 0.2,
+  "seed": 42,
+  "center_mean": null,
+  "ema_centered": false,
+  "ema_momentum": null,
+  "ema_mean": null,
+  "mlp_hidden_layers": 1,
+  "objective": "path_invariant_action_dtw",
+  "layer_weights": null,
+  "manifest_sha256": "f5ca07c83a603d9d0220d55a95afb030dc78d75791711ba36cc46209e160806b",
+  "roles_used_for_updates": [
+    "compressor_train"
+  ],
+  "roles_used_for_selection": [
+    "compressor_val"
+  ],
+  "tasks": [
+    "peg-unplug-side-v3"
+  ],
+  "dataset_paths": [
+    "data/tasks/peg-unplug-side-v3"
+  ],
+  "manifest_hashes": {
+    "peg-unplug-side-v3": "f5ca07c83a603d9d0220d55a95afb030dc78d75791711ba36cc46209e160806b"
+  },
+  "balance_tasks": false,
+  "hierarchical_batches": false,
+  "tasks_per_batch": 4,
+  "windows_per_task": 16,
+  "same_task_loss": false,
+  "per_task_validation": false,
+  "validation_queries": 32,
+  "early_stopping_patience": 15,
+  "min_epochs": 0,
+  "selection_window": 1,
+  "validation_references": 128,
+  "train_episodes_per_task": {
+    "peg-unplug-side-v3": 200
+  },
+  "train_windows_per_task": {
+    "peg-unplug-side-v3": 4835
+  },
+  "representation": "vlm_prefix_output",
+  "standardizer_sha256": "00f5b1413bcdbad26f2c0373bf434722ba479d45133972209b247d4bb6af400a",
+  "standardizer_source_role": "compressor_train",
+  "feature_normalization": "compressor_layernorm_fit_by_training",
+  "external_standardizer_applied_to_last_h": false,
+  "path_invariant": {
+    "action_space": "unnormalized_cumulative_xyz_path_plus_gripper",
+    "angles": 8,
+    "scales": [
+      1.0
+    ],
+    "gripper_weight": 1.0
+  },
+  "transform_kind": null,
+  "has_transform": false,
+  "sha256": "c990e5ca8160894f1436fcf76e62c05fde72367ec7a853436c2c91d6c3d56524",
+  "n_parameters": 264384
+}

@@ -1,0 +1,7 @@
+{
+  "tau_a": 0.527728259563446,
+  "tau_z": 0.2,
+  "sweep": {},
+  "selection_role": "compressor_val",
+  "tau_z_source": "established_last_h_default"
+}

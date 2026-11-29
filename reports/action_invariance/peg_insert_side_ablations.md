@@ -100,29 +100,41 @@ retrieved memory by a predicted table-plane angle. Two problems:
   task the memories are already in the right frame, so any nonzero rotation steers the robot the wrong way. This may
   also be why path-invariant came last on insert-side.
 
-**Future work:**
+## Retrieval-only path invariance
 
-1. **Retrieval-only path invariance.** `scripts/train_kv_compressor.py` now has `--path-no-transform` (added, not yet
-   run): it trains the embedding with the path-invariant DTW but drops the rotation head, so steering uses the memory
-   as stored and selection uses plain validation DTW, like the cMass arms. Run it on both tasks:
-   ```bash
-   python scripts/train_kv_compressor.py --config configs/kv_compressor.yaml --dataset data/tasks/$TASK \
-     --feature-dir features_last_h --encoder last_h --path-invariant --path-no-transform \
-     --checkpoint-name last_h_path_invariant_notransform --output $RUN --device cuda
-   ```
-   then the bank, retrieval and online steps below. About 2.5 hours for both tasks on one laptop GPU.
-2. **If the rotation head is kept:** select checkpoints on untransformed DTW or recall, and predict the angle as a
+`--path-no-transform` trains the embedding with the path-invariant DTW and drops the rotation head, so steering uses
+the stored chunk and checkpoint selection uses plain validation DTW. Scales stay at 1. Both tasks were trained from
+scratch. Run folders are `results/action_invariance/<task>_path_no_transform`.
+
+| Task | Arm | Best val DTW (epoch) | Retrieval DTW | Recall@1 | Recall@5 | Online success |
+|---|---|---:|---:|---:|---:|---:|
+| peg-insert-side-v3 | no-transform | 0.309 (21) | 0.418 | 0.085 | 0.305 | 0.26 (26/100) |
+| peg-insert-side-v3 | with-transform | 0.356 (36) | 0.480 | 0.105 | 0.297 | 0.20 |
+| peg-insert-side-v3 | plain | 0.252 (50) | 0.366 | 0.146 | 0.364 | 0.36 |
+| peg-unplug-side-v3 | no-transform | 0.061 (63) | 0.058 | 0.217 | 0.387 | 0.71 (71/100) |
+| peg-unplug-side-v3 | with-transform | 0.361 (0) | 0.079 | 0.175 | 0.330 | 0.00 |
+| peg-unplug-side-v3 | plain | 0.058 (42) | 0.053 | 0.240 | 0.411 | 0.70 |
+
+Dropping the rotation head is the whole gain on unplug-side: the with-transform checkpoint never left epoch 0, while
+retrieval-only trains normally and matches plain (0.71 vs 0.70). On insert-side the move is smaller (0.20 → 0.26) and
+still below plain (0.36). Path-invariant retrieval without a transform head does not beat plain retrieval there.
+
+**Still open:**
+
+1. **If the rotation head is kept:** select checkpoints on untransformed DTW or recall, and predict the angle as a
    classification over the 8 candidate angles instead of a regression.
-3. **Isolate rotation invariance.** Both cMass arms are rotation-invariant, so its effect is not measured on its own.
+2. **Isolate rotation invariance.** Both cMass arms are rotation-invariant, so its effect is not measured on its own.
    Add a cMass arm without rotation normalization.
-4. **More tasks.** Scale invariance only helped where retrieval is hard (insert-side DTW about 0.4 vs unplug-side
+3. **More tasks.** Scale invariance only helped where retrieval is hard (insert-side DTW about 0.4 vs unplug-side
    0.05). Test on other tasks with high retrieval DTW to confirm.
 
 ## Reproduce
 
 Run from the repo root with `ROBOT_MEMORY_MANIFEST_ONLY=1` if raw episode files are not present locally (features
 and manifest are enough). For each `RUN` / `CKPT` pair above (`last_h_plain`, `last_h_path_invariant`,
-`last_h_cmass_invariant`, `last_h_cmass_keep_scale`):
+`last_h_cmass_invariant`, `last_h_cmass_keep_scale`), and for the retrieval-only runs
+(`peg-insert-side-v3_path_no_transform` and `peg-unplug-side-v3_path_no_transform`, checkpoint
+`last_h_path_invariant_notransform`, trained with `--path-invariant --path-no-transform`):
 
 ```bash
 TASK=peg-insert-side-v3; DATASET=data/tasks/$TASK; CONFIG=configs/kv_compressor.yaml
