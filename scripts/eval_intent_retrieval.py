@@ -355,6 +355,8 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
         top_k=1,
         mode="top1",
     )
+    if arm.get("n_eligible") is not None:
+        retriever.n_eligible = int(arm["n_eligible"])
     if arm["kind"] == "dual":
         return DualPathOracleSteerer(
             policy,
@@ -476,6 +478,9 @@ def _make_steerer(arm, runtime, bank, module, task, allowed, rate, mean, std, ca
             score_chunks=None if intention_actions == "raw" else _representation_chunks(bank, intention_actions),
             prior_chunks=None if prior_actions == "raw" else _representation_chunks(bank, prior_actions),
             clip_intention=intention_actions == "clipped",
+            similarity_delta=arm.get("similarity_delta"),
+            similarity_cap=int(arm.get("similarity_cap", 50)),
+            n_eligible=arm.get("n_eligible"),
         )
         return RetrievedActionSteerer(
             policy,

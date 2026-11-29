@@ -9,31 +9,45 @@ import torch
 from robot_memory.broad_protocol import ARMS
 from robot_memory.continual import (
     ADDITIONAL_FEW_SHOT_TASKS,
+    ADAPTIVE_SHORTLIST_METHODS,
+    DUAL_POOL_ALLOCATIONS,
     DynamicMemoryBank,
+    TASK_SEQUENCES,
     abstention_matches_unsteered,
+    adaptive_shortlist,
     assert_episode_roles_disjoint,
     assert_slice_is_screen,
     build_executed_windows,
     condition_episodes,
     continual_metrics,
+    dual_pool_shortlist,
     executed_actions_from_plans,
     experiences_to_threshold,
     few_shot_jobs,
     intervention_gate,
+    joint_compatibility,
     learning_curve_area,
     materialize_condition,
     memory_storage_bytes,
     nested_memory_episodes,
+    new_memory_contribution,
+    prior_budget_episodes,
     prior_contribution,
     related_sources,
     rescued_and_lost,
     retrieval_arm,
+    retrieval_switching,
+    sample_source_tasks,
+    select_dual_candidate,
     select_fixed_exponent,
+    sequential_eligible_episodes,
     shortlist_displacement,
     shortlist_size,
     source_fractions,
     steered_weight,
 )
+from robot_memory.intent_retrieval import constrain_cosine_shortlist
+from robot_memory.task_roster import EVAL_TASKS
 from robot_memory.continual_report import render_few_shot_report
 from robot_memory.heldout import DIAGNOSTIC_TASKS
 
@@ -306,7 +320,7 @@ def test_continual_metrics_do_not_assume_a_rising_curve():
     assert metrics["acc"][2] == pytest.approx((0.4 + 0.7 + 0.6) / 3)
     assert metrics["fwt"] == pytest.approx(((0.0 - 0.1) + (0.4 - 0.3)) / 2)
     assert metrics["bwt"] == pytest.approx(((0.4 - 0.2) + (0.7 - 0.5)) / 2)
-    assert metrics["forgetting"] == pytest.approx([0.5, -0.2])
+    assert metrics["forgetting"] == pytest.approx([0.5, 0.0])
     fractions = source_fractions(["push-v3", "hammer-v3", "push-v3"], "push-v3")
     assert fractions["current"] == pytest.approx(2 / 3)
     assert fractions["previous"] == pytest.approx(1 / 3)
@@ -334,3 +348,134 @@ def test_empty_few_shot_report_does_not_invent_results():
     assert "No few-shot episodes have been recorded" in text
     assert "online_eval[30:100]" in text
     assert "`hammer-v3`" in text
+
+
+def test_adaptive_shortlist_shrinks_with_the_bank_and_caps_at_50():
+    assert adaptive_shortlist(0, 0.05) == 0
+    assert [(windows, adaptive_shortlist(windows, 0.05)) for windows in (20, 100, 200, 500, 1000, 30000)] == [
+        (20, 1),
+        (100, 5),
+        (200, 10),
+        (500, 25),
+        (1000, 50),
+        (30000, 50),
+    ]
+    assert set(ADAPTIVE_SHORTLIST_METHODS) == {"KA_0p01", "KA_0p05", "KA_0p1", "KA_0p2"}
+    tiny = retrieval_arm("KA_0p05", 20)
+    assert tiny["candidate_m"] == 1
+    assert tiny["prefix"] == 5 and tiny["memory_scale"] == 0.5 and tiny["replan"] == 20
+    with pytest.raises(ValueError):
+        adaptive_shortlist(10, 0.0)
+
+
+def test_fixed_shortlists_keep_steering_fixed_and_reuse_the_whole_small_bank():
+    top1 = retrieval_arm("K1", 80)
+    assert top1["kind"] == "top1"
+    assert top1["prefix"] == 5 and top1["memory_scale"] == 0.5 and top1["cosine_scaled_exponent"] is False
+    small = retrieval_arm("K10", 4)
+    published = retrieval_arm("bounded_intention", 80)
+    current = retrieval_arm("K50", 80)
+    assert small["candidate_m"] == 4
+    assert small["kind"] == "rerank" and small["prefix"] == 5 and small["memory_scale"] == 0.5
+    assert current["candidate_m"] == published["candidate_m"] == 50
+    assert current["prefix"] == published["prefix"] and current["memory_scale"] == published["memory_scale"]
+    assert retrieval_arm("K3", 0)["kind"] == "base"
+    historical = retrieval_arm("original_ema", 12)
+    assert historical["prefix"] == 50 and historical["memory_scale"] == 1.0 and historical["cosine_scaled_exponent"] is True
+    assert historical["replan"] == 20
+
+
+def test_similarity_shortlist_keeps_the_best_candidate_and_records_the_uncapped_count():
+    indices = torch.arange(6)
+    cosines = torch.tensor([0.990, 0.986, 0.970, 0.900, 0.800, 0.100])
+    kept, scores, ranks, uncapped = constrain_cosine_shortlist(indices, cosines, 0.01, cap=50)
+    assert uncapped == 2
+    assert kept.tolist() == [0, 1]
+    assert ranks.tolist() == [1, 2]
+    assert float(scores[0]) == pytest.approx(0.990)
+    wide, _, wide_ranks, wide_count = constrain_cosine_shortlist(indices, cosines, 0.05, cap=3)
+    assert wide_count == 3
+    assert wide.tolist() == [0, 1, 2]
+    assert wide_ranks.tolist() == [1, 2, 3]
+    capped, _, capped_ranks, capped_count = constrain_cosine_shortlist(indices, torch.ones(6), 0.05, cap=2)
+    assert capped_count == 6
+    assert capped.tolist() == [0, 1]
+    assert capped_ranks[0].item() == 1
+    arm = retrieval_arm("KS_0p01", 80)
+    assert arm["similarity_delta"] == pytest.approx(0.01)
+    assert arm["candidate_m"] == 80 and arm["similarity_cap"] == 50
+    assert arm["prefix"] == 5 and arm["memory_scale"] == 0.5
+
+
+def test_prior_budgets_are_nested_per_source_and_exclude_the_target():
+    bank = _static_bank()
+    by_task = {}
+    for episode_id, task in zip(bank["episode_id"], bank["task_id"], strict=True):
+        by_task.setdefault(task, [])
+        if episode_id not in by_task[task]:
+            by_task[task].append(episode_id)
+    small = prior_budget_episodes(by_task, "stick-push-v3", 1, seed=7)
+    large = prior_budget_episodes(by_task, "stick-push-v3", 3, seed=7)
+    assert "stick-push-v3" not in small
+    assert set(small) == set(large)
+    for task, episodes in small.items():
+        assert set(episodes) <= set(large[task])
+        assert all(not episode.startswith("stick-push") for episode in episodes)
+    assert prior_budget_episodes(by_task, "stick-push-v3", 0, seed=7)["push-v3"] == []
+    other_seed = prior_budget_episodes(by_task, "stick-push-v3", 1, seed=8)
+    assert small["push-v3"] != other_seed["push-v3"] or small["sweep-v3"] != other_seed["sweep-v3"]
+
+
+def test_dual_pool_retrieval_is_task_aware_and_can_prefer_the_target():
+    cosines = torch.tensor([0.1, 0.9, 0.8, 0.4, 0.95, 0.2])
+    is_target = torch.tensor([False, True, False, True, False, True])
+    pools = dual_pool_shortlist(cosines, is_target, k_target=2, k_prior=1)
+    assert pools["target_index"].tolist() == [1, 3]
+    assert pools["prior_index"].tolist() == [4]
+    assert sum(left + right for left, right in DUAL_POOL_ALLOCATIONS) == 50 * len(DUAL_POOL_ALLOCATIONS)
+    target = {"prefix": 0.9, "direction": 0.80}
+    prior = {"prefix": 0.4, "direction": 0.95}
+    assert select_dual_candidate(target, prior, "direction") == "prior"
+    assert select_dual_candidate(target, prior, "joint", alpha=0.5) == "target"
+    assert joint_compatibility(0.9, 0.8, 0.5) == pytest.approx(0.85)
+    assert select_dual_candidate(target, {"prefix": 0.95, "direction": 0.9}, "prefer_target", alpha=0.5, margin=0.2) == "target"
+    assert select_dual_candidate(target, prior, "prior_margin", alpha=0.5, margin=0.1) == "target"
+    assert select_dual_candidate(target, None, "direction") == "target"
+
+
+def test_sequential_eligibility_does_not_expose_the_published_pool():
+    bank = _static_bank()
+    published_push = [episode for episode, task in zip(bank["episode_id"], bank["task_id"], strict=True) if task == "push-v3"]
+    acquired_push = list(dict.fromkeys(published_push))[:2]
+    with pytest.raises(ValueError, match="published episode"):
+        condition_episodes(
+            bank,
+            condition="C",
+            target_task="stick-push-v3",
+            size=0,
+            seed=0,
+            acquired_tasks=("push-v3",),
+        )
+    limited = condition_episodes(
+        bank,
+        condition="C",
+        target_task="stick-push-v3",
+        size=0,
+        seed=0,
+        acquired_tasks=("push-v3",),
+        acquired_episodes={"push-v3": acquired_push},
+    )
+    assert limited == acquired_push
+    assert len(limited) < len(set(published_push))
+    sequence = TASK_SEQUENCES["A_translation"]
+    acquired = {task: [f"{task}-a{index}" for index in range(5)] for task in sequence}
+    early = sequential_eligible_episodes(acquired, sequence, completed=1, current_task=sequence[1], current_count=1)
+    final = sequential_eligible_episodes(acquired, sequence, completed=len(sequence))
+    assert early == [f"{sequence[0]}-a0", f"{sequence[0]}-a1", f"{sequence[0]}-a2", f"{sequence[0]}-a3", f"{sequence[0]}-a4", f"{sequence[1]}-a0"]
+    assert len(final) == 25
+    assert not any(episode.endswith("-published") for episode in final)
+    sources = sample_source_tasks(EVAL_TASKS, "stick-push-v3", 4, seed=3)
+    assert "stick-push-v3" not in sources and len(sources) == 4
+    assert sample_source_tasks(EVAL_TASKS, "stick-push-v3", 4, seed=3) == sources
+    assert retrieval_switching(["e0", "e0", "e1"]) == pytest.approx(0.5)
+    assert new_memory_contribution(0.6, 0.5) == pytest.approx(0.1)

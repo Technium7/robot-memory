@@ -17,6 +17,7 @@ from robot_memory.intent_retrieval import (
     blend_action_chunks,
     combined_retrieval_score,
     consensus_keep_mask,
+    constrain_cosine_shortlist,
     direction_candidate_indices,
     finite_softmax_weights,
     intention_horizon_metrics,
@@ -348,6 +349,9 @@ class IntentionReranker:
         score_chunks: Tensor | None = None,
         prior_chunks: Tensor | None = None,
         clip_intention: bool = False,
+        similarity_delta: float | None = None,
+        similarity_cap: int = 50,
+        n_eligible: int | None = None,
     ) -> None:
         preset = signal_preset(signal)
         if blend not in {"top1", "uniform", "softmax"}:
@@ -374,6 +378,11 @@ class IntentionReranker:
         self.clip_intention = bool(clip_intention)
         if self.clip_intention and self.score_chunks is None:
             raise ValueError("clipped intention reranking needs clipped candidate chunks")
+        if similarity_delta is not None and float(similarity_delta) < 0.0:
+            raise ValueError(f"similarity delta must be non-negative, got {similarity_delta}")
+        self.similarity_delta = None if similarity_delta is None else float(similarity_delta)
+        self.similarity_cap = int(similarity_cap)
+        self.n_eligible = None if n_eligible is None else int(n_eligible)
         self.last_diagnostics: dict | None = None
         self.last_selected_chunks: Tensor | None = None
         self.last_weights: Tensor | None = None
@@ -381,11 +390,24 @@ class IntentionReranker:
         self._indices: Tensor | None = None
         self._cosine: Tensor | None = None
         self._chunks: Tensor | None = None
+        self._prefix_ranks: Tensor | None = None
+        self._uncapped_shortlist = 0
 
     def retrieve(self, embedding: Tensor) -> Tensor:
         indices, cosine = self.retriever.rank(embedding, self.candidate_m)
+        prefix_ranks = torch.arange(1, int(indices.numel()) + 1)
+        uncapped = int(indices.numel())
+        if self.similarity_delta is not None:
+            indices, cosine, prefix_ranks, uncapped = constrain_cosine_shortlist(
+                indices,
+                cosine,
+                self.similarity_delta,
+                self.similarity_cap,
+            )
         self._indices = indices
         self._cosine = cosine
+        self._prefix_ranks = prefix_ranks
+        self._uncapped_shortlist = int(uncapped)
         score_bank = self.retriever.action_chunks if self.score_chunks is None else self.score_chunks
         prior_bank = score_bank if self.prior_chunks is None else self.prior_chunks
         self._chunks = score_bank.index_select(0, indices)
@@ -474,6 +496,11 @@ class IntentionReranker:
         gripper = float(signals["memory_gripper"][anchor].item())
         diagnostics["selected_gripper"] = float(self.mean[3]) + float(self.std[3]) * gripper
         diagnostics["selected_cosine"] = float(self._cosine[anchor].item())
+        top = diagnostics.get("top1_cosine")
+        if top is not None:
+            diagnostics["cosine_gap"] = float(top) - float(diagnostics["selected_cosine"])
+        if self._prefix_ranks is not None:
+            diagnostics["selected_prefix_rank"] = int(self._prefix_ranks[anchor].item())
         diagnostics["rerank_horizon"] = int(self.horizon)
         source = diagnostics.get("source_tasks")
         episodes = diagnostics.get("episode_ids")
@@ -525,6 +552,13 @@ class IntentionReranker:
             "candidate_m": self.candidate_m,
             "abstain": False,
             "intent_kept": True,
+            "shortlist_size": int(indices.numel()),
+            "shortlist_size_uncapped": int(self._uncapped_shortlist),
+            "n_eligible": self.n_eligible,
+            "shortlist_fraction": None
+            if not self.n_eligible
+            else int(indices.numel()) / int(self.n_eligible),
+            "similarity_delta": self.similarity_delta,
         }
 
     def _finish(self, prior, scores, signals, *, abstained: bool, kept=None, weights=None, anchor: int | None = None) -> None:
@@ -537,7 +571,15 @@ class IntentionReranker:
         if anchor is not None:
             diagnostics["selected_rank"] = int(anchor) + 1
             diagnostics["selected_index"] = int(self._indices[anchor].item())
+            if self._prefix_ranks is not None:
+                diagnostics["selected_prefix_rank"] = int(self._prefix_ranks[anchor].item())
             self._record_selected(diagnostics, signals, anchor)
+        if self._chunks is not None and int(self._chunks.shape[0]) >= 1:
+            from robot_memory.retrieved_steering import action_disagreement
+
+            count = int(self._chunks.shape[0])
+            spread = torch.full((count,), 1.0 / count)
+            diagnostics["disagreement"] = float(action_disagreement(self._chunks.detach().float().cpu(), spread).item())
         if self._indices is not None:
             aligned = [0.0] * int(self._indices.numel())
             if weights is not None and not abstained and kept is not None:

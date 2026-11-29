@@ -700,3 +700,34 @@ def signal_preset(name: str) -> dict:
         "use_cosine": name == "cosine" or name.startswith("cosine_"),
         "lambdas": dict(SIGNAL_LAMBDAS[name]),
     }
+
+
+def constrain_cosine_shortlist(
+    indices: Tensor,
+    cosines: Tensor,
+    delta: float,
+    cap: int = 50,
+) -> tuple[Tensor, Tensor, Tensor, int]:
+    """Keep candidates within ``delta`` of the best cosine, then cap the list.
+
+    The best prefix candidate is always retained. ``cap`` is applied after the
+    threshold, and the returned count is the number that passed the threshold
+    before that cap. Ranks are 1-based positions in descending cosine order.
+    """
+    if indices.ndim != 1 or cosines.shape != indices.shape:
+        raise ValueError("indices and cosines must be aligned 1-d tensors")
+    if int(indices.numel()) < 1:
+        raise ValueError("similarity shortlist needs at least one candidate")
+    if float(delta) < 0.0 or int(cap) < 1:
+        raise ValueError(f"delta must be non-negative and cap positive, got {delta}, {cap}")
+    order = torch.argsort(cosines, descending=True, stable=True)
+    rank_of = torch.empty(int(cosines.shape[0]), dtype=torch.long)
+    rank_of[order] = torch.arange(1, int(cosines.shape[0]) + 1)
+    best = cosines[int(order[0].item())]
+    keep = cosines >= (best - float(delta))
+    keep[int(order[0].item())] = True
+    chosen = [int(position) for position in order.tolist() if bool(keep[int(position)].item())]
+    uncapped = len(chosen)
+    chosen = chosen[: int(cap)]
+    chosen_index = torch.tensor(chosen, dtype=torch.long)
+    return indices[chosen_index], cosines[chosen_index], rank_of[chosen_index], uncapped

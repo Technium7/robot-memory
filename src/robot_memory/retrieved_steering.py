@@ -238,10 +238,20 @@ class CosineRetriever:
             "top_k": int(selected.numel()),
             "temperature": None if self.mode != "softmax" else self.temperature,
             "selected_rank": 1,
+            "selected_prefix_rank": 1,
             "selected_source_task": None if not source_tasks else source_tasks[0],
             "selected_episode_id": None if not episode_ids else episode_ids[0],
             "selected_timestep": None if not chosen_times else chosen_times[0],
             "selected_cosine": None if not score_values else score_values[0],
+            "top1_cosine": None if not score_values else score_values[0],
+            "cosine_gap": 0.0 if score_values else None,
+            "shortlist_size": int(selected.numel()),
+            "shortlist_size_uncapped": int(selected.numel()),
+            "n_eligible": getattr(self, "n_eligible", None),
+            "shortlist_fraction": None
+            if not getattr(self, "n_eligible", None)
+            else int(selected.numel()) / int(self.n_eligible),
+            "similarity_delta": None,
         }
 
 

@@ -12,8 +12,9 @@ published shared bank. Evaluation episodes are not eligible for insertion.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import torch
@@ -151,41 +152,115 @@ def shortlist_size(n_windows: int, requested: int = VISUAL_SHORTLIST) -> int:
     return min(int(requested), int(n_windows))
 
 
+def adaptive_shortlist(n_windows: int, rho: float, cap: int = VISUAL_SHORTLIST) -> int:
+    """``min(cap, max(1, ceil(rho * N_w)))`` eligible windows.
+
+    A small bank keeps a small candidate set. A large bank stops at ``cap``.
+    """
+    if int(n_windows) < 0 or int(cap) < 1:
+        raise ValueError(f"adaptive shortlist needs a non-negative bank and a positive cap, got {n_windows}, {cap}")
+    if int(n_windows) < 1:
+        return 0
+    if not 0.0 < float(rho) <= 1.0:
+        raise ValueError(f"shortlist fraction must be in (0, 1], got {rho}")
+    return min(int(cap), max(1, math.ceil(float(rho) * int(n_windows))))
+
+
+def _parameter_token(value: float) -> str:
+    return f"{float(value):.4f}".rstrip("0").rstrip(".").replace(".", "p")
+
+
+FIXED_SHORTLISTS = (1, 3, 5, 10, 20, 50)
+ADAPTIVE_RHOS = (0.01, 0.05, 0.1, 0.2)
+SIMILARITY_DELTAS = (0.005, 0.01, 0.02, 0.05)
+SIMILARITY_CAP = 50
+SCREEN_TARGET_SIZES = (1, 5, 20)
+DUAL_POOL_ALLOCATIONS = ((5, 45), (10, 40), (25, 25), (40, 10), (45, 5))
+DIVERSITY_LAYOUTS = ((2, 50), (5, 20), (10, 10), (20, 5))
+PRIOR_BUDGETS = (0, 1, 3, 5, 10, 20, 50)
+FIXED_SHORTLIST_METHODS = {f"K{int(k)}": int(k) for k in FIXED_SHORTLISTS}
+ADAPTIVE_SHORTLIST_METHODS = {f"KA_{_parameter_token(rho)}": float(rho) for rho in ADAPTIVE_RHOS}
+SIMILARITY_SHORTLIST_METHODS = {f"KS_{_parameter_token(delta)}": float(delta) for delta in SIMILARITY_DELTAS}
+TOP1_SHORTLIST_METHODS = ("short_prefix_top1", "K1")
+
+
+def is_retrieval_method(method: str) -> bool:
+    """True for the published arms and the small-bank shortlist variants."""
+    return method in {
+        *RETRIEVAL_METHODS,
+        *FIXED_SHORTLIST_METHODS,
+        *ADAPTIVE_SHORTLIST_METHODS,
+        *SIMILARITY_SHORTLIST_METHODS,
+    }
+
+
+def _finish_arm(arm: dict[str, Any], method: str, n_windows: int) -> dict[str, Any]:
+    arm["method"] = method
+    arm["empty_bank"] = False
+    arm.setdefault("cosine_scaled_exponent", False)
+    arm.setdefault("similarity_delta", None)
+    arm["n_eligible"] = int(n_windows)
+    if int(arm["replan"]) != REPLAN_INTERVAL:
+        raise AssertionError(f"{method} changed the matched replan interval")
+    return arm
+
+
 def retrieval_arm(method: str, n_windows: int) -> dict[str, Any]:
     """Arm dict consumed by the existing steerer. An empty bank is unsteered.
 
-    ``bounded_intention`` is the current realistic method: visual top-50,
-    five-step direction reranking, prefix 5, weight 0.5, replan 20.
-    ``short_prefix_top1`` is cosine top-1 at that same prefix and weight.
+    ``bounded_intention`` and ``K50`` are the current realistic method: visual
+    top-50, five-step direction reranking, prefix 5, weight 0.5, replan 20.
+    ``K1`` and ``short_prefix_top1`` are cosine top-1 at that same prefix and
+    weight. ``K3`` through ``K20`` use the same reranking with a smaller
+    shortlist. ``KA_*`` sets the shortlist from the bank size. ``KS_*`` keeps
+    memories close to the best prefix cosine, then applies the same reranking.
     ``original_ema`` is the historical full-chunk top-1 reference, weight 1,
-    with the cosine-scaled exponent. Replan stays 20 so the comparison is
-    not mixed with a different control interval.
+    with the cosine-scaled exponent. Replan stays 20 so that reference is not
+    mixed with a different control interval.
     """
-    if method not in RETRIEVAL_METHODS:
+    if not is_retrieval_method(method):
         raise KeyError(f"unknown retrieval method {method!r}")
     if n_windows < 1:
         arm = dict(ARMS["B20"])
         arm["method"] = method
         arm["empty_bank"] = True
         arm["cosine_scaled_exponent"] = False
+        arm["similarity_delta"] = None
+        arm["n_eligible"] = 0
         return arm
-    if method == "bounded_intention":
+    if method in {"bounded_intention", "K50"} or method in FIXED_SHORTLIST_METHODS and method not in TOP1_SHORTLIST_METHODS:
+        requested = 50 if method in {"bounded_intention", "K50"} else FIXED_SHORTLIST_METHODS[method]
         arm = dict(ARMS["I20"])
-        arm["candidate_m"] = shortlist_size(n_windows)
-    elif method == "short_prefix_top1":
+        arm["candidate_m"] = shortlist_size(n_windows, requested)
+        arm["requested_k"] = int(requested)
+        return _finish_arm(arm, method, n_windows)
+    if method in ADAPTIVE_SHORTLIST_METHODS:
+        arm = dict(ARMS["I20"])
+        rho = ADAPTIVE_SHORTLIST_METHODS[method]
+        arm["candidate_m"] = adaptive_shortlist(n_windows, rho)
+        arm["shortlist_rho"] = float(rho)
+        arm["requested_k"] = int(arm["candidate_m"])
+        return _finish_arm(arm, method, n_windows)
+    if method in SIMILARITY_SHORTLIST_METHODS:
+        arm = dict(ARMS["I20"])
+        arm["candidate_m"] = int(n_windows)
+        arm["requested_k"] = int(n_windows)
+        arm["similarity_delta"] = float(SIMILARITY_SHORTLIST_METHODS[method])
+        arm["similarity_cap"] = SIMILARITY_CAP
+        return _finish_arm(arm, method, n_windows)
+    if method in TOP1_SHORTLIST_METHODS:
         arm = dict(ARMS["T20"])
-    else:
-        arm = dict(ARMS["T20"])
-        arm["prefix"] = CHUNK_SIZE
-        arm["memory_scale"] = 1.0
-        arm["duty_cycle"] = 1.0
-        arm["cosine_scaled_exponent"] = True
-    arm["method"] = method
-    arm["empty_bank"] = False
-    arm.setdefault("cosine_scaled_exponent", False)
-    if int(arm["replan"]) != REPLAN_INTERVAL:
-        raise AssertionError(f"{method} changed the matched replan interval")
-    return arm
+        arm["candidate_m"] = 1
+        arm["requested_k"] = 1
+        return _finish_arm(arm, method, n_windows)
+    arm = dict(ARMS["T20"])
+    arm["prefix"] = CHUNK_SIZE
+    arm["memory_scale"] = 1.0
+    arm["duty_cycle"] = 1.0
+    arm["cosine_scaled_exponent"] = True
+    arm["candidate_m"] = 1
+    arm["requested_k"] = 1
+    return _finish_arm(arm, method, n_windows)
 
 
 def cosine_scaled_exponent(success_rate: float) -> Any:
@@ -290,18 +365,45 @@ def condition_episodes(
     size: int,
     seed: int,
     acquired_tasks: Sequence[str] | None = None,
+    acquired_episodes: Mapping[str, Sequence[str]] | None = None,
 ) -> list[str]:
     """Episode ids for one few-shot or sequential memory condition.
 
-    ``acquired_tasks`` replaces the full cross-task bank with experiences
-    acquired before the target. ``None`` uses every other task in ``bank``,
-    which is the memory-held-out feasibility setting.
+    ``acquired_tasks is None`` uses every other task in ``bank``. That is the
+    published prior bank. Passing task names alone would expose every
+    published episode of those tasks, so a sequential stage must also pass
+    ``acquired_episodes``: the episode ids actually acquired, not the rest of
+    the task pool.
     """
     if condition not in FEW_SHOT_CONDITIONS:
         raise KeyError(f"unknown memory condition {condition!r}")
     if int(size) < 0:
         raise ValueError(f"memory size must be non-negative, got {size}")
+    if acquired_tasks is not None and acquired_episodes is None:
+        raise ValueError(
+            "acquired_tasks would expose every published episode of those tasks; "
+            "pass acquired_episodes with the episode ids actually acquired"
+        )
+    if acquired_episodes is not None and acquired_tasks is None:
+        raise ValueError("acquired_episodes requires acquired_tasks")
     by_task = episodes_by_task(bank)
+    if acquired_episodes is not None:
+        allowed_tasks = {str(task) for task in acquired_tasks or ()}
+        allowed_tasks.add(str(target_task))
+        unknown_tasks = [str(task) for task in acquired_episodes if str(task) not in allowed_tasks]
+        if unknown_tasks:
+            raise ValueError(f"acquired episodes name tasks outside this stage: {unknown_tasks}")
+        restricted = {task: list(episodes) for task, episodes in by_task.items()}
+        for task, episode_ids in acquired_episodes.items():
+            listed = [str(episode_id) for episode_id in episode_ids]
+            if len(listed) != len(set(listed)):
+                raise ValueError(f"{task} repeats an acquired episode")
+            published = set(by_task.get(str(task), []))
+            missing = [episode_id for episode_id in listed if episode_id not in published]
+            if missing:
+                raise ValueError(f"{task} acquired episodes are not in the bank: {missing[:3]}")
+            restricted[str(task)] = listed
+        by_task = restricted
     if target_task not in by_task and int(size) > 0 and condition in {"T", "TC", "R", "S"}:
         raise ValueError(f"{target_task} has no episodes from which to draw {size}")
     target_pool = by_task.get(target_task, [])
@@ -576,7 +678,7 @@ def few_shot_jobs(
             condition_seeds = (0,) if condition in {"B", "C"} else tuple(int(seed) for seed in seeds)
             condition_methods = ("unsteered",) if condition == "B" else tuple(methods)
             for method in condition_methods:
-                if method != "unsteered" and method not in RETRIEVAL_METHODS:
+                if method != "unsteered" and not is_retrieval_method(method):
                     raise KeyError(f"unknown retrieval method {method!r}")
                 for size in condition_sizes:
                     for seed in condition_seeds:
@@ -635,6 +737,186 @@ def prior_contribution(shared_rate: float, target_only_rate: float) -> float:
     return float(shared_rate) - float(target_only_rate)
 
 
+def new_memory_contribution(shared_rate: float, prior_only_rate: float) -> float:
+    """``R_TC(N) - R_C``. This is the gain from adding target memories to a prior bank."""
+    return float(shared_rate) - float(prior_only_rate)
+
+
+def retrieval_switching(episode_ids: Sequence[str]) -> float:
+    """Fraction of consecutive replans that change the selected episode."""
+    selected = [str(episode_id) for episode_id in episode_ids]
+    if len(selected) < 2:
+        return 0.0
+    changes = sum(left != right for left, right in zip(selected, selected[1:], strict=False))
+    return changes / (len(selected) - 1)
+
+
+def prior_budget_episodes(
+    by_task: Mapping[str, Sequence[str]],
+    target_task: str,
+    per_task: int,
+    seed: int,
+) -> dict[str, list[str]]:
+    """Nested successful episodes from each previous task.
+
+    The target task is excluded. ``seed`` is the prior-acquisition seed and
+    is independent of the target-acquisition seed. A larger budget with the
+    same seed extends each source prefix.
+    """
+    if int(per_task) < 0:
+        raise ValueError(f"prior budget must be non-negative, got {per_task}")
+    chosen: dict[str, list[str]] = {}
+    for task, episodes in by_task.items():
+        if str(task) == str(target_task):
+            continue
+        ordered = [str(episode_id) for episode_id in episodes]
+        if int(per_task) == 0:
+            chosen[str(task)] = []
+            continue
+        if len(ordered) < int(per_task):
+            raise ValueError(f"{task} has {len(ordered)} episodes, fewer than {per_task}")
+        chosen[str(task)] = nested_memory_episodes(ordered, [int(per_task)], int(seed))[int(per_task)]
+    if str(target_task) in chosen:
+        raise AssertionError("the target task entered the prior budget")
+    return chosen
+
+
+def sample_source_tasks(roster: Sequence[str], target_task: str, n_tasks: int, seed: int) -> tuple[str, ...]:
+    """Seeded source-task sample. Selection does not read target success."""
+    others = [str(task) for task in roster if str(task) != str(target_task)]
+    if int(n_tasks) < 1 or int(n_tasks) > len(others):
+        raise ValueError(f"cannot sample {n_tasks} source tasks from {len(others)} others")
+    generator = np.random.default_rng(int(seed))
+    picked = sorted(int(index) for index in generator.choice(len(others), size=int(n_tasks), replace=False))
+    return tuple(others[index] for index in picked)
+
+
+def dual_pool_shortlist(cosines: Tensor, is_target: Tensor, k_target: int, k_prior: int) -> dict[str, Tensor]:
+    """Separate cosine shortlists for target-task and prior-task windows.
+
+    This uses task identity, so it is a task-aware retrieval baseline.
+    """
+    if cosines.ndim != 1 or is_target.shape != cosines.shape:
+        raise ValueError("cosine scores and the target mask must be aligned")
+    if int(k_target) < 1 or int(k_prior) < 1:
+        raise ValueError(f"both pools need a positive shortlist, got {k_target}, {k_prior}")
+    mask = is_target.bool()
+
+    def _take(pool: Tensor, k: int) -> tuple[Tensor, Tensor]:
+        available = int(pool.sum().item())
+        if available < 1:
+            return torch.empty(0, dtype=torch.long), torch.empty(0, dtype=torch.float32)
+        scores = cosines.masked_fill(~pool, torch.finfo(cosines.dtype).min)
+        count = min(int(k), available)
+        values, index = torch.topk(scores, k=count, largest=True, sorted=True)
+        return index.detach().long().cpu(), values.detach().float().cpu()
+
+    target_index, target_cosine = _take(mask, k_target)
+    prior_index, prior_cosine = _take(~mask, k_prior)
+    return {
+        "target_index": target_index,
+        "target_cosine": target_cosine,
+        "prior_index": prior_index,
+        "prior_cosine": prior_cosine,
+    }
+
+
+def joint_compatibility(prefix_cosine: float, direction: float, alpha: float) -> float:
+    """``alpha * prefix + (1 - alpha) * direction``.
+
+    The two scores are concentrated on different ranges. ``alpha`` has to be
+    calibrated; equal weights are not assumed to be meaningful.
+    """
+    if not 0.0 <= float(alpha) <= 1.0:
+        raise ValueError(f"alpha must be in [0, 1], got {alpha}")
+    return float(alpha) * float(prefix_cosine) + (1.0 - float(alpha)) * float(direction)
+
+
+def select_dual_candidate(
+    target: Mapping[str, float],
+    prior: Mapping[str, float] | None,
+    rule: str,
+    *,
+    alpha: float = 0.5,
+    margin: float = 0.0,
+) -> str:
+    """Choose ``target`` or ``prior`` after each pool has one candidate.
+
+    ``direction`` uses intention agreement. ``joint`` uses
+    ``joint_compatibility``. ``prefer_target`` keeps the target when the
+    joint scores differ by at most ``margin``. ``prior_margin`` selects the
+    prior only when its joint score exceeds the target by more than ``margin``.
+    """
+    if prior is None:
+        return "target"
+    if float(margin) < 0.0:
+        raise ValueError(f"margin must be non-negative, got {margin}")
+    if rule not in {"direction", "joint", "prefer_target", "prior_margin"}:
+        raise KeyError(f"unknown dual-pool rule {rule!r}")
+    if rule == "direction":
+        return "target" if float(target["direction"]) >= float(prior["direction"]) else "prior"
+    target_score = joint_compatibility(float(target["prefix"]), float(target["direction"]), alpha)
+    prior_score = joint_compatibility(float(prior["prefix"]), float(prior["direction"]), alpha)
+    if rule == "joint":
+        return "target" if target_score >= prior_score else "prior"
+    if rule == "prefer_target":
+        if abs(target_score - prior_score) <= float(margin):
+            return "target"
+        return "target" if target_score >= prior_score else "prior"
+    if prior_score > target_score + float(margin):
+        return "prior"
+    return "target"
+
+
+def sequential_eligible_episodes(
+    acquired: Mapping[str, Sequence[str]],
+    task_order: Sequence[str],
+    *,
+    completed: int,
+    current_task: str | None = None,
+    current_count: int = 0,
+) -> list[str]:
+    """Episode ids available at one stage of a sequential acquisition.
+
+    ``completed`` tasks contribute every listed episode. ``current_count``
+    takes a prefix of the current task's acquired list. Ids that were never
+    listed are not added, including the remainder of a published task pool.
+    """
+    order = [str(task) for task in task_order]
+    if int(completed) < 0 or int(completed) > len(order):
+        raise ValueError(f"completed stages must be inside the sequence, got {completed}")
+    if int(current_count) < 0:
+        raise ValueError(f"current_count must be non-negative, got {current_count}")
+    if current_task is not None and str(current_task) in order[: int(completed)]:
+        raise ValueError(f"{current_task} is already fully acquired")
+    selected: list[str] = []
+    seen: set[str] = set()
+
+    def _add(task: str, episode_ids: Sequence[str]) -> None:
+        for episode_id in episode_ids:
+            identity = str(episode_id)
+            if identity in seen:
+                raise ValueError(f"duplicate acquired episode {identity}")
+            seen.add(identity)
+            selected.append(identity)
+        if task not in acquired:
+            raise AssertionError(f"{task} contributed episodes that were not acquired")
+
+    for task in order[: int(completed)]:
+        listed = [str(episode_id) for episode_id in acquired.get(task, [])]
+        if not listed:
+            raise ValueError(f"{task} is marked acquired but has no episode ids")
+        _add(task, listed)
+    if int(current_count) > 0:
+        if current_task is None:
+            raise ValueError("current_count requires current_task")
+        listed = [str(episode_id) for episode_id in acquired[str(current_task)]]
+        if int(current_count) > len(listed):
+            raise ValueError(f"{current_task} has {len(listed)} acquired episodes, fewer than {current_count}")
+        _add(str(current_task), listed[: int(current_count)])
+    return selected
+
+
 def experiences_to_threshold(sizes: Sequence[int], rates: Sequence[float], threshold: float) -> dict[str, int | bool | None]:
     """First size that reaches ``threshold``, and whether every later point stays there."""
     if len(sizes) != len(rates):
@@ -682,8 +964,10 @@ def continual_metrics(rates: Sequence[Sequence[float]], baselines: Sequence[floa
 
     ``rates[i][j]`` is success on task ``j`` after acquiring through stage
     ``i``. Both indexes are zero-based. Forward transfer compares the row
-    before a task is acquired with that task's frozen baseline. Forgetting
-    uses the best row from acquisition until the penultimate stage.
+    before a task is acquired with that task's frozen baseline. Forgetting on
+    task ``j`` is its best success from acquisition through the final stage,
+    minus the final success. The final stage is included, so forgetting is
+    non-negative. The last task has no later measurement and is omitted.
     """
     matrix = [[float(value) for value in row] for row in rates]
     count = len(matrix)
@@ -698,7 +982,7 @@ def continual_metrics(rates: Sequence[Sequence[float]], baselines: Sequence[floa
     backward = sum(matrix[count - 1][task] - matrix[task][task] for task in range(count - 1)) / (count - 1)
     forgetting = []
     for task in range(count - 1):
-        peak = max(matrix[stage][task] for stage in range(task, count - 1))
+        peak = max(matrix[stage][task] for stage in range(task, count))
         forgetting.append(peak - matrix[count - 1][task])
     return {"acc": average, "fwt": float(forward), "bwt": float(backward), "forgetting": forgetting}
 

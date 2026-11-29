@@ -29,6 +29,7 @@ from robot_memory.continual import (  # noqa: E402
     cosine_scaled_exponent,
     few_shot_jobs,
     few_shot_roster,
+    is_retrieval_method,
     materialize_condition,
     related_sources,
     retrieval_arm,
@@ -44,8 +45,15 @@ from eval_intent_retrieval import _calibration, _make_steerer  # noqa: E402
 from eval_kv_steering import _load_encoder, _rollout  # noqa: E402
 
 
-def _job_dir(root: Path, job: dict) -> Path:
-    return root / job["method"] / job["condition"] / f"n{job['size']}" / f"seed{job['seed']}" / job["task"]
+def _job_dir(root: Path, job: dict, episode_ids: list[str] | None = None) -> Path:
+    """Result directory. Completed K50 rows stay in the published bounded-intention tree."""
+    direct = root / job["method"] / job["condition"] / f"n{job['size']}" / f"seed{job['seed']}" / job["task"]
+    if job["method"] != "K50" or episode_ids is None:
+        return direct
+    published = root / "bounded_intention" / job["condition"] / f"n{job['size']}" / f"seed{job['seed']}" / job["task"]
+    if not _pending(episode_ids, published / "episodes.jsonl"):
+        return published
+    return direct
 
 
 def _pending(episode_ids: list[str], summary: Path) -> list[str]:
@@ -69,6 +77,7 @@ def main() -> int:
     parser.add_argument("--seeds", nargs="*", type=int, default=list(ACQUISITION_SEEDS))
     parser.add_argument("--conditions", nargs="*", default=["B", "T", "C", "TC"])
     parser.add_argument("--methods", nargs="*", default=list(RETRIEVAL_METHODS))
+    parser.add_argument("--order", choices=("task", "method"), default="task")
     parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--device", default="cuda")
@@ -82,9 +91,10 @@ def main() -> int:
     unknown_conditions = [name for name in args.conditions if name not in FEW_SHOT_CONDITIONS]
     if unknown_conditions:
         raise SystemExit(f"unknown conditions {unknown_conditions}")
-    unknown_methods = [name for name in args.methods if name not in RETRIEVAL_METHODS]
+    unknown_methods = [name for name in args.methods if not is_retrieval_method(name)]
     if unknown_methods:
         raise SystemExit(f"unknown retrieval methods {unknown_methods}")
+    shortlist_screen = any(name not in RETRIEVAL_METHODS for name in args.methods)
     tasks = list(args.tasks or few_shot_roster(bool(args.extended)))
     for task in tasks:
         assert_slice_is_screen(task, int(args.offset), allow_reserved=bool(args.allow_reserved))
@@ -131,17 +141,31 @@ def main() -> int:
         "compressor": "frozen cross-task EMA",
         "evaluation_episodes_inserted": False,
     }
-    (output / "protocol.json").write_text(json.dumps(protocol, indent=2) + "\n")
+    protocol_name = "small_bank_protocol.json" if shortlist_screen else "protocol.json"
+    (output / protocol_name).write_text(json.dumps(protocol, indent=2) + "\n")
     by_task: dict[str, list[dict]] = {task: [] for task in tasks}
     for job in jobs:
         by_task[job["task"]].append(job)
-    for task in tasks:
+    if shortlist_screen:
+        _write_screen_reports(output, shortlist_screen)
+    groups: list[tuple[str, list[dict]]] = []
+    if args.order == "method":
+        for method in args.methods:
+            for task in tasks:
+                chosen = [job for job in by_task[task] if job["method"] == method]
+                if chosen:
+                    groups.append((task, chosen))
+    else:
+        groups = [(task, by_task[task]) for task in tasks]
+    for task, task_jobs in groups:
         pending_jobs = []
-        for job in by_task[task]:
-            if _pending(episode_ids[task], _job_dir(output, job) / "episodes.jsonl"):
+        for job in task_jobs:
+            if _pending(episode_ids[task], _job_dir(output, job, episode_ids[task]) / "episodes.jsonl"):
                 pending_jobs.append(job)
         if not pending_jobs:
-            print(f"complete {task}", flush=True)
+            print(f"complete {task_jobs[0]['method']} {task}", flush=True)
+            if shortlist_screen and args.order == "method" and task == tasks[-1]:
+                _write_screen_reports(output, shortlist_screen)
             continue
         manifest = load_manifest(dataset_dir_for(task) / "manifest.json")
         runtime = load_runtime(task, config["policy"], args.device)
@@ -169,7 +193,7 @@ def main() -> int:
         std = torch.tensor(action_stats["std"][:4], dtype=torch.float32)
         try:
             for job in pending_jobs:
-                directory = _job_dir(output, job)
+                directory = _job_dir(output, job, episode_ids[task])
                 directory.mkdir(parents=True, exist_ok=True)
                 summary_path = directory / "episodes.jsonl"
                 memory_ids = condition_episodes(
@@ -299,12 +323,27 @@ def main() -> int:
                 if ema is not None and not torch.equal(ema, module.center_mean.detach().cpu()):
                     raise SystemExit("few-shot evaluation changed the EMA mean")
             runtime["env"].close()
+        if shortlist_screen and args.order == "method" and task == tasks[-1]:
+            _write_screen_reports(output, shortlist_screen)
     print("FEW_SHOT_MEMORY_DONE", flush=True)
-    report = reports_dir() / "continual_memory_learning" / "few_shot_memory_scaling.md"
-    from robot_memory.continual_report import write_few_shot_report
-
-    write_few_shot_report(output, report)
+    _write_screen_reports(output, shortlist_screen)
     return 0
+
+
+def _write_screen_reports(output: Path, shortlist_screen: bool) -> None:
+    """Refresh the report for this screen without rewriting a different published report."""
+    from robot_memory.continual_report import (
+        write_adaptive_shortlist_report,
+        write_few_shot_report,
+        write_small_bank_report,
+    )
+
+    report_root = reports_dir() / "continual_memory_learning"
+    if not shortlist_screen:
+        write_few_shot_report(output, report_root / "few_shot_memory_scaling.md")
+        return
+    write_small_bank_report(output, report_root / "small_bank_retrieval.md")
+    write_adaptive_shortlist_report(output, report_root / "adaptive_shortlist.md")
 
 
 if __name__ == "__main__":
