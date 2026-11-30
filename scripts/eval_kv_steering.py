@@ -40,6 +40,7 @@ def _rollout(
     task: str | None = None,
     captured: dict | None = None,
     motion_trace: list | None = None,
+    return_actions: bool = False,
 ) -> dict:
     import time
 
@@ -113,8 +114,9 @@ def _rollout(
         "wall_seconds": time.perf_counter() - started,
         "video_path": None if video_path is None else str(video_path),
     }
-    if motion_trace is not None:
+    if motion_trace is not None or return_actions:
         result["action"] = data["action"][0, :keep].detach().cpu()
+    if motion_trace is not None:
         result["success_trace"] = data["success"][0, :keep].detach().cpu()
         result["done_trace"] = data["done"][0, :keep].detach().cpu()
     return result

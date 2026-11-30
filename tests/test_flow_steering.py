@@ -23,6 +23,40 @@ def test_constant_full_steering_lands_on_the_prior():
     assert torch.allclose(cleaned, prior, atol=1e-5)
 
 
+def test_schedule_holder_replaces_the_schedule_after_the_first_velocity():
+    noise = torch.zeros(1, 4, 1)
+    prior = torch.ones(1, 4, 1)
+
+    def denoise(x, _time):
+        return torch.zeros_like(x)
+
+    holder = ["pow:4.00000000"]
+
+    def hook(x_t, _v_base, current, mask):
+        holder[0] = "constant"
+        return current, mask
+
+    updated = integrate_noise_at_one(
+        denoise,
+        noise,
+        prior,
+        num_steps=4,
+        beta=1.0,
+        schedule="pow:4.00000000",
+        on_first_velocity=hook,
+        schedule_holder=holder,
+    )
+    constant = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=4, beta=1.0, schedule="constant"
+    )
+    powered = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=4, beta=1.0, schedule="pow:4.00000000"
+    )
+    assert holder == ["constant"]
+    assert torch.allclose(updated, constant, atol=1e-5)
+    assert not torch.allclose(updated, powered, atol=1e-5)
+
+
 def test_zero_beta_ignores_the_prior():
     noise = torch.zeros(1, 3, 2)
     prior = torch.ones(1, 3, 2)

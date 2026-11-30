@@ -298,6 +298,7 @@ def integrate_noise_at_one(
     mask_type: str = "hard",
     on_first_velocity: FirstVelocityFn | None = None,
     memory_scale: float = 1.0,
+    schedule_holder: list[str] | None = None,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
@@ -309,7 +310,8 @@ def integrate_noise_at_one(
     ``dim_mask`` further limits which action dimensions receive that prior.
     ``mask_type`` replaces the hard prefix with a linear or cosine decay.
     ``on_first_velocity`` runs after the ``t = 1`` evaluation and may replace
-    the prior. That evaluation is not repeated.
+    the prior. That evaluation is not repeated. When ``schedule_holder`` is
+    set, the first-step hook may replace its schedule before any guided step.
     """
     if num_steps < 1:
         raise ValueError(f"num_steps must be positive, got {num_steps}")
@@ -318,6 +320,7 @@ def integrate_noise_at_one(
     device = noise.device
     dt = -1.0 / num_steps
     x_t = noise
+    active_schedule = schedule
     for step in range(num_steps):
         time = torch.full((bsize,), 1.0 + step * dt, dtype=torch.float32, device=device)
         v_base = denoise_fn(x_t, time)
@@ -327,13 +330,15 @@ def integrate_noise_at_one(
                 raise ValueError(
                     f"adjusted prior shape {tuple(prior.shape)} != noise shape {tuple(x_t.shape)}"
                 )
+            if schedule_holder is not None:
+                active_schedule = require_schedule(str(schedule_holder[0]))
         v_guided = guided_velocity(
             v_base,
             x_t,
             prior,
             time,
             beta=beta,
-            schedule=schedule,
+            schedule=active_schedule,
             cosine=cosine,
             mask=mask,
             memory_scale=memory_scale,

@@ -352,6 +352,7 @@ class RetrievedActionSteerer:
         if self.schedule_from_cosine is not None and (self.similarity_beta or self.cosine_gamma):
             raise ValueError("a per-retrieval exponent cannot be combined with similarity beta or cosine gamma")
         self.schedule = schedule
+        self._schedule_holder: list[str] | None = None
         if steer_steps is not None and int(steer_steps) < 1:
             raise ValueError(f"steer_steps must be positive, got {steer_steps}")
         self.steer_steps = None if steer_steps is None else int(steer_steps)
@@ -610,6 +611,20 @@ class RetrievedActionSteerer:
             diagnostics["intent_estimate"] = [
                 float(value) for value in estimate[:width, :4].detach().cpu().reshape(-1).tolist()
             ]
+            selected_cosine = diagnostics.get("selected_cosine")
+            if (
+                self.schedule_from_cosine is not None
+                and self._schedule_holder is not None
+                and selected_cosine is not None
+            ):
+                exponent = float(self.schedule_from_cosine(float(selected_cosine)))
+                if exponent < 0.0:
+                    raise RuntimeError(f"per-retrieval exponent must be non-negative, got {exponent}")
+                updated = "constant" if exponent == 0.0 else require_schedule(f"pow:{exponent:.8f}")
+                self._schedule_holder[0] = updated
+                diagnostics["gamma_exponent"] = exponent
+                diagnostics["retrieval_cosine"] = float(selected_cosine)
+                diagnostics["exponent_source"] = "selected_cosine"
             if new_prior is None or diagnostics.get("abstain"):
                 diagnostics["intent_kept"] = False
                 diagnostics["abstain"] = True
@@ -900,6 +915,7 @@ class RetrievedActionSteerer:
                 raise ValueError(f"retrieved prior shape {tuple(prior.shape)} != noise chunk {tuple(noise.shape[1:])}")
             stored_prior = prior.detach()
             self._executed_prior = stored_prior
+            self._schedule_holder = [schedule]
             hook = self._first_velocity_hook(diagnostics)
             actions = integrate_noise_at_one(
                 denoise_fn,
@@ -914,6 +930,7 @@ class RetrievedActionSteerer:
                 mask_type=self.mask_type,
                 on_first_velocity=hook,
                 memory_scale=self.memory_scale,
+                schedule_holder=self._schedule_holder,
             )
             self._sync(device)
             self._phase["flow_s"] = time.perf_counter() - flow_started
