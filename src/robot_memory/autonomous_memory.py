@@ -518,6 +518,178 @@ def _quality_macro(rows: Sequence[Mapping[str, Any]], key: str) -> float | None:
     return _mean(values)
 
 
+RARE_SUCCESS_TASKS = ("soccer-v3", "door-lock-v3", "dial-turn-v3", "basketball-v3", "lever-pull-v3")
+
+
+def _historical_rows(record: Mapping[str, Any]) -> list[bool] | None:
+    rows = list(record.get("historical_baseline") or record.get("baseline") or [])
+    episode_ids = [str(episode_id) for episode_id in record.get("evaluation_episodes") or []]
+    by_id = {str(row["episode_id"]): bool(row["success"]) for row in rows}
+    if not episode_ids or any(episode_id not in by_id for episode_id in episode_ids):
+        return None
+    return [by_id[episode_id] for episode_id in episode_ids]
+
+
+def _replan20_rows(record: Mapping[str, Any]) -> list[bool] | None:
+    rows = list(record.get("replan20_baseline") or [])
+    episode_ids = [str(episode_id) for episode_id in record.get("evaluation_episodes") or []]
+    by_id = {str(row["episode_id"]): bool(row["success"]) for row in rows}
+    if not episode_ids or any(episode_id not in by_id for episode_id in episode_ids):
+        return None
+    return [by_id[episode_id] for episode_id in episode_ids]
+
+
+def _baseline_protocol_section(plan: Mapping[str, Any]) -> list[str]:
+    """Historical replan-50 log versus the replan-20 baseline, on the same episode ids."""
+    lines = [
+        "## Baseline protocol",
+        "",
+        "The K3 evaluations set `n_action_steps` to 20, use the environment seed as the flow seed, and check the manifest fingerprint inside the rollout reset. The gains in `expert_vs_autonomous_memory_historical_baseline.md` instead subtract `results/general_task_benchmark/online/{task}/base.jsonl`. That log is the earlier general-benchmark `base` method. `eval_kv_steering.py` does not override `n_action_steps` for it, and the SmolVLA default is 50. `base.json` does not record a replan interval. Episode ids, environment seeds, and manifest fingerprints match the replan-20 runs. The trajectories do not: success and step counts disagree on every comparison task.",
+        "",
+        "The historical aggregate gains of +14.7 and +19.7 percentage points are not a replan-20 result. They are withheld. Steered K3 episodes were not rerun. An empty K3 bank resolves to the unsteered replan-20 arm. Repeating one push episode five times kept the same success and changed the length by one or two steps, so the comparison uses success on the shared episode ids rather than identical step counts.",
+        "",
+    ]
+    compared = [record for record in plan["comparisons"] if _historical_rows(record) and _replan20_rows(record)]
+    if not compared:
+        lines.append("The replan-20 baseline has not been attached yet, so the tables below still show the historical log and must not be quoted as gains.")
+        return lines
+    lines.extend(
+        [
+            "| Task | Tier | Historical replan 50 | Replan 20 | Episodes agreeing |",
+            "|---|---|---:|---:|---:|",
+        ]
+    )
+    hist_rates = []
+    new_rates = []
+    for record in compared:
+        historical = _historical_rows(record)
+        current = _replan20_rows(record)
+        agree = sum(left == right for left, right in zip(historical, current, strict=True))
+        hist_rates.append(sum(historical) / len(historical))
+        new_rates.append(sum(current) / len(current))
+        lines.append(
+            f"| `{record['task']}` | {record['tier']} | {_fmt_rate(hist_rates[-1])} | {_fmt_rate(new_rates[-1])} | {agree}/{len(historical)} |"
+        )
+    lines.append(
+        f"| **macro** |  | {_fmt_rate(_mean(hist_rates))} | {_fmt_rate(_mean(new_rates))} |  |"
+    )
+    if plan.get("baseline_status") == "replan20":
+        lines.append("")
+        lines.append("Tables below use the replan-20 baseline. The historical report is unchanged.")
+    else:
+        lines.append("")
+        lines.append("Tables below have not been switched to replan 20 yet.")
+    return lines
+
+
+def _seed_flags(eval_root: Path, record: Mapping[str, Any], size: int, source: str, match: str, seed: int) -> list[bool] | None:
+    return _cell_flags(
+        _job_dir(eval_root, str(record["task"]), source, int(size), int(seed), match),
+        record["evaluation_episodes"],
+    )
+
+
+def _paired_section(plan: Mapping[str, Any], eval_root: Path) -> list[str]:
+    """One paired test per acquisition seed, so the same 30 episodes are not pooled three times."""
+    from robot_memory.broad_report import episode_difference_interval, task_difference_interval, task_outcomes
+    from robot_memory.transfer_stats import mcnemar_pvalue, paired_counts
+
+    lines = [
+        "## Paired comparisons against replan 20",
+        "",
+        "Each seed is tested on its own. Rescued and lost counts pool the 30 evaluation episodes across the tasks that have that memory size. The episode interval resamples episodes inside each task. The task interval resamples tasks.",
+        "",
+        "| Match | Size | Source | Seed | Tasks | Baseline | Steered | Gain | Episode interval | Task interval | Rescued | Lost | McNemar p | Improved | Unchanged | Degraded |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    if plan.get("baseline_status") != "replan20":
+        lines.append("| pending |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |")
+        return lines
+    for match in ("episode", "window"):
+        for size in MEMORY_SIZES:
+            for source in ("expert", "autonomous"):
+                for seed in SUBSET_SEEDS:
+                    paired = []
+                    for record in plan["comparisons"]:
+                        if any(int(row["size"]) == size for row in record.get("unavailable_sizes", [])):
+                            continue
+                        if not any(int(cell["seed"]) == seed and int(cell["size"]) == size for cell in record.get("cells", [])):
+                            continue
+                        base = _baseline_flags(record)
+                        steered = _seed_flags(eval_root, record, size, source, match, seed)
+                        if base is None or steered is None:
+                            paired = []
+                            break
+                        paired.append({"task": record["task"], "base": base, "other": steered, "episode_ids": record["evaluation_episodes"]})
+                    if not paired:
+                        continue
+                    flat_base = [flag for row in paired for flag in row["base"]]
+                    flat_other = [flag for row in paired for flag in row["other"]]
+                    counts = paired_counts(flat_base, flat_other)
+                    episode_interval = episode_difference_interval(paired)
+                    task_interval = task_difference_interval(paired)
+                    outcomes = task_outcomes(paired)
+                    lines.append(
+                        f"| {match} | {size} | {source} | {seed} | {len(paired)} | "
+                        f"{_fmt_rate(sum(flat_base) / len(flat_base))} | {_fmt_rate(sum(flat_other) / len(flat_other))} | "
+                        f"{_fmt_pp(episode_interval['difference'])} | "
+                        f"{_fmt_pp(episode_interval['ci_low'])} to {_fmt_pp(episode_interval['ci_high'])} | "
+                        f"{_fmt_pp(task_interval['ci_low'])} to {_fmt_pp(task_interval['ci_high'])} | "
+                        f"{counts['rescued']} | {counts['lost']} | {mcnemar_pvalue(counts['rescued'], counts['lost']):.3f} | "
+                        f"{outcomes['improved']} | {outcomes['unchanged']} | {outcomes['degraded']} |"
+                    )
+    return lines
+
+
+def _rare_section(plan: Mapping[str, Any], eval_root: Path) -> list[str]:
+    lines = [
+        "## Rare-success tasks",
+        "",
+        (
+            "Soccer, door-lock, dial-turn, basketball, and lever-pull are reported on their own. Coverage is the number of successful unsteered episodes available as autonomous memory. Gains use the replan-20 unsteered rerun. Uncertainty is the sample standard deviation across subset seeds when at least two subsets exist."
+            if plan.get("baseline_status") == "replan20"
+            else "Soccer, door-lock, dial-turn, basketball, and lever-pull are reported on their own. Coverage is the number of successful unsteered episodes available as autonomous memory. Gains still use the historical replan-50 log. Uncertainty is the sample standard deviation across subset seeds when at least two subsets exist."
+        ),
+        "",
+        "| Task | Autonomous episodes | Subsets | Baseline | Expert N=1 | Auto N=1 | Δ_auto N=1 | Auto std | Expert N=5 | Auto N=5 | Δ_auto N=5 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    by_task = {record["task"]: record for record in plan["comparisons"]}
+    for task in RARE_SUCCESS_TASKS:
+        record = by_task.get(task)
+        if record is None:
+            lines.append(f"| `{task}` | — | — | — | unavailable | unavailable | unavailable | — | unavailable | unavailable | unavailable |")
+            continue
+        baseline = _baseline_flags(record)
+        base_rate = None if baseline is None else sum(baseline) / len(baseline)
+        cells = {}
+        for size in MEMORY_SIZES:
+            if any(int(row["size"]) == size for row in record.get("unavailable_sizes", [])):
+                cells[size] = None
+                continue
+            cells[size] = _summarize_cell(eval_root, record, size, "autonomous", "episode")
+            cells[(size, "expert")] = _summarize_cell(eval_root, record, size, "expert", "episode")
+        def _gain(size: int) -> str:
+            summary = cells.get(size)
+            if summary is None:
+                return "unavailable"
+            if summary["state"] != "complete" or base_rate is None:
+                return "pending"
+            return _fmt_pp(summary["rate"] - base_rate)
+        def _rate(size: int, source: str) -> str:
+            summary = cells.get(size) if source == "autonomous" else cells.get((size, source))
+            if summary is None:
+                return "unavailable"
+            return _cell_text(summary)
+        auto1 = cells.get(1)
+        lines.append(
+            f"| `{task}` | {record['n_autonomous_episodes']} | {record['n_subsets']} | {_fmt_rate(base_rate)} | "
+            f"{_rate(1, 'expert')} | {_rate(1, 'autonomous')} | {_gain(1)} | {_spread(auto1)} | "
+            f"{_rate(5, 'expert')} | {_rate(5, 'autonomous')} | {_gain(5)} |"
+        )
+    return lines
+
+
 def render_expert_vs_autonomous_report(
     plan: Mapping[str, Any],
     quality: Mapping[str, Any],
@@ -525,18 +697,31 @@ def render_expert_vs_autonomous_report(
     diagnostic_summary: Mapping[str, Any] | None = None,
 ) -> str:
     """Markdown for the static expert-versus-autonomous comparison."""
+    corrected = plan.get("baseline_status") == "replan20"
+    gain_sentence = (
+        "Gains below use the replan-20 unsteered baseline. Δ_expert is expert minus that baseline, Δ_auto is autonomous minus that baseline, and G is autonomous minus expert."
+        if corrected
+        else "The gain tables have not been switched to replan 20. Do not quote them as improvements over the matched unsteered policy."
+    )
+    diagnostic_cohort = plan.get("protocol", {}).get("cohort") == "diagnostic"
     lines = [
-        "# Expert versus autonomous memory",
+        "# Diagnostic expert versus autonomous memory" if diagnostic_cohort else "# Expert versus autonomous memory",
         "",
         "Autonomous memories are the first five normalized commands of each unsteered VLA replan that ended before termination. Expert memories are the published target-only bank. Both are retrieved with the frozen SmolVLA and the frozen cross-task EMA compressor, K3 (cosine top-3, then five-step direction agreement), prefix 5, memory weight 0.5, and replan 20. Evaluation is `online_eval[0:30]` for every arm. Subset seeds 0, 1, and 2 are drawn independently inside each source. Closed-loop acquisition has not started.",
         "",
-        "Gains are percentage points. Δ_expert is expert minus the unsteered VLA, Δ_auto is autonomous minus the unsteered VLA, and G is autonomous minus expert. A task macro is the unweighted mean of per-task rates. Each task rate is the mean across its available subset seeds. Easy tasks are not in these averages.",
+        gain_sentence + " A task macro is the unweighted mean of per-task rates. Each task rate is the mean across its available subset seeds. Easy tasks are not in these averages.",
         "",
-        "## Unavailable memory sizes",
-        "",
-        "| Task | Tier | Autonomous episodes | Expert episodes | Unavailable |",
-        "|---|---|---:|---:|---|",
     ]
+    lines.extend(_baseline_protocol_section(plan))
+    lines.extend(
+        [
+            "",
+            "## Unavailable memory sizes",
+            "",
+            "| Task | Tier | Autonomous episodes | Expert episodes | Unavailable |",
+            "|---|---|---:|---:|---|",
+        ]
+    )
     for record in list(plan["unavailable"]) + [
         {**row, "unavailable_sizes": [{"size": size, "reason": "expert bank has no easy-task episodes"} for size in MEMORY_SIZES]}
         for row in plan["easy"]
@@ -647,6 +832,8 @@ def render_expert_vs_autonomous_report(
                         rescued = f"{cell['rescued']:.1f}"
                         lost = f"{cell['lost']:.1f}"
                     lines.append(f"| `{record['task']}` | {size} | {match} | {source} | {rescued} | {lost} |")
+    lines.extend(["", *_paired_section(plan, eval_root), ""])
+    lines.extend(_rare_section(plan, eval_root))
     lines.extend(["", "## Easy tasks", ""])
     lines.append(
         "These fifteen tasks are the compressor-only tier. Their autonomous successes are in the bank, with provenance, but they are not averaged with medium, hard, or very hard. The published expert bank has none of their episodes, so expert versus autonomous success is unavailable. No easy-task steering was run for this comparison."
@@ -659,7 +846,11 @@ def render_expert_vs_autonomous_report(
     lines.extend(
         [
             "",
-            "Large-scale closed-loop acquisition is waiting on this static comparison. Diagnostic rollouts are unsteered collection only and are not written into the comparison bank.",
+            (
+                "This report is the diagnostic cohort. Its autonomous bank is the 159 unsteered successes and is separate from the source-task bank. One-shot evaluation uses the three acquisition seeds already in the plan. Expansion to ten seeds waits on these results. Closed-loop acquisition has not started."
+                if diagnostic_cohort
+                else "Large-scale closed-loop acquisition is waiting on this static comparison. Diagnostic rollouts are unsteered collection only and are not written into the source-task comparison bank."
+            ),
             "",
         ]
     )
@@ -803,14 +994,41 @@ def _diagnostic_paragraph(summary: Mapping[str, Any] | None) -> str:
     return "\n".join(lines)
 
 
+def _attach_replan20_baseline(plan: dict[str, Any], matched_root: Path | None, *, adopt: bool) -> None:
+    """Record the replan-20 flags. Adopt them as the gain baseline only when every comparison task is covered."""
+    covered = True
+    for record in list(plan["comparisons"]) + list(plan["unavailable"]):
+        episode_ids = [str(episode_id) for episode_id in record.get("evaluation_episodes") or []]
+        record["historical_baseline"] = list(record.get("baseline") or [])
+        if matched_root is None or not episode_ids:
+            covered = False
+            continue
+        flags = _cell_flags(matched_root / str(record["task"]), episode_ids)
+        if flags is None:
+            covered = False
+            continue
+        record["replan20_baseline"] = [
+            {"episode_id": episode_id, "success": flag} for episode_id, flag in zip(episode_ids, flags, strict=True)
+        ]
+    if adopt and covered:
+        for record in plan["comparisons"]:
+            record["baseline"] = list(record["replan20_baseline"])
+        plan["baseline_status"] = "replan20"
+    else:
+        plan["baseline_status"] = "historical"
+
+
 def write_expert_vs_autonomous_report(
     plan_path: Path,
     quality_path: Path,
     eval_root: Path,
     destination: Path,
     diagnostic_summary_path: Path | None = None,
+    matched_baseline: Path | None = None,
+    adopt_matched_baseline: bool = False,
 ) -> None:
     plan = json.loads(plan_path.read_text())
+    _attach_replan20_baseline(plan, matched_baseline, adopt=adopt_matched_baseline)
     quality = json.loads(quality_path.read_text()) if quality_path.exists() else {}
     diagnostic = None
     if diagnostic_summary_path is not None and diagnostic_summary_path.exists():

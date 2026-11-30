@@ -84,13 +84,15 @@ def _window_bank(bank: dict, episode_ids: list[str], target: int) -> dict:
     return _take(bank, [ordered[index] for index in kept])
 
 
-def _refresh(plan_path: Path, quality_path: Path, output: Path) -> None:
+def _refresh(plan_path: Path, quality_path: Path, output: Path, report_path: Path, matched_baseline: Path | None) -> None:
     write_expert_vs_autonomous_report(
         plan_path,
         quality_path,
         output,
-        reports_dir() / "autonomous_continual_learning" / "expert_vs_autonomous_memory.md",
+        report_path,
         results_dir() / "autonomous_continual_learning" / "diagnostic_unsteered" / "summary.json",
+        matched_baseline=matched_baseline,
+        adopt_matched_baseline=matched_baseline is not None,
     )
 
 
@@ -99,14 +101,25 @@ def main() -> int:
     if _collector_running():
         raise SystemExit("diagnostic collection is using the GPU; the comparison stays queued")
     apply_default_env()
+    import argparse
     import torch
     import yaml
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--plan", type=Path, default=None)
+    parser.add_argument("--quality", type=Path, default=None)
+    parser.add_argument("--autonomous-bank", type=Path, default=None)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--report", type=Path, default=None)
+    parser.add_argument("--matched-baseline", type=Path, default=None)
+    args = parser.parse_args()
     bank_dir = results_dir() / "autonomous_continual_learning" / "banks"
-    plan_path = bank_dir / "plan.json"
-    quality_path = bank_dir / "quality.json"
+    plan_path = args.plan or (bank_dir / "plan.json")
+    quality_path = args.quality or (bank_dir / "quality.json")
     plan = json.loads(plan_path.read_text())
-    output = results_dir() / "autonomous_continual_learning" / "expert_vs_autonomous"
+    output = args.output or (results_dir() / "autonomous_continual_learning" / "expert_vs_autonomous")
+    report_path = args.report or (reports_dir() / "autonomous_continual_learning" / "expert_vs_autonomous_memory.md")
+    matched_baseline = args.matched_baseline
     output.mkdir(parents=True, exist_ok=True)
     config = yaml.safe_load((ROOT / "configs" / "general_task_benchmark.yaml").read_text())
     rates = {
@@ -122,7 +135,7 @@ def main() -> int:
         / "general_last_h_ema_cross_task.pt"
     )
     expert_bank = load_bank(expert_path)
-    autonomous_bank = load_bank(bank_dir / "unsteered_success.npz")
+    autonomous_bank = load_bank(args.autonomous_bank or (bank_dir / "unsteered_success.npz"))
     calibration = _calibration(results_dir() / "cross_task_intent_retrieval" / "offline_coverage" / "summary.json")
     (output / "protocol.json").write_text(json.dumps(plan["protocol"], indent=2) + "\n")
     for record in plan["comparisons"]:
@@ -175,9 +188,9 @@ def main() -> int:
             if ema is not None and not torch.equal(ema, module.center_mean.detach().cpu()):
                 raise SystemExit("autonomous evaluation changed the EMA mean")
             runtime["env"].close()
-        _refresh(plan_path, quality_path, output)
+        _refresh(plan_path, quality_path, output, report_path, matched_baseline)
         print(f"reported {task}", flush=True)
-    _refresh(plan_path, quality_path, output)
+    _refresh(plan_path, quality_path, output, report_path, matched_baseline)
     print("AUTONOMOUS_COMPARISON_DONE", flush=True)
     return 0
 
