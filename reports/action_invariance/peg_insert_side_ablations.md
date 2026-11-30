@@ -148,3 +148,5 @@ python scripts/eval_kv_steering.py --config $CONFIG --task $TASK --dataset $DATA
 ```
 
 Base was run once (`--methods base`) into `peg_cmass_scale_invariant_last_h/online/base.jsonl`.
+
+The reranking and analytical-rotation follow-up (`08c5736`) is in `rerank_rotation.md`.
