@@ -220,10 +220,20 @@ not to the VLA.
 
 | Run | Why |
 |---|---|
-| Own-task random memory, any timestep / matched timestep (35 × 50, `code/eval_own_random.py`) | Does the key beat a random memory of the right task and phase? |
-| Twin v2 key with own memories in the bank (35 × 50, `code/eval_own_twin2.py`) | Do cross-task keys still use the task's own memories? |
+| Twin v2 key with own memories in the bank (35 × 50, `code/eval_own_twin2.py`) | Do cross-task keys still use the task's own memories? Offline, yes (below); online is queued. |
 | Gated, no early steering, b-only (episodes 1–30) | Novel-task version of the best arm |
 | No steering + gated no-early-steering on fresh episodes 31–60 | Confirms the 50-step cutoff |
+
+## Finished since
+
+- **Own-task random memory** (35 × 50, `code/eval_own_random.py`): at the default arm's steering strength, a random
+  own-task memory scores 8.3% and a random own-task episode at the matched timestep 24.7%, both below no steering
+  (33.3%). The learned key scores 55.0%. Write-up: `reports/general_task_benchmark/random_memory_control.md` on
+  `general-task-benchmark`.
+- **Twin v2 key with own memories in the bank, offline** (`data/twin2_vs_default_offline.json`, 35 tasks, 10,431
+  rollout queries): twin v2 picks an own-task memory 99.9% of the time, the default key 100%. The two keys pick the same
+  episode 43% of the time and the same window 39%. So the cross-task key keeps using the task's own memories, but
+  often different ones.
 
 ## Files
 

@@ -1,0 +1,247 @@
+{
+ "hand-insert-v3": {
+  "n": 187,
+  "same_row": 0.3743315637111664,
+  "own_default": 1.0,
+  "own_twin": 0.9946524064171123,
+  "same_ep": 0.40106951871657753
+ },
+ "plate-slide-v3": {
+  "n": 157,
+  "same_row": 0.4968152940273285,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.4968152866242038
+ },
+ "stick-push-v3": {
+  "n": 252,
+  "same_row": 0.4404761791229248,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.44047619047619047
+ },
+ "sweep-into-v3": {
+  "n": 172,
+  "same_row": 0.5755813717842102,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.6046511627906976
+ },
+ "drawer-open-v3": {
+  "n": 313,
+  "same_row": 0.7507987022399902,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.7507987220447284
+ },
+ "bin-picking-v3": {
+  "n": 454,
+  "same_row": 0.5286343693733215,
+  "own_default": 1.0,
+  "own_twin": 0.9977973568281938,
+  "same_ep": 0.5814977973568282
+ },
+ "coffee-push-v3": {
+  "n": 173,
+  "same_row": 0.4161849617958069,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.42196531791907516
+ },
+ "disassemble-v3": {
+  "n": 528,
+  "same_row": 0.2083333283662796,
+  "own_default": 0.9981060606060606,
+  "own_twin": 0.9924242424242424,
+  "same_ep": 0.3162878787878788
+ },
+ "push-v3": {
+  "n": 200,
+  "same_row": 0.26499998569488525,
+  "own_default": 0.995,
+  "own_twin": 0.995,
+  "same_ep": 0.275
+ },
+ "sweep-v3": {
+  "n": 300,
+  "same_row": 0.503333330154419,
+  "own_default": 1.0,
+  "own_twin": 0.9933333333333333,
+  "same_ep": 0.5066666666666667
+ },
+ "window-open-v3": {
+  "n": 300,
+  "same_row": 0.43666666746139526,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.43666666666666665
+ },
+ "assembly-v3": {
+  "n": 317,
+  "same_row": 0.5488958954811096,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.5488958990536278
+ },
+ "door-lock-v3": {
+  "n": 285,
+  "same_row": 0.5228070020675659,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.5263157894736842
+ },
+ "reach-wall-v3": {
+  "n": 132,
+  "same_row": 0.46212121844291687,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.5075757575757576
+ },
+ "push-back-v3": {
+  "n": 646,
+  "same_row": 0.13003095984458923,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.23993808049535603
+ },
+ "push-wall-v3": {
+  "n": 286,
+  "same_row": 0.3426573574542999,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.34615384615384615
+ },
+ "box-close-v3": {
+  "n": 405,
+  "same_row": 0.2567901313304901,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.3037037037037037
+ },
+ "handle-pull-v3": {
+  "n": 381,
+  "same_row": 0.4278215169906616,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.49868766404199477
+ },
+ "peg-insert-side-v3": {
+  "n": 434,
+  "same_row": 0.28110599517822266,
+  "own_default": 1.0,
+  "own_twin": 0.9861751152073732,
+  "same_ep": 0.38018433179723504
+ },
+ "stick-pull-v3": {
+  "n": 461,
+  "same_row": 0.37093275785446167,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.40130151843817785
+ },
+ "basketball-v3": {
+  "n": 340,
+  "same_row": 0.32647058367729187,
+  "own_default": 1.0,
+  "own_twin": 0.9970588235294118,
+  "same_ep": 0.3382352941176471
+ },
+ "dial-turn-v3": {
+  "n": 241,
+  "same_row": 0.3443983495235443,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.42323651452282157
+ },
+ "faucet-close-v3": {
+  "n": 212,
+  "same_row": 0.5235849022865295,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.5235849056603774
+ },
+ "hammer-v3": {
+  "n": 219,
+  "same_row": 0.4337899684906006,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.4337899543378995
+ },
+ "shelf-place-v3": {
+  "n": 321,
+  "same_row": 0.32710281014442444,
+  "own_default": 1.0,
+  "own_twin": 0.9968847352024922,
+  "same_ep": 0.34890965732087226
+ },
+ "coffee-pull-v3": {
+  "n": 274,
+  "same_row": 0.21897810697555542,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.22992700729927007
+ },
+ "peg-unplug-side-v3": {
+  "n": 405,
+  "same_row": 0.3086419701576233,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.3506172839506173
+ },
+ "pick-place-wall-v3": {
+  "n": 302,
+  "same_row": 0.2715231776237488,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.2847682119205298
+ },
+ "plate-slide-back-v3": {
+  "n": 188,
+  "same_row": 0.7393617033958435,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.7393617021276596
+ },
+ "handle-pull-side-v3": {
+  "n": 277,
+  "same_row": 0.47653430700302124,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.5018050541516246
+ },
+ "pick-out-of-hole-v3": {
+  "n": 425,
+  "same_row": 0.46352940797805786,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.46352941176470586
+ },
+ "soccer-v3": {
+  "n": 262,
+  "same_row": 0.1564885526895523,
+  "own_default": 1.0,
+  "own_twin": 0.9961832061068703,
+  "same_ep": 0.27099236641221375
+ },
+ "lever-pull-v3": {
+  "n": 274,
+  "same_row": 0.32846716046333313,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.3759124087591241
+ },
+ "pick-place-v3": {
+  "n": 164,
+  "same_row": 0.28658536076545715,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.3170731707317073
+ },
+ "reach-v3": {
+  "n": 144,
+  "same_row": 0.2569444477558136,
+  "own_default": 1.0,
+  "own_twin": 1.0,
+  "same_ep": 0.3333333333333333
+ }
+}

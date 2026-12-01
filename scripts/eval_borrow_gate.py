@@ -90,6 +90,22 @@ class _PriorRetriever(_DualRetriever):
         return prior
 
 
+def _install_steer_prefix(k: int) -> None:
+    """Steer only the first ``k`` steps of each chunk: later steps keep the VLA's own velocity (Jack's prefix mask)."""
+    import robot_memory.flow_steering as fs
+
+    original = fs.guided_velocity
+
+    def masked(v_base, x_t, prior, time, **kw):
+        v = original(v_base, x_t, prior, time, **kw)
+        if k < v.shape[1]:
+            v = v.clone()
+            v[:, k:, :] = v_base[:, k:, :]
+        return v
+
+    fs.guided_velocity = masked
+
+
 def _plan_rerank(retriever, k: int, horizon: int):
     """Turn a top-1 CosineRetriever into one that keeps, among the key's top ``k``, the memory whose first
     ``horizon`` steps of summed xyz agree most with ``retriever.plan`` (the unsteered VLA chunk)."""
@@ -265,6 +281,9 @@ def main() -> int:
     parser.add_argument("--self-below", type=float, default=None)
     parser.add_argument("--fixed-rate", type=float, default=None,
                         help="use this r for every task in r/b instead of its published base rate (b-only: no task-specific prior)")
+    parser.add_argument("--steer-prefix", type=int, default=0,
+                        help="steer only the first K steps of each 50-step chunk (0 = the whole chunk)")
+    parser.add_argument("--beta", type=float, default=1.0, help="memory weight: gamma(t) = beta * t^alpha")
     parser.add_argument("--skip-first", type=int, default=0,
                         help="never steer the first N chunks of an episode (the approach phase)")
     parser.add_argument("--rerank-k", type=int, default=0,
@@ -295,6 +314,11 @@ def main() -> int:
         run_name += f"_r{args.fixed_rate:g}"
     if args.skip_first > 0:
         run_name += f"_skip{args.skip_first}"
+    if args.steer_prefix > 0:
+        run_name += f"_prefix{args.steer_prefix}"
+        _install_steer_prefix(args.steer_prefix)
+    if args.beta != 1.0:
+        run_name += f"_beta{args.beta:g}"
     if args.rerank_k > 0:
         if args.key != "ema":
             raise SystemExit("--rerank-k reranks the compressed key; use --key ema")
@@ -372,7 +396,7 @@ def main() -> int:
                     score_key="raw" if args.rule == "cosine" else "compressed",
                 )
                 steerer = _GatedSteerer(
-                    runtime["policy"], tap, "last_h", retriever, beta=1.0, schedule="pow:0.5",
+                    runtime["policy"], tap, "last_h", retriever, beta=args.beta, schedule="pow:0.5",
                     transform=getattr(module, "transform_net", None), action_mean=action_mean, action_std=action_std,
                     representation=getattr(module, "feature_representation", "vlm_prefix_output"),
                     schedule_from_cosine=exponent_for,
@@ -417,7 +441,7 @@ def main() -> int:
                         "alpha_max": args.alpha_max, "gate": args.gate, "gate_horizon": args.gate_horizon, "replan": args.replan, "min_cosine": args.min_cosine,
                         "fail_model": args.fail_model, "memory": args.memory,
                         "r_gate": args.r_gate, "random_block": args.random_block, "self_samples": args.self_samples,
-                        "self_below": args.self_below, "compressor": args.compressor, "rerank_k": args.rerank_k, "fixed_rate": args.fixed_rate, "skip_first": args.skip_first, "steer_below": args.steer_below if fail is not None else None,
+                        "self_below": args.self_below, "compressor": args.compressor, "rerank_k": args.rerank_k, "fixed_rate": args.fixed_rate, "skip_first": args.skip_first, "steer_prefix": args.steer_prefix, "beta": args.beta, "steer_below": args.steer_below if fail is not None else None,
                         "n_chunks": len(log),
                         "fraction_steered": _mean([float(row["steered"]) for row in log]),
                         "mean_agreement": _mean([float(row["gate_agreement"]) for row in log]),
