@@ -1,0 +1,196 @@
+{
+  "protocol": "ema-holdout10-one-memory",
+  "complete": true,
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "top1_all_other": {
+        "n_success": 4,
+        "n_episodes": 100,
+        "success_rate": 0.04
+      },
+      "top1_target_one": {
+        "n_success": 23,
+        "n_episodes": 100,
+        "success_rate": 0.23
+      },
+      "k3_all_other": {
+        "n_success": 1,
+        "n_episodes": 100,
+        "success_rate": 0.01
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "top1_all_other": {
+        "n_success": 16,
+        "n_episodes": 100,
+        "success_rate": 0.16
+      },
+      "top1_target_one": {
+        "n_success": 74,
+        "n_episodes": 100,
+        "success_rate": 0.74
+      },
+      "k3_all_other": {
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "top1_all_other": {
+        "n_success": 0,
+        "n_episodes": 100,
+        "success_rate": 0.0
+      },
+      "top1_target_one": {
+        "n_success": 57,
+        "n_episodes": 100,
+        "success_rate": 0.57
+      },
+      "k3_all_other": {
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "top1_all_other": {
+        "n_success": 10,
+        "n_episodes": 100,
+        "success_rate": 0.1
+      },
+      "top1_target_one": {
+        "n_success": 23,
+        "n_episodes": 100,
+        "success_rate": 0.23
+      },
+      "k3_all_other": {
+        "n_success": 17,
+        "n_episodes": 100,
+        "success_rate": 0.17
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "top1_all_other": {
+        "n_success": 0,
+        "n_episodes": 100,
+        "success_rate": 0.0
+      },
+      "top1_target_one": {
+        "n_success": 25,
+        "n_episodes": 100,
+        "success_rate": 0.25
+      },
+      "k3_all_other": {
+        "n_success": 2,
+        "n_episodes": 100,
+        "success_rate": 0.02
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "top1_all_other": {
+        "n_success": 0,
+        "n_episodes": 100,
+        "success_rate": 0.0
+      },
+      "top1_target_one": {
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26
+      },
+      "k3_all_other": {
+        "n_success": 0,
+        "n_episodes": 100,
+        "success_rate": 0.0
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "top1_all_other": {
+        "n_success": 94,
+        "n_episodes": 100,
+        "success_rate": 0.94
+      },
+      "top1_target_one": {
+        "n_success": 74,
+        "n_episodes": 100,
+        "success_rate": 0.74
+      },
+      "k3_all_other": {
+        "n_success": 97,
+        "n_episodes": 100,
+        "success_rate": 0.97
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "top1_all_other": {
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21
+      },
+      "top1_target_one": {
+        "n_success": 42,
+        "n_episodes": 100,
+        "success_rate": 0.42
+      },
+      "k3_all_other": {
+        "n_success": 28,
+        "n_episodes": 100,
+        "success_rate": 0.28
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "top1_all_other": {
+        "n_success": 11,
+        "n_episodes": 100,
+        "success_rate": 0.11
+      },
+      "top1_target_one": {
+        "n_success": 17,
+        "n_episodes": 100,
+        "success_rate": 0.17
+      },
+      "k3_all_other": {
+        "n_success": 13,
+        "n_episodes": 100,
+        "success_rate": 0.13
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "top1_all_other": {
+        "n_success": 55,
+        "n_episodes": 100,
+        "success_rate": 0.55
+      },
+      "top1_target_one": {
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39
+      },
+      "k3_all_other": {
+        "n_success": 58,
+        "n_episodes": 100,
+        "success_rate": 0.58
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "protocol": "ema-holdout10-one-memory",
+  "held_out": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "replan": 20,
+  "chunk_size": 50,
+  "steer_steps_top1": null,
+  "steer_steps_k3": 25,
+  "candidates": 3,
+  "intention_horizon": 5,
+  "memory_scale_k3": 1.0,
+  "acquisition_seed": 0,
+  "episodes_per_task": 100,
+  "path_invariant_scale": false,
+  "checkpoint": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/compressor/checkpoints/general_last_h_ema.pt",
+  "shared_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/shared_m50.npz"
+}

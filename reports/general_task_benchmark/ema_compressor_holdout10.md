@@ -31,3 +31,5 @@ EMA holdout matches the uncentered 40-task holdout rather than adding a second j
 
 Checkpoint `general_last_h_ema.pt`: 40-task EMA Last-H, best epoch 28, validation DTW 0.110889, SHA256 `f6cb93f628b958c566ad63ec6d1da4bf54e93052bd7c6cc4b6cf178a770913b9`, `tau_a` 1.077 reused from the uncentered 40-task holdout so held-out tasks do not leak into temperature.
 
+Follow-up one-memory vs all-other (replan 20): `reports/general_task_benchmark/ema_holdout10_one_memory.md`. Macros: top-1 all other 0.211, top-1 one-memory 0.400, K3 all other 0.258.
+

@@ -215,8 +215,8 @@ def write_report(output: Path, held_out: list[str]) -> Path:
         "All other memory is condition C (target task dropped). One-memory is condition T, size 1, seed 0.",
         "Replan 20. Top-1 arms are full-chunk weight-1 cosine-scaled exponents. K3 uses five-step direction reranking, steer 25.",
         "",
-        "| Task | Tier | Top-1 all other | Top-1 one-memory | K3 all other |",
-        "|---|---|---:|---:|---:|",
+        "| Task | Tier | Top-1 all other | Top-1 one-memory | K3 all other | T − C | K3 − C |",
+        "|---|---|---:|---:|---:|---:|---:|",
     ]
     summary_rows = []
     for task in held_out:
@@ -232,17 +232,35 @@ def write_report(output: Path, held_out: list[str]) -> Path:
                 return "—"
             return f"{item['n_success']}/{item['n_episodes']}"
 
+        t_minus_c = ""
+        k3_minus_c = ""
+        if cells["top1_all_other"]["n_episodes"] and cells["top1_target_one"]["n_episodes"]:
+            t_minus_c = f"{cells['top1_target_one']['success_rate'] - cells['top1_all_other']['success_rate']:+.2f}"
+        if cells["top1_all_other"]["n_episodes"] and cells["k3_all_other"]["n_episodes"]:
+            k3_minus_c = f"{cells['k3_all_other']['success_rate'] - cells['top1_all_other']['success_rate']:+.2f}"
         lines.append(
-            f"| `{task}` | {tier_of(task)} | {_cell('top1_all_other')} | {_cell('top1_target_one')} | {_cell('k3_all_other')} |"
+            f"| `{task}` | {tier_of(task)} | {_cell('top1_all_other')} | {_cell('top1_target_one')} | {_cell('k3_all_other')} | {t_minus_c} | {k3_minus_c} |"
         )
     complete = all(
         row[name]["n_episodes"] == EPISODES for row in summary_rows for name, *_rest in ARMS
     )
     if complete:
+        macros = {
+            name: sum(row[name]["success_rate"] for row in summary_rows) / len(summary_rows)
+            for name, *_rest in ARMS
+        }
         lines.append("")
-        for name, *_rest in ARMS:
-            macro = sum(row[name]["success_rate"] for row in summary_rows) / len(summary_rows)
-            lines.append(f"Macro {name}: {macro:.3f}.")
+        lines.append(
+            f"Macro top-1 all other (C): {macros['top1_all_other']:.3f}. "
+            f"Top-1 one-memory (T): {macros['top1_target_one']:.3f}. "
+            f"K3 all other (C): {macros['k3_all_other']:.3f}."
+        )
+        lines.append(
+            f"One target-task memory beats all-other top-1 by "
+            f"{macros['top1_target_one'] - macros['top1_all_other']:+.3f}. "
+            f"K3 rerank on the same C bank recovers only "
+            f"{macros['k3_all_other'] - macros['top1_all_other']:+.3f}."
+        )
         lines.append("")
     report = reports_dir() / "general_task_benchmark" / "ema_holdout10_one_memory.md"
     report.parent.mkdir(parents=True, exist_ok=True)
