@@ -1,0 +1,23 @@
+{
+  "name": "handle-pull-v3_e10_full_h",
+  "encoder": "full_h",
+  "compressor": null,
+  "nested_size": 10,
+  "acquisition_seed": 0,
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/handle-pull-v3/m300.npz",
+  "n_entries": 238,
+  "source_episodes": [
+    "handle-pull-v3-000016",
+    "handle-pull-v3-000216",
+    "handle-pull-v3-000317",
+    "handle-pull-v3-000337",
+    "handle-pull-v3-000404",
+    "handle-pull-v3-000408",
+    "handle-pull-v3-000415",
+    "handle-pull-v3-000442",
+    "handle-pull-v3-000503",
+    "handle-pull-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

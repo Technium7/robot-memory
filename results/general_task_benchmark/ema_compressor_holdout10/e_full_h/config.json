@@ -1,0 +1,31 @@
+{
+  "protocol": "ema-holdout10-e-full-h",
+  "held_out": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "method": "intention_k3",
+  "encoder": "full_h",
+  "compressor": null,
+  "sizes": [
+    1,
+    5,
+    10
+  ],
+  "acquisition_seed": 0,
+  "replan": 20,
+  "chunk_size": 50,
+  "steer_steps": 25,
+  "candidates": 3,
+  "intention_horizon": 5,
+  "memory_scale": 1.0,
+  "path_invariant_scale": false
+}

@@ -1,0 +1,23 @@
+{
+  "name": "dial-turn-v3_e10_full_h",
+  "encoder": "full_h",
+  "compressor": null,
+  "nested_size": 10,
+  "acquisition_seed": 0,
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/dial-turn-v3/m300.npz",
+  "n_entries": 154,
+  "source_episodes": [
+    "dial-turn-v3-000016",
+    "dial-turn-v3-000216",
+    "dial-turn-v3-000317",
+    "dial-turn-v3-000337",
+    "dial-turn-v3-000404",
+    "dial-turn-v3-000408",
+    "dial-turn-v3-000415",
+    "dial-turn-v3-000442",
+    "dial-turn-v3-000503",
+    "dial-turn-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

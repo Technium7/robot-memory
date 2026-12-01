@@ -1,0 +1,23 @@
+{
+  "name": "reach-v3_e10_full_h",
+  "encoder": "full_h",
+  "compressor": null,
+  "nested_size": 10,
+  "acquisition_seed": 0,
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/reach-v3/m300.npz",
+  "n_entries": 82,
+  "source_episodes": [
+    "reach-v3-000016",
+    "reach-v3-000216",
+    "reach-v3-000317",
+    "reach-v3-000337",
+    "reach-v3-000404",
+    "reach-v3-000408",
+    "reach-v3-000415",
+    "reach-v3-000442",
+    "reach-v3-000503",
+    "reach-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

@@ -90,10 +90,10 @@ def _full_h_pool(task: str, pool: dict, expert_ids: list[str], manifest: dict) -
 
 
 def write_report(held_out: list[str]) -> Path:
-    header = "| Task | Tier | Base A20 |"
-    align = "|---|---|" + "|---:" 
+    header = "| Task | Tier | Base A20"
+    align = "|---|---|---:"
     for size in SIZES:
-        header += f" E{size} compressor | E{size} last-H | Δ{size} |"
+        header += f" | E{size} compressor | E{size} last-H | Δ{size}"
         align += "|---:|---:|---:"
     header += " |"
     align += "|"

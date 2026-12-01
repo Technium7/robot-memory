@@ -1,0 +1,23 @@
+{
+  "name": "hammer-v3_e10_full_h",
+  "encoder": "full_h",
+  "compressor": null,
+  "nested_size": 10,
+  "acquisition_seed": 0,
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/hammer-v3/m300.npz",
+  "n_entries": 126,
+  "source_episodes": [
+    "hammer-v3-000016",
+    "hammer-v3-000216",
+    "hammer-v3-000317",
+    "hammer-v3-000337",
+    "hammer-v3-000404",
+    "hammer-v3-000408",
+    "hammer-v3-000415",
+    "hammer-v3-000442",
+    "hammer-v3-000503",
+    "hammer-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}
