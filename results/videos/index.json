@@ -1,0 +1,114 @@
+[
+ {
+  "label": "rescue",
+  "task": "stick-push-v3",
+  "episode_id": "stick-push-v3-000580",
+  "arm": "default",
+  "video": "results/videos/rescue__stick-push-v3-000580__default.mp4",
+  "rerender_success": {
+   "base": false,
+   "default": true
+  },
+  "logged_success": {
+   "base": false,
+   "default": true
+  },
+  "matches_log": true
+ },
+ {
+  "label": "rescue",
+  "task": "faucet-close-v3",
+  "episode_id": "faucet-close-v3-000580",
+  "arm": "default",
+  "video": "results/videos/rescue__faucet-close-v3-000580__default.mp4",
+  "rerender_success": {
+   "base": false,
+   "default": true
+  },
+  "logged_success": {
+   "base": false,
+   "default": true
+  },
+  "matches_log": true
+ },
+ {
+  "label": "rescue",
+  "task": "handle-pull-side-v3",
+  "episode_id": "handle-pull-side-v3-000581",
+  "arm": "default",
+  "video": "results/videos/rescue__handle-pull-side-v3-000581__default.mp4",
+  "rerender_success": {
+   "base": false,
+   "default": true
+  },
+  "logged_success": {
+   "base": false,
+   "default": true
+  },
+  "matches_log": true
+ },
+ {
+  "label": "harm",
+  "task": "reach-v3",
+  "episode_id": "reach-v3-000590",
+  "arm": "default",
+  "video": "results/videos/harm__reach-v3-000590__default.mp4",
+  "rerender_success": {
+   "base": true,
+   "default": false
+  },
+  "logged_success": {
+   "base": true,
+   "default": false
+  },
+  "matches_log": true
+ },
+ {
+  "label": "harm",
+  "task": "box-close-v3",
+  "episode_id": "box-close-v3-000581",
+  "arm": "default",
+  "video": "results/videos/harm__box-close-v3-000581__default.mp4",
+  "rerender_success": {
+   "base": false,
+   "default": false
+  },
+  "logged_success": {
+   "base": true,
+   "default": false
+  },
+  "matches_log": false
+ },
+ {
+  "label": "wrong_twin",
+  "task": "plate-slide-back-v3",
+  "episode_id": "plate-slide-back-v3-000580",
+  "arm": "only:plate-slide-v3",
+  "video": "results/videos/wrong_twin__plate-slide-back-v3-000580__only-plate-slide-v3.mp4",
+  "rerender_success": {
+   "base": false,
+   "only:plate-slide-v3": false
+  },
+  "logged_success": {
+   "base": false,
+   "default": true
+  },
+  "matches_log": true
+ },
+ {
+  "label": "wrong_twin",
+  "task": "coffee-pull-v3",
+  "episode_id": "coffee-pull-v3-000586",
+  "arm": "only:coffee-push-v3",
+  "video": "results/videos/wrong_twin__coffee-pull-v3-000586__only-coffee-push-v3.mp4",
+  "rerender_success": {
+   "base": false,
+   "only:coffee-push-v3": false
+  },
+  "logged_success": {
+   "base": false,
+   "default": true
+  },
+  "matches_log": true
+ }
+]
