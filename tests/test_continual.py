@@ -22,6 +22,7 @@ from robot_memory.continual import (
     continual_metrics,
     dual_pool_shortlist,
     executed_actions_from_plans,
+    replan_span_windows,
     experiences_to_threshold,
     few_shot_jobs,
     intervention_gate,
@@ -197,6 +198,19 @@ def test_executed_windows_cross_replans_and_repeat_the_terminal_action():
     assert torch.equal(terminal[-1], executed[-1])
     with pytest.raises(ValueError, match="observation 1"):
         build_executed_windows(executed, embeddings, [0, 20], chunk_size=8, replan=20, boundaries_only=False)
+
+
+def test_replan_span_windows_use_later_replans_not_five_step_prefix():
+    first = torch.arange(50, dtype=torch.float32).unsqueeze(1).repeat(1, 2)
+    second = torch.arange(100, 150, dtype=torch.float32).unsqueeze(1).repeat(1, 2)
+    embeddings = torch.stack([torch.ones(4), 2 * torch.ones(4)])
+    windows = replan_span_windows([first, second], embeddings, n_executed=35, chunk_size=50, replan=20)
+    assert [window["timestep"] for window in windows] == [0, 20]
+    assert windows[0]["action_chunk"].shape == (50, 2)
+    assert torch.equal(windows[0]["action_chunk"][20], second[0])
+    assert torch.equal(windows[0]["action_chunk"][34], second[14])
+    assert torch.equal(windows[0]["action_chunk"][-1], second[14])
+    assert torch.equal(windows[1]["z"], 2 * torch.ones(4))
 
 
 def test_failed_episodes_and_mismatched_normalization_do_not_enter():

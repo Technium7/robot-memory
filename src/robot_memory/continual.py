@@ -565,6 +565,37 @@ def build_executed_windows(
     return windows
 
 
+def replan_span_windows(
+    plans: Sequence[Tensor],
+    embeddings: Tensor,
+    n_executed: int,
+    *,
+    chunk_size: int = CHUNK_SIZE,
+    replan: int = REPLAN_INTERVAL,
+) -> list[dict[str, Any]]:
+    """One window per replan: embed at ``t``, actions ``executed[t:t+chunk]``.
+
+    The action chunk spans later replans. This is the closed-loop insertion
+    format. The historical five-step autonomous prefix is unchanged.
+    """
+    executed = executed_actions_from_plans(plans, int(replan), int(n_executed))
+    times = list(range(0, int(n_executed), int(replan)))
+    if embeddings.ndim != 2 or embeddings.shape[0] != len(times):
+        raise ValueError(
+            f"need one embedding per replan boundary {times}, got {tuple(embeddings.shape)}"
+        )
+    if len(plans) != len(times):
+        raise ValueError(f"plan count {len(plans)} does not match replan starts {len(times)}")
+    return build_executed_windows(
+        executed,
+        embeddings,
+        times,
+        chunk_size=int(chunk_size),
+        replan=int(replan),
+        boundaries_only=True,
+    )
+
+
 def normalization_signature(mean: Sequence[float], std: Sequence[float]) -> str:
     payload = {
         "mean": [round(float(value), 8) for value in mean],
