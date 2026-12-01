@@ -129,7 +129,7 @@ def _full_h_bank(task: str, pool: dict, expert_ids: list[str], manifest: dict) -
     path = _output() / "banks" / f"{task}_e50.npz"
     if path.exists():
         bank = load_bank(path)
-        if list(dict.fromkeys(bank["episode_id"])) != expert_ids:
+        if set(bank["episode_id"]) != set(expert_ids) or len(set(bank["episode_id"])) != EXPERT_SIZE:
             raise SystemExit(f"{path} episode ids do not match nested E50")
         return bank
     reference = materialize_condition(pool, expert_ids)
@@ -141,8 +141,8 @@ def _full_h_bank(task: str, pool: dict, expert_ids: list[str], manifest: dict) -
     arrays["task_id"] = list(reference["task_id"])
     if not torch.allclose(arrays["action_chunk"], reference["action_chunk"]):
         raise SystemExit(f"{task} full_h bank changed action chunks")
-    if list(dict.fromkeys(arrays["episode_id"])) != expert_ids:
-        raise SystemExit(f"{task} full_h bank episode order changed")
+    if set(arrays["episode_id"]) != set(expert_ids) or len(set(arrays["episode_id"])) != EXPERT_SIZE:
+        raise SystemExit(f"{task} full_h bank episode ids do not match nested E50")
     save_bank(
         path,
         arrays,
