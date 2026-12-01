@@ -63,6 +63,7 @@ ARMS = (
     ("top1_all_other", "C", 0, "top1"),
     ("top1_target_one", "T", 1, "top1"),
     ("k3_all_other", "C", 0, "intention_k3"),
+    ("k3_target_one", "T", 1, "intention_k3"),
 )
 
 
@@ -161,7 +162,7 @@ def _memory_bank(shared: dict, task: str, condition: str, size: int, evaluation_
         if len(set(episode_ids)) != SHARED_EPISODES_PER_TASK * (len(EVAL_TASKS) - 1):
             raise SystemExit(f"{task} C bank has {len(set(episode_ids))} episodes")
     elif condition == "T":
-        if set(sliced.get("task_id") or []) != {task} or len(set(episode_ids)) != 1:
+        if set(sliced.get("task_id") or []) != {task} or len(set(episode_ids)) != int(size):
             raise SystemExit(f"{task} T bank is {sorted(set(sliced.get('task_id') or []))} n={len(set(episode_ids))}")
     return sliced, episode_ids
 
@@ -215,8 +216,8 @@ def write_report(output: Path, held_out: list[str]) -> Path:
         "All other memory is condition C (target task dropped). One-memory is condition T, size 1, seed 0.",
         "Replan 20. Top-1 arms are full-chunk weight-1 cosine-scaled exponents. K3 uses five-step direction reranking, steer 25.",
         "",
-        "| Task | Tier | Top-1 all other | Top-1 one-memory | K3 all other | T − C | K3 − C |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| Task | Tier | Top-1 all other | Top-1 one-memory | K3 all other | K3 one-memory | T − C | K3T − T |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     summary_rows = []
     for task in held_out:
@@ -233,13 +234,13 @@ def write_report(output: Path, held_out: list[str]) -> Path:
             return f"{item['n_success']}/{item['n_episodes']}"
 
         t_minus_c = ""
-        k3_minus_c = ""
+        k3t_minus_t = ""
         if cells["top1_all_other"]["n_episodes"] and cells["top1_target_one"]["n_episodes"]:
             t_minus_c = f"{cells['top1_target_one']['success_rate'] - cells['top1_all_other']['success_rate']:+.2f}"
-        if cells["top1_all_other"]["n_episodes"] and cells["k3_all_other"]["n_episodes"]:
-            k3_minus_c = f"{cells['k3_all_other']['success_rate'] - cells['top1_all_other']['success_rate']:+.2f}"
+        if cells["k3_target_one"]["n_episodes"] and cells["top1_target_one"]["n_episodes"]:
+            k3t_minus_t = f"{cells['k3_target_one']['success_rate'] - cells['top1_target_one']['success_rate']:+.2f}"
         lines.append(
-            f"| `{task}` | {tier_of(task)} | {_cell('top1_all_other')} | {_cell('top1_target_one')} | {_cell('k3_all_other')} | {t_minus_c} | {k3_minus_c} |"
+            f"| `{task}` | {tier_of(task)} | {_cell('top1_all_other')} | {_cell('top1_target_one')} | {_cell('k3_all_other')} | {_cell('k3_target_one')} | {t_minus_c} | {k3t_minus_t} |"
         )
     complete = all(
         row[name]["n_episodes"] == EPISODES for row in summary_rows for name, *_rest in ARMS
@@ -253,14 +254,17 @@ def write_report(output: Path, held_out: list[str]) -> Path:
         lines.append(
             f"Macro top-1 all other (C): {macros['top1_all_other']:.3f}. "
             f"Top-1 one-memory (T): {macros['top1_target_one']:.3f}. "
-            f"K3 all other (C): {macros['k3_all_other']:.3f}."
+            f"K3 all other (C): {macros['k3_all_other']:.3f}. "
+            f"K3 one-memory (T): {macros['k3_target_one']:.3f}."
         )
         lines.append(
             f"One target-task memory beats all-other top-1 by "
             f"{macros['top1_target_one'] - macros['top1_all_other']:+.3f}. "
-            f"K3 rerank on the same C bank recovers only "
-            f"{macros['k3_all_other'] - macros['top1_all_other']:+.3f}."
+            f"K3 one-memory vs top-1 one-memory: "
+            f"{macros['k3_target_one'] - macros['top1_target_one']:+.3f}."
         )
+        winner = max(("top1_target_one", "k3_target_one"), key=lambda name: macros[name])
+        lines.append(f"Best one-memory method: `{winner}` at {macros[winner]:.3f}.")
         lines.append("")
     report = reports_dir() / "general_task_benchmark" / "ema_holdout10_one_memory.md"
     report.parent.mkdir(parents=True, exist_ok=True)
@@ -273,6 +277,9 @@ def write_report(output: Path, held_out: list[str]) -> Path:
 
 
 def main() -> int:
+    from eval_cross_task_smoothness import _silence_rollout_progress
+
+    _silence_rollout_progress()
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--report-only", action="store_true")

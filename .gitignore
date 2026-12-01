@@ -149,6 +149,9 @@ results/general_task_benchmark/ema_compressor_holdout10/compressor/checkpoints/*
 !results/general_task_benchmark/ema_compressor_holdout10/one_memory/
 !results/general_task_benchmark/ema_compressor_holdout10/one_memory/**
 results/general_task_benchmark/ema_compressor_holdout10/one_memory/run.log
+!results/general_task_benchmark/ema_compressor_holdout10/memory_sizes/
+!results/general_task_benchmark/ema_compressor_holdout10/memory_sizes/**
+results/general_task_benchmark/ema_compressor_holdout10/memory_sizes/run.log
 
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/

@@ -19,6 +19,11 @@
         "n_success": 1,
         "n_episodes": 100,
         "success_rate": 0.01
+      },
+      "k3_target_one": {
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26
       }
     },
     {
@@ -38,6 +43,11 @@
         "n_success": 21,
         "n_episodes": 100,
         "success_rate": 0.21
+      },
+      "k3_target_one": {
+        "n_success": 74,
+        "n_episodes": 100,
+        "success_rate": 0.74
       }
     },
     {
@@ -57,6 +67,11 @@
         "n_success": 21,
         "n_episodes": 100,
         "success_rate": 0.21
+      },
+      "k3_target_one": {
+        "n_success": 58,
+        "n_episodes": 100,
+        "success_rate": 0.58
       }
     },
     {
@@ -76,6 +91,11 @@
         "n_success": 17,
         "n_episodes": 100,
         "success_rate": 0.17
+      },
+      "k3_target_one": {
+        "n_success": 4,
+        "n_episodes": 100,
+        "success_rate": 0.04
       }
     },
     {
@@ -95,6 +115,11 @@
         "n_success": 2,
         "n_episodes": 100,
         "success_rate": 0.02
+      },
+      "k3_target_one": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
       }
     },
     {
@@ -114,6 +139,11 @@
         "n_success": 0,
         "n_episodes": 100,
         "success_rate": 0.0
+      },
+      "k3_target_one": {
+        "n_success": 22,
+        "n_episodes": 100,
+        "success_rate": 0.22
       }
     },
     {
@@ -133,6 +163,11 @@
         "n_success": 97,
         "n_episodes": 100,
         "success_rate": 0.97
+      },
+      "k3_target_one": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
       }
     },
     {
@@ -152,6 +187,11 @@
         "n_success": 28,
         "n_episodes": 100,
         "success_rate": 0.28
+      },
+      "k3_target_one": {
+        "n_success": 55,
+        "n_episodes": 100,
+        "success_rate": 0.55
       }
     },
     {
@@ -171,6 +211,11 @@
         "n_success": 13,
         "n_episodes": 100,
         "success_rate": 0.13
+      },
+      "k3_target_one": {
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18
       }
     },
     {
@@ -190,6 +235,11 @@
         "n_success": 58,
         "n_episodes": 100,
         "success_rate": 0.58
+      },
+      "k3_target_one": {
+        "n_success": 24,
+        "n_episodes": 100,
+        "success_rate": 0.24
       }
     }
   ]
