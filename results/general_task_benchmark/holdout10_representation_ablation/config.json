@@ -17,14 +17,8 @@
     50
   ],
   "new_methods": [
-    "pca4",
-    "random4",
-    "pca8",
-    "random8",
-    "pca16",
-    "random16",
-    "pca32",
-    "random32"
+    "compressor2",
+    "compressor4"
   ],
   "random_seed": 0,
   "exponent": "adaptive",

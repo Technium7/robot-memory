@@ -1,6 +1,6 @@
 # Holdout representation ablation
 
-Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the 40 training tasks. Each random width is a seed-0 Gaussian matrix with variance `1/k`. Last-H and compressor numbers are reused from the existing size sweep.
+Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the 40 training tasks. Each random width is a seed-0 Gaussian matrix with variance `1/k`. Last-H and the 64-D compressor numbers are reused from the existing size sweep. Compressors at dim 2 and 4 are new 40-task holdout EMA trainings.
 PCA-64 retains 93.2% of training variance (125386 windows, sha `c15870057780`).
 
 
@@ -75,11 +75,12 @@ PCA-64 retains 93.2% of training variance (125386 windows, sha `c15870057780`).
 
 ## E50 embedding width
 
-| Dim | Random | PCA | Raw Last-H | Learned compressor |
+| Dim | Random | PCA | Learned compressor | Raw Last-H |
 |---|---:|---:|---:|---:|
-| 4 | 0.627 | 0.636 | 0.690 | 0.684 |
-| 8 | 0.689 | 0.690 | 0.690 | 0.684 |
-| 16 | 0.681 | 0.699 | 0.690 | 0.684 |
-| 32 | 0.705 | 0.686 | 0.690 | 0.684 |
-| 64 | 0.688 | 0.692 | 0.690 | 0.684 |
+| 2 | 0.425 | 0.524 | 0.519 | 0.690 |
+| 4 | 0.627 | 0.636 | 0.582 | 0.690 |
+| 8 | 0.689 | 0.690 | — | 0.690 |
+| 16 | 0.681 | 0.699 | — | 0.690 |
+| 32 | 0.705 | 0.686 | — | 0.690 |
+| 64 | 0.688 | 0.692 | 0.684 | 0.690 |
 
