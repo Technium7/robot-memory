@@ -46,18 +46,42 @@ UPSTREAM_DEFAULTS = dict(
 )
 
 
-def dtw_consistency(actions: np.ndarray, similarities: np.ndarray, config: dict[str, Any] | None = None):
+HOLDOUT_RTS = dict(
+    top_k=10,
+    tau=0.05,
+    dtw_filter=True,
+    dtw_drop_fraction=0.5,
+    dtw_min_candidates=3,
+    t0=0.6,
+    num_steps=10,
+    n_action=4,
+    adaptive_t0=False,
+    phase_filter=False,
+    threshold=None,
+)
+
+
+def dtw_consistency(
+    actions: np.ndarray,
+    similarities: np.ndarray,
+    config: dict[str, Any] | None = None,
+    *,
+    n_action: int | None = None,
+):
     """Pairwise multivariate DTW; drop high-median-distance candidates.
 
     Copied from upstream ``dtw_consistency``: unrestricted monotone alignment,
     both endpoints included, Euclidean costs, similarity as the tie break.
+    ``n_action`` limits the local cost to the real Meta-World dims (xyz+gripper).
     """
     config = UPSTREAM_DEFAULTS if config is None else config
     count = len(similarities)
-    info = dict(before=count, after=count, removed=0, sigma=0.0, median=0.0)
+    info = dict(before=count, after=count, removed=0, sigma=0.0, median=0.0, selected=np.arange(count))
+    source = np.asarray(actions, dtype=np.float32)
+    similarities = np.asarray(similarities, dtype=np.float32)
     if not config["dtw_filter"] or count < 2:
-        return actions, similarities, info
-    real = np.asarray(actions, dtype=np.float32)
+        return source, similarities, info
+    real = source if n_action is None else source[..., : int(n_action)]
     left, right = np.triu_indices(count, k=1)
     local = np.linalg.norm(real[left, :, None, :] - real[right, None, :, :], axis=-1)
     horizon = real.shape[1]
@@ -80,8 +104,10 @@ def dtw_consistency(actions: np.ndarray, similarities: np.ndarray, config: dict[
         removed=count - len(selected),
         sigma=float(np.std(scores[selected])),
         median=float(np.median(scores[selected])),
+        selected=selected,
+        scores=scores,
     )
-    return actions[selected], similarities[selected], info
+    return source[selected], np.asarray(similarities, dtype=np.float32)[selected], info
 
 
 def retrieval_confidence(similarities: np.ndarray, config: dict[str, Any] | None = None, dtw_sigma: float = 0.0) -> float:
@@ -101,11 +127,76 @@ def adaptive_t0(similarities: np.ndarray, config: dict[str, Any] | None = None, 
     return float(floor + (ceiling - floor) / (1 + np.exp(config["t0_gamma"] * confidence)))
 
 
+def softmax_weights(similarities: np.ndarray, tau: float) -> np.ndarray:
+    shifted = np.exp((np.asarray(similarities, dtype=np.float64) - float(np.max(similarities))) / float(tau))
+    weights = shifted / shifted.sum()
+    return weights.astype(np.float32)
+
+
 def elite_prior(actions: np.ndarray, similarities: np.ndarray, tau: float) -> np.ndarray:
     """Similarity-weighted average after a max-shift softmax, matching upstream."""
-    shifted = np.exp((similarities - similarities.max()) / tau)
-    weights = shifted / shifted.sum()
-    return (actions * weights[:, None, None]).sum(axis=0).astype(np.float32)
+    weights = softmax_weights(similarities, tau)
+    return (np.asarray(actions, dtype=np.float32) * weights[:, None, None]).sum(axis=0).astype(np.float32)
+
+
+def retrieve_topk(
+    query: np.ndarray,
+    keys: np.ndarray,
+    actions: np.ndarray,
+    *,
+    top_k: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Cosine top-k with no similarity gate. Banks smaller than k keep every row."""
+    query = np.asarray(query, dtype=np.float32).reshape(-1)
+    keys = np.asarray(keys, dtype=np.float32)
+    query = query / (np.linalg.norm(query) + 1e-8)
+    keys = keys / (np.linalg.norm(keys, axis=1, keepdims=True) + 1e-8)
+    similarities = keys @ query
+    if similarities.size < 1:
+        empty = np.asarray(actions, dtype=np.float32)[:0]
+        return empty, similarities, np.zeros((0,), dtype=np.int64)
+    k = min(int(top_k), int(similarities.shape[0]))
+    order = np.argsort(-similarities)[:k]
+    return np.asarray(actions, dtype=np.float32)[order], similarities[order], order.astype(np.int64)
+
+
+def plan_elite_action(
+    query: np.ndarray,
+    keys: np.ndarray,
+    actions: np.ndarray,
+    *,
+    config: dict[str, Any] | None = None,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Top-k cosine, DTW consistency, then similarity-weighted elite chunk."""
+    settings = {**HOLDOUT_RTS, **(config or {})}
+    short_actions, short_sim, order = retrieve_topk(query, keys, actions, top_k=int(settings["top_k"]))
+    dtw_config = {
+        **UPSTREAM_DEFAULTS,
+        "dtw_filter": bool(settings["dtw_filter"]),
+        "dtw_drop_fraction": float(settings["dtw_drop_fraction"]),
+        "dtw_min_candidates": int(settings["dtw_min_candidates"]),
+    }
+    kept_actions, kept_sim, info = dtw_consistency(
+        short_actions,
+        short_sim,
+        dtw_config,
+        n_action=int(settings["n_action"]),
+    )
+    if kept_actions.shape[0] < 1:
+        raise ValueError("RtS retrieval returned no candidates")
+    weights = softmax_weights(kept_sim, float(settings["tau"]))
+    prior = (kept_actions * weights[:, None, None]).sum(axis=0).astype(np.float32)
+    selected = np.asarray(info.get("selected", np.arange(len(kept_sim))), dtype=np.int64)
+    return prior, {
+        "shortlist_index": order,
+        "shortlist_similarities": short_sim,
+        "dtw_scores": None if "scores" not in info else np.asarray(info["scores"]),
+        "kept_shortlist_index": order[selected],
+        "kept_similarities": kept_sim,
+        "weights": weights,
+        "dtw": {key: info[key] for key in ("before", "after", "removed", "sigma", "median")},
+        "t0": float(settings["t0"]),
+    }
 
 
 def retrieve_shortlist(
@@ -160,3 +251,20 @@ def integrate_from_start_time(
         if steps > num_steps + 2:
             raise RuntimeError("integrate_from_start_time exceeded the step budget")
     return state, steps
+
+
+def expected_euler_steps(start_time: float, num_steps: int) -> int:
+    """How many Euler steps ``integrate_from_start_time`` takes."""
+    if num_steps < 1:
+        raise ValueError(f"num_steps must be positive, got {num_steps}")
+    dt = -1.0 / num_steps
+    time_value = float(start_time)
+    steps = 0
+    while time_value >= -dt / 2:
+        if time_value <= 1e-6:
+            break
+        time_value = time_value + dt
+        steps += 1
+        if steps > num_steps + 2:
+            raise RuntimeError("expected_euler_steps exceeded the step budget")
+    return steps
