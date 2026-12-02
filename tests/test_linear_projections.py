@@ -2,6 +2,7 @@ import numpy as np
 import torch
 
 from robot_memory.linear_projections import (
+    DEFAULT_PROJECTION_WIDTH,
     apply_pca,
     apply_random,
     fit_pca,
@@ -9,6 +10,10 @@ from robot_memory.linear_projections import (
     random_projection_matrix,
     slice_pca,
 )
+
+
+def test_default_projection_width_is_pca8():
+    assert DEFAULT_PROJECTION_WIDTH == 8
 from robot_memory.retrieved_steering import RetrievedActionSteerer
 
 

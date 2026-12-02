@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
 from robot_memory.retrieve_then_steer import UPSTREAM_COMMIT, UPSTREAM_DEFAULTS  # noqa: E402
 from eval_ema_holdout10_one_memory import _held_out  # noqa: E402
@@ -61,6 +62,8 @@ def main() -> int:
                 "label": "RtS-fixed-bank",
                 "defaults": UPSTREAM_DEFAULTS,
                 "held_out": _held_out(),
+                "default_encoder": f"pca{DEFAULT_PROJECTION_WIDTH}",
+                "memory": "nested same-task prefixes, not shared 35-task bank",
                 "limitation": (
                     "Fixed expert memory; no online insertion; no VLAC critic. "
                     "Not a reproduction of the complete published system."

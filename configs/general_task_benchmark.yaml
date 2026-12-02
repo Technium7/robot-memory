@@ -28,6 +28,7 @@ start_seed: 50000
 
 action_horizon: 16
 sample_stride: 4
+# Compressor MLP width. Holdout retrieval default is PCA-8 of Last-H, not this 64-D embedding.
 embedding_dim: 64
 chunk_size: 50
 max_action_dim: 32

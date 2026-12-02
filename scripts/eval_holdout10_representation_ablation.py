@@ -29,6 +29,7 @@ from robot_memory.continual import (  # noqa: E402
 from robot_memory.features import load_episode_arrays, load_windows  # noqa: E402
 from robot_memory.general_benchmark import append_unique_jsonl, read_jsonl  # noqa: E402
 from robot_memory.linear_projections import (  # noqa: E402
+    DEFAULT_PROJECTION_WIDTH,
     apply_pca,
     apply_random,
     fit_pca,
@@ -432,7 +433,9 @@ def write_report(held_out: list[str]) -> Path:
         "weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the "
         "40 training tasks. Each random width is a seed-0 Gaussian matrix with variance "
         "`1/k`. Last-H and the 64-D compressor numbers are reused from the existing size "
-        "sweep. Compressors at dim 2 and 4 are new 40-task holdout EMA trainings.",
+        "sweep. Compressors at dim 2 and 4 are new 40-task holdout EMA trainings. "
+        f"Default retrieval key is PCA-{DEFAULT_PROJECTION_WIDTH}. "
+        "Memory is nested same-task prefixes, not the shared 35-task bank.",
         "",
         "| Memory size | Raw Last-H | Random-64 | PCA-64 | Learned compressor |",
         "|---|---:|---:|---:|---:|",
@@ -834,7 +837,7 @@ def main() -> int:
     parser.add_argument(
         "--methods",
         nargs="*",
-        default=["pca2", "random2"],
+        default=[f"pca{DEFAULT_PROJECTION_WIDTH}"],
     )
     parser.add_argument("--sizes", nargs="*", default=["50"], type=int)
     parser.add_argument("--tasks", nargs="*", default=None)

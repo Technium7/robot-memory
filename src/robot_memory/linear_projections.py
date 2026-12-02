@@ -20,6 +20,8 @@ from torch import Tensor
 
 HIDDEN_DIM = 960
 EMBEDDING_DIM = 64
+# E50 holdout: PCA-8 matches Last-H (69.0%). Keep the 64-D fit and slice.
+DEFAULT_PROJECTION_WIDTH = 8
 
 
 def last_h_rows(features: Tensor) -> Tensor:
