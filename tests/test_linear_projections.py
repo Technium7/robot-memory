@@ -27,6 +27,15 @@ def test_pca_is_centered_unwhitened_and_l2_normalized():
     assert projection["total_explained_variance_ratio"] <= 1.0 + 1e-6
 
 
+def test_slice_pca_width_two_keeps_the_leading_components():
+    hidden = np.random.default_rng(0).normal(size=(80, 12)).astype(np.float32)
+    full = fit_pca([hidden], n_components=6)
+    sliced = slice_pca(full, 2)
+    assert sliced["n_components"] == 2
+    assert sliced["components"].shape == (2, 12)
+    assert np.allclose(sliced["components"], full["components"][:2])
+
+
 def test_slice_pca_keeps_the_leading_components():
     hidden = np.random.default_rng(0).normal(size=(80, 12)).astype(np.float32)
     full = fit_pca([hidden], n_components=6)

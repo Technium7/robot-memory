@@ -41,13 +41,38 @@ def published_holdout_root() -> Path:
     return results_dir() / "general_task_benchmark" / "compressor_holdout10"
 
 
-def train(selection: dict, device: str) -> None:
-    output = holdout_root() / "compressor"
+def compressor_output(embedding_dim: int = 64) -> Path:
+    width = int(embedding_dim)
+    if width == 64:
+        return holdout_root() / "compressor"
+    return holdout_root() / f"compressor_dim{width}"
+
+
+def compressor_checkpoint_name(embedding_dim: int = 64) -> str:
+    width = int(embedding_dim)
+    if width == 64:
+        return CHECKPOINT_NAME
+    return f"{CHECKPOINT_NAME}_dim{width}"
+
+
+def train(selection: dict, device: str, *, embedding_dim: int = 64, output: Path | None = None) -> None:
+    width = int(embedding_dim)
+    if width < 1:
+        raise SystemExit(f"embedding_dim must be positive, got {width}")
+    output = Path(output) if output is not None else compressor_output(width)
     published_ema = results_dir() / "general_task_benchmark" / "compressor_ema"
     if output.resolve() == published_ema.resolve():
         raise SystemExit("holdout EMA training must not overwrite the published EMA compressor")
-    checkpoint = output / "checkpoints" / f"{CHECKPOINT_NAME}.pt"
+    if width != 64 and output.resolve() == (holdout_root() / "compressor").resolve():
+        raise SystemExit(f"dim-{width} training must not overwrite the 64-D holdout compressor")
+    checkpoint_name = compressor_checkpoint_name(width)
+    checkpoint = output / "checkpoints" / f"{checkpoint_name}.pt"
     if checkpoint.exists():
+        import torch
+
+        trained = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        if int(trained.get("embedding_dim") or 0) != width:
+            raise SystemExit(f"{checkpoint} embedding_dim {trained.get('embedding_dim')} != {width}")
         print(f"reuse {checkpoint}", flush=True)
         return
     output.mkdir(parents=True, exist_ok=True)
@@ -113,7 +138,9 @@ def train(selection: dict, device: str) -> None:
         "--ema-momentum",
         "0.99",
         "--checkpoint-name",
-        CHECKPOINT_NAME,
+        checkpoint_name,
+        "--embedding-dim",
+        str(width),
         "--output",
         str(output),
         "--loss",
@@ -135,6 +162,8 @@ def train(selection: dict, device: str) -> None:
         raise SystemExit(f"checkpoint trained on held-out tasks: {sorted(trained_tasks & held_out)}")
     if trained_tasks != set(train_tasks):
         raise SystemExit("checkpoint task list does not match the 40-task holdout roster")
+    if int(trained.get("embedding_dim") or 0) != width:
+        raise SystemExit(f"{checkpoint} embedding_dim {trained.get('embedding_dim')} != {width}")
 
 
 def reembed(held_out: list[str], device: str) -> None:

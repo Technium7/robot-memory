@@ -43,6 +43,7 @@ from robot_memory.linear_projections import (  # noqa: E402
 from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.memory_bank import (  # noqa: E402
     assert_same_memory_contents,
+    embed_rows,
     load_bank,
     pooled_last_h_matrix,
     projected_hidden_bank,
@@ -56,14 +57,19 @@ from robot_memory.tasks import dataset_dir_for  # noqa: E402
 from eval_cross_task_smoothness import _silence_rollout_progress  # noqa: E402
 from eval_ema_holdout10_e50_full_h import _base_a20  # noqa: E402
 from eval_ema_holdout10_one_memory import ACQUISITION_SEED, EPISODES, _held_out, _mean, _rate  # noqa: E402
-from eval_ema_intention_m50 import CANDIDATES, CHUNK, HORIZON, MEMORY_SCALE, STEER_STEPS, _plans  # noqa: E402
-from eval_kv_steering import _rollout  # noqa: E402
+from eval_ema_intention_m50 import CANDIDATES, CHUNK, HORIZON, MEMORY_SCALE, STEER_STEPS, _make_steerer, _plans  # noqa: E402
+from eval_kv_steering import _load_encoder, _rollout  # noqa: E402
 from eval_schedule_grid import _complete  # noqa: E402
-from run_ema_compressor_task_holdout import holdout_root  # noqa: E402
+from run_ema_compressor_task_holdout import (  # noqa: E402
+    compressor_checkpoint_name,
+    compressor_output,
+    holdout_root,
+)
 
 PROTOCOL = "holdout10-representation-ablation"
 SIZES = (1, 5, 10, 50)
-PROJECTION_WIDTHS = (4, 8, 16, 32, 64)
+PROJECTION_WIDTHS = (2, 4, 8, 16, 32, 64)
+COMPRESSOR_WIDTHS = (2, 4)
 NEW_METHODS = tuple(f"{kind}{width}" for width in PROJECTION_WIDTHS for kind in ("pca", "random"))
 RANDOM_SEED = 0
 
@@ -72,12 +78,15 @@ def _output() -> Path:
     return results_dir() / "general_task_benchmark" / "holdout10_representation_ablation"
 
 
-def _method_width(method: str) -> int:
-    if method.startswith("pca"):
-        return int(method.removeprefix("pca"))
-    if method.startswith("random"):
-        return int(method.removeprefix("random"))
+def _method_kind(method: str) -> tuple[str, int]:
+    for kind in ("pca", "random", "compressor"):
+        if method.startswith(kind):
+            return kind, int(method.removeprefix(kind))
     raise ValueError(method)
+
+
+def _method_width(method: str) -> int:
+    return _method_kind(method)[1]
 
 
 def _pca_path(width: int = 64) -> Path:
@@ -180,6 +189,65 @@ def fit_projections(random_seed: int = RANDOM_SEED) -> None:
         weight = random_projection_matrix(random_seed, n_components=width)
         digest = save_random(path, weight, seed=random_seed)
         print(f"wrote {path} sha={digest}", flush=True)
+
+
+def _compressor_checkpoint(width: int) -> Path:
+    return compressor_output(width) / "checkpoints" / f"{compressor_checkpoint_name(width)}.pt"
+
+
+def _load_narrow_compressor(width: int, device: str):
+    path = _compressor_checkpoint(width)
+    if not path.exists():
+        raise SystemExit(f"missing holdout compressor {path}")
+    module = _load_encoder(path.parent.parent, "last_h", device, checkpoint_path=path)
+    if int(getattr(module, "embedding_dim", -1)) != int(width):
+        raise SystemExit(f"{path} is not {width}-D")
+    if not getattr(module, "ema_centered", False) or getattr(module, "center_mean", None) is None:
+        raise SystemExit(f"{path} did not load an EMA mean")
+    if int(module.center_mean.numel()) != int(width):
+        raise SystemExit(f"{path} EMA mean has {module.center_mean.numel()} dims")
+    return module
+
+
+def _compressor_bank(task: str, method: str, hidden_pool: dict, memory_ids: list[str], module, manifest: dict, device: str) -> dict:
+    import torch
+
+    size = len(memory_ids)
+    width = _method_width(method)
+    path = _output() / "banks" / method / f"{task}_e{size}.npz"
+    reference = materialize_condition(hidden_pool, memory_ids)
+    if path.exists():
+        bank = load_bank(path)
+        assert_same_memory_contents(bank, {**reference, "z": bank["z"]})
+        if int(bank["z"].shape[-1]) != width:
+            raise SystemExit(f"{path} is not {width}-D")
+        return bank
+    hidden = reference["z"]
+    if hidden.ndim != 2:
+        raise SystemExit(f"{task} last-H pool has shape {tuple(hidden.shape)}")
+    features = hidden.unsqueeze(1).contiguous()
+    encoded = embed_rows(module, "last_h", features, device)
+    if int(encoded.shape[-1]) != width:
+        raise SystemExit(f"{task} {method} encoded dim {encoded.shape[-1]}")
+    arrays = projected_hidden_bank(reference, encoded)
+    arrays["task_id"] = list(reference["task_id"])
+    if not torch.allclose(arrays["action_chunk"], reference["action_chunk"]):
+        raise SystemExit(f"{task} {method} n={size} changed action chunks")
+    save_bank(
+        path,
+        arrays,
+        {
+            "name": f"{task}_e{size}_{method}",
+            "encoder": "last_h",
+            "compressor": str(_compressor_checkpoint(width)),
+            "nested_size": size,
+            "acquisition_seed": ACQUISITION_SEED,
+            "embedding_dim": width,
+            "ema_centered": True,
+        },
+        manifest=manifest,
+    )
+    return load_bank(path)
 
 
 def _key_transform(method: str, random_seed: int):
@@ -363,12 +431,20 @@ def write_report(held_out: list[str]) -> Path:
         "Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, "
         "weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the "
         "40 training tasks. Each random width is a seed-0 Gaussian matrix with variance "
-        "`1/k`. Last-H and compressor numbers are reused from the existing size sweep.",
+        "`1/k`. Last-H and the 64-D compressor numbers are reused from the existing size "
+        "sweep. Compressors at dim 2 and 4 are new 40-task holdout EMA trainings.",
         "",
         "| Memory size | Raw Last-H | Random-64 | PCA-64 | Learned compressor |",
         "|---|---:|---:|---:|---:|",
     ]
-    summary = {"protocol": PROTOCOL, "sizes": list(SIZES), "widths": list(PROJECTION_WIDTHS), "tasks": [], "macros": {}}
+    summary = {
+        "protocol": PROTOCOL,
+        "sizes": list(SIZES),
+        "widths": list(PROJECTION_WIDTHS),
+        "compressor_widths": list(COMPRESSOR_WIDTHS),
+        "tasks": [],
+        "macros": {},
+    }
     pca = load_pca(_pca_path(64)) if _pca_path(64).exists() else {}
     if pca:
         lines.insert(
@@ -446,31 +522,47 @@ def write_report(held_out: list[str]) -> Path:
     lines += [
         "## E50 embedding width",
         "",
-        "| Dim | Random | PCA | Raw Last-H | Learned compressor |",
+        "| Dim | Random | PCA | Learned compressor | Raw Last-H |",
         "|---|---:|---:|---:|---:|",
     ]
     last_h = [rate_for("full_h", 50, task) for task in held_out]
-    compressor = [rate_for("compressor", 50, task) for task in held_out]
     last_h_macro = sum(item["success_rate"] for item in last_h) / len(held_out) if all(item["n_episodes"] == EPISODES for item in last_h) else None
-    compressor_macro = (
-        sum(item["success_rate"] for item in compressor) / len(held_out)
-        if all(item["n_episodes"] == EPISODES for item in compressor)
-        else None
-    )
+
+    def compressor_at(width: int) -> dict | None:
+        if width in COMPRESSOR_WIDTHS:
+            rates = [rate_for(f"compressor{width}", 50, task) for task in held_out]
+        elif width == 64:
+            rates = [rate_for("compressor", 50, task) for task in held_out]
+        else:
+            return None
+        if not all(item["n_episodes"] == EPISODES for item in rates):
+            return None
+        return {"success_rate": sum(item["success_rate"] for item in rates) / len(held_out)}
+
     width_macros = {}
     for width in PROJECTION_WIDTHS:
         random_rates = [rate_for(f"random{width}", 50, task) for task in held_out]
         pca_rates = [rate_for(f"pca{width}", 50, task) for task in held_out]
         complete = all(item["n_episodes"] == EPISODES for item in random_rates + pca_rates)
+        compressor_macro = compressor_at(width)
+        last_h_cell = "—" if last_h_macro is None else f"{last_h_macro:.3f}"
+        compressor_cell = "—" if compressor_macro is None else f"{compressor_macro['success_rate']:.3f}"
         if complete:
             random_macro = sum(item["success_rate"] for item in random_rates) / len(held_out)
             pca_macro = sum(item["success_rate"] for item in pca_rates) / len(held_out)
-            width_macros[str(width)] = {"random": random_macro, "pca": pca_macro}
-            last_h_cell = "—" if last_h_macro is None else f"{last_h_macro:.3f}"
-            compressor_cell = "—" if compressor_macro is None else f"{compressor_macro:.3f}"
-            lines.append(f"| {width} | {random_macro:.3f} | {pca_macro:.3f} | {last_h_cell} | {compressor_cell} |")
+            width_macros[str(width)] = {
+                "random": random_macro,
+                "pca": pca_macro,
+                "compressor": None if compressor_macro is None else compressor_macro["success_rate"],
+            }
+            lines.append(f"| {width} | {random_macro:.3f} | {pca_macro:.3f} | {compressor_cell} | {last_h_cell} |")
         else:
-            lines.append(f"| {width} | — | — | — | — |")
+            width_macros[str(width)] = {
+                "random": None,
+                "pca": None,
+                "compressor": None if compressor_macro is None else compressor_macro["success_rate"],
+            }
+            lines.append(f"| {width} | — | — | {compressor_cell} | {last_h_cell} |")
     lines.append("")
     summary["e50_width_macros"] = width_macros
     report = reports_dir() / "general_task_benchmark" / "holdout10_representation_ablation.md"
@@ -612,7 +704,23 @@ def evaluate(args) -> None:
         )
         + "\n"
     )
-    transforms = {method: _key_transform(method, args.random_seed) for method in methods}
+    for method in methods:
+        kind, width = _method_kind(method)
+        if kind in {"pca", "random"} and width not in PROJECTION_WIDTHS:
+            raise SystemExit(f"unsupported projection {method}")
+        if kind == "compressor" and width not in COMPRESSOR_WIDTHS:
+            raise SystemExit(f"unsupported compressor width {method}")
+        if kind == "compressor" and args.exponent != "adaptive":
+            raise SystemExit("narrow compressors use the adaptive exponent")
+    transforms = {
+        method: _key_transform(method, args.random_seed)
+        for method in methods
+        if _method_kind(method)[0] != "compressor"
+    }
+    compressors = {}
+    for method in methods:
+        if _method_kind(method)[0] == "compressor":
+            compressors[method] = _load_narrow_compressor(_method_width(method), args.device)
     for task in tasks:
         dataset = dataset_dir_for(task)
         manifest = load_manifest(dataset / "manifest.json")
@@ -641,7 +749,13 @@ def evaluate(args) -> None:
         try:
             for method, size in pending:
                 memory_ids = nested[size]
-                bank = _projected_bank(task, method, hidden_pool, memory_ids, transforms[method], manifest)
+                kind, width = _method_kind(method)
+                if kind == "compressor":
+                    bank = _compressor_bank(
+                        task, method, hidden_pool, memory_ids, compressors[method], manifest, args.device
+                    )
+                else:
+                    bank = _projected_bank(task, method, hidden_pool, memory_ids, transforms[method], manifest)
                 log_path = _eval_path(method, size, task, exponent=args.exponent)
                 log_path.parent.mkdir(parents=True, exist_ok=True)
                 done = {row["episode_id"] for row in (read_jsonl(log_path) if log_path.exists() else [])}
@@ -649,14 +763,22 @@ def evaluate(args) -> None:
                     if episode_id in done:
                         continue
                     record = manifest["episodes"][episode_id]
-                    steerer = _make_projected_steerer(
-                        runtime, bank, rates[task], transforms[method], exponent=args.exponent
-                    )
-                    if steerer.encoder != "projected_h" or steerer.compressor is not None:
-                        raise SystemExit(f"{task} {method} is not projected_h")
-                    inner = getattr(steerer.retriever, "retriever", steerer.retriever)
-                    if getattr(inner, "center_mean", None) is not None:
-                        raise SystemExit(f"{task} {method} applied an embedding center")
+                    if kind == "compressor":
+                        steerer = _make_steerer(runtime, bank, compressors[method], rates[task])
+                        if steerer.encoder != "last_h" or steerer.compressor is None:
+                            raise SystemExit(f"{task} {method} is not last_h with a compressor")
+                        inner = getattr(steerer.retriever, "retriever", steerer.retriever)
+                        if getattr(inner, "center_mean", None) is None:
+                            raise SystemExit(f"{task} {method} dropped the EMA mean")
+                    else:
+                        steerer = _make_projected_steerer(
+                            runtime, bank, rates[task], transforms[method], exponent=args.exponent
+                        )
+                        if steerer.encoder != "projected_h" or steerer.compressor is not None:
+                            raise SystemExit(f"{task} {method} is not projected_h")
+                        inner = getattr(steerer.retriever, "retriever", steerer.retriever)
+                        if getattr(inner, "center_mean", None) is not None:
+                            raise SystemExit(f"{task} {method} applied an embedding center")
                     steerer.install()
                     try:
                         episode = _rollout(
@@ -712,7 +834,7 @@ def main() -> int:
     parser.add_argument(
         "--methods",
         nargs="*",
-        default=[f"{kind}{width}" for width in (4, 8, 16, 32) for kind in ("pca", "random")],
+        default=["pca2", "random2"],
     )
     parser.add_argument("--sizes", nargs="*", default=["50"], type=int)
     parser.add_argument("--tasks", nargs="*", default=None)
@@ -725,7 +847,9 @@ def main() -> int:
     if args.mode == "report":
         write_report(held_out)
         return 0
-    fit_projections(args.random_seed)
+    needs_projection = any(_method_kind(method)[0] in {"pca", "random"} for method in (args.methods or []))
+    if args.mode in {"fit", "eval", "offline", "efficiency"} and (args.mode != "eval" or needs_projection):
+        fit_projections(args.random_seed)
     if args.mode == "fit":
         return 0
     if args.mode == "offline":

@@ -254,6 +254,12 @@ def main() -> int:
     parser.add_argument("--encoder", choices=("last_kv", "all_kv", "both", "last_h"), default="both")
     parser.add_argument("--feature-dir", default="features")
     parser.add_argument(
+        "--embedding-dim",
+        type=int,
+        default=None,
+        help="Override config embedding_dim. Used for narrow holdout compressors.",
+    )
+    parser.add_argument(
         "--mlp-hidden-layers",
         type=int,
         choices=(1, 2),
@@ -367,7 +373,7 @@ def main() -> int:
         weight_decay=float(config["weight_decay"]),
         max_epochs=args.max_epochs or int(config["max_epochs"]),
         early_stopping_patience=int(config["early_stopping_patience"]),
-        embedding_dim=int(config["embedding_dim"]),
+        embedding_dim=int(args.embedding_dim if args.embedding_dim is not None else config["embedding_dim"]),
         seed=int(config["seed"]),
         action_horizon=args.action_horizon or int(config["action_horizon"]),
         cross_episode=bool(args.cross_episode),
@@ -389,6 +395,8 @@ def main() -> int:
         ema_momentum=float(args.ema_momentum),
         mlp_hidden_layers=int(args.mlp_hidden_layers),
     )
+    if int(namespace.embedding_dim) < 1:
+        raise SystemExit(f"--embedding-dim must be positive, got {namespace.embedding_dim}")
     temperature_path = output / "temperatures.json"
     if args.hierarchical_batches:
         width = int(args.tasks_per_batch) * int(args.windows_per_task)

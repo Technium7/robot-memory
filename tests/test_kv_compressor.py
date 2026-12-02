@@ -191,6 +191,14 @@ def test_compressor_outputs_are_unit_vectors_and_receive_gradients():
     assert all(not parameter.requires_grad for parameter in frozen.parameters())
 
 
+def test_last_h_compressor_accepts_embedding_dim_two():
+    module = build_compressor("last_h", n_layers=1, layer_dim=8, embedding_dim=2)
+    encoded = module(torch.randn(3, 8))
+    assert module.embedding_dim == 2
+    assert encoded.shape == (3, 2)
+    assert torch.allclose(encoded.norm(dim=-1), torch.ones(3), atol=1e-5)
+
+
 def test_training_separates_action_clusters_without_collapse():
     features = torch.zeros(8, 2, 8)
     features[:4, -1] = torch.tensor([1.0, 0.0, 0.5, -0.5, 0.2, -0.2, 0.1, 0.3])
