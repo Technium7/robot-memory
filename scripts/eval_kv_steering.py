@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from contextlib import nullcontext
+from math import isfinite
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,16 @@ def _config(path: Path) -> dict:
     import yaml
 
     return yaml.safe_load(path.read_text())
+
+
+def _append_sweep_row(path: Path, row: dict) -> None:
+    if path.is_symlink():
+        raise ValueError(f"Refusing to append to symlink: {path}")
+    line = json.dumps(row, allow_nan=False) + "\n"
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(line)
+        handle.flush()
+        os.fsync(handle.fileno())
 
 
 def _rollout(
@@ -71,6 +83,10 @@ def _rollout(
                 version=fingerprint_version,
                 task=task if fingerprint_version >= 2 else None,
             )
+            if flow_probe is not None and expected_fingerprint is not None and seen["fingerprint"] != expected_fingerprint:
+                raise ValueError(
+                    f"seed {seed} reset to {seen['fingerprint']}, manifest has {expected_fingerprint}"
+                )
             if captured is not None:
                 captured["config_fingerprint"] = seen["fingerprint"]
                 captured["scene"] = scene
@@ -83,7 +99,7 @@ def _rollout(
 
     runtime["policy"].eval()
     started = time.perf_counter()
-    with flow_probe.observe(rollout) if flow_probe else nullcontext():
+    with flow_probe.observe(rollout) if flow_probe is not None else nullcontext():
         data = rollout(
             env=runtime["env"],
             policy=runtime["policy"],
@@ -389,7 +405,7 @@ def main() -> int:
     from lerobot.envs import close_envs
 
     from robot_memory.flow_steering import ClosestActionSteerer, OracleActionSteerer
-    from robot_memory.manifest import assert_memory_episode_ids, load_manifest
+    from robot_memory.manifest import assert_memory_episode_ids, load_manifest, validate_manifest
     from robot_memory.memory_bank import load_bank
     from robot_memory.tasks import dataset_dir_for
     from robot_memory.policy_runtime import load_runtime
@@ -429,7 +445,15 @@ def main() -> int:
     run = args.run or (results_dir() / "kv_compression")
     device = args.device or config["device"]
     sizes = args.memory_sizes or [int(size) for size in config["memory_sizes"]]
-    manifest = load_manifest(dataset / "manifest.json")
+    def read_eval_manifest(path: Path) -> dict:
+        if args.flow_run_id is None:
+            return load_manifest(path)
+        # The sweep replays live scenes and reads actions from the shared bank.
+        manifest = json.loads(path.read_text())
+        validate_manifest(manifest)
+        return manifest
+
+    manifest = read_eval_manifest(dataset / "manifest.json")
     if manifest.get("task") and str(manifest["task"]) != str(task):
         raise SystemExit(f"manifest task is {manifest['task']}, requested {task}")
     fingerprint_version = int(manifest.get("fingerprint_version", 1))
@@ -439,7 +463,7 @@ def main() -> int:
     if not norm_index.exists():
         norm_index = dataset / "features_last_h" / "index.json"
     signature = None
-    if norm_index.exists() or args.num_flow_steps is None:
+    if args.flow_run_id is None and (norm_index.exists() or args.num_flow_steps is None):
         signature = json.loads(norm_index.read_text())["action_norm"]
     online_ids = list(manifest["roles"]["online_eval"])[args.offset:]
     if args.limit is not None:
@@ -470,16 +494,19 @@ def main() -> int:
             else (args.schedule or task_schedule or str(config["steering_schedule"]))
         )
     runtime = load_runtime(str(task), str(args.policy_snapshot or config["policy"]), device)
-    if signature is None:
+    if signature is None and args.flow_run_id is None:
         from robot_memory.policy_runtime import action_norm_signature
 
         signature = action_norm_signature(runtime["normalizer"])
-    action_mean = torch.tensor(signature["mean"], dtype=torch.float32)
-    action_std = torch.tensor(signature["std"], dtype=torch.float32)
+    action_mean = None if signature is None else torch.tensor(signature["mean"], dtype=torch.float32)
+    action_std = None if signature is None else torch.tensor(signature["std"], dtype=torch.float32)
     if args.num_flow_steps is not None:
         policy = runtime["policy"]
-        if args.flow_run_id is not None and int(policy.config.chunk_size) != 50:
-            raise SystemExit("Expected a 50-action SmolVLA chunk for the sweep")
+        if args.flow_run_id is not None:
+            if int(policy.config.chunk_size) != 50 or int(policy.model.config.num_steps) != 10:
+                raise SystemExit("Expected a 50-action SmolVLA policy with a native 10-step budget")
+            if policy.model._rtc_enabled():
+                raise SystemExit("The synchronous sweep requires SmolVLA real-time chunking to be disabled")
         policy.config.num_steps = args.num_flow_steps
         policy.model.config.num_steps = args.num_flow_steps
     effective_steps = int(runtime["policy"].model.config.num_steps)
@@ -491,6 +518,16 @@ def main() -> int:
             )
         runtime["policy"].config.n_action_steps = int(args.n_action_steps)
         runtime["policy"].reset()
+    if args.num_flow_steps is not None:
+        policy_parameters = list(runtime["policy"].parameters())
+        inference_runtime = {
+            "policy_parameter_dtypes": sorted({str(parameter.dtype) for parameter in policy_parameters}),
+            "policy_parameter_devices": sorted({str(parameter.device) for parameter in policy_parameters}),
+            "noise_dtype": "torch.float32",
+            "policy_mode": "eval",
+            "gradient_mode": "inference_mode",
+            "autocast": False,
+        }
     if args.result_dir is not None:
         out_dir = args.result_dir
     elif args.num_flow_steps is not None:
@@ -570,7 +607,7 @@ def main() -> int:
                     manifests = {}
                     for task_name in sorted(set(bank["task_id"])):
                         manifest_path = dataset_dir_for(task_name) / "manifest.json"
-                        manifests[task_name] = load_manifest(manifest_path)
+                        manifests[task_name] = read_eval_manifest(manifest_path)
                     assert_bank_sources(bank, manifests)
                 else:
                     assert_memory_episode_ids(set(bank["episode_id"]), manifest)
@@ -580,6 +617,8 @@ def main() -> int:
                         run, method, device, filename=filename, checkpoint_path=args.checkpoint
                     )
                     module = modules[method]
+                    if args.flow_run_id is not None and getattr(module, "transform_net", None) is not None:
+                        raise SystemExit("The sweep checkpoint must not include an action transform")
                     if args.correction_checkpoint is not None and not getattr(module, "trajectory_head_loaded", False):
                         module.transform_net = _load_trajectory_head(args.correction_checkpoint, device)
                         module.trajectory_head_loaded = True
@@ -607,7 +646,7 @@ def main() -> int:
                 done_ids = {str(row["episode_id"]) for row in logged}
                 if len(done_ids) != len(logged):
                     raise SystemExit(f"{log_path} repeats an episode id")
-            warmup_pending = True
+            warmup_replans_remaining = 3
             for episode_id in online_ids:
                 if episode_id in done_ids:
                     print(f"skip {label} {episode_id}")
@@ -709,7 +748,12 @@ def main() -> int:
                 if args.num_flow_steps is not None:
                     from robot_memory.flow_probe import FlowProbe
 
-                    probe = FlowProbe(runtime, effective_steps, audit=args.audit_flow)
+                    retrieval_timer = None
+                    if method == "last_h":
+                        retrieval_timer = lambda: steerer._retrieval_s
+                    probe = FlowProbe(
+                        runtime, effective_steps, audit=args.audit_flow, retrieval_timer=retrieval_timer,
+                    )
                 if steerer is not None:
                     steerer.install()
                 try:
@@ -723,13 +767,54 @@ def main() -> int:
                         task=str(task),
                         flow_probe=probe,
                     )
+                    if probe is not None:
+                        actions_per_replan = int(runtime["policy"].config.n_action_steps)
+                        expected_replans = (episode["n_steps"] + actions_per_replan - 1) // actions_per_replan
+                        if len(probe.plans) != expected_replans:
+                            raise RuntimeError(
+                                f"Observed {len(probe.plans)} replans, expected {expected_replans} for "
+                                f"{episode['n_steps']} executed actions",
+                            )
+                        from robot_memory.flow_steering import require_schedule, steering_strength
+
+                        grid = probe.plans[0]["times"]
+                        grid_tensor = torch.tensor(grid, dtype=torch.float32)
+                        for index, plan in enumerate(probe.plans):
+                            plan["warmup"] = warmup_replans_remaining > 0
+                            warmup_replans_remaining -= int(plan["warmup"])
+                            if method == "last_h" and exponent_for is not None:
+                                retrieval = steerer.retrieval_log[index]
+                                plan["retrieval_cosine"] = retrieval["retrieval_cosine"]
+                                exponent = retrieval["gamma_exponent"]
+                                if not isfinite(plan["retrieval_cosine"]) or not isfinite(exponent):
+                                    raise FloatingPointError("Memory retrieval produced non-finite steering data")
+                                applied_schedule = require_schedule(f"pow:{exponent:.8f}")
+                                plan["steering_schedule"] = applied_schedule
+                                plan["prefix_weights"] = (
+                                    beta * steering_strength(grid_tensor, applied_schedule)
+                                ).clamp(0, 1).tolist()
+                            elif method == "base":
+                                plan["retrieval_seconds"] = 0.
+                                plan["prefix_weights"] = [0.] * effective_steps
+                        episode.update(
+                            flow_run_id=args.flow_run_id,
+                            num_flow_steps=effective_steps,
+                            n_replans=len(probe.plans),
+                            denoiser_calls=sum(plan["denoiser_calls"] for plan in probe.plans),
+                            prefix_calls=sum(plan["prefix_calls"] for plan in probe.plans),
+                            extra_backbone_calls=sum(plan["extra_backbone_calls"] for plan in probe.plans),
+                            flow_time_grid=grid,
+                            flow_plans=probe.plans,
+                            environment_reset_seconds=probe.environment_reset_seconds,
+                            environment_step_seconds=probe.environment_step_seconds,
+                            peak_cuda_allocated_bytes=probe.peak_cuda_allocated_bytes,
+                        )
                 except (Exception, SystemExit) as error:
                     if probe is not None:
-                        with (out_dir / f"{label}.failures.jsonl").open("a") as failures:
-                            failures.write(json.dumps({
-                                "episode_id": episode_id, "seed": seed, "flow_run_id": args.flow_run_id,
-                                "error_type": type(error).__name__, "error": str(error),
-                            }) + "\n")
+                        _append_sweep_row(out_dir / f"{label}.failures.jsonl", {
+                            "episode_id": episode_id, "seed": seed, "flow_run_id": args.flow_run_id,
+                            "error_type": type(error).__name__, "error": str(error),
+                        })
                     raise
                 finally:
                     if steerer is not None:
@@ -745,35 +830,6 @@ def main() -> int:
                     if not keep and video.exists():
                         video.unlink()
                         episode["video_path"] = None
-                if probe is not None:
-                    from robot_memory.flow_steering import require_schedule, steering_strength
-
-                    probe.plans[0]["warmup"] = warmup_pending
-                    warmup_pending = False
-                    grid = probe.plans[0]["times"]
-                    grid_tensor = torch.tensor(grid, dtype=torch.float32)
-                    for index, plan in enumerate(probe.plans):
-                        if method == "last_h" and exponent_for is not None:
-                            retrieval = steerer.retrieval_log[index]
-                            plan["retrieval_cosine"] = retrieval["retrieval_cosine"]
-                            exponent = retrieval["gamma_exponent"]
-                            applied_schedule = require_schedule(f"pow:{exponent:.8f}")
-                            plan["steering_schedule"] = applied_schedule
-                            plan["prefix_weights"] = (
-                                beta * steering_strength(grid_tensor, applied_schedule)
-                            ).clamp(0, 1).tolist()
-                        elif method == "base":
-                            plan["prefix_weights"] = [0.] * effective_steps
-                    episode.update(
-                        flow_run_id=args.flow_run_id,
-                        num_flow_steps=effective_steps,
-                        n_replans=len(probe.plans),
-                        denoiser_calls=sum(plan["denoiser_calls"] for plan in probe.plans),
-                        prefix_calls=sum(plan["prefix_calls"] for plan in probe.plans),
-                        extra_backbone_calls=sum(plan["extra_backbone_calls"] for plan in probe.plans),
-                        flow_time_grid=grid,
-                        flow_plans=probe.plans,
-                    )
                 episode["episode_id"] = episode_id
                 episode["noise_seed"] = int(torch_seed)
                 episode["config_fingerprint"] = str(record["config_fingerprint"])
@@ -787,9 +843,12 @@ def main() -> int:
                     episode["retrieval"] = retrieval
                 episodes.append(episode)
                 if log_path is not None:
-                    from robot_memory.general_benchmark import append_unique_jsonl
+                    if probe is not None:
+                        _append_sweep_row(log_path, episode)
+                    else:
+                        from robot_memory.general_benchmark import append_unique_jsonl
 
-                    append_unique_jsonl(log_path, episode, "episode_id")
+                        append_unique_jsonl(log_path, episode, "episode_id")
                 print(f"{label} {episode_id} seed {seed}: success={episode['success']} steps={episode['n_steps']}")
             if log_path is not None:
                 from robot_memory.general_benchmark import read_jsonl
@@ -816,6 +875,15 @@ def main() -> int:
                 "steer_steps": None if method == "base" else args.steer_steps,
                 "n_action_steps": int(runtime["policy"].config.n_action_steps),
             }
+            if args.num_flow_steps is not None:
+                extra["flow_run_id"] = args.flow_run_id
+                extra["inference_runtime"] = {
+                    **inference_runtime,
+                    "compressor_parameter_dtypes": (
+                        sorted({str(parameter.dtype) for parameter in module.parameters()})
+                        if module is not None else []
+                    ),
+                }
             if method == "closest_action":
                 extra.update(
                     {
@@ -856,7 +924,12 @@ def main() -> int:
                 episodes,
                 extra,
             )
-            path.write_text(json.dumps(payload, indent=2) + "\n")
+            if args.num_flow_steps is not None:
+                temporary = path.with_suffix(".json.tmp")
+                temporary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
+                temporary.replace(path)
+            else:
+                path.write_text(json.dumps(payload, indent=2) + "\n")
             print(f"{label}: {payload['n_success']}/{payload['n_episodes']} = {payload['success_rate']}")
             if retrieval_explicit and args.result_dir is None:
                 from robot_memory.paths import reports_dir
