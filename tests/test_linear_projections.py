@@ -7,6 +7,7 @@ from robot_memory.linear_projections import (
     fit_pca,
     last_h_rows,
     random_projection_matrix,
+    slice_pca,
 )
 from robot_memory.retrieved_steering import RetrievedActionSteerer
 
@@ -24,6 +25,16 @@ def test_pca_is_centered_unwhitened_and_l2_normalized():
     reconstructed /= np.linalg.norm(reconstructed, axis=1, keepdims=True)
     assert np.allclose(encoded, reconstructed, atol=1e-5)
     assert projection["total_explained_variance_ratio"] <= 1.0 + 1e-6
+
+
+def test_slice_pca_keeps_the_leading_components():
+    hidden = np.random.default_rng(0).normal(size=(80, 12)).astype(np.float32)
+    full = fit_pca([hidden], n_components=6)
+    sliced = slice_pca(full, 3)
+    assert sliced["n_components"] == 3
+    assert sliced["components"].shape == (3, 12)
+    assert np.allclose(sliced["components"], full["components"][:3])
+    assert sliced["total_explained_variance_ratio"] <= full["total_explained_variance_ratio"] + 1e-6
 
 
 def test_pca_two_pass_matches_stacked_fit():

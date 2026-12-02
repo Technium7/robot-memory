@@ -1,4 +1,4 @@
-"""Unsupervised 64-D projections of pooled Last-H (no action labels).
+"""Unsupervised linear projections of pooled Last-H (no action labels).
 
 PCA matches sklearn's centered, unwhitened PCA: subtract the training mean,
 project onto the top principal components, then L2-normalize. Random
@@ -96,6 +96,24 @@ def fit_pca(
         "total_explained_variance_ratio": float(ratios.sum()),
         "whiten": False,
         "random_state": 0,
+    }
+
+
+def slice_pca(projection: dict[str, Any], n_components: int) -> dict[str, Any]:
+    """Keep the leading principal components of a fitted PCA."""
+    width = int(n_components)
+    stored = int(projection["n_components"])
+    if width < 1 or width > stored:
+        raise ValueError(f"cannot slice {width} components from a {stored}-D PCA")
+    explained = np.asarray(projection["explained_variance_ratio"], dtype=np.float32)[:width]
+    return {
+        **projection,
+        "n_components": width,
+        "components": np.asarray(projection["components"], dtype=np.float32)[:width],
+        "explained_variance": np.asarray(projection["explained_variance"], dtype=np.float32)[:width],
+        "explained_variance_ratio": explained,
+        "total_explained_variance_ratio": float(explained.sum()),
+        "sliced_from": stored,
     }
 
 

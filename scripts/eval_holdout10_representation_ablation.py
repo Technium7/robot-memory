@@ -38,6 +38,7 @@ from robot_memory.linear_projections import (  # noqa: E402
     random_projection_matrix,
     save_pca,
     save_random,
+    slice_pca,
 )
 from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.memory_bank import (  # noqa: E402
@@ -62,7 +63,8 @@ from run_ema_compressor_task_holdout import holdout_root  # noqa: E402
 
 PROTOCOL = "holdout10-representation-ablation"
 SIZES = (1, 5, 10, 50)
-NEW_METHODS = ("pca64", "random64")
+PROJECTION_WIDTHS = (4, 8, 16, 32, 64)
+NEW_METHODS = tuple(f"{kind}{width}" for width in PROJECTION_WIDTHS for kind in ("pca", "random"))
 RANDOM_SEED = 0
 
 
@@ -70,12 +72,20 @@ def _output() -> Path:
     return results_dir() / "general_task_benchmark" / "holdout10_representation_ablation"
 
 
-def _pca_path() -> Path:
-    return _output() / "projections" / "pca64.npz"
+def _method_width(method: str) -> int:
+    if method.startswith("pca"):
+        return int(method.removeprefix("pca"))
+    if method.startswith("random"):
+        return int(method.removeprefix("random"))
+    raise ValueError(method)
 
 
-def _random_path(seed: int = RANDOM_SEED) -> Path:
-    return _output() / "projections" / f"random64_seed{seed}.npz"
+def _pca_path(width: int = 64) -> Path:
+    return _output() / "projections" / f"pca{int(width)}.npz"
+
+
+def _random_path(width: int = 64, seed: int = RANDOM_SEED) -> Path:
+    return _output() / "projections" / f"random{int(width)}_seed{seed}.npz"
 
 
 def _compressor_path(task: str, size: int) -> Path:
@@ -124,7 +134,7 @@ def fit_projections(random_seed: int = RANDOM_SEED) -> None:
     output = _output() / "projections"
     output.mkdir(parents=True, exist_ok=True)
     train_tasks = _train_tasks()
-    if not _pca_path().exists():
+    if not _pca_path(64).exists():
         per_task = {}
 
         def batches():
@@ -137,31 +147,48 @@ def fit_projections(random_seed: int = RANDOM_SEED) -> None:
         if set(per_task) != set(train_tasks):
             raise SystemExit(f"PCA saw {sorted(per_task)} not the 40 train tasks")
         digest = save_pca(
-            _pca_path(),
+            _pca_path(64),
             projection,
             extra={"train_tasks": train_tasks, "per_task_rows": per_task},
         )
         print(
-            f"wrote {_pca_path()} explained={projection['total_explained_variance_ratio']:.4f} sha={digest}",
+            f"wrote {_pca_path(64)} explained={projection['total_explained_variance_ratio']:.4f} sha={digest}",
             flush=True,
         )
     else:
-        print(f"reuse {_pca_path()}", flush=True)
-    path = _random_path(random_seed)
-    if not path.exists():
-        weight = random_projection_matrix(random_seed)
+        print(f"reuse {_pca_path(64)}", flush=True)
+    full = load_pca(_pca_path(64))
+    for width in PROJECTION_WIDTHS:
+        path = _pca_path(width)
+        if path.exists() and width != 64:
+            print(f"reuse {path}", flush=True)
+            continue
+        if width == 64:
+            continue
+        sliced = slice_pca(full, width)
+        digest = save_pca(
+            path,
+            sliced,
+            extra={"train_tasks": full.get("train_tasks"), "per_task_rows": full.get("per_task_rows")},
+        )
+        print(f"wrote {path} explained={sliced['total_explained_variance_ratio']:.4f} sha={digest}", flush=True)
+    for width in PROJECTION_WIDTHS:
+        path = _random_path(width, random_seed)
+        if path.exists():
+            print(f"reuse {path}", flush=True)
+            continue
+        weight = random_projection_matrix(random_seed, n_components=width)
         digest = save_random(path, weight, seed=random_seed)
         print(f"wrote {path} sha={digest}", flush=True)
-    else:
-        print(f"reuse {path}", flush=True)
 
 
 def _key_transform(method: str, random_seed: int):
-    if method == "pca64":
-        projection = load_pca(_pca_path())
+    width = _method_width(method)
+    if method.startswith("pca"):
+        projection = load_pca(_pca_path(width))
         return lambda hidden, projection=projection: apply_pca(hidden, projection)
-    if method == "random64":
-        weight, _sidecar = load_random(_random_path(random_seed))
+    if method.startswith("random"):
+        weight, _sidecar = load_random(_random_path(width, random_seed))
         return lambda hidden, weight=weight: apply_random(hidden, weight)
     raise ValueError(method)
 
@@ -212,10 +239,12 @@ def _projected_bank(task: str, method: str, hidden_pool: dict, memory_ids: list[
     if path.exists():
         bank = load_bank(path)
         assert_same_memory_contents(bank, {**reference, "z": bank["z"]})
-        if int(bank["z"].shape[-1]) != 64:
-            raise SystemExit(f"{path} is not 64-D")
+        if int(bank["z"].shape[-1]) != _method_width(method):
+            raise SystemExit(f"{path} is not {_method_width(method)}-D")
         return bank
     encoded = transform(reference["z"])
+    if int(encoded.shape[-1]) != _method_width(method):
+        raise SystemExit(f"{task} {method} encoded dim {encoded.shape[-1]}")
     arrays = projected_hidden_bank(reference, encoded)
     arrays["task_id"] = list(reference["task_id"])
     if not torch.allclose(arrays["action_chunk"], reference["action_chunk"]):
@@ -328,25 +357,19 @@ def paired_counts(left: list[dict], right: list[dict]) -> dict:
 
 def write_report(held_out: list[str]) -> Path:
     methods = ("full_h", "random64", "pca64", "compressor")
-    labels = {
-        "full_h": "Raw Last-H",
-        "random64": "Random-64",
-        "pca64": "PCA-64",
-        "compressor": "Learned compressor",
-    }
     lines = [
         "# Holdout representation ablation",
         "",
         "Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, "
-        "weight 1.0). PCA-64 is fit on `compressor_train` of the 40 training tasks only. "
-        "Random-64 is a fixed Gaussian projection (seed 0). Last-H and compressor numbers "
-        "are reused from the existing size sweep.",
+        "weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the "
+        "40 training tasks. Each random width is a seed-0 Gaussian matrix with variance "
+        "`1/k`. Last-H and compressor numbers are reused from the existing size sweep.",
         "",
         "| Memory size | Raw Last-H | Random-64 | PCA-64 | Learned compressor |",
         "|---|---:|---:|---:|---:|",
     ]
-    summary = {"protocol": PROTOCOL, "sizes": list(SIZES), "tasks": [], "macros": {}}
-    pca = load_pca(_pca_path()) if _pca_path().exists() else {}
+    summary = {"protocol": PROTOCOL, "sizes": list(SIZES), "widths": list(PROJECTION_WIDTHS), "tasks": [], "macros": {}}
+    pca = load_pca(_pca_path(64)) if _pca_path(64).exists() else {}
     if pca:
         lines.insert(
             3,
@@ -419,6 +442,37 @@ def write_report(held_out: list[str]) -> Path:
                 + " |"
             )
         lines.append("")
+
+    lines += [
+        "## E50 embedding width",
+        "",
+        "| Dim | Random | PCA | Raw Last-H | Learned compressor |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    last_h = [rate_for("full_h", 50, task) for task in held_out]
+    compressor = [rate_for("compressor", 50, task) for task in held_out]
+    last_h_macro = sum(item["success_rate"] for item in last_h) / len(held_out) if all(item["n_episodes"] == EPISODES for item in last_h) else None
+    compressor_macro = (
+        sum(item["success_rate"] for item in compressor) / len(held_out)
+        if all(item["n_episodes"] == EPISODES for item in compressor)
+        else None
+    )
+    width_macros = {}
+    for width in PROJECTION_WIDTHS:
+        random_rates = [rate_for(f"random{width}", 50, task) for task in held_out]
+        pca_rates = [rate_for(f"pca{width}", 50, task) for task in held_out]
+        complete = all(item["n_episodes"] == EPISODES for item in random_rates + pca_rates)
+        if complete:
+            random_macro = sum(item["success_rate"] for item in random_rates) / len(held_out)
+            pca_macro = sum(item["success_rate"] for item in pca_rates) / len(held_out)
+            width_macros[str(width)] = {"random": random_macro, "pca": pca_macro}
+            last_h_cell = "—" if last_h_macro is None else f"{last_h_macro:.3f}"
+            compressor_cell = "—" if compressor_macro is None else f"{compressor_macro:.3f}"
+            lines.append(f"| {width} | {random_macro:.3f} | {pca_macro:.3f} | {last_h_cell} | {compressor_cell} |")
+        else:
+            lines.append(f"| {width} | — | — | — | — |")
+    lines.append("")
+    summary["e50_width_macros"] = width_macros
     report = reports_dir() / "general_task_benchmark" / "holdout10_representation_ablation.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(lines) + "\n")
@@ -434,8 +488,8 @@ def run_offline(held_out: list[str], random_seed: int) -> None:
 
     output = _output() / "offline_retrieval"
     output.mkdir(parents=True, exist_ok=True)
-    pca = load_pca(_pca_path())
-    weight, _ = load_random(_random_path(random_seed))
+    pca = load_pca(_pca_path(64))
+    weight, _ = load_random(_random_path(64, random_seed))
     rows = []
     for task in held_out:
         dataset = dataset_dir_for(task)
@@ -478,8 +532,8 @@ def run_efficiency() -> None:
 
     output = _output() / "efficiency"
     output.mkdir(parents=True, exist_ok=True)
-    pca = load_pca(_pca_path())
-    weight, _ = load_random(_random_path(RANDOM_SEED))
+    pca = load_pca(_pca_path(64))
+    weight, _ = load_random(_random_path(64, RANDOM_SEED))
     query = torch.randn(1, 960)
     rows = []
     for n in (1_000, 10_000, 100_000, 1_000_000):
@@ -655,7 +709,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--mode", choices=("fit", "eval", "offline", "efficiency", "report"), default="eval")
-    parser.add_argument("--methods", nargs="*", default=list(NEW_METHODS))
+    parser.add_argument(
+        "--methods",
+        nargs="*",
+        default=[f"{kind}{width}" for width in (4, 8, 16, 32) for kind in ("pca", "random")],
+    )
     parser.add_argument("--sizes", nargs="*", default=["50"], type=int)
     parser.add_argument("--tasks", nargs="*", default=None)
     parser.add_argument("--exponent", choices=("adaptive", "fixed"), default="adaptive")
