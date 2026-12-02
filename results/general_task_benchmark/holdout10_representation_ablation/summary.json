@@ -1,0 +1,1299 @@
+{
+  "protocol": "holdout10-representation-ablation",
+  "sizes": [
+    1,
+    5,
+    10,
+    50
+  ],
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "size": 1,
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 40,
+          "n_episodes": 100,
+          "success_rate": 0.4
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 39,
+          "n_episodes": 100,
+          "success_rate": 0.39
+        },
+        "compressor": {
+          "n_success": 38,
+          "n_episodes": 100,
+          "success_rate": 0.38
+        }
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "size": 1,
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 56,
+          "n_episodes": 100,
+          "success_rate": 0.56
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 63,
+          "n_episodes": 100,
+          "success_rate": 0.63
+        }
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "size": 1,
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 65,
+          "n_episodes": 100,
+          "success_rate": 0.65
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 64,
+          "n_episodes": 100,
+          "success_rate": 0.64
+        }
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "size": 1,
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 19,
+          "n_episodes": 100,
+          "success_rate": 0.19
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 17,
+          "n_episodes": 100,
+          "success_rate": 0.17
+        }
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "size": 1,
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 0,
+          "n_episodes": 100,
+          "success_rate": 0.0
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 1,
+          "n_episodes": 100,
+          "success_rate": 0.01
+        }
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "size": 1,
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 95,
+          "n_episodes": 100,
+          "success_rate": 0.95
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 87,
+          "n_episodes": 100,
+          "success_rate": 0.87
+        }
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "size": 1,
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 92,
+          "n_episodes": 100,
+          "success_rate": 0.92
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 92,
+          "n_episodes": 100,
+          "success_rate": 0.92
+        }
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "size": 1,
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 36,
+          "n_episodes": 100,
+          "success_rate": 0.36
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 38,
+          "n_episodes": 100,
+          "success_rate": 0.38
+        }
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "size": 1,
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 20,
+          "n_episodes": 100,
+          "success_rate": 0.2
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 20,
+          "n_episodes": 100,
+          "success_rate": 0.2
+        }
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "size": 1,
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 32,
+          "n_episodes": 100,
+          "success_rate": 0.32
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 37,
+          "n_episodes": 100,
+          "success_rate": 0.37
+        }
+      }
+    },
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "size": 5,
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 32,
+          "n_episodes": 100,
+          "success_rate": 0.32
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 29,
+          "n_episodes": 100,
+          "success_rate": 0.29
+        },
+        "compressor": {
+          "n_success": 37,
+          "n_episodes": 100,
+          "success_rate": 0.37
+        }
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "size": 5,
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 60,
+          "n_episodes": 100,
+          "success_rate": 0.6
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 63,
+          "n_episodes": 100,
+          "success_rate": 0.63
+        }
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "size": 5,
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 79,
+          "n_episodes": 100,
+          "success_rate": 0.79
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 75,
+          "n_episodes": 100,
+          "success_rate": 0.75
+        }
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "size": 5,
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 50,
+          "n_episodes": 100,
+          "success_rate": 0.5
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 53,
+          "n_episodes": 100,
+          "success_rate": 0.53
+        }
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "size": 5,
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 29,
+          "n_episodes": 100,
+          "success_rate": 0.29
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 28,
+          "n_episodes": 100,
+          "success_rate": 0.28
+        }
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "size": 5,
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        }
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "size": 5,
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        }
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "size": 5,
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 70,
+          "n_episodes": 100,
+          "success_rate": 0.7
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 65,
+          "n_episodes": 100,
+          "success_rate": 0.65
+        }
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "size": 5,
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 27,
+          "n_episodes": 100,
+          "success_rate": 0.27
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 34,
+          "n_episodes": 100,
+          "success_rate": 0.34
+        }
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "size": 5,
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 38,
+          "n_episodes": 100,
+          "success_rate": 0.38
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 36,
+          "n_episodes": 100,
+          "success_rate": 0.36
+        }
+      }
+    },
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "size": 10,
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 26,
+          "n_episodes": 100,
+          "success_rate": 0.26
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 34,
+          "n_episodes": 100,
+          "success_rate": 0.34
+        }
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "size": 10,
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 76,
+          "n_episodes": 100,
+          "success_rate": 0.76
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 76,
+          "n_episodes": 100,
+          "success_rate": 0.76
+        }
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "size": 10,
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 84,
+          "n_episodes": 100,
+          "success_rate": 0.84
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 81,
+          "n_episodes": 100,
+          "success_rate": 0.81
+        }
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "size": 10,
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 65,
+          "n_episodes": 100,
+          "success_rate": 0.65
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 63,
+          "n_episodes": 100,
+          "success_rate": 0.63
+        }
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "size": 10,
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 37,
+          "n_episodes": 100,
+          "success_rate": 0.37
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 32,
+          "n_episodes": 100,
+          "success_rate": 0.32
+        }
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "size": 10,
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        }
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "size": 10,
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 99,
+          "n_episodes": 100,
+          "success_rate": 0.99
+        }
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "size": 10,
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 73,
+          "n_episodes": 100,
+          "success_rate": 0.73
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 81,
+          "n_episodes": 100,
+          "success_rate": 0.81
+        }
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "size": 10,
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 34,
+          "n_episodes": 100,
+          "success_rate": 0.34
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 35,
+          "n_episodes": 100,
+          "success_rate": 0.35
+        }
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "size": 10,
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 41,
+          "n_episodes": 100,
+          "success_rate": 0.41
+        },
+        "random64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "pca64": {
+          "n_success": 0,
+          "n_episodes": 0,
+          "success_rate": null
+        },
+        "compressor": {
+          "n_success": 42,
+          "n_episodes": 100,
+          "success_rate": 0.42
+        }
+      }
+    },
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "size": 50,
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 28,
+          "n_episodes": 100,
+          "success_rate": 0.28
+        },
+        "random64": {
+          "n_success": 28,
+          "n_episodes": 100,
+          "success_rate": 0.28
+        },
+        "pca64": {
+          "n_success": 28,
+          "n_episodes": 100,
+          "success_rate": 0.28
+        },
+        "compressor": {
+          "n_success": 35,
+          "n_episodes": 100,
+          "success_rate": 0.35
+        }
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "size": 50,
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 63,
+          "n_episodes": 100,
+          "success_rate": 0.63
+        },
+        "random64": {
+          "n_success": 67,
+          "n_episodes": 100,
+          "success_rate": 0.67
+        },
+        "pca64": {
+          "n_success": 71,
+          "n_episodes": 100,
+          "success_rate": 0.71
+        },
+        "compressor": {
+          "n_success": 75,
+          "n_episodes": 100,
+          "success_rate": 0.75
+        }
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "size": 50,
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 86,
+          "n_episodes": 100,
+          "success_rate": 0.86
+        },
+        "random64": {
+          "n_success": 84,
+          "n_episodes": 100,
+          "success_rate": 0.84
+        },
+        "pca64": {
+          "n_success": 84,
+          "n_episodes": 100,
+          "success_rate": 0.84
+        },
+        "compressor": {
+          "n_success": 84,
+          "n_episodes": 100,
+          "success_rate": 0.84
+        }
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "size": 50,
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 78,
+          "n_episodes": 100,
+          "success_rate": 0.78
+        },
+        "random64": {
+          "n_success": 80,
+          "n_episodes": 100,
+          "success_rate": 0.8
+        },
+        "pca64": {
+          "n_success": 79,
+          "n_episodes": 100,
+          "success_rate": 0.79
+        },
+        "compressor": {
+          "n_success": 72,
+          "n_episodes": 100,
+          "success_rate": 0.72
+        }
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "size": 50,
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 65,
+          "n_episodes": 100,
+          "success_rate": 0.65
+        },
+        "random64": {
+          "n_success": 56,
+          "n_episodes": 100,
+          "success_rate": 0.56
+        },
+        "pca64": {
+          "n_success": 66,
+          "n_episodes": 100,
+          "success_rate": 0.66
+        },
+        "compressor": {
+          "n_success": 51,
+          "n_episodes": 100,
+          "success_rate": 0.51
+        }
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "size": 50,
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "pca64": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "compressor": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        }
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "size": 50,
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "random64": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "pca64": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        },
+        "compressor": {
+          "n_success": 100,
+          "n_episodes": 100,
+          "success_rate": 1.0
+        }
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "size": 50,
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 88,
+          "n_episodes": 100,
+          "success_rate": 0.88
+        },
+        "random64": {
+          "n_success": 88,
+          "n_episodes": 100,
+          "success_rate": 0.88
+        },
+        "pca64": {
+          "n_success": 85,
+          "n_episodes": 100,
+          "success_rate": 0.85
+        },
+        "compressor": {
+          "n_success": 86,
+          "n_episodes": 100,
+          "success_rate": 0.86
+        }
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "size": 50,
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 34,
+          "n_episodes": 100,
+          "success_rate": 0.34
+        },
+        "random64": {
+          "n_success": 36,
+          "n_episodes": 100,
+          "success_rate": 0.36
+        },
+        "pca64": {
+          "n_success": 29,
+          "n_episodes": 100,
+          "success_rate": 0.29
+        },
+        "compressor": {
+          "n_success": 32,
+          "n_episodes": 100,
+          "success_rate": 0.32
+        }
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "size": 50,
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "methods": {
+        "full_h": {
+          "n_success": 48,
+          "n_episodes": 100,
+          "success_rate": 0.48
+        },
+        "random64": {
+          "n_success": 49,
+          "n_episodes": 100,
+          "success_rate": 0.49
+        },
+        "pca64": {
+          "n_success": 50,
+          "n_episodes": 100,
+          "success_rate": 0.5
+        },
+        "compressor": {
+          "n_success": 49,
+          "n_episodes": 100,
+          "success_rate": 0.49
+        }
+      }
+    }
+  ],
+  "macros": {
+    "50": {
+      "full_h": 0.6900000000000001,
+      "random64": 0.688,
+      "pca64": 0.692,
+      "compressor": 0.6839999999999999
+    }
+  }
+}
