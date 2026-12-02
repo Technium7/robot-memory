@@ -14,14 +14,17 @@
   ],
   "method": "intention_k3",
   "sizes": [
-    1,
-    5,
-    10,
     50
   ],
   "new_methods": [
-    "pca64",
-    "random64"
+    "pca4",
+    "random4",
+    "pca8",
+    "random8",
+    "pca16",
+    "random16",
+    "pca32",
+    "random32"
   ],
   "random_seed": 0,
   "exponent": "adaptive",

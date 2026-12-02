@@ -6,6 +6,13 @@
     10,
     50
   ],
+  "widths": [
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
   "tasks": [
     {
       "task": "dial-turn-v3",
@@ -668,9 +675,9 @@
           "success_rate": null
         },
         "pca64": {
-          "n_success": 0,
-          "n_episodes": 0,
-          "success_rate": null
+          "n_success": 22,
+          "n_episodes": 73,
+          "success_rate": 0.3013698630136986
         },
         "compressor": {
           "n_success": 34,
@@ -1294,6 +1301,28 @@
       "random64": 0.688,
       "pca64": 0.692,
       "compressor": 0.6839999999999999
+    }
+  },
+  "e50_width_macros": {
+    "4": {
+      "random": 0.627,
+      "pca": 0.636
+    },
+    "8": {
+      "random": 0.689,
+      "pca": 0.6900000000000001
+    },
+    "16": {
+      "random": 0.6809999999999999,
+      "pca": 0.6990000000000001
+    },
+    "32": {
+      "random": 0.705,
+      "pca": 0.686
+    },
+    "64": {
+      "random": 0.688,
+      "pca": 0.692
     }
   }
 }

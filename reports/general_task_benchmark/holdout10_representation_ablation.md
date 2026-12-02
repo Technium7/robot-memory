@@ -1,6 +1,6 @@
 # Holdout representation ablation
 
-Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, weight 1.0). PCA-64 is fit on `compressor_train` of the 40 training tasks only. Random-64 is a fixed Gaussian projection (seed 0). Last-H and compressor numbers are reused from the existing size sweep.
+Same nested seed-0 target-task prefixes and `intention_k3` (replan 20, steer 25, weight 1.0). PCA widths are prefixes of one 64-D fit on `compressor_train` of the 40 training tasks. Each random width is a seed-0 Gaussian matrix with variance `1/k`. Last-H and compressor numbers are reused from the existing size sweep.
 PCA-64 retains 93.2% of training variance (125386 windows, sha `c15870057780`).
 
 
@@ -47,7 +47,7 @@ PCA-64 retains 93.2% of training variance (125386 windows, sha `c15870057780`).
 
 | Task | Tier | Base A20 | Raw Last-H | Random-64 | PCA-64 | Compressor |
 |---|---|---:|---:|---:|---:|---:|
-| `dial-turn-v3` | hard | 33/100 | 26/100 | — | — | 34/100 |
+| `dial-turn-v3` | hard | 33/100 | 26/100 | — | 22/73 | 34/100 |
 | `disassemble-v3` | medium | 46/100 | 76/100 | — | — | 76/100 |
 | `drawer-open-v3` | medium | 85/100 | 84/100 | — | — | 81/100 |
 | `hammer-v3` | hard | 66/100 | 65/100 | — | — | 63/100 |
@@ -72,4 +72,14 @@ PCA-64 retains 93.2% of training variance (125386 windows, sha `c15870057780`).
 | `push-wall-v3` | medium | 79/100 | 88/100 | 88/100 | 85/100 | 86/100 |
 | `reach-v3` | very_hard | 44/100 | 34/100 | 36/100 | 29/100 | 32/100 |
 | `sweep-into-v3` | medium | 29/100 | 48/100 | 49/100 | 50/100 | 49/100 |
+
+## E50 embedding width
+
+| Dim | Random | PCA | Raw Last-H | Learned compressor |
+|---|---:|---:|---:|---:|
+| 4 | 0.627 | 0.636 | 0.690 | 0.684 |
+| 8 | 0.689 | 0.690 | 0.690 | 0.684 |
+| 16 | 0.681 | 0.699 | 0.690 | 0.684 |
+| 32 | 0.705 | 0.686 | 0.690 | 0.684 |
+| 64 | 0.688 | 0.692 | 0.690 | 0.684 |
 
