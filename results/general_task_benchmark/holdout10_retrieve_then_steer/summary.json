@@ -1,0 +1,198 @@
+{
+  "protocol": "holdout10-retrieve-then-steer",
+  "label": "RtS-adapted (PCA-8, fixed guidance)",
+  "complete": true,
+  "macros": {
+    "base": 0.5810000000000001,
+    "ours": 0.6900000000000001,
+    "rts": 0.6519999999999999
+  },
+  "paired": {
+    "n_paired": 1000,
+    "rescued": 91,
+    "lost": 129
+  },
+  "tasks": {
+    "dial-turn-v3": {
+      "tier": "hard",
+      "base": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "rts": {
+        "n_success": 34,
+        "n_episodes": 100,
+        "success_rate": 0.34
+      }
+    },
+    "disassemble-v3": {
+      "tier": "medium",
+      "base": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "ours": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      },
+      "rts": {
+        "n_success": 70,
+        "n_episodes": 100,
+        "success_rate": 0.7
+      }
+    },
+    "drawer-open-v3": {
+      "tier": "medium",
+      "base": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "ours": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      },
+      "rts": {
+        "n_success": 88,
+        "n_episodes": 100,
+        "success_rate": 0.88
+      }
+    },
+    "hammer-v3": {
+      "tier": "hard",
+      "base": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "ours": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      },
+      "rts": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
+      }
+    },
+    "handle-pull-v3": {
+      "tier": "hard",
+      "base": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "ours": {
+        "n_success": 59,
+        "n_episodes": 100,
+        "success_rate": 0.59
+      },
+      "rts": {
+        "n_success": 23,
+        "n_episodes": 100,
+        "success_rate": 0.23
+      }
+    },
+    "plate-slide-back-v3": {
+      "tier": "hard",
+      "base": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "ours": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "rts": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      }
+    },
+    "plate-slide-v3": {
+      "tier": "medium",
+      "base": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "ours": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "rts": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      }
+    },
+    "push-wall-v3": {
+      "tier": "medium",
+      "base": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "ours": {
+        "n_success": 91,
+        "n_episodes": 100,
+        "success_rate": 0.91
+      },
+      "rts": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      }
+    },
+    "reach-v3": {
+      "tier": "very_hard",
+      "base": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "rts": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      }
+    },
+    "sweep-into-v3": {
+      "tier": "medium",
+      "base": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "ours": {
+        "n_success": 52,
+        "n_episodes": 100,
+        "success_rate": 0.52
+      },
+      "rts": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      }
+    }
+  },
+  "figure": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_retrieve_then_steer/diagnostics/per_task_success.png"
+}

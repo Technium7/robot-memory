@@ -2,8 +2,8 @@
   "repository": "https://github.com/ZJC25127/Retrieve-then-Steer",
   "commit": "c65a25f8fdb65345742d657356f60894eaf425da",
   "paper": "https://arxiv.org/abs/2605.10094",
-  "label": "RtS-fixed-bank",
-  "defaults": {
+  "label": "RtS-adapted (PCA-8, fixed guidance)",
+  "upstream_defaults": {
     "max_entries": 900,
     "top_k": 10,
     "threshold": 0.9991,
@@ -26,6 +26,19 @@
     "t0_beta": 0.05,
     "sampling_steps": 10
   },
+  "holdout_rts": {
+    "top_k": 10,
+    "tau": 0.05,
+    "dtw_filter": true,
+    "dtw_drop_fraction": 0.5,
+    "dtw_min_candidates": 3,
+    "t0": 0.6,
+    "num_steps": 10,
+    "n_action": 4,
+    "adaptive_t0": false,
+    "phase_filter": false,
+    "threshold": null
+  },
   "held_out": [
     "dial-turn-v3",
     "disassemble-v3",
@@ -38,5 +51,7 @@
     "reach-v3",
     "sweep-into-v3"
   ],
-  "limitation": "Fixed expert memory; no online insertion; no VLAC critic. Not a reproduction of the complete published system."
+  "default_encoder": "pca8",
+  "memory": "nested same-task E50 prefixes, not shared 35-task bank",
+  "limitation": "SmolVLA not \u03c00.5; PCA-8 not original keys; no similarity threshold or phase filter; fixed t0=0.6 not confidence-adaptive; fixed expert memory, no online VLAC writer. Not a reproduction of the published system."
 }
