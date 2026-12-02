@@ -328,14 +328,21 @@ class RetrievedActionSteerer:
         intent_consensus: bool = False,
         diagnostic_unsteered: bool = False,
         memory_scale: float = 1.0,
+        key_transform: Callable[[Tensor], Tensor] | None = None,
     ) -> None:
         schedule = require_schedule(schedule)
-        if encoder not in ("last_kv", "all_kv", "last_h", "full_h"):
-            raise ValueError(f"encoder must be last_kv, all_kv, last_h, or full_h, got {encoder!r}")
-        if encoder == "full_h" and compressor is not None:
-            raise ValueError("full_h retrieval uses the pooled hidden state and no compressor")
-        if encoder != "full_h" and compressor is None:
-            raise ValueError("a compressor is required unless the encoder is full_h")
+        if encoder not in ("last_kv", "all_kv", "last_h", "full_h", "projected_h"):
+            raise ValueError(
+                f"encoder must be last_kv, all_kv, last_h, full_h, or projected_h, got {encoder!r}"
+            )
+        if encoder in {"full_h", "projected_h"} and compressor is not None:
+            raise ValueError(f"{encoder} retrieval uses pooled Last-H and no compressor")
+        if encoder not in {"full_h", "projected_h"} and compressor is None:
+            raise ValueError("a compressor is required unless the encoder is full_h or projected_h")
+        if encoder == "projected_h" and key_transform is None:
+            raise ValueError("projected_h retrieval needs a key_transform")
+        if encoder != "projected_h" and key_transform is not None:
+            raise ValueError("key_transform is only used with projected_h")
         self.policy = policy
         self.compressor = compressor
         if representation not in {"vlm_prefix_output", "last_layer_qkv_attention_output"}:
@@ -371,6 +378,7 @@ class RetrievedActionSteerer:
         if memory_scale < 0.0 or memory_scale > 1.0 or not math.isfinite(float(memory_scale)):
             raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
         self.memory_scale = float(memory_scale)
+        self.key_transform = key_transform
         self.plan_log: list[dict] = []
         if action_fuse is not None and encoder not in {"last_h", "full_h"}:
             raise ValueError("action-conditioned retrieval reads the pooled VLM prefix")
@@ -735,7 +743,7 @@ class RetrievedActionSteerer:
         else:
             noise = noise.to(device=device, dtype=torch.float32)
 
-        if self.encoder in {"last_h", "full_h"}:
+        if self.encoder in {"last_h", "full_h", "projected_h"}:
             from robot_memory.kv_cache import pool_hidden, pooled_prefix_output, prefill_last_attention
 
             vlm_started = time.perf_counter()
@@ -756,6 +764,8 @@ class RetrievedActionSteerer:
                 )
             elif self.encoder == "full_h":
                 embedding = torch.nn.functional.normalize(pooled_h.float(), dim=-1)
+            elif self.encoder == "projected_h":
+                embedding = self.key_transform(pooled_h.float())
             else:
                 embedding = self.compressor(compressor_input(pooled_h.unsqueeze(1), self.encoder))
             self._sync(device)

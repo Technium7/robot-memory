@@ -165,6 +165,16 @@ results/general_task_benchmark/ema_compressor_holdout10/e50_full_h/run.log
 results/general_task_benchmark/ema_compressor_holdout10/e_full_h/**/*.npz
 results/general_task_benchmark/ema_compressor_holdout10/e_full_h/run.log
 
+# Representation ablation (PCA-64 / random-64) and Retrieve-then-Steer.
+!results/general_task_benchmark/holdout10_representation_ablation/
+!results/general_task_benchmark/holdout10_representation_ablation/**
+results/general_task_benchmark/holdout10_representation_ablation/**/*.npz
+results/general_task_benchmark/holdout10_representation_ablation/run.log
+!results/general_task_benchmark/holdout10_retrieve_then_steer/
+!results/general_task_benchmark/holdout10_retrieve_then_steer/**
+results/general_task_benchmark/holdout10_retrieve_then_steer/**/*.npz
+results/general_task_benchmark/holdout10_retrieve_then_steer/run.log
+
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/
 results/general_task_benchmark/compressor_holdout10/*
