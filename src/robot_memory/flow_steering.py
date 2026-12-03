@@ -91,7 +91,7 @@ def guided_velocity(
     Zero leaves the base field. One is the existing masked schedule.
     ``steer_time_min`` turns guidance off at ``t <= cutoff`` so late Euler
     steps follow ``v_base``. With 10 steps, cutoff 0.2 leaves t=0.2 and t=0.1
-    unsteered; the chain then lands at t=0.
+    unsteered; cutoff 0.1 leaves only t=0.1. The chain then lands at t=0.
     """
     if beta < 0:
         raise ValueError(f"beta must be >= 0, got {beta}")

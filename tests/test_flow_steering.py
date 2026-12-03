@@ -228,6 +228,20 @@ def test_steer_time_min_leaves_the_last_two_euler_evals_unsteered():
     assert not torch.allclose(guided, unguided)
 
 
+def test_steer_time_min_one_tenth_unsteers_only_the_last_euler_eval():
+    x_t = torch.zeros(1, 2, 1)
+    prior = torch.ones(1, 2, 1)
+    v_base = torch.full((1, 2, 1), 3.0)
+    last = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.1]), beta=1.0, schedule="constant", steer_time_min=0.1
+    )
+    previous = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.2]), beta=1.0, schedule="constant", steer_time_min=0.1
+    )
+    assert torch.allclose(last, v_base)
+    assert not torch.allclose(previous, v_base)
+
+
 def test_rts_init_takes_six_unsteered_steps_from_t0():
     from robot_memory.retrieve_then_steer import expected_euler_steps, integrate_from_start_time, mix_start_state
 

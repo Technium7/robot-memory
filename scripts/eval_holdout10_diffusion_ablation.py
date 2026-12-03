@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Diffusion ablations on tasks where PCA-8 intention or RtS lagged Base A20.
 
-Both arms keep intention_k3 on nested PCA-8 E50. One replaces velocity
-steering with RtS t0=0.6 initialization. The other keeps velocity steering
-but turns it off at t<=0.2 (last two Euler evals; the chain then lands at 0).
+Arms keep intention_k3 on nested PCA-8 E50. One replaces velocity steering
+with RtS t0=0.6 initialization. The others keep velocity steering but turn
+it off at t<=0.2 or t<=0.1.
 """
 
 from __future__ import annotations
@@ -46,8 +46,12 @@ TASKS = ("dial-turn-v3", "hammer-v3", "reach-v3")
 METHODS = (
     "intention_rts_init",
     "intention_steer_t02",
+    "intention_steer_t01",
 )
-STEER_TIME_MIN = 0.2
+STEER_CUTOFF = {
+    "intention_steer_t02": 0.2,
+    "intention_steer_t01": 0.1,
+}
 FLOW_INIT_T0 = float(HOLDOUT_RTS["t0"])
 
 
@@ -69,8 +73,8 @@ def _make_steerer(runtime, bank, rate: float, method: str):
     if method == "intention_rts_init":
         steerer.flow_init_t0 = FLOW_INIT_T0
         steerer.steer_time_min = None
-    elif method == "intention_steer_t02":
-        steerer.steer_time_min = STEER_TIME_MIN
+    elif method in STEER_CUTOFF:
+        steerer.steer_time_min = float(STEER_CUTOFF[method])
         steerer.flow_init_t0 = None
     else:
         raise SystemExit(method)
@@ -82,15 +86,15 @@ def write_report(tasks: list[str]) -> Path:
         "# Intention diffusion ablations (PCA-8 E50)",
         "",
         "Tasks where nested PCA-8 intention or RtS-adapted lagged unsteered Base A20. "
-        "Both new arms keep `intention_k3` (cosine top-3, five-step direction, steer-25 mask, "
+        "New arms keep `intention_k3` (cosine top-3, five-step direction, steer-25 mask, "
         f"weight 1.0) on nested PCA-{DEFAULT_PROJECTION_WIDTH} E50. "
         f"`intention_rts_init` replaces velocity steering with RtS t0={FLOW_INIT_T0} mixing "
         "and 6 unsteered Euler steps (plus one t=1 intention evaluation). "
-        f"`intention_steer_t02` keeps velocity steering but sets gamma=0 at t≤{STEER_TIME_MIN} "
-        "(Euler evals at 0.2 and 0.1; the chain then lands at t=0).",
+        "`intention_steer_t02` / `intention_steer_t01` keep velocity steering but set gamma=0 "
+        "at t≤0.2 or t≤0.1 (10 Euler evals; the chain then lands at t=0).",
         "",
-        "| Task | Base A20 | Ours PCA-8 | RtS-adapted | Intention+RtS init | Intention t≤0.2 off |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Task | Base A20 | Ours PCA-8 | RtS-adapted | Intention+RtS init | t≤0.2 off | t≤0.1 off |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     rows = []
     for task in tasks:
@@ -104,7 +108,10 @@ def write_report(tasks: list[str]) -> Path:
         init = _rate(read_jsonl(_eval_path("intention_rts_init", task))) if _eval_path("intention_rts_init", task).exists() else {
             "n_episodes": 0, "n_success": 0, "success_rate": 0.0
         }
-        cutoff = _rate(read_jsonl(_eval_path("intention_steer_t02", task))) if _eval_path("intention_steer_t02", task).exists() else {
+        cutoff02 = _rate(read_jsonl(_eval_path("intention_steer_t02", task))) if _eval_path("intention_steer_t02", task).exists() else {
+            "n_episodes": 0, "n_success": 0, "success_rate": 0.0
+        }
+        cutoff01 = _rate(read_jsonl(_eval_path("intention_steer_t01", task))) if _eval_path("intention_steer_t01", task).exists() else {
             "n_episodes": 0, "n_success": 0, "success_rate": 0.0
         }
         rows.append(
@@ -115,7 +122,8 @@ def write_report(tasks: list[str]) -> Path:
                 "ours": ours,
                 "rts": rts,
                 "intention_rts_init": init,
-                "intention_steer_t02": cutoff,
+                "intention_steer_t02": cutoff02,
+                "intention_steer_t01": cutoff01,
             }
         )
 
@@ -125,7 +133,7 @@ def write_report(tasks: list[str]) -> Path:
             return f"{item['n_success']}/{item['n_episodes']}"
 
         lines.append(
-            f"| `{task}` | {cell(base)} | {cell(ours)} | {cell(rts)} | {cell(init)} | {cell(cutoff)} |"
+            f"| `{task}` | {cell(base)} | {cell(ours)} | {cell(rts)} | {cell(init)} | {cell(cutoff02)} | {cell(cutoff01)} |"
         )
 
     def macro(key: str) -> float | None:
@@ -142,6 +150,7 @@ def write_report(tasks: list[str]) -> Path:
         ("rts", "RtS-adapted"),
         ("intention_rts_init", "Intention+RtS init"),
         ("intention_steer_t02", "Intention t≤0.2 off"),
+        ("intention_steer_t01", "Intention t≤0.1 off"),
     ):
         value = macro(key)
         if value is not None:
@@ -155,6 +164,7 @@ def write_report(tasks: list[str]) -> Path:
     complete = bool(rows) and all(
         row["intention_rts_init"]["n_episodes"] == EPISODES
         and row["intention_steer_t02"]["n_episodes"] == EPISODES
+        and row["intention_steer_t01"]["n_episodes"] == EPISODES
         for row in rows
     )
     (_output() / "summary.json").write_text(
@@ -164,7 +174,7 @@ def write_report(tasks: list[str]) -> Path:
                 "complete": complete,
                 "encoder": ENCODER,
                 "tasks": rows,
-                "steer_time_min": STEER_TIME_MIN,
+                "steer_time_min": STEER_CUTOFF,
                 "flow_init_t0": FLOW_INIT_T0,
                 "steer_steps": STEER_STEPS,
             },
@@ -207,7 +217,7 @@ def evaluate(args) -> None:
                 "replan": REPLAN_INTERVAL,
                 "steer_steps": STEER_STEPS,
                 "flow_init_t0": FLOW_INIT_T0,
-                "steer_time_min": STEER_TIME_MIN,
+                "steer_time_min": STEER_CUTOFF,
                 "path_invariant_scale": False,
             },
             indent=2,
@@ -274,7 +284,7 @@ def evaluate(args) -> None:
                         "embedding_dim": DEFAULT_PROJECTION_WIDTH,
                         "n_steered_chunks": steerer.n_chunks,
                         "flow_init_t0": FLOW_INIT_T0 if method == "intention_rts_init" else None,
-                        "steer_time_min": STEER_TIME_MIN if method == "intention_steer_t02" else None,
+                        "steer_time_min": STEER_CUTOFF.get(method),
                         "mean_selected_cosine": _mean(
                             [float(row["selected_cosine"]) for row in plans if row.get("selected_cosine") is not None]
                         ),
