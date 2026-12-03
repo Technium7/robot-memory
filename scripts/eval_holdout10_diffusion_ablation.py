@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Diffusion ablations on tasks where PCA-8 intention or RtS lagged Base A20.
+"""Diffusion and retrieval ablations on tasks where PCA-8 lagged Base A20.
 
-Arms keep intention_k3 on nested PCA-8 E50. One replaces velocity steering
-with RtS t0=0.6 initialization. The others keep velocity steering but turn
-it off at t<=0.2 or t<=0.1.
+Intention arms keep intention_k3 on nested PCA-8 E50. One replaces velocity
+steering with RtS t0=0.6 initialization. Cutoff arms keep velocity steering
+but turn it off at t<=0.2 or t<=0.1. ``rts_top10_dtw`` uses RtS retrieval
+(cosine top-10, DTW, elite softmax) with our velocity steering.
 """
 
 from __future__ import annotations
@@ -21,15 +22,17 @@ from robot_memory.continual import REPLAN_INTERVAL, assert_episode_roles_disjoin
 from robot_memory.general_benchmark import append_unique_jsonl, read_jsonl  # noqa: E402
 from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH  # noqa: E402
 from robot_memory.manifest import load_manifest  # noqa: E402
+from robot_memory.adaptive_steering import gamma_schedule, steering_exponent  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
-from robot_memory.policy_runtime import load_runtime  # noqa: E402
-from robot_memory.retrieve_then_steer import HOLDOUT_RTS  # noqa: E402
+from robot_memory.policy_runtime import action_norm_signature, load_runtime  # noqa: E402
+from robot_memory.retrieve_then_steer import EliteDTWRetriever, HOLDOUT_RTS  # noqa: E402
+from robot_memory.retrieved_steering import RetrievedActionSteerer  # noqa: E402
 from robot_memory.task_roster import tier_of  # noqa: E402
 from robot_memory.tasks import dataset_dir_for  # noqa: E402
 from eval_cross_task_smoothness import _silence_rollout_progress  # noqa: E402
 from eval_ema_holdout10_e50_full_h import _base_a20  # noqa: E402
 from eval_ema_holdout10_one_memory import EPISODES, _held_out, _mean, _rate  # noqa: E402
-from eval_ema_intention_m50 import CHUNK, STEER_STEPS, _plans  # noqa: E402
+from eval_ema_intention_m50 import CHUNK, MEMORY_SCALE, STEER_STEPS, _plans  # noqa: E402
 from eval_holdout10_representation_ablation import (  # noqa: E402
     _eval_path as _ours_eval_path,
     _key_transform,
@@ -47,6 +50,7 @@ METHODS = (
     "intention_rts_init",
     "intention_steer_t02",
     "intention_steer_t01",
+    "rts_top10_dtw",
 )
 STEER_CUTOFF = {
     "intention_steer_t02": 0.2,
@@ -67,7 +71,40 @@ def _ours_path(task: str) -> Path:
     return _ours_eval_path(ENCODER, 50, task, exponent="adaptive")
 
 
+def _make_elite_steerer(runtime, bank, rate: float):
+    import torch
+
+    policy = runtime["policy"]
+    mean_std = action_norm_signature(runtime["normalizer"])
+    mean = torch.tensor(mean_std["mean"][:4], dtype=torch.float32)
+    std = torch.tensor(mean_std["std"][:4], dtype=torch.float32)
+    retriever = EliteDTWRetriever(
+        bank["z"],
+        bank["action_chunk"],
+        episode_ids=list(bank["episode_id"]),
+        task_ids=list(bank["task_id"]),
+        timesteps=[int(value) for value in bank["timestep"].tolist()],
+    )
+    return RetrievedActionSteerer(
+        policy,
+        None,
+        "projected_h",
+        retriever,
+        beta=1.0,
+        schedule=gamma_schedule(rate),
+        schedule_from_cosine=lambda cosine, success_rate=rate: steering_exponent(success_rate, cosine),
+        steer_steps=STEER_STEPS,
+        record_plans=True,
+        memory_scale=MEMORY_SCALE,
+        action_mean=mean,
+        action_std=std,
+        key_transform=_key_transform(ENCODER, 0),
+    )
+
+
 def _make_steerer(runtime, bank, rate: float, method: str):
+    if method == "rts_top10_dtw":
+        return _make_elite_steerer(runtime, bank, rate)
     transform = _key_transform(ENCODER, 0)
     steerer = _make_projected_steerer(runtime, bank, rate, transform, exponent="adaptive")
     if method == "intention_rts_init":
@@ -91,10 +128,12 @@ def write_report(tasks: list[str]) -> Path:
         f"`intention_rts_init` replaces velocity steering with RtS t0={FLOW_INIT_T0} mixing "
         "and 6 unsteered Euler steps (plus one t=1 intention evaluation). "
         "`intention_steer_t02` / `intention_steer_t01` keep velocity steering but set gamma=0 "
-        "at t≤0.2 or t≤0.1 (10 Euler evals; the chain then lands at t=0).",
+        "at t≤0.2 or t≤0.1 (10 Euler evals; the chain then lands at t=0). "
+        "`rts_top10_dtw` is cosine top-10 + DTW elite softmax on PCA-8, with our velocity steering "
+        "(no t0 mix, no intention rerank).",
         "",
-        "| Task | Base A20 | Ours PCA-8 | RtS-adapted | Intention+RtS init | t≤0.2 off | t≤0.1 off |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Task | Base A20 | Ours PCA-8 | RtS-adapted | Intention+RtS init | t≤0.2 off | t≤0.1 off | Top-10 DTW + steer |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     rows = []
     for task in tasks:
@@ -114,6 +153,9 @@ def write_report(tasks: list[str]) -> Path:
         cutoff01 = _rate(read_jsonl(_eval_path("intention_steer_t01", task))) if _eval_path("intention_steer_t01", task).exists() else {
             "n_episodes": 0, "n_success": 0, "success_rate": 0.0
         }
+        dtw = _rate(read_jsonl(_eval_path("rts_top10_dtw", task))) if _eval_path("rts_top10_dtw", task).exists() else {
+            "n_episodes": 0, "n_success": 0, "success_rate": 0.0
+        }
         rows.append(
             {
                 "task": task,
@@ -124,6 +166,7 @@ def write_report(tasks: list[str]) -> Path:
                 "intention_rts_init": init,
                 "intention_steer_t02": cutoff02,
                 "intention_steer_t01": cutoff01,
+                "rts_top10_dtw": dtw,
             }
         )
 
@@ -133,7 +176,7 @@ def write_report(tasks: list[str]) -> Path:
             return f"{item['n_success']}/{item['n_episodes']}"
 
         lines.append(
-            f"| `{task}` | {cell(base)} | {cell(ours)} | {cell(rts)} | {cell(init)} | {cell(cutoff02)} | {cell(cutoff01)} |"
+            f"| `{task}` | {cell(base)} | {cell(ours)} | {cell(rts)} | {cell(init)} | {cell(cutoff02)} | {cell(cutoff01)} | {cell(dtw)} |"
         )
 
     def macro(key: str) -> float | None:
@@ -151,6 +194,7 @@ def write_report(tasks: list[str]) -> Path:
         ("intention_rts_init", "Intention+RtS init"),
         ("intention_steer_t02", "Intention t≤0.2 off"),
         ("intention_steer_t01", "Intention t≤0.1 off"),
+        ("rts_top10_dtw", "Top-10 DTW + steer"),
     ):
         value = macro(key)
         if value is not None:
@@ -165,6 +209,7 @@ def write_report(tasks: list[str]) -> Path:
         row["intention_rts_init"]["n_episodes"] == EPISODES
         and row["intention_steer_t02"]["n_episodes"] == EPISODES
         and row["intention_steer_t01"]["n_episodes"] == EPISODES
+        and row["rts_top10_dtw"]["n_episodes"] == EPISODES
         for row in rows
     )
     (_output() / "summary.json").write_text(
