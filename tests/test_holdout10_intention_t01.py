@@ -11,6 +11,7 @@ from eval_holdout10_intention_t01 import (
     METHOD,
     STEER_TIME_MIN,
     remaining_holdout_tasks,
+    select_best_steering,
 )
 
 
@@ -45,3 +46,14 @@ def test_t01_cutoff_is_one_tenth_and_uses_intention_retrieval():
     assert METHOD == "intention_steer_t01"
     assert STEER_TIME_MIN == 0.1
     assert STEER_CUTOFF[METHOD] == 0.1
+
+
+def test_select_best_steering_prefers_the_highest_macro():
+    assert select_best_steering({"ours": 0.69, "t01": 0.67, "rts": 0.65}) == "ours"
+    assert select_best_steering({"ours": 0.60, "t01": 0.70, "rts": 0.65}) == "t01"
+    assert select_best_steering({"ours": 0.60, "t01": 0.61, "rts": 0.66}) == "rts"
+
+
+def test_select_best_steering_breaks_ties_toward_default_pca8():
+    assert select_best_steering({"ours": 0.5, "t01": 0.5, "rts": 0.5}) == "ours"
+    assert select_best_steering({"ours": 0.4, "t01": 0.5, "rts": 0.5}) == "t01"

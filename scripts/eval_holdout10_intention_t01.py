@@ -46,6 +46,8 @@ from eval_schedule_grid import _complete  # noqa: E402
 PROTOCOL = "holdout10-intention-t01"
 METHOD = "intention_steer_t01"
 STEER_TIME_MIN = float(STEER_CUTOFF[METHOD])
+STEERING_CANDIDATES = ("ours", "t01", "rts")
+STEERING_TIE_BREAK = ("ours", "t01", "rts")
 
 
 def remaining_holdout_tasks(held_out: list[str], ablated: tuple[str, ...] = ABLATED_TASKS) -> list[str]:
@@ -53,6 +55,40 @@ def remaining_holdout_tasks(held_out: list[str], ablated: tuple[str, ...] = ABLA
     if missing:
         raise ValueError(f"ablated tasks missing from holdout: {missing}")
     return [task for task in held_out if task not in ablated]
+
+
+def candidate_eval_path(method: str, task: str) -> Path:
+    if method == "ours":
+        return _ours_path(task)
+    if method == "rts":
+        return _rts_eval_path(task)
+    if method == "t01":
+        return _eval_path(task)
+    raise ValueError(method)
+
+
+def select_best_steering(macros: dict[str, float], tie_break: tuple[str, ...] = STEERING_TIE_BREAK) -> str:
+    missing = [name for name in tie_break if name not in macros]
+    extra = [name for name in macros if name not in tie_break]
+    if missing or extra:
+        raise ValueError(f"macros must be {list(tie_break)}, got {sorted(macros)}")
+    return max(tie_break, key=lambda name: (float(macros[name]), -list(tie_break).index(name)))
+
+
+def load_steering_macros(held_out: list[str]) -> dict[str, float]:
+    macros: dict[str, float] = {}
+    for method in STEERING_CANDIDATES:
+        rates = []
+        for task in held_out:
+            path = candidate_eval_path(method, task)
+            if not path.exists():
+                raise FileNotFoundError(path)
+            item = _rate(read_jsonl(path))
+            if item["n_episodes"] != EPISODES:
+                raise ValueError(f"{method} {task} is {item['n_success']}/{item['n_episodes']}")
+            rates.append(float(item["success_rate"]))
+        macros[method] = sum(rates) / len(rates)
+    return macros
 
 
 def _output() -> Path:

@@ -51,6 +51,8 @@ class RetrieveThenSteerAdapter:
         self.n_chunks = 0
         self.n_flow_evals = 0
         self.plan_log: list[dict] = []
+        self.query_embeddings: list[Tensor] = []
+        self.executed_actions: list[Tensor] = []
         self._installed = False
         self._original_sample = None
         self._original_reset = None
@@ -87,6 +89,8 @@ class RetrieveThenSteerAdapter:
         self._original_reset()
         self.n_chunks = 0
         self.plan_log.clear()
+        self.query_embeddings.clear()
+        self.executed_actions.clear()
 
     def _sync(self, device) -> None:
         if torch.cuda.is_available() and str(device).startswith("cuda"):
@@ -122,7 +126,9 @@ class RetrieveThenSteerAdapter:
         )
         self._sync(device)
         embedding = self.key_transform(pooled_h.float())
-        query = embedding[0].detach().cpu().numpy()
+        query_tensor = embedding[0].detach().float().cpu().reshape(-1).clone()
+        self.query_embeddings.append(query_tensor)
+        query = query_tensor.numpy()
         retrieval_started = time.perf_counter()
         prior_np, diagnostics = plan_elite_action(query, self.keys, self.actions, config=self.config)
         self._sync(device)
@@ -179,4 +185,5 @@ class RetrieveThenSteerAdapter:
             }
         )
         self.n_chunks += 1
+        self.executed_actions.append(actions.detach().float().cpu().clone())
         return actions
