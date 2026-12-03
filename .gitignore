@@ -192,6 +192,10 @@ results/general_task_benchmark/holdout10_retrieve_then_steer/run.log
 !results/general_task_benchmark/holdout10_diffusion_ablation/**
 results/general_task_benchmark/holdout10_diffusion_ablation/**/*.npz
 results/general_task_benchmark/holdout10_diffusion_ablation/run.log
+!results/general_task_benchmark/holdout10_intention_t01/
+!results/general_task_benchmark/holdout10_intention_t01/**
+results/general_task_benchmark/holdout10_intention_t01/**/*.npz
+results/general_task_benchmark/holdout10_intention_t01/run.log
 
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/
