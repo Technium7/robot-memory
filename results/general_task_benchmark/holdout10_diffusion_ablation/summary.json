@@ -30,6 +30,11 @@
         "n_success": 29,
         "n_episodes": 100,
         "success_rate": 0.29
+      },
+      "intention_steer_t01": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
       }
     },
     {
@@ -59,6 +64,11 @@
         "n_success": 62,
         "n_episodes": 100,
         "success_rate": 0.62
+      },
+      "intention_steer_t01": {
+        "n_success": 65,
+        "n_episodes": 100,
+        "success_rate": 0.65
       }
     },
     {
@@ -88,10 +98,18 @@
         "n_success": 37,
         "n_episodes": 100,
         "success_rate": 0.37
+      },
+      "intention_steer_t01": {
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39
       }
     }
   ],
-  "steer_time_min": 0.2,
+  "steer_time_min": {
+    "intention_steer_t02": 0.2,
+    "intention_steer_t01": 0.1
+  },
   "flow_init_t0": 0.6,
   "steer_steps": 25
 }
