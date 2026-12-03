@@ -35,6 +35,11 @@
         "n_success": 27,
         "n_episodes": 100,
         "success_rate": 0.27
+      },
+      "rts_top10_dtw": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
       }
     },
     {
@@ -69,6 +74,11 @@
         "n_success": 65,
         "n_episodes": 100,
         "success_rate": 0.65
+      },
+      "rts_top10_dtw": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
       }
     },
     {
@@ -103,6 +113,11 @@
         "n_success": 39,
         "n_episodes": 100,
         "success_rate": 0.39
+      },
+      "rts_top10_dtw": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
       }
     }
   ],
