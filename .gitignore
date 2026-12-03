@@ -200,6 +200,10 @@ results/general_task_benchmark/holdout10_intention_t01/run.log
 !results/general_task_benchmark/holdout10_pca8_continual/**
 results/general_task_benchmark/holdout10_pca8_continual/**/*.npz
 results/general_task_benchmark/holdout10_pca8_continual/run.log
+!results/general_task_benchmark/pca8_e50_remaining/
+!results/general_task_benchmark/pca8_e50_remaining/**
+results/general_task_benchmark/pca8_e50_remaining/**/*.npz
+results/general_task_benchmark/pca8_e50_remaining/run.log
 
 # Ten evaluation tasks held out of compressor training.
 !results/general_task_benchmark/compressor_holdout10/
