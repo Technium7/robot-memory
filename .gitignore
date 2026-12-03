@@ -204,6 +204,10 @@ results/general_task_benchmark/holdout10_pca8_continual/run.log
 !results/general_task_benchmark/pca8_e50_remaining/**
 results/general_task_benchmark/pca8_e50_remaining/**/*.npz
 results/general_task_benchmark/pca8_e50_remaining/run.log
+!results/general_task_benchmark/pca8_e50_method_compare/
+!results/general_task_benchmark/pca8_e50_method_compare/**
+results/general_task_benchmark/pca8_e50_method_compare/**/*.npz
+results/general_task_benchmark/pca8_e50_method_compare/run.log
 !results/general_task_benchmark/ema_e50_remaining/
 !results/general_task_benchmark/ema_e50_remaining/**
 results/general_task_benchmark/ema_e50_remaining/**/*.npz
