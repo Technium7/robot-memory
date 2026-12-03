@@ -29,6 +29,7 @@ from robot_memory.flow_steering import (
     require_schedule,
     similarity_steering_beta,
 )
+from robot_memory.retrieve_then_steer import expected_euler_steps, integrate_from_start_time, mix_start_state
 from robot_memory.residual_memory import integrate_toward_target
 from robot_memory.kv_cache import pool_prefix_kv, prefill_prefix
 
@@ -329,6 +330,8 @@ class RetrievedActionSteerer:
         diagnostic_unsteered: bool = False,
         memory_scale: float = 1.0,
         key_transform: Callable[[Tensor], Tensor] | None = None,
+        steer_time_min: float | None = None,
+        flow_init_t0: float | None = None,
     ) -> None:
         schedule = require_schedule(schedule)
         if encoder not in ("last_kv", "all_kv", "last_h", "full_h", "projected_h"):
@@ -379,6 +382,22 @@ class RetrievedActionSteerer:
             raise ValueError(f"memory_scale must be in [0, 1], got {memory_scale}")
         self.memory_scale = float(memory_scale)
         self.key_transform = key_transform
+        if steer_time_min is not None:
+            cutoff = float(steer_time_min)
+            if cutoff < 0.0 or cutoff > 1.0 or not math.isfinite(cutoff):
+                raise ValueError(f"steer_time_min must be in [0, 1], got {steer_time_min}")
+            self.steer_time_min = cutoff
+        else:
+            self.steer_time_min = None
+        if flow_init_t0 is not None:
+            start = float(flow_init_t0)
+            if start < 0.0 or start > 1.0 or not math.isfinite(start):
+                raise ValueError(f"flow_init_t0 must be in [0, 1], got {flow_init_t0}")
+            self.flow_init_t0 = start
+        else:
+            self.flow_init_t0 = None
+        if self.flow_init_t0 is not None and self.steer_time_min is not None:
+            raise ValueError("flow_init_t0 and steer_time_min are separate diffusion ablations")
         self.plan_log: list[dict] = []
         if action_fuse is not None and encoder not in {"last_h", "full_h"}:
             raise ValueError("action-conditioned retrieval reads the pooled VLM prefix")
@@ -927,21 +946,58 @@ class RetrievedActionSteerer:
             self._executed_prior = stored_prior
             self._schedule_holder = [schedule]
             hook = self._first_velocity_hook(diagnostics)
-            actions = integrate_noise_at_one(
-                denoise_fn,
-                noise,
-                prior,
-                model.config.num_steps,
-                beta=beta,
-                schedule=schedule,
-                cosine=cosine,
-                steer_steps=self.steer_steps,
-                dim_mask=self.dim_mask,
-                mask_type=self.mask_type,
-                on_first_velocity=hook,
-                memory_scale=self.memory_scale,
-                schedule_holder=self._schedule_holder,
-            )
+            if self.flow_init_t0 is not None:
+                from robot_memory.flow_steering import assemble_steering_inputs
+
+                fitted, mask = assemble_steering_inputs(
+                    prior, noise, self.steer_steps, self.mask_type, self.dim_mask
+                )
+                time_one = torch.full((noise.shape[0],), 1.0, dtype=torch.float32, device=noise.device)
+                v_base = denoise_fn(noise, time_one)
+                if hook is not None:
+                    fitted, mask = hook(noise, v_base, fitted, mask)
+                if diagnostics is not None:
+                    diagnostics["flow_init_t0"] = float(self.flow_init_t0)
+                abstain = mask is not None and float(mask.abs().sum().item()) == 0.0
+                if abstain:
+                    actions, late_steps = integrate_from_start_time(
+                        denoise_fn, noise, 1.0, model.config.num_steps
+                    )
+                    n_flow = int(late_steps)
+                else:
+                    start = mix_start_state(fitted, noise, self.flow_init_t0)
+                    actions, late_steps = integrate_from_start_time(
+                        denoise_fn, start, self.flow_init_t0, model.config.num_steps
+                    )
+                    n_flow = 1 + int(late_steps)
+                    if int(late_steps) != expected_euler_steps(self.flow_init_t0, model.config.num_steps):
+                        raise RuntimeError(
+                            f"RtS init took {late_steps} steps, expected "
+                            f"{expected_euler_steps(self.flow_init_t0, model.config.num_steps)}"
+                        )
+                if diagnostics is not None:
+                    diagnostics["n_flow_evals"] = int(n_flow)
+                    diagnostics["n_unsteered_flow_evals"] = int(late_steps)
+            else:
+                actions = integrate_noise_at_one(
+                    denoise_fn,
+                    noise,
+                    prior,
+                    model.config.num_steps,
+                    beta=beta,
+                    schedule=schedule,
+                    cosine=cosine,
+                    steer_steps=self.steer_steps,
+                    dim_mask=self.dim_mask,
+                    mask_type=self.mask_type,
+                    on_first_velocity=hook,
+                    memory_scale=self.memory_scale,
+                    schedule_holder=self._schedule_holder,
+                    steer_time_min=self.steer_time_min,
+                )
+                if diagnostics is not None and self.steer_time_min is not None:
+                    diagnostics["steer_time_min"] = float(self.steer_time_min)
+                    diagnostics["n_flow_evals"] = int(model.config.num_steps)
             self._sync(device)
             self._phase["flow_s"] = time.perf_counter() - flow_started
             planning_s = time.perf_counter() - started
