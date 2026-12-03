@@ -6,9 +6,9 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH
 from robot_memory.task_roster import EVAL_TASKS
-from eval_ema_e50_remaining import EXPECTED_COMPRESSOR_SHA, METHOD, remaining_eval_tasks
-from run_ema_holdout10_continual import EXPECTED_COMPRESSOR_SHA as CONTINUAL_SHA
+from eval_pca8_e50_remaining import remaining_eval_tasks
 
 
 HOLDOUT = [
@@ -28,12 +28,12 @@ HOLDOUT = [
 def test_remaining_eval_tasks_are_eval_roster_minus_holdout():
     remaining = remaining_eval_tasks(HOLDOUT)
     assert len(EVAL_TASKS) == 35
+    assert len(HOLDOUT) == 10
     assert len(remaining) == 25
     assert set(remaining).isdisjoint(HOLDOUT)
     assert set(remaining) | set(HOLDOUT) == set(EVAL_TASKS)
+    assert remaining == [task for task in EVAL_TASKS if task not in set(HOLDOUT)]
 
 
-def test_remaining_eval_uses_holdout_ema_compressor_and_intention():
-    assert METHOD == "intention_k3"
-    assert EXPECTED_COMPRESSOR_SHA == CONTINUAL_SHA
-    assert EXPECTED_COMPRESSOR_SHA == "f6cb93f628b958c566ad63ec6d1da4bf54e93052bd7c6cc4b6cf178a770913b9"
+def test_default_projection_is_pca8():
+    assert DEFAULT_PROJECTION_WIDTH == 8
