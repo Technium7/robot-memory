@@ -1,0 +1,19 @@
+{
+  "protocol": "holdout10-diffusion-ablation",
+  "encoder": "pca8",
+  "tasks": [
+    "dial-turn-v3",
+    "hammer-v3",
+    "reach-v3"
+  ],
+  "methods": [
+    "intention_rts_init",
+    "intention_steer_t02"
+  ],
+  "memory": "nested target-task E50 seed 0",
+  "replan": 20,
+  "steer_steps": 25,
+  "flow_init_t0": 0.6,
+  "steer_time_min": 0.2,
+  "path_invariant_scale": false
+}
