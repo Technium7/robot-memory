@@ -2,7 +2,7 @@
 """Paired base and steered evaluation for the frozen 35-task roster.
 
 Default memory is the shared bank of 50 episodes from each evaluation task.
-Default steering is ``p = clip(r / beta, 0.05, 2)`` from ``steering_exponent``.
+Default steering is ``p = clip(r / beta, 0.05, 4)`` from ``steering_exponent``.
 ``r`` is the calibration success rate and ``beta`` is the retrieval cosine.
 A zero exponent is the constant schedule. Smoke runs go to a separate directory.
 """

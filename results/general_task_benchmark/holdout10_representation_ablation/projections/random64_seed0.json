@@ -1,0 +1,9 @@
+{
+  "kind": "random",
+  "seed": 0,
+  "hidden_dim": 960,
+  "n_components": 64,
+  "scale": 0.125,
+  "sha256": "7e9af845bfaa96eb9b88d398c018279e62877e3440f3bb740b212a6714d55710",
+  "npz": "random64_seed0.npz"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "push-wall-v3_e10_full_h",
+  "encoder": "full_h",
+  "compressor": null,
+  "nested_size": 10,
+  "acquisition_seed": 0,
+  "reference_bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/ema_compressor_holdout10/banks/push-wall-v3/m300.npz",
+  "n_entries": 162,
+  "source_episodes": [
+    "pw-000017",
+    "pw-000041",
+    "pw-000129",
+    "pw-000487",
+    "pw-000496",
+    "pw-000508",
+    "pw-000590",
+    "pw-000646",
+    "pw-000652",
+    "pw-000671"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

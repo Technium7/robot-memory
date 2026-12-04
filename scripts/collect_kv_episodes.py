@@ -114,6 +114,8 @@ def collect(args: argparse.Namespace) -> None:
     }
 
     env = MetaworldEnv(task=args.task, obs_type="pixels_agent_pos", render_mode="rgb_array")
+    runtime = None
+    signature = None
     seed = args.start_seed
     attempts = 0
     fingerprint_version = fingerprint_version_for(args.task)
@@ -122,6 +124,11 @@ def collect(args: argparse.Namespace) -> None:
         next_index = max(next_index, episode_index(meta["episode_id"]) + 1)
     reproduced = None
     try:
+        if getattr(args, "prefix_only", False):
+            from robot_memory.policy_runtime import action_norm_signature, load_runtime
+
+            runtime = load_runtime(args.task, args.policy, args.device)
+            signature = action_norm_signature(runtime["normalizer"])
         while len(demos) < n_demo or len(online) < sizes["online_eval"]:
             if attempts >= args.max_attempts:
                 raise SystemExit(f"stopped after {attempts} seeds with {len(demos)} demos and {len(online)} online configs")
@@ -138,6 +145,20 @@ def collect(args: argparse.Namespace) -> None:
                 if demo is None:
                     print(f"seed {current}: expert failed")
                     _log_attempt(getattr(args, "attempt_log", None), {"task": args.task, "seed": current, "outcome": "expert_failed"})
+                    continue
+                if int(demo["n_steps"]) < int(args.action_horizon):
+                    print(
+                        f"seed {current}: {demo['n_steps']} steps is shorter than the action horizon {args.action_horizon}"
+                    )
+                    _log_attempt(
+                        getattr(args, "attempt_log", None),
+                        {
+                            "task": args.task,
+                            "seed": current,
+                            "outcome": "shorter_than_horizon",
+                            "n_steps": int(demo["n_steps"]),
+                        },
+                    )
                     continue
                 if demo["config_fingerprint"] in fingerprints:
                     print(f"seed {current}: duplicate configuration")
@@ -159,7 +180,21 @@ def collect(args: argparse.Namespace) -> None:
                 demo.update(provenance)
                 demo["episode_id"] = episode_id
                 demo["role"] = "unassigned"
-                save_demo_episode(output / "episodes" / episode_id, demo)
+                if getattr(args, "prefix_only", False):
+                    from robot_memory.prefix_store import store_prefix_demo
+
+                    shape = store_prefix_demo(
+                        output,
+                        demo,
+                        runtime,
+                        action_horizon=args.action_horizon,
+                        sample_stride=args.sample_stride,
+                        batch_size=args.batch_size,
+                    )
+                    demo.pop("images", None)
+                    print(f"prefix {episode_id}: {shape}")
+                else:
+                    save_demo_episode(output / "episodes" / episode_id, demo)
                 fingerprints.add(demo["config_fingerprint"])
                 used_seeds.add(current)
                 demos.append(json.loads((output / "episodes" / episode_id / "meta.json").read_text()))
@@ -192,6 +227,10 @@ def collect(args: argparse.Namespace) -> None:
             )
     finally:
         env.close()
+        if runtime is not None:
+            from lerobot.envs import close_envs
+
+            close_envs(runtime["envs"])
 
     if len(demos) < n_demo or len(online) < sizes["online_eval"]:
         raise SystemExit("collection finished short of the requested sizes")
@@ -237,6 +276,18 @@ def collect(args: argparse.Namespace) -> None:
     }
     validate_manifest(manifest, output)
     write_manifest(manifest_path, manifest)
+    if getattr(args, "prefix_only", False):
+        from robot_memory.manifest import DEMO_ROLES
+        from robot_memory.prefix_store import write_prefix_index
+
+        write_prefix_index(
+            output / "features_last_h" / "index.json",
+            action_horizon=int(args.action_horizon),
+            sample_stride=int(args.sample_stride),
+            action_norm=signature,
+            task=args.task,
+            roles=list(DEMO_ROLES),
+        )
     print(f"Wrote {manifest_path}")
 
 
@@ -279,6 +330,9 @@ def main() -> int:
     parser.add_argument("--start-seed", type=int, default=None)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--max-attempts", type=int, default=20000)
+    parser.add_argument("--prefix-only", action="store_true")
+    parser.add_argument("--device", default=None)
+    parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--check", type=Path, default=None)
     parser.add_argument("--attempt-log", type=Path, default=None)
@@ -300,6 +354,10 @@ def main() -> int:
     args.online = sizes["online_eval"] if args.online is None else args.online
     args.start_seed = config["start_seed"] if args.start_seed is None else args.start_seed
     args.seed = config["seed"] if args.seed is None else args.seed
+    args.device = args.device or config["device"]
+    args.batch_size = int(config["extract_batch_size"] if args.batch_size is None else args.batch_size)
+    args.action_horizon = int(config["action_horizon"])
+    args.sample_stride = int(config["sample_stride"])
     if args.output is None:
         from robot_memory.tasks import dataset_dir_for
 

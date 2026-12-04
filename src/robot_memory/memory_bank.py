@@ -201,13 +201,8 @@ def reembed_bank(
     return arrays
 
 
-def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """L2-normalized pooled hidden states for the reference bank's rows.
-
-    The action chunks, episodes, and timesteps stay exactly the reference bank.
-    No compressor is applied. Each feature row is the same tensor the Last-H
-    compressor would have received, ``(dim,)`` after dropping the layer axis.
-    """
+def pooled_last_h_matrix(reference: dict[str, Any], episodes: dict[str, dict[str, Any]]) -> Tensor:
+    """Unnormalized Last-H rows aligned to the reference bank."""
     vectors = []
     for episode_id, timestep in zip(reference["episode_id"], reference["timestep"].tolist(), strict=True):
         episode = episodes[episode_id]
@@ -218,9 +213,37 @@ def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any
         if feature.ndim != 1:
             raise ValueError(f"pooled hidden row must be (dim,) or (layers, dim), got {tuple(feature.shape)}")
         vectors.append(feature)
-    hidden = torch.stack(vectors, dim=0)
+    return torch.stack(vectors, dim=0)
+
+
+def raw_hidden_bank(reference: dict[str, Any], episodes: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """L2-normalized pooled hidden states for the reference bank's rows.
+
+    The action chunks, episodes, and timesteps stay exactly the reference bank.
+    No compressor is applied. Each feature row is the same tensor the Last-H
+    compressor would have received, ``(dim,)`` after dropping the layer axis.
+    """
+    hidden = pooled_last_h_matrix(reference, episodes)
     arrays = {
         "z": torch.nn.functional.normalize(hidden, dim=-1).contiguous(),
+        "action_chunk": reference["action_chunk"].float().contiguous(),
+        "episode_id": list(reference["episode_id"]),
+        "timestep": [int(value) for value in reference["timestep"].tolist()],
+    }
+    if reference.get("task_id"):
+        arrays["task_id"] = [str(value) for value in reference["task_id"]]
+    return arrays
+
+
+def projected_hidden_bank(
+    reference: dict[str, Any],
+    embeddings: Tensor,
+) -> dict[str, Any]:
+    """Keep the reference actions and replace only the retrieval keys."""
+    if embeddings.shape[0] != len(reference["episode_id"]):
+        raise ValueError("projected embeddings do not match the reference bank length")
+    arrays = {
+        "z": embeddings.float().contiguous(),
         "action_chunk": reference["action_chunk"].float().contiguous(),
         "episode_id": list(reference["episode_id"]),
         "timestep": [int(value) for value in reference["timestep"].tolist()],

@@ -1,0 +1,345 @@
+{
+  "protocol": "holdout10-pca8-continual",
+  "encoder": "pca8",
+  "method": "ours",
+  "complete": true,
+  "replan": 20,
+  "chunk_size": 50,
+  "steer_steps": 25,
+  "candidates": 3,
+  "memory_scale": 1.0,
+  "acquisition_seed": 0,
+  "embedding_dim": 8,
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "E10": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "E50": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "E10+A50": {
+        "n_success": 32,
+        "n_episodes": 100,
+        "success_rate": 0.32
+      },
+      "E10+A100": {
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39
+      },
+      "attempts_to_a50": 142,
+      "attempts_to_a100": 263,
+      "acquisition_attempts": 263,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "E10": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      },
+      "E50": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      },
+      "E10+A50": {
+        "n_success": 76,
+        "n_episodes": 100,
+        "success_rate": 0.76
+      },
+      "E10+A100": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "attempts_to_a50": 63,
+      "attempts_to_a100": 121,
+      "acquisition_attempts": 121,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "E10": {
+        "n_success": 53,
+        "n_episodes": 100,
+        "success_rate": 0.53
+      },
+      "E50": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      },
+      "E10+A50": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "E10+A100": {
+        "n_success": 89,
+        "n_episodes": 100,
+        "success_rate": 0.89
+      },
+      "attempts_to_a50": 56,
+      "attempts_to_a100": 112,
+      "acquisition_attempts": 112,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "E10": {
+        "n_success": 54,
+        "n_episodes": 100,
+        "success_rate": 0.54
+      },
+      "E50": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      },
+      "E10+A50": {
+        "n_success": 67,
+        "n_episodes": 100,
+        "success_rate": 0.67
+      },
+      "E10+A100": {
+        "n_success": 73,
+        "n_episodes": 100,
+        "success_rate": 0.73
+      },
+      "attempts_to_a50": 72,
+      "attempts_to_a100": 138,
+      "acquisition_attempts": 138,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "E10": {
+        "n_success": 10,
+        "n_episodes": 100,
+        "success_rate": 0.1
+      },
+      "E50": {
+        "n_success": 59,
+        "n_episodes": 100,
+        "success_rate": 0.59
+      },
+      "E10+A50": {
+        "n_success": 53,
+        "n_episodes": 100,
+        "success_rate": 0.53
+      },
+      "E10+A100": {
+        "n_success": 48,
+        "n_episodes": 100,
+        "success_rate": 0.48
+      },
+      "attempts_to_a50": 100,
+      "attempts_to_a100": 181,
+      "acquisition_attempts": 181,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "E10": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "E50": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "E10+A50": {
+        "n_success": 96,
+        "n_episodes": 100,
+        "success_rate": 0.96
+      },
+      "E10+A100": {
+        "n_success": 98,
+        "n_episodes": 100,
+        "success_rate": 0.98
+      },
+      "attempts_to_a50": 50,
+      "attempts_to_a100": 100,
+      "acquisition_attempts": 100,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "E10": {
+        "n_success": 86,
+        "n_episodes": 100,
+        "success_rate": 0.86
+      },
+      "E50": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "E10+A50": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "E10+A100": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "attempts_to_a50": 50,
+      "attempts_to_a100": 100,
+      "acquisition_attempts": 100,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "E10": {
+        "n_success": 73,
+        "n_episodes": 100,
+        "success_rate": 0.73
+      },
+      "E50": {
+        "n_success": 91,
+        "n_episodes": 100,
+        "success_rate": 0.91
+      },
+      "E10+A50": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      },
+      "E10+A100": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "attempts_to_a50": 68,
+      "attempts_to_a100": 129,
+      "acquisition_attempts": 129,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "E10": {
+        "n_success": 25,
+        "n_episodes": 100,
+        "success_rate": 0.25
+      },
+      "E50": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "E10+A50": {
+        "n_success": 31,
+        "n_episodes": 100,
+        "success_rate": 0.31
+      },
+      "E10+A100": {
+        "n_success": 35,
+        "n_episodes": 100,
+        "success_rate": 0.35
+      },
+      "attempts_to_a50": 187,
+      "attempts_to_a100": 361,
+      "acquisition_attempts": 361,
+      "acquisition_successes": 100
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "E10": {
+        "n_success": 54,
+        "n_episodes": 100,
+        "success_rate": 0.54
+      },
+      "E50": {
+        "n_success": 52,
+        "n_episodes": 100,
+        "success_rate": 0.52
+      },
+      "E10+A50": {
+        "n_success": 43,
+        "n_episodes": 100,
+        "success_rate": 0.43
+      },
+      "E10+A100": {
+        "n_success": 49,
+        "n_episodes": 100,
+        "success_rate": 0.49
+      },
+      "attempts_to_a50": 99,
+      "attempts_to_a100": 180,
+      "acquisition_attempts": 180,
+      "acquisition_successes": 100
+    }
+  ]
+}

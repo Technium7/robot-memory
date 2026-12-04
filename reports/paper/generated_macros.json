@@ -1,0 +1,76 @@
+{
+  "method_compare": {
+    "remaining25": {
+      "base_a20": 0.41519999999999996,
+      "default": 0.5264,
+      "top1": 0.518,
+      "t01": 0.484
+    },
+    "holdout10": {
+      "base_a20": 0.5810000000000001,
+      "default": 0.6900000000000001,
+      "top1": 0.6719999999999999,
+      "t01": 0.678
+    },
+    "all35": {
+      "base_a20": 0.46257142857142863,
+      "default": 0.5731428571428571,
+      "top1": 0.562,
+      "t01": 0.5394285714285714
+    }
+  },
+  "e100": {
+    "macro": 0.702,
+    "complete": true
+  },
+  "acquisition": {
+    "attempts_to_a50": 887,
+    "attempts_to_a100": 1685,
+    "second_500_attempts": 798
+  },
+  "rts_paired": {
+    "ours_rescues": 129,
+    "ours_loses": 91,
+    "n": 1000,
+    "report_sentence": "Paired n=1000: ours rescues 129, loses 91."
+  },
+  "reduced_step_pilot": {
+    "complete": true,
+    "n_rollouts": 1600,
+    "protocol": "learned Last-H compressor, cosine top-1, shared M50; not PCA-8 intention",
+    "macros": {
+      "10:base": {
+        "success": 0.335,
+        "latency_ms_p50": 335.0
+      },
+      "10:last_h": {
+        "success": 0.525,
+        "latency_ms_p50": 338.5
+      },
+      "8:base": {
+        "success": 0.34,
+        "latency_ms_p50": 280.0
+      },
+      "8:last_h": {
+        "success": 0.525,
+        "latency_ms_p50": 289.7
+      },
+      "6:base": {
+        "success": 0.33,
+        "latency_ms_p50": 236.4
+      },
+      "6:last_h": {
+        "success": 0.545,
+        "latency_ms_p50": 246.8
+      },
+      "4:base": {
+        "success": 0.365,
+        "latency_ms_p50": 188.1
+      },
+      "4:last_h": {
+        "success": 0.545,
+        "latency_ms_p50": 197.8
+      }
+    }
+  }
+}

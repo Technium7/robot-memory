@@ -60,6 +60,7 @@ class TrainConfig:
     tasks_per_batch: int = 4
     windows_per_task: int = 16
     same_task_loss: bool = False
+    cross_task_loss: bool = False
     per_task_validation: bool = False
     validation_queries: int = 32
     validation_references: int = 128
@@ -67,6 +68,17 @@ class TrainConfig:
     center_embeddings: bool = False
     ema_centered: bool = False
     ema_momentum: float = 0.99
+
+
+def uses_same_task_loss(config: TrainConfig) -> bool:
+    """Drop other-task pairs unless this run asked to train on them.
+
+    Hierarchical batches still mask cross-task pairs. ``cross_task_loss``
+    keeps that batch shape and leaves the other tasks in the softmax.
+    """
+    if config.cross_task_loss:
+        return False
+    return bool(config.same_task_loss or config.hierarchical_batches)
 
 
 def set_seed(seed: int) -> None:
@@ -561,7 +573,7 @@ def train_compressor(
             elif config.loss_name == "soft":
                 batch_episodes = [train.episode_ids[index] for index in indexes] if config.cross_episode else None
                 batch_tasks = None
-                if (config.same_task_loss or config.hierarchical_batches) and train.tasks:
+                if uses_same_task_loss(config) and train.tasks:
                     batch_tasks = [train.tasks[index] for index in indexes]
                 try:
                     loss, _distances = action_contrastive_loss(

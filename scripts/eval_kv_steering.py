@@ -39,6 +39,8 @@ def _rollout(
     fingerprint_version: int = 1,
     task: str | None = None,
     captured: dict | None = None,
+    motion_trace: list | None = None,
+    return_actions: bool = False,
 ) -> dict:
     import time
 
@@ -73,6 +75,10 @@ def _rollout(
                 captured["scene"] = scene
         if video_path is not None:
             frames.append(np.asarray(runtime["env"].envs[0].render()).copy())
+        if motion_trace is not None:
+            from robot_memory.motion_trace import snapshot_simulator
+
+            motion_trace.append(snapshot_simulator(runtime["env"]))
 
     runtime["policy"].eval()
     started = time.perf_counter()
@@ -84,7 +90,7 @@ def _rollout(
         preprocessor=runtime["preprocessor"],
         postprocessor=runtime["postprocessor"],
         seeds=[seed],
-        render_callback=render if (video_path is not None or expected_fingerprint is not None or captured is not None) else None,
+        render_callback=render if (video_path is not None or expected_fingerprint is not None or captured is not None or motion_trace is not None) else None,
     )
     if expected_fingerprint is not None and seen.get("fingerprint") != expected_fingerprint:
         raise SystemExit(
@@ -99,7 +105,7 @@ def _rollout(
         video_path.parent.mkdir(parents=True, exist_ok=True)
         fps = int(runtime["env"].unwrapped.metadata["render_fps"])
         write_video(video_path, frames[: keep + 1], fps)
-    return {
+    result = {
         "seed": seed,
         "success": success,
         "n_steps": int(keep),
@@ -108,6 +114,12 @@ def _rollout(
         "wall_seconds": time.perf_counter() - started,
         "video_path": None if video_path is None else str(video_path),
     }
+    if motion_trace is not None or return_actions:
+        result["action"] = data["action"][0, :keep].detach().cpu()
+    if motion_trace is not None:
+        result["success_trace"] = data["success"][0, :keep].detach().cpu()
+        result["done_trace"] = data["done"][0, :keep].detach().cpu()
+    return result
 
 
 def _oracle_prior(runtime, task: str, seed: int):
@@ -308,7 +320,7 @@ def main() -> int:
         "--success-rate",
         type=float,
         default=None,
-        help="Base success rate r. Each retrieval uses p = clip(r / cosine, 0.05, 2).",
+        help="Base success rate r. Each retrieval uses p = clip(r / cosine, 0.05, 4).",
     )
     parser.add_argument("--variant", default=None)
     parser.add_argument("--retrieval-k", type=int, default=None)
@@ -329,6 +341,18 @@ def main() -> int:
         "--center-embeddings",
         action="store_true",
         help="Subtract the mean of the normalized bank embeddings and L2-normalize again before cosine retrieval.",
+    )
+    parser.add_argument(
+        "--steer-steps",
+        type=int,
+        default=None,
+        help="Steer only the first N actions in each chunk. Later actions follow the base field. 16 uses a 16-step memory prior padded to the 50-step chunk.",
+    )
+    parser.add_argument(
+        "--n-action-steps",
+        type=int,
+        default=None,
+        help="Execute this many predicted actions before replanning. The checkpoint default is 50.",
     )
     parser.add_argument("--force", action="store_true")
     parser.add_argument(
@@ -369,6 +393,10 @@ def main() -> int:
         retrieval_k = 1
     if args.similarity_beta and args.cosine_gamma:
         raise SystemExit("--similarity-beta and --cosine-gamma cannot be combined")
+    if args.steer_steps is not None and int(args.steer_steps) < 1:
+        raise SystemExit(f"--steer-steps must be positive, got {args.steer_steps}")
+    if args.n_action_steps is not None and int(args.n_action_steps) < 1:
+        raise SystemExit(f"--n-action-steps must be positive, got {args.n_action_steps}")
     if retrieval_mode == "softmax" and retrieval_temperature <= 0:
         raise SystemExit(f"--retrieval-temperature must be positive, got {retrieval_temperature}")
     retrieved_methods = {"last_kv", "all_kv", "last_h", "full_h"}
@@ -421,6 +449,14 @@ def main() -> int:
             else (args.schedule or task_schedule or str(config["steering_schedule"]))
         )
     runtime = load_runtime(str(task), config["policy"], device)
+    if args.n_action_steps is not None:
+        chunk_size = int(runtime["policy"].config.chunk_size)
+        if int(args.n_action_steps) > chunk_size:
+            raise SystemExit(
+                f"--n-action-steps {args.n_action_steps} exceeds the predicted chunk size {chunk_size}"
+            )
+        runtime["policy"].config.n_action_steps = int(args.n_action_steps)
+        runtime["policy"].reset()
     if args.result_dir is not None:
         out_dir = args.result_dir
     elif retrieval_explicit:
@@ -463,6 +499,10 @@ def main() -> int:
                 label = f"{label}_cosgamma"
             if args.center_embeddings and method in retrieved_methods:
                 label = f"{label}_centered"
+            if args.n_action_steps is not None:
+                label = f"{label}_a{int(args.n_action_steps)}"
+            if args.steer_steps is not None and method != "base":
+                label = f"{label}_s{int(args.steer_steps)}"
             path = out_dir / f"{label}.json"
             if path.exists() and not args.force:
                 print(f"skip {label}")
@@ -537,7 +577,9 @@ def main() -> int:
                 expert_success = None
                 if method == "oracle":
                     prior, expert_success = oracle_priors[seed]
-                    steerer = OracleActionSteerer(runtime["policy"], prior, beta=beta, schedule=schedule)
+                    steerer = OracleActionSteerer(
+                        runtime["policy"], prior, beta=beta, schedule=schedule, steer_steps=args.steer_steps
+                    )
                 elif method == "closest_action":
                     prior, expert_success = oracle_priors[seed]
                     steerer = ClosestActionSteerer(
@@ -547,6 +589,7 @@ def main() -> int:
                         beta=beta,
                         schedule=schedule,
                         episode_ids=list(bank["episode_id"]),
+                        steer_steps=args.steer_steps,
                     )
                 elif method == "full_h":
                     steerer = RetrievedActionSteerer(
@@ -566,6 +609,7 @@ def main() -> int:
                         similarity_beta=args.similarity_beta,
                         cosine_gamma=args.cosine_gamma,
                         schedule_from_cosine=exponent_for,
+                        steer_steps=args.steer_steps,
                     )
                 elif method == "random":
                     steerer = RetrievedActionSteerer(
@@ -581,6 +625,7 @@ def main() -> int:
                         ),
                         beta=beta,
                         schedule=schedule,
+                        steer_steps=args.steer_steps,
                     )
                 elif method in retrieved_methods:
                     transform = getattr(module, "transform_net", None)
@@ -610,6 +655,7 @@ def main() -> int:
                         cosine_gamma=args.cosine_gamma,
                         representation=getattr(module, "feature_representation", "vlm_prefix_output"),
                         schedule_from_cosine=exponent_for,
+                        steer_steps=args.steer_steps,
                     )
                 if steerer is not None:
                     steerer.install()
@@ -675,6 +721,8 @@ def main() -> int:
                     [float(episode["wall_seconds"]) for episode in episodes if episode.get("wall_seconds") is not None]
                 ),
                 "policy": config["policy"],
+                "steer_steps": None if method == "base" else args.steer_steps,
+                "n_action_steps": int(runtime["policy"].config.n_action_steps),
             }
             if method == "closest_action":
                 extra.update(

@@ -51,6 +51,7 @@ from robot_memory.train_loop import (
     evaluate_retrieval_per_task,
     make_hierarchical_task_batches,
     train_compressor,
+    uses_same_task_loss,
 )
 
 
@@ -227,6 +228,20 @@ def test_soft_dtw_loss_ignores_other_tasks():
     assert torch.allclose(full, 0.5 * (left + right), atol=1e-5)
 
 
+def test_cross_task_loss_keeps_other_tasks_in_the_softmax():
+    masked = TrainConfig(hierarchical_batches=True, same_task_loss=True)
+    included = TrainConfig(hierarchical_batches=True, same_task_loss=False, cross_task_loss=True)
+    assert uses_same_task_loss(masked)
+    assert not uses_same_task_loss(included)
+    generator = torch.Generator().manual_seed(1)
+    embeddings = torch.nn.functional.normalize(torch.randn(4, 6, generator=generator), dim=-1)
+    actions = torch.randn(4, 5, 3, generator=generator)
+    tasks = ["assembly-v3", "assembly-v3", "soccer-v3", "soccer-v3"]
+    same_task, _ = action_contrastive_loss(embeddings, actions, tau_z=0.2, tau_a=1.0, task_ids=tasks)
+    cross_task, _ = action_contrastive_loss(embeddings, actions, tau_z=0.2, tau_a=1.0)
+    assert not torch.allclose(same_task, cross_task)
+
+
 def test_per_task_validation_does_not_build_a_cross_task_matrix(monkeypatch):
     calls = []
 
@@ -324,22 +339,24 @@ def test_existing_split_is_extended_not_reshuffled():
         next_collection_action("push-wall-v3", broken)
 
 
-def test_steering_exponent_divides_by_cosine_and_clips_between_0_05_and_2():
+def test_steering_exponent_divides_by_cosine_and_clips_between_0_05_and_4():
     assert steering_exponent(0.0) == pytest.approx(0.05)
     assert steering_exponent(0.02) == pytest.approx(0.05)
     assert steering_exponent(0.02, cosine=0.5) == pytest.approx(0.05)
     assert steering_exponent(0.02, cosine=0.2) == pytest.approx(0.1)
     assert steering_exponent(0.8) == pytest.approx(0.8)
-    assert steering_exponent(0.75, cosine=0.2) == pytest.approx(2.0)
+    assert steering_exponent(0.75, cosine=0.2) == pytest.approx(3.75)
     assert steering_exponent(1.0) == pytest.approx(1.0)
-    assert steering_exponent(0.2, cosine=0.0) == pytest.approx(2.0)
-    assert steering_exponent(0.2, cosine=-0.016) == pytest.approx(2.0)
+    assert steering_exponent(1.0, cosine=0.2) == pytest.approx(4.0)
+    assert steering_exponent(0.2, cosine=0.0) == pytest.approx(4.0)
+    assert steering_exponent(0.2, cosine=-0.016) == pytest.approx(4.0)
     assert steering_exponent(0.0, cosine=-0.2) == pytest.approx(0.05)
     rates = [steering_exponent(value) for value in (0.0, 0.02, 0.25, 1.0)]
     assert rates == sorted(rates)
-    assert all(0.05 <= value <= 2.0 for value in rates)
+    assert all(0.05 <= value <= 4.0 for value in rates)
     assert gamma_schedule(0.0) == "pow:0.05000000"
     assert gamma_schedule(0.8) == "pow:0.80000000"
+    assert steering_exponent(0.75, cosine=0.2, cap=2.0) == pytest.approx(2.0)
 
 
 def test_shared_memory_defaults_use_fifty_episodes_per_task():

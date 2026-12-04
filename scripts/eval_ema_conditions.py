@@ -2,7 +2,7 @@
 """EMA-compressor conditions on all 35 evaluation tasks.
 
 The compressor is the EMA-centered general Last-H model. Retrieval is top-1
-with flow weight 1. The default exponent is ``p = clip(r / beta, 0.05, 2)``, where
+with flow weight 1. The default exponent is ``p = clip(r / beta, 0.05, 4)``, where
 ``r`` is the published held-out base success rate and ``beta`` is the retrieval
 cosine. ``r = 0`` uses the constant schedule.
 
@@ -209,14 +209,14 @@ def _adopt_pow05(benchmark: Path, root: Path) -> None:
         print(f"reuse t^0.5 {task}: {successes}/100 from {source}", flush=True)
 
 
-def _schedule_for(rate: float, kind: str) -> tuple[str, float, object | None]:
+def _schedule_for(rate: float, kind: str, cap: float | None = None) -> tuple[str, float, object | None]:
     if kind == "pow:0.5":
         return "pow:0.5", 0.5, None
-    nominal = float(steering_exponent(rate))
+    nominal = float(steering_exponent(rate, cap=cap))
     schedule = "constant" if nominal <= 0.0 else f"pow:{nominal:.8f}"
 
     def exponent_for(cosine: float, success_rate: float = rate) -> float:
-        return float(steering_exponent(success_rate, cosine))
+        return float(steering_exponent(success_rate, cosine, cap=cap))
 
     return schedule, nominal, exponent_for
 
@@ -242,6 +242,7 @@ def _run_condition(
     runtime,
     module,
     bank: dict,
+    exponent_cap: float | None = None,
 ) -> list[dict]:
     task = str(task_row["task"])
     manifest, online_ids, version = _online_ids(task)
@@ -251,7 +252,7 @@ def _run_condition(
     if finished is not None:
         return finished
     rate = float(task_row["base_success_rate"])
-    schedule, exponent, schedule_from_cosine = _schedule_for(rate, schedule_kind)
+    schedule, exponent, schedule_from_cosine = _schedule_for(rate, schedule_kind, cap=exponent_cap)
     allowed = _allowed(task, memory)
     action_mean, action_std = _action_stats(dataset_dir_for(task))
     from robot_memory.retrieved_steering import RetrievedActionSteerer
@@ -376,7 +377,7 @@ def _write_summary(root: Path, rates: dict[str, dict]) -> bool:
             rows.append(_row(rates[task], condition, label, episodes, path.with_suffix(".reused").exists()))
     payload = {
         "compressor": "ema_centered",
-        "exponent": "clip(base_success_rate / retrieval_cosine, 0.05, 2)",
+        "exponent": "clip(base_success_rate / retrieval_cosine, 0.05, 4)",
         "flow_weight": 1.0,
         "retrieval": "top1",
         "conditions": [name for name, _label, _memory, _kind in CONDITIONS],
@@ -426,7 +427,7 @@ def _write_markdown(payload: dict) -> None:
         "# EMA compressor conditions",
         "",
         "EMA-centered compressor, top-1 retrieval, flow weight 1.",
-        "Default exponent: `p = clip(r / beta, 0.05, 2)` with `r` the published base success rate and `beta` the retrieval cosine.",
+        "Default exponent: `p = clip(r / beta, 0.05, 4)` with `r` the published base success rate and `beta` the retrieval cosine.",
         "Constant strength: `gamma(t) = t^0.5` on the shared 50-episode bank.",
         "Other-task and same-task memories are filters of that 50-episode bank.",
         "The 300-episode bank pools the first 300 stored episodes of every evaluation task.",

@@ -1,0 +1,511 @@
+{
+  "protocol": "ema-holdout10-e-full-h",
+  "complete": true,
+  "sizes": [
+    1,
+    5,
+    10
+  ],
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 38,
+            "n_episodes": 100,
+            "success_rate": 0.38
+          },
+          "full_h": {
+            "n_success": 40,
+            "n_episodes": 100,
+            "success_rate": 0.4
+          },
+          "delta": 0.020000000000000018
+        },
+        "5": {
+          "compressor": {
+            "n_success": 37,
+            "n_episodes": 100,
+            "success_rate": 0.37
+          },
+          "full_h": {
+            "n_success": 32,
+            "n_episodes": 100,
+            "success_rate": 0.32
+          },
+          "delta": -0.04999999999999999
+        },
+        "10": {
+          "compressor": {
+            "n_success": 34,
+            "n_episodes": 100,
+            "success_rate": 0.34
+          },
+          "full_h": {
+            "n_success": 26,
+            "n_episodes": 100,
+            "success_rate": 0.26
+          },
+          "delta": -0.08000000000000002
+        }
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 63,
+            "n_episodes": 100,
+            "success_rate": 0.63
+          },
+          "full_h": {
+            "n_success": 56,
+            "n_episodes": 100,
+            "success_rate": 0.56
+          },
+          "delta": -0.06999999999999995
+        },
+        "5": {
+          "compressor": {
+            "n_success": 63,
+            "n_episodes": 100,
+            "success_rate": 0.63
+          },
+          "full_h": {
+            "n_success": 60,
+            "n_episodes": 100,
+            "success_rate": 0.6
+          },
+          "delta": -0.030000000000000027
+        },
+        "10": {
+          "compressor": {
+            "n_success": 76,
+            "n_episodes": 100,
+            "success_rate": 0.76
+          },
+          "full_h": {
+            "n_success": 76,
+            "n_episodes": 100,
+            "success_rate": 0.76
+          },
+          "delta": 0.0
+        }
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 64,
+            "n_episodes": 100,
+            "success_rate": 0.64
+          },
+          "full_h": {
+            "n_success": 65,
+            "n_episodes": 100,
+            "success_rate": 0.65
+          },
+          "delta": 0.010000000000000009
+        },
+        "5": {
+          "compressor": {
+            "n_success": 75,
+            "n_episodes": 100,
+            "success_rate": 0.75
+          },
+          "full_h": {
+            "n_success": 79,
+            "n_episodes": 100,
+            "success_rate": 0.79
+          },
+          "delta": 0.040000000000000036
+        },
+        "10": {
+          "compressor": {
+            "n_success": 81,
+            "n_episodes": 100,
+            "success_rate": 0.81
+          },
+          "full_h": {
+            "n_success": 84,
+            "n_episodes": 100,
+            "success_rate": 0.84
+          },
+          "delta": 0.029999999999999916
+        }
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 17,
+            "n_episodes": 100,
+            "success_rate": 0.17
+          },
+          "full_h": {
+            "n_success": 19,
+            "n_episodes": 100,
+            "success_rate": 0.19
+          },
+          "delta": 0.01999999999999999
+        },
+        "5": {
+          "compressor": {
+            "n_success": 53,
+            "n_episodes": 100,
+            "success_rate": 0.53
+          },
+          "full_h": {
+            "n_success": 50,
+            "n_episodes": 100,
+            "success_rate": 0.5
+          },
+          "delta": -0.030000000000000027
+        },
+        "10": {
+          "compressor": {
+            "n_success": 63,
+            "n_episodes": 100,
+            "success_rate": 0.63
+          },
+          "full_h": {
+            "n_success": 65,
+            "n_episodes": 100,
+            "success_rate": 0.65
+          },
+          "delta": 0.020000000000000018
+        }
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 1,
+            "n_episodes": 100,
+            "success_rate": 0.01
+          },
+          "full_h": {
+            "n_success": 0,
+            "n_episodes": 100,
+            "success_rate": 0.0
+          },
+          "delta": -0.01
+        },
+        "5": {
+          "compressor": {
+            "n_success": 28,
+            "n_episodes": 100,
+            "success_rate": 0.28
+          },
+          "full_h": {
+            "n_success": 29,
+            "n_episodes": 100,
+            "success_rate": 0.29
+          },
+          "delta": 0.009999999999999953
+        },
+        "10": {
+          "compressor": {
+            "n_success": 32,
+            "n_episodes": 100,
+            "success_rate": 0.32
+          },
+          "full_h": {
+            "n_success": 37,
+            "n_episodes": 100,
+            "success_rate": 0.37
+          },
+          "delta": 0.04999999999999999
+        }
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 87,
+            "n_episodes": 100,
+            "success_rate": 0.87
+          },
+          "full_h": {
+            "n_success": 95,
+            "n_episodes": 100,
+            "success_rate": 0.95
+          },
+          "delta": 0.07999999999999996
+        },
+        "5": {
+          "compressor": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "full_h": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "delta": 0.0
+        },
+        "10": {
+          "compressor": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "full_h": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "delta": 0.0
+        }
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 92,
+            "n_episodes": 100,
+            "success_rate": 0.92
+          },
+          "full_h": {
+            "n_success": 92,
+            "n_episodes": 100,
+            "success_rate": 0.92
+          },
+          "delta": 0.0
+        },
+        "5": {
+          "compressor": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "full_h": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "delta": 0.0
+        },
+        "10": {
+          "compressor": {
+            "n_success": 99,
+            "n_episodes": 100,
+            "success_rate": 0.99
+          },
+          "full_h": {
+            "n_success": 100,
+            "n_episodes": 100,
+            "success_rate": 1.0
+          },
+          "delta": 0.010000000000000009
+        }
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 38,
+            "n_episodes": 100,
+            "success_rate": 0.38
+          },
+          "full_h": {
+            "n_success": 36,
+            "n_episodes": 100,
+            "success_rate": 0.36
+          },
+          "delta": -0.020000000000000018
+        },
+        "5": {
+          "compressor": {
+            "n_success": 65,
+            "n_episodes": 100,
+            "success_rate": 0.65
+          },
+          "full_h": {
+            "n_success": 70,
+            "n_episodes": 100,
+            "success_rate": 0.7
+          },
+          "delta": 0.04999999999999993
+        },
+        "10": {
+          "compressor": {
+            "n_success": 81,
+            "n_episodes": 100,
+            "success_rate": 0.81
+          },
+          "full_h": {
+            "n_success": 73,
+            "n_episodes": 100,
+            "success_rate": 0.73
+          },
+          "delta": -0.08000000000000007
+        }
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 20,
+            "n_episodes": 100,
+            "success_rate": 0.2
+          },
+          "full_h": {
+            "n_success": 20,
+            "n_episodes": 100,
+            "success_rate": 0.2
+          },
+          "delta": 0.0
+        },
+        "5": {
+          "compressor": {
+            "n_success": 34,
+            "n_episodes": 100,
+            "success_rate": 0.34
+          },
+          "full_h": {
+            "n_success": 27,
+            "n_episodes": 100,
+            "success_rate": 0.27
+          },
+          "delta": -0.07
+        },
+        "10": {
+          "compressor": {
+            "n_success": 35,
+            "n_episodes": 100,
+            "success_rate": 0.35
+          },
+          "full_h": {
+            "n_success": 34,
+            "n_episodes": 100,
+            "success_rate": 0.34
+          },
+          "delta": -0.009999999999999953
+        }
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "sizes": {
+        "1": {
+          "compressor": {
+            "n_success": 37,
+            "n_episodes": 100,
+            "success_rate": 0.37
+          },
+          "full_h": {
+            "n_success": 32,
+            "n_episodes": 100,
+            "success_rate": 0.32
+          },
+          "delta": -0.04999999999999999
+        },
+        "5": {
+          "compressor": {
+            "n_success": 36,
+            "n_episodes": 100,
+            "success_rate": 0.36
+          },
+          "full_h": {
+            "n_success": 38,
+            "n_episodes": 100,
+            "success_rate": 0.38
+          },
+          "delta": 0.020000000000000018
+        },
+        "10": {
+          "compressor": {
+            "n_success": 42,
+            "n_episodes": 100,
+            "success_rate": 0.42
+          },
+          "full_h": {
+            "n_success": 41,
+            "n_episodes": 100,
+            "success_rate": 0.41
+          },
+          "delta": -0.010000000000000009
+        }
+      }
+    }
+  ]
+}

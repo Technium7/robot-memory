@@ -1,0 +1,1061 @@
+{
+  "protocol": "EMA single-task vs EMA cross-task; shared m50, top-1, flow weight 1, p = clip(r / beta, 0.05, 4)",
+  "complete": true,
+  "n_tasks_compared": 35,
+  "rows": [
+    {
+      "task": "hand-insert-v3",
+      "tier": "medium",
+      "base_successes": 15,
+      "base_episodes": 100,
+      "base_success_rate": 0.15,
+      "default": {
+        "label": "default",
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33,
+        "wilson_low": 0.24562983793895452,
+        "wilson_high": 0.4269483966028862,
+        "fraction_same_task": 0.971,
+        "mean_exponent": 0.15756491990173863
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 34,
+        "n_episodes": 100,
+        "success_rate": 0.34,
+        "wilson_low": 0.25461379497543,
+        "wilson_high": 0.43722454341689065,
+        "fraction_same_task": 0.77375,
+        "mean_exponent": 0.15380778300450948
+      },
+      "default_minus_base": 0.18000000000000002,
+      "cross_minus_base": 0.19000000000000003,
+      "cross_minus_default": 0.010000000000000009
+    },
+    {
+      "task": "plate-slide-v3",
+      "tier": "medium",
+      "base_successes": 47,
+      "base_episodes": 100,
+      "base_success_rate": 0.47,
+      "default": {
+        "label": "default",
+        "n_success": 94,
+        "n_episodes": 100,
+        "success_rate": 0.94,
+        "wilson_low": 0.8752303146877748,
+        "wilson_high": 0.9722142547333433,
+        "fraction_same_task": 0.9606666666666667,
+        "mean_exponent": 0.537071643661774
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 96,
+        "n_episodes": 100,
+        "success_rate": 0.96,
+        "wilson_low": 0.9016278276739262,
+        "wilson_high": 0.984336949448152,
+        "fraction_same_task": 0.73,
+        "mean_exponent": 0.4905689256536606
+      },
+      "default_minus_base": 0.47,
+      "cross_minus_base": 0.49,
+      "cross_minus_default": 0.020000000000000018
+    },
+    {
+      "task": "stick-push-v3",
+      "tier": "medium",
+      "base_successes": 8,
+      "base_episodes": 100,
+      "base_success_rate": 0.08,
+      "default": {
+        "label": "default",
+        "n_success": 94,
+        "n_episodes": 100,
+        "success_rate": 0.94,
+        "wilson_low": 0.8752303146877748,
+        "wilson_high": 0.9722142547333433,
+        "fraction_same_task": 0.9570000000000001,
+        "mean_exponent": 0.0804754136346741
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 96,
+        "n_episodes": 100,
+        "success_rate": 0.96,
+        "wilson_low": 0.9016278276739262,
+        "wilson_high": 0.984336949448152,
+        "fraction_same_task": 0.972,
+        "mean_exponent": 0.08020660758015867
+      },
+      "default_minus_base": 0.86,
+      "cross_minus_base": 0.88,
+      "cross_minus_default": 0.020000000000000018
+    },
+    {
+      "task": "sweep-into-v3",
+      "tier": "medium",
+      "base_successes": 39,
+      "base_episodes": 100,
+      "base_success_rate": 0.39,
+      "default": {
+        "label": "default",
+        "n_success": 64,
+        "n_episodes": 100,
+        "success_rate": 0.64,
+        "wilson_low": 0.542352199811621,
+        "wilson_high": 0.7272892540950986,
+        "fraction_same_task": 0.89,
+        "mean_exponent": 0.4172101388243293
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 69,
+        "n_episodes": 100,
+        "success_rate": 0.69,
+        "wilson_low": 0.5937376052204429,
+        "wilson_high": 0.7722043679386762,
+        "fraction_same_task": 0.614,
+        "mean_exponent": 0.40220628471574876
+      },
+      "default_minus_base": 0.25,
+      "cross_minus_base": 0.29999999999999993,
+      "cross_minus_default": 0.04999999999999993
+    },
+    {
+      "task": "drawer-open-v3",
+      "tier": "medium",
+      "base_successes": 54,
+      "base_episodes": 100,
+      "base_success_rate": 0.54,
+      "default": {
+        "label": "default",
+        "n_success": 68,
+        "n_episodes": 100,
+        "success_rate": 0.68,
+        "wilson_low": 0.5833719774632081,
+        "wilson_high": 0.7633098918454312,
+        "fraction_same_task": 0.9390000000000001,
+        "mean_exponent": 0.5964566098962558
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 70,
+        "n_episodes": 100,
+        "success_rate": 0.7,
+        "wilson_low": 0.6041496156718804,
+        "wilson_high": 0.7810524613377188,
+        "fraction_same_task": 0.7856666666666666,
+        "mean_exponent": 0.5616922541675504
+      },
+      "default_minus_base": 0.14,
+      "cross_minus_base": 0.15999999999999992,
+      "cross_minus_default": 0.019999999999999907
+    },
+    {
+      "task": "bin-picking-v3",
+      "tier": "medium",
+      "base_successes": 53,
+      "base_episodes": 100,
+      "base_success_rate": 0.53,
+      "default": {
+        "label": "default",
+        "n_success": 76,
+        "n_episodes": 100,
+        "success_rate": 0.76,
+        "wilson_low": 0.6676748127670786,
+        "wilson_high": 0.8330878873454004,
+        "fraction_same_task": 0.9940000000000001,
+        "mean_exponent": 0.5463968806756315
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79,
+        "wilson_low": 0.7001985069803768,
+        "wilson_high": 0.8583445046835422,
+        "fraction_same_task": 0.9535833333333333,
+        "mean_exponent": 0.5398067945638535
+      },
+      "default_minus_base": 0.22999999999999998,
+      "cross_minus_base": 0.26,
+      "cross_minus_default": 0.030000000000000027
+    },
+    {
+      "task": "coffee-push-v3",
+      "tier": "medium",
+      "base_successes": 56,
+      "base_episodes": 100,
+      "base_success_rate": 0.56,
+      "default": {
+        "label": "default",
+        "n_success": 80,
+        "n_episodes": 100,
+        "success_rate": 0.8,
+        "wilson_low": 0.7111690380734977,
+        "wilson_high": 0.8666340774409013,
+        "fraction_same_task": 0.8854166666666667,
+        "mean_exponent": 0.5899997300239047
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 83,
+        "n_episodes": 100,
+        "success_rate": 0.83,
+        "wilson_low": 0.7445181876635703,
+        "wilson_high": 0.8910652394022684,
+        "fraction_same_task": 0.9390000000000001,
+        "mean_exponent": 0.5707165064316291
+      },
+      "default_minus_base": 0.24,
+      "cross_minus_base": 0.2699999999999999,
+      "cross_minus_default": 0.029999999999999916
+    },
+    {
+      "task": "disassemble-v3",
+      "tier": "medium",
+      "base_successes": 61,
+      "base_episodes": 100,
+      "base_success_rate": 0.61,
+      "default": {
+        "label": "default",
+        "n_success": 88,
+        "n_episodes": 100,
+        "success_rate": 0.88,
+        "wilson_low": 0.8018773199709163,
+        "wilson_high": 0.9300066263473222,
+        "fraction_same_task": 0.9890000000000001,
+        "mean_exponent": 0.6129305948709711
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92,
+        "wilson_low": 0.8500173312059693,
+        "wilson_high": 0.9589070305141891,
+        "fraction_same_task": 0.98,
+        "mean_exponent": 0.6120191881114344
+      },
+      "default_minus_base": 0.27,
+      "cross_minus_base": 0.31000000000000005,
+      "cross_minus_default": 0.040000000000000036
+    },
+    {
+      "task": "push-v3",
+      "tier": "medium",
+      "base_successes": 58,
+      "base_episodes": 100,
+      "base_success_rate": 0.58,
+      "default": {
+        "label": "default",
+        "n_success": 61,
+        "n_episodes": 100,
+        "success_rate": 0.61,
+        "wilson_low": 0.5120283616749817,
+        "wilson_high": 0.699832780680298,
+        "fraction_same_task": 0.9524444444444444,
+        "mean_exponent": 0.6018892440178254
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 40,
+        "n_episodes": 100,
+        "success_rate": 0.4,
+        "wilson_low": 0.3093997461136028,
+        "wilson_high": 0.4979992153815976,
+        "fraction_same_task": 0.56,
+        "mean_exponent": 0.5952255063681189
+      },
+      "default_minus_base": 0.030000000000000027,
+      "cross_minus_base": -0.17999999999999994,
+      "cross_minus_default": -0.20999999999999996
+    },
+    {
+      "task": "sweep-v3",
+      "tier": "medium",
+      "base_successes": 63,
+      "base_episodes": 100,
+      "base_success_rate": 0.63,
+      "default": {
+        "label": "default",
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92,
+        "wilson_low": 0.8500173312059693,
+        "wilson_high": 0.9589070305141891,
+        "fraction_same_task": 0.965,
+        "mean_exponent": 0.6523164547216004
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85,
+        "wilson_low": 0.7671626666784216,
+        "wilson_high": 0.906940968088377,
+        "fraction_same_task": 0.8846666666666667,
+        "mean_exponent": 0.6519959290503146
+      },
+      "default_minus_base": 0.29000000000000004,
+      "cross_minus_base": 0.21999999999999997,
+      "cross_minus_default": -0.07000000000000006
+    },
+    {
+      "task": "window-open-v3",
+      "tier": "medium",
+      "base_successes": 46,
+      "base_episodes": 100,
+      "base_success_rate": 0.46,
+      "default": {
+        "label": "default",
+        "n_success": 47,
+        "n_episodes": 100,
+        "success_rate": 0.47,
+        "wilson_low": 0.3751065198210374,
+        "wilson_high": 0.5671131686275227,
+        "fraction_same_task": 0.728,
+        "mean_exponent": 0.5457679623230624
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 58,
+        "n_episodes": 100,
+        "success_rate": 0.58,
+        "wilson_low": 0.4820630799889527,
+        "wilson_high": 0.672017750814887,
+        "fraction_same_task": 0.8273333333333334,
+        "mean_exponent": 0.48418746100590865
+      },
+      "default_minus_base": 0.009999999999999953,
+      "cross_minus_base": 0.11999999999999994,
+      "cross_minus_default": 0.10999999999999999
+    },
+    {
+      "task": "assembly-v3",
+      "tier": "medium",
+      "base_successes": 34,
+      "base_episodes": 100,
+      "base_success_rate": 0.34,
+      "default": {
+        "label": "default",
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62,
+        "wilson_low": 0.5220957382071033,
+        "wilson_high": 0.7090255079986562,
+        "fraction_same_task": 0.6816666666666668,
+        "mean_exponent": 0.3473581776847643
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 57,
+        "n_episodes": 100,
+        "success_rate": 0.57,
+        "wilson_low": 0.4721521169586435,
+        "wilson_high": 0.6626686099947162,
+        "fraction_same_task": 0.6726666666666666,
+        "mean_exponent": 0.3431725217462712
+      },
+      "default_minus_base": 0.27999999999999997,
+      "cross_minus_base": 0.22999999999999993,
+      "cross_minus_default": -0.050000000000000044
+    },
+    {
+      "task": "door-lock-v3",
+      "tier": "medium",
+      "base_successes": 60,
+      "base_episodes": 100,
+      "base_success_rate": 0.6,
+      "default": {
+        "label": "default",
+        "n_success": 84,
+        "n_episodes": 100,
+        "success_rate": 0.84,
+        "wilson_low": 0.7557955544110557,
+        "wilson_high": 0.8990479765052628,
+        "fraction_same_task": 0.982,
+        "mean_exponent": 0.623327081921169
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 80,
+        "n_episodes": 100,
+        "success_rate": 0.8,
+        "wilson_low": 0.7111690380734977,
+        "wilson_high": 0.8666340774409013,
+        "fraction_same_task": 0.9925714285714285,
+        "mean_exponent": 0.6129440716579215
+      },
+      "default_minus_base": 0.24,
+      "cross_minus_base": 0.20000000000000007,
+      "cross_minus_default": -0.039999999999999925
+    },
+    {
+      "task": "reach-wall-v3",
+      "tier": "medium",
+      "base_successes": 61,
+      "base_episodes": 100,
+      "base_success_rate": 0.61,
+      "default": {
+        "label": "default",
+        "n_success": 61,
+        "n_episodes": 100,
+        "success_rate": 0.61,
+        "wilson_low": 0.5120283616749817,
+        "wilson_high": 0.699832780680298,
+        "fraction_same_task": 0.862,
+        "mean_exponent": 0.6288469252427524
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 60,
+        "n_episodes": 100,
+        "success_rate": 0.6,
+        "wilson_low": 0.5020007846184025,
+        "wilson_high": 0.6906002538863971,
+        "fraction_same_task": 0.977,
+        "mean_exponent": 0.6211494803690342
+      },
+      "default_minus_base": 0.0,
+      "cross_minus_base": -0.010000000000000009,
+      "cross_minus_default": -0.010000000000000009
+    },
+    {
+      "task": "push-back-v3",
+      "tier": "medium",
+      "base_successes": 49,
+      "base_episodes": 100,
+      "base_success_rate": 0.49,
+      "default": {
+        "label": "default",
+        "n_success": 57,
+        "n_episodes": 100,
+        "success_rate": 0.57,
+        "wilson_low": 0.4721521169586435,
+        "wilson_high": 0.6626686099947162,
+        "fraction_same_task": 0.9844880952380953,
+        "mean_exponent": 0.5026867353327158
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 45,
+        "n_episodes": 100,
+        "success_rate": 0.45,
+        "wilson_low": 0.3561437510640346,
+        "wilson_high": 0.5475557296835656,
+        "fraction_same_task": 0.927,
+        "mean_exponent": 0.4985827772265732
+      },
+      "default_minus_base": 0.07999999999999996,
+      "cross_minus_base": -0.03999999999999998,
+      "cross_minus_default": -0.11999999999999994
+    },
+    {
+      "task": "push-wall-v3",
+      "tier": "medium",
+      "base_successes": 78,
+      "base_episodes": 100,
+      "base_success_rate": 0.78,
+      "default": {
+        "label": "default",
+        "n_success": 83,
+        "n_episodes": 100,
+        "success_rate": 0.83,
+        "wilson_low": 0.7445181876635703,
+        "wilson_high": 0.8910652394022684,
+        "fraction_same_task": 0.9383333333333332,
+        "mean_exponent": 0.8046150742370051
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 86,
+        "n_episodes": 100,
+        "success_rate": 0.86,
+        "wilson_low": 0.7786263961619276,
+        "wilson_high": 0.914737342455351,
+        "fraction_same_task": 0.893,
+        "mean_exponent": 0.7927000427504225
+      },
+      "default_minus_base": 0.04999999999999993,
+      "cross_minus_base": 0.07999999999999996,
+      "cross_minus_default": 0.030000000000000027
+    },
+    {
+      "task": "box-close-v3",
+      "tier": "hard",
+      "base_successes": 44,
+      "base_episodes": 100,
+      "base_success_rate": 0.44,
+      "default": {
+        "label": "default",
+        "n_success": 52,
+        "n_episodes": 100,
+        "success_rate": 0.52,
+        "wilson_low": 0.4231640509017654,
+        "wilson_high": 0.6153561567991945,
+        "fraction_same_task": 0.983,
+        "mean_exponent": 0.46107062025541873
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 57,
+        "n_episodes": 100,
+        "success_rate": 0.57,
+        "wilson_low": 0.4721521169586435,
+        "wilson_high": 0.6626686099947162,
+        "fraction_same_task": 0.8195,
+        "mean_exponent": 0.4505632608583588
+      },
+      "default_minus_base": 0.08000000000000002,
+      "cross_minus_base": 0.12999999999999995,
+      "cross_minus_default": 0.04999999999999993
+    },
+    {
+      "task": "handle-pull-v3",
+      "tier": "hard",
+      "base_successes": 9,
+      "base_episodes": 100,
+      "base_success_rate": 0.09,
+      "default": {
+        "label": "default",
+        "n_success": 34,
+        "n_episodes": 100,
+        "success_rate": 0.34,
+        "wilson_low": 0.25461379497543,
+        "wilson_high": 0.43722454341689065,
+        "fraction_same_task": 0.9272499999999999,
+        "mean_exponent": 0.09600129268539709
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39,
+        "wilson_low": 0.300167219319702,
+        "wilson_high": 0.48797163832501844,
+        "fraction_same_task": 0.9057936507936507,
+        "mean_exponent": 0.0961293603371633
+      },
+      "default_minus_base": 0.25,
+      "cross_minus_base": 0.30000000000000004,
+      "cross_minus_default": 0.04999999999999999
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "tier": "hard",
+      "base_successes": 37,
+      "base_episodes": 100,
+      "base_success_rate": 0.37,
+      "default": {
+        "label": "default",
+        "n_success": 35,
+        "n_episodes": 100,
+        "success_rate": 0.35,
+        "wilson_low": 0.2636410465347802,
+        "wilson_high": 0.4474573957080203,
+        "fraction_same_task": 0.996,
+        "mean_exponent": 0.39606308435453713
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 32,
+        "n_episodes": 100,
+        "success_rate": 0.32,
+        "wilson_low": 0.2366901081545688,
+        "wilson_high": 0.4166280225367919,
+        "fraction_same_task": 0.958,
+        "mean_exponent": 0.3874137201751313
+      },
+      "default_minus_base": -0.020000000000000018,
+      "cross_minus_base": -0.04999999999999999,
+      "cross_minus_default": -0.02999999999999997
+    },
+    {
+      "task": "stick-pull-v3",
+      "tier": "hard",
+      "base_successes": 6,
+      "base_episodes": 100,
+      "base_success_rate": 0.06,
+      "default": {
+        "label": "default",
+        "n_success": 52,
+        "n_episodes": 100,
+        "success_rate": 0.52,
+        "wilson_low": 0.4231640509017654,
+        "wilson_high": 0.6153561567991945,
+        "fraction_same_task": 0.973,
+        "mean_exponent": 0.0631429538200555
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 60,
+        "n_episodes": 100,
+        "success_rate": 0.6,
+        "wilson_low": 0.5020007846184025,
+        "wilson_high": 0.6906002538863971,
+        "fraction_same_task": 0.9259999999999999,
+        "mean_exponent": 0.061377014113732524
+      },
+      "default_minus_base": 0.46,
+      "cross_minus_base": 0.54,
+      "cross_minus_default": 0.07999999999999996
+    },
+    {
+      "task": "basketball-v3",
+      "tier": "hard",
+      "base_successes": 11,
+      "base_episodes": 100,
+      "base_success_rate": 0.11,
+      "default": {
+        "label": "default",
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26,
+        "wilson_low": 0.18404578126986462,
+        "wilson_high": 0.35371172631861636,
+        "fraction_same_task": 1.0,
+        "mean_exponent": 0.11954891528251739
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 22,
+        "n_episodes": 100,
+        "success_rate": 0.22,
+        "wilson_low": 0.15001174503655804,
+        "wilson_high": 0.3107053471500031,
+        "fraction_same_task": 0.836,
+        "mean_exponent": 0.11598361395632358
+      },
+      "default_minus_base": 0.15000000000000002,
+      "cross_minus_base": 0.11,
+      "cross_minus_default": -0.04000000000000001
+    },
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "base_successes": 3,
+      "base_episodes": 100,
+      "base_success_rate": 0.03,
+      "default": {
+        "label": "default",
+        "n_success": 16,
+        "n_episodes": 100,
+        "success_rate": 0.16,
+        "wilson_low": 0.10095202349473717,
+        "wilson_high": 0.24420444558894414,
+        "fraction_same_task": 0.998,
+        "mean_exponent": 0.05
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 19,
+        "n_episodes": 100,
+        "success_rate": 0.19,
+        "wilson_low": 0.1251465399270426,
+        "wilson_high": 0.27779024070807856,
+        "fraction_same_task": 0.9706666666666667,
+        "mean_exponent": 0.05
+      },
+      "default_minus_base": 0.13,
+      "cross_minus_base": 0.16,
+      "cross_minus_default": 0.03
+    },
+    {
+      "task": "faucet-close-v3",
+      "tier": "hard",
+      "base_successes": 28,
+      "base_episodes": 100,
+      "base_success_rate": 0.28,
+      "default": {
+        "label": "default",
+        "n_success": 93,
+        "n_episodes": 100,
+        "success_rate": 0.93,
+        "wilson_low": 0.8625032899347025,
+        "wilson_high": 0.965681175635936,
+        "fraction_same_task": 1.0,
+        "mean_exponent": 0.28482495426227594
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 95,
+        "n_episodes": 100,
+        "success_rate": 0.95,
+        "wilson_low": 0.8882480347279118,
+        "wilson_high": 0.9784566385436864,
+        "fraction_same_task": 1.0,
+        "mean_exponent": 0.2821552234117559
+      },
+      "default_minus_base": 0.65,
+      "cross_minus_base": 0.6699999999999999,
+      "cross_minus_default": 0.019999999999999907
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "base_successes": 47,
+      "base_episodes": 100,
+      "base_success_rate": 0.47,
+      "default": {
+        "label": "default",
+        "n_success": 67,
+        "n_episodes": 100,
+        "success_rate": 0.67,
+        "wilson_low": 0.5730516033971139,
+        "wilson_high": 0.7543701620610456,
+        "fraction_same_task": 0.9520000000000001,
+        "mean_exponent": 0.5098695438533403
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72,
+        "wilson_low": 0.6251178763865427,
+        "wilson_high": 0.7986044083240164,
+        "fraction_same_task": 0.787,
+        "mean_exponent": 0.4745292007820642
+      },
+      "default_minus_base": 0.20000000000000007,
+      "cross_minus_base": 0.25,
+      "cross_minus_default": 0.04999999999999993
+    },
+    {
+      "task": "shelf-place-v3",
+      "tier": "hard",
+      "base_successes": 21,
+      "base_episodes": 100,
+      "base_success_rate": 0.21,
+      "default": {
+        "label": "default",
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26,
+        "wilson_low": 0.18404578126986462,
+        "wilson_high": 0.35371172631861636,
+        "fraction_same_task": 0.991,
+        "mean_exponent": 0.23956430932863768
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21,
+        "wilson_low": 0.14165549531645788,
+        "wilson_high": 0.2998014930196232,
+        "fraction_same_task": 0.8846666666666667,
+        "mean_exponent": 0.22969316706640674
+      },
+      "default_minus_base": 0.05000000000000002,
+      "cross_minus_base": 0.0,
+      "cross_minus_default": -0.05000000000000002
+    },
+    {
+      "task": "coffee-pull-v3",
+      "tier": "hard",
+      "base_successes": 35,
+      "base_episodes": 100,
+      "base_success_rate": 0.35,
+      "default": {
+        "label": "default",
+        "n_success": 55,
+        "n_episodes": 100,
+        "success_rate": 0.55,
+        "wilson_low": 0.45244427031643447,
+        "wilson_high": 0.6438562489359654,
+        "fraction_same_task": 0.7597142857142858,
+        "mean_exponent": 0.3698379998231032
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 61,
+        "n_episodes": 100,
+        "success_rate": 0.61,
+        "wilson_low": 0.5120283616749817,
+        "wilson_high": 0.699832780680298,
+        "fraction_same_task": 0.7803333333333333,
+        "mean_exponent": 0.3644196115736574
+      },
+      "default_minus_base": 0.20000000000000007,
+      "cross_minus_base": 0.26,
+      "cross_minus_default": 0.05999999999999994
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "tier": "hard",
+      "base_successes": 42,
+      "base_episodes": 100,
+      "base_success_rate": 0.42,
+      "default": {
+        "label": "default",
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72,
+        "wilson_low": 0.6251178763865427,
+        "wilson_high": 0.7986044083240164,
+        "fraction_same_task": 0.9235555555555556,
+        "mean_exponent": 0.4391796878806435
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75,
+        "wilson_low": 0.6569535362992417,
+        "wilson_high": 0.8245490599627573,
+        "fraction_same_task": 0.956,
+        "mean_exponent": 0.4286751843898846
+      },
+      "default_minus_base": 0.3,
+      "cross_minus_base": 0.33,
+      "cross_minus_default": 0.030000000000000027
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "tier": "hard",
+      "base_successes": 12,
+      "base_episodes": 100,
+      "base_success_rate": 0.12,
+      "default": {
+        "label": "default",
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62,
+        "wilson_low": 0.5220957382071033,
+        "wilson_high": 0.7090255079986562,
+        "fraction_same_task": 0.9546666666666667,
+        "mean_exponent": 0.12679831587358883
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62,
+        "wilson_low": 0.5220957382071033,
+        "wilson_high": 0.7090255079986562,
+        "fraction_same_task": 0.8046190476190476,
+        "mean_exponent": 0.12291664745417495
+      },
+      "default_minus_base": 0.5,
+      "cross_minus_base": 0.5,
+      "cross_minus_default": 0.0
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "tier": "hard",
+      "base_successes": 13,
+      "base_episodes": 100,
+      "base_success_rate": 0.13,
+      "default": {
+        "label": "default",
+        "n_success": 94,
+        "n_episodes": 100,
+        "success_rate": 0.94,
+        "wilson_low": 0.8752303146877748,
+        "wilson_high": 0.9722142547333433,
+        "fraction_same_task": 0.9990000000000001,
+        "mean_exponent": 0.1306577502198443
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 99,
+        "n_episodes": 100,
+        "success_rate": 0.99,
+        "wilson_low": 0.9455124752390653,
+        "wilson_high": 0.9982326134344526,
+        "fraction_same_task": 1.0,
+        "mean_exponent": 0.13033341670046455
+      },
+      "default_minus_base": 0.8099999999999999,
+      "cross_minus_base": 0.86,
+      "cross_minus_default": 0.050000000000000044
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "tier": "very_hard",
+      "base_successes": 0,
+      "base_episodes": 100,
+      "base_success_rate": 0.0,
+      "default": {
+        "label": "default",
+        "n_success": 38,
+        "n_episodes": 100,
+        "success_rate": 0.38,
+        "wilson_low": 0.2909744920013438,
+        "wilson_high": 0.47790426179289663,
+        "fraction_same_task": 0.9590000000000001,
+        "mean_exponent": 0.05
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 32,
+        "n_episodes": 100,
+        "success_rate": 0.32,
+        "wilson_low": 0.2366901081545688,
+        "wilson_high": 0.4166280225367919,
+        "fraction_same_task": 0.948,
+        "mean_exponent": 0.05
+      },
+      "default_minus_base": 0.38,
+      "cross_minus_base": 0.32,
+      "cross_minus_default": -0.06
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "tier": "very_hard",
+      "base_successes": 14,
+      "base_episodes": 100,
+      "base_success_rate": 0.14,
+      "default": {
+        "label": "default",
+        "n_success": 19,
+        "n_episodes": 100,
+        "success_rate": 0.19,
+        "wilson_low": 0.1251465399270426,
+        "wilson_high": 0.27779024070807856,
+        "fraction_same_task": 0.9559047619047619,
+        "mean_exponent": 0.1526953741807961
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 43,
+        "n_episodes": 100,
+        "success_rate": 0.43,
+        "wilson_low": 0.3373313900052838,
+        "wilson_high": 0.5278478830413564,
+        "fraction_same_task": 0.8504999999999999,
+        "mean_exponent": 0.1454113380445851
+      },
+      "default_minus_base": 0.04999999999999999,
+      "cross_minus_base": 0.29,
+      "cross_minus_default": 0.24
+    },
+    {
+      "task": "soccer-v3",
+      "tier": "very_hard",
+      "base_successes": 2,
+      "base_episodes": 100,
+      "base_success_rate": 0.02,
+      "default": {
+        "label": "default",
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29,
+        "wilson_low": 0.21014706973984146,
+        "wilson_high": 0.38539074940007934,
+        "fraction_same_task": 0.9990000000000001,
+        "mean_exponent": 0.05
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 20,
+        "n_episodes": 100,
+        "success_rate": 0.2,
+        "wilson_low": 0.1333659225590988,
+        "wilson_high": 0.28883096192650237,
+        "fraction_same_task": 0.9990000000000001,
+        "mean_exponent": 0.05
+      },
+      "default_minus_base": 0.26999999999999996,
+      "cross_minus_base": 0.18000000000000002,
+      "cross_minus_default": -0.08999999999999997
+    },
+    {
+      "task": "lever-pull-v3",
+      "tier": "very_hard",
+      "base_successes": 4,
+      "base_episodes": 100,
+      "base_success_rate": 0.04,
+      "default": {
+        "label": "default",
+        "n_success": 8,
+        "n_episodes": 100,
+        "success_rate": 0.08,
+        "wilson_low": 0.04109296948581091,
+        "wilson_high": 0.14998266879403072,
+        "fraction_same_task": 0.97,
+        "mean_exponent": 0.05096610492751491
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 9,
+        "n_episodes": 100,
+        "success_rate": 0.09,
+        "wilson_low": 0.04807199516388488,
+        "wilson_high": 0.16226374696643667,
+        "fraction_same_task": 0.774,
+        "mean_exponent": 0.050004999249459475
+      },
+      "default_minus_base": 0.04,
+      "cross_minus_base": 0.049999999999999996,
+      "cross_minus_default": 0.009999999999999995
+    },
+    {
+      "task": "pick-place-v3",
+      "tier": "very_hard",
+      "base_successes": 4,
+      "base_episodes": 100,
+      "base_success_rate": 0.04,
+      "default": {
+        "label": "default",
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18,
+        "wilson_low": 0.11700131654251038,
+        "wilson_high": 0.26667536024213084,
+        "fraction_same_task": 0.815,
+        "mean_exponent": 0.05003429055491016
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 17,
+        "n_episodes": 100,
+        "success_rate": 0.17,
+        "wilson_low": 0.10893476059773155,
+        "wilson_high": 0.25548181233642975,
+        "fraction_same_task": 0.41700000000000004,
+        "mean_exponent": 0.05
+      },
+      "default_minus_base": 0.13999999999999999,
+      "cross_minus_base": 0.13,
+      "cross_minus_default": -0.009999999999999981
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "base_successes": 29,
+      "base_episodes": 100,
+      "base_success_rate": 0.29,
+      "default": {
+        "label": "default",
+        "n_success": 17,
+        "n_episodes": 100,
+        "success_rate": 0.17,
+        "wilson_low": 0.10893476059773155,
+        "wilson_high": 0.25548181233642975,
+        "fraction_same_task": 1.0,
+        "mean_exponent": 0.2940243195050077
+      },
+      "cross_task": {
+        "label": "cross-task",
+        "n_success": 13,
+        "n_episodes": 100,
+        "success_rate": 0.13,
+        "wilson_low": 0.07757093858414264,
+        "wilson_high": 0.20980521894809878,
+        "fraction_same_task": 0.958,
+        "mean_exponent": 0.29415260653026737
+      },
+      "default_minus_base": -0.11999999999999997,
+      "cross_minus_base": -0.15999999999999998,
+      "cross_minus_default": -0.04000000000000001
+    }
+  ],
+  "macro_default": 0.5591428571428572,
+  "macro_cross_task": 0.5651428571428572,
+  "macro_default_gain": 0.2325714285714286,
+  "macro_cross_gain": 0.23857142857142857
+}

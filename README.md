@@ -1,12 +1,19 @@
 # Memory-augmented SmolVLA
 
-This repository is the reproducible baseline for research on memory-augmented vision-language-action control. The current stage evaluates a frozen pretrained policy, `lerobot/smolvla_metaworld`, on Meta-World tasks through the official LeRobot evaluator. It does not train the policy, change the action expert, or implement memory retrieval.
+This repository evaluates compact episodic memory for a frozen Meta-World SmolVLA policy (`lerobot/smolvla_metaworld`). The paper default does not update policy weights. It retrieves an 8-dimensional PCA of pooled Last-H and steers the flow-matching action expert.
 
-The same tree is meant to run on this Ubuntu workstation (RTX A2000 12GB), Google Colab, a Google Cloud GPU VM, and another Linux machine. Paths come from environment variables. Collaborators reproduce the run from the Git submodule pin and `scripts/setup.sh`, not by copying a conda environment.
+Authoritative knobs: `configs/pca8_default.yaml`.
 
-## Research objective
+- Retrieval: cosine top-3, then a five-step action-intention rerank, one stored chunk
+- Guidance: velocity mix `clip(r / cosine, 0.05, 4.0)`, memory weight 1.0
+- Action chunk 50, steering mask on the first 25 steps, replan every 20, 10 flow steps
+- PCA fit, left frozen: `results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz` (40 training tasks, 125,386 windows, unwhitened)
 
-Compare later memory-augmented controllers against this frozen SmolVLA baseline. Memory will be built from past action chunks, retrieved with a contrastive compressor, and used to steer SmolVLA's flow-matching action expert. Those pieces are described under [Future Research Extensions](#future-research-extensions) and are intentionally absent from this checkout.
+Headline numbers and the claims this repo does not make are in `reports/FINAL_RESULTS.md`. Log paths are in `reports/INDEX.md`. Commands that rebuild those numbers from the committed rollouts, and the commands that re-run each eval, are in `reports/REPRODUCIBILITY.md`.
+
+Working title: *Learning from Experience without Weight Updates: Compact Episodic Memory for Vision-Language-Action Models*.
+
+The same tree is meant to run on a Linux GPU workstation, Google Colab, a cloud GPU VM, and another Linux machine. Paths come from environment variables. Collaborators reproduce the run from the Git submodule pin and `scripts/setup.sh`, not by copying a conda environment.
 
 ## Directory structure
 
@@ -16,23 +23,16 @@ memory/
 ├── .gitignore
 ├── .gitmodules
 ├── environment.yml
-├── configs/baseline.yaml
-├── scripts/
-│   ├── setup.sh
-│   ├── check_environment.py
-│   ├── test_rendering.py
-│   ├── test_policy.py
-│   ├── probe_scene_seeds.py
-│   ├── run_eval.sh
-│   └── analyze_results.py
+├── configs/pca8_default.yaml   # paper-default steering knobs
+├── scripts/                    # eval entry points and generate_paper_results.py
 ├── src/robot_memory/
 ├── tests/
 ├── notebooks/cloud_smoke_test.ipynb
-├── reports/
-├── results/                  # local outputs, not committed
-├── data/
+├── reports/                    # FINAL_RESULTS.md, experiment write-ups, paper figures
+├── results/                    # committed eval jsonl behind the paper tables
+├── data/                       # local datasets; not required to rebuild tables from jsonl
 ├── checkpoints/
-└── third_party/lerobot/      # Git submodule, unmodified
+└── third_party/lerobot/        # Git submodule, unmodified
 ```
 
 LeRobot stays a submodule. Do not commit edits inside `third_party/lerobot`. If upstream code has to change, fork LeRobot and point `.gitmodules` at that fork so other people can check out the same patch.
@@ -224,7 +224,9 @@ Record, for every experiment:
 
 `scripts/run_eval.sh` writes those fields into `run_metadata.json`.
 
-## KV memory compression
+## Earlier KV-cache experiments
+
+These runs predate the PCA-8 paper default. They are not the method in `reports/FINAL_RESULTS.md`, and they are not what `configs/pca8_default.yaml` selects.
 
 SmolVLA stays frozen. A small encoder compresses the VLM prefix KV cache, after the prefill the action expert already uses, into a 64-D L2-normalized key. Retrieval returns a stored action chunk. That chunk is the prior for the existing flow-matching steerer. The first comparison used the `sqrt` schedule (gamma = t^0.5) and beta 1, which solved the hard push-wall scene in the oracle comparison. A follow-up on the 50-episode bank also ran gamma = t and gamma = t^2. Last-KV with gamma = t^2 is the best compressed-memory result so far (85/100). All-KV stays near 77/100 across those three schedules. There is no decoder, reconstruction loss, or policy fine-tune. Training curves and the schedule table are in `reports/kv_compression/report.md`.
 
@@ -263,15 +265,8 @@ python scripts/report_kv_compression.py --run results/kv_compression --output re
 
 The rerun of the existing oracle comparison is `results/kv_compression/baseline_steering/schedule_compare/summary.json`. On seed 1004 with flow noise 3, unsteered SmolVLA, square steering, and early steering fail. `sqrt` and constant steering succeed. The first memory comparison therefore used `sqrt` with beta 1. On the 50-episode bank, gamma = t^2 then did better for Last-KV than `sqrt` did, because a retrieved chunk is a weaker prior than the same-scene expert. The oracle condition in the online comparison is still same-scene time indexing, not a lookup in `memory_pool`. Random, Last-KV, and All-KV all read the `memory_pool` banks.
 
-## Future Research Extensions
+## Paper method versus earlier code
 
-The baseline policy stays frozen. The KV compressor, DTW contrastive loss, and retrieval steering above are the first of these extensions:
+The paper method is implemented. `configs/pca8_default.yaml` is the default: frozen SmolVLA, frozen PCA-8 keys, intention top-3, velocity steering. Rebuilding the tables does not require a GPU. Re-running a rollout does. Both are listed in `reports/REPRODUCIBILITY.md`.
 
-1. Extract SmolVLA hidden representations from the loaded policy during a rollout.
-2. Build a memory of action chunks from those rollouts.
-3. Train a contrastive retrieval compressor using action-space similarity and dynamic time warping.
-4. Learn a transformation in action space between a retrieved chunk and the current chunk.
-5. Steer SmolVLA's flow-matching action expert with that transformed memory.
-6. Evaluate the steered policy with `scripts/run_eval.sh` on the same tasks, seeds, and frozen `lerobot/smolvla_metaworld` checkpoint used for this baseline.
-
-Items 1, 2, 3, and 5 are the KV pipeline in this checkout. The action-space transformation in item 4 is not implemented. Online scores come from `scripts/eval_kv_steering.py`, which calls the same LeRobot rollout loop as the oracle check.
+The KV-cache section above is an earlier single-task study. It does not use PCA-8, and its success rates are not the 35-task or holdout-10 numbers in `reports/FINAL_RESULTS.md`.
