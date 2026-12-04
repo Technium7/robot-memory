@@ -42,11 +42,20 @@ PCA-8 continual (`holdout10_pca8_continual_ours.md`): Base 0.581, E10 0.549, E50
 
 ## 8. Experiment H — reduced-step inference
 
-Not in this clone (missing `c26b606` / `siri-diffusion-steps-pilot-results`). Spec numbers are not copied into figures. The planned 28,000-rollout study is not completed.
+Source: `c26b6069b2a06ead7b9435c9ecc7ae742458fc29` on `siri-diffusion-steps-pilot-results`, `reports/diffusion_steps_pilot.md`, 1,600 jsonl rows under `results/diffusion_steps/pilot/`. Protocol is the original learned Last-H compressor, cosine top-1, and 35-task shared M50 — **not** PCA-8 intention.
+
+| Steps | Base success | Memory success | Base p50 (ms) | Memory p50 (ms) |
+|---:|---:|---:|---:|---:|
+| 10 | 33.5% | 52.5% | 335.0 | 338.5 |
+| 8 | 34.0% | 52.5% | 280.0 | 289.7 |
+| 6 | 33.0% | 54.5% | 236.4 | 246.8 |
+| 4 | 36.5% | 54.5% | 188.1 | 197.8 |
+
+Main comparison: 4-step memory 54.5% / 197.8 ms vs 10-step base 33.5% / 335.0 ms. The planned 28,000-rollout study is not completed. Do not claim memory uniquely accelerates flow convergence.
 
 ## 9. Figures
 
-`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig5_competing.{pdf,png}`. Fig4 includes E100 (0.702). Fig6 omitted (H missing).
+`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig6_reduced_step.{pdf,png}`. Fig4 includes E100 (0.702). Fig6 is the 1,600-rollout Last-H top-1 shared-memory pilot, not PCA-8.
 
 ## 10. Audit
 
@@ -58,4 +67,4 @@ No claim that memory uniquely accelerates flow convergence. No statistical equiv
 
 ## 12. Remaining submission work
 
-Siri 1,600-rollout jsonl (commit `c26b606`) is still missing, so figure 6 is omitted. Camera-ready prose, IROS/RA-L formatting, and any editor polish remain. Do not launch extra GPU size sweeps.
+Camera-ready prose, IROS 2027 / RA-L formatting, and editor polish remain. Experiment H is the 1,600-rollout pilot only; do not report the 28,000-rollout study as done. Do not launch extra GPU size sweeps.

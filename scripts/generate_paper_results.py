@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -20,6 +21,18 @@ REPORTS = ROOT / "reports"
 PAPER = REPORTS / "paper"
 TABLES = PAPER / "tables"
 FIGURES = PAPER / "figures"
+PILOT = ROOT / "results" / "diffusion_steps" / "pilot"
+PILOT_STEPS = (10, 8, 6, 4)
+PILOT_TASKS = [
+    "assembly-v3",
+    "basketball-v3",
+    "dial-turn-v3",
+    "handle-pull-v3",
+    "lever-pull-v3",
+    "pick-out-of-hole-v3",
+    "push-wall-v3",
+    "reach-v3",
+]
 HOLDOUT = [
     "dial-turn-v3",
     "disassemble-v3",
@@ -246,6 +259,73 @@ def figure_competing(compare: dict) -> list[Path]:
     return save_fig(fig, "fig5_competing")
 
 
+def _pilot_jsonl(steps: int, arm: str, task: str) -> Path:
+    if arm == "base":
+        return PILOT / f"flow{steps}" / "base" / task / f"base_a20_flow{steps}.jsonl"
+    if arm == "last_h":
+        return PILOT / f"flow{steps}" / "last_h" / task / f"last_h_m50_a20_s25_flow{steps}.jsonl"
+    raise ValueError(arm)
+
+
+def load_reduced_step_pilot() -> dict:
+    if not PILOT.exists():
+        return {"complete": False, "n_rollouts": 0, "macros": {}}
+    macros: dict[str, dict] = {}
+    total = 0
+    for steps in PILOT_STEPS:
+        for arm in ("base", "last_h"):
+            rates = []
+            latencies = []
+            for task in PILOT_TASKS:
+                path = _pilot_jsonl(steps, arm, task)
+                episodes = read_jsonl(path)
+                if len(episodes) != 25:
+                    raise SystemExit(f"{path} has {len(episodes)} episodes, expected 25")
+                total += len(episodes)
+                rates.append(sum(bool(row["success"]) for row in episodes) / len(episodes))
+                for episode in episodes:
+                    for plan in episode.get("flow_plans") or []:
+                        if plan.get("warmup"):
+                            continue
+                        seconds = plan.get("inference_seconds")
+                        if seconds is not None:
+                            latencies.append(1000.0 * float(seconds))
+            macros[f"{steps}:{arm}"] = {
+                "success": sum(rates) / len(rates),
+                "latency_ms_p50": statistics.median(latencies),
+                "n_episodes": 25 * len(PILOT_TASKS),
+                "n_latency": len(latencies),
+            }
+    return {"complete": total == 1600, "n_rollouts": total, "macros": macros}
+
+
+def figure_reduced_step(pilot: dict) -> list[Path]:
+    steps = list(PILOT_STEPS)
+    base_s = [100 * pilot["macros"][f"{n}:base"]["success"] for n in steps]
+    mem_s = [100 * pilot["macros"][f"{n}:last_h"]["success"] for n in steps]
+    base_t = [pilot["macros"][f"{n}:base"]["latency_ms_p50"] for n in steps]
+    mem_t = [pilot["macros"][f"{n}:last_h"]["latency_ms_p50"] for n in steps]
+    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.5))
+    axes[0].plot(steps, base_s, marker="o", label="Base")
+    axes[0].plot(steps, mem_s, marker="s", label="Memory (Last-H top-1)")
+    axes[0].set_xlabel("Flow steps")
+    axes[0].set_ylabel("Task-macro success (%)")
+    axes[0].set_xticks(steps)
+    axes[0].invert_xaxis()
+    axes[0].set_ylim(0, 70)
+    axes[0].legend(fontsize=8)
+    axes[1].plot(steps, base_t, marker="o", label="Base")
+    axes[1].plot(steps, mem_t, marker="s", label="Memory (Last-H top-1)")
+    axes[1].set_xlabel("Flow steps")
+    axes[1].set_ylabel("Steady-state p50 latency (ms)")
+    axes[1].set_xticks(steps)
+    axes[1].invert_xaxis()
+    axes[1].legend(fontsize=8)
+    fig.suptitle("Reduced-step pilot: learned Last-H compressor, cosine top-1, shared M50 (not PCA-8 intention)")
+    fig.tight_layout()
+    return save_fig(fig, "fig6_reduced_step")
+
+
 def load_e100() -> dict | None:
     path = RESULTS / "pca8_e100_holdout" / "summary.json"
     if not path.exists():
@@ -278,6 +358,7 @@ def main() -> int:
     FIGURES.mkdir(parents=True, exist_ok=True)
     compare = method_compare()
     e100 = load_e100()
+    pilot = load_reduced_step_pilot()
     acq = acquisition_counts()
     rescue = lost = n = 0
     for task in HOLDOUT:
@@ -300,6 +381,18 @@ def main() -> int:
                     "ours_loses": lost,
                     "n": n,
                     "report_said": "ours rescues 91, loses 129",
+                },
+                "reduced_step_pilot": {
+                    "complete": pilot.get("complete"),
+                    "n_rollouts": pilot.get("n_rollouts"),
+                    "protocol": "learned Last-H compressor, cosine top-1, shared M50; not PCA-8 intention",
+                    "macros": {
+                        key: {
+                            "success": round(val["success"], 4),
+                            "latency_ms_p50": round(val["latency_ms_p50"], 1),
+                        }
+                        for key, val in pilot.get("macros", {}).items()
+                    },
                 },
             },
             indent=2,
@@ -344,6 +437,23 @@ def main() -> int:
     figure_representation()
     figure_expert_autonomous(e100)
     figure_competing(compare)
+    if pilot.get("complete"):
+        h_rows = [
+            {
+                "steps": steps,
+                "base_success": f"{pilot['macros'][f'{steps}:base']['success']:.3f}",
+                "memory_success": f"{pilot['macros'][f'{steps}:last_h']['success']:.3f}",
+                "base_p50_ms": f"{pilot['macros'][f'{steps}:base']['latency_ms_p50']:.1f}",
+                "memory_p50_ms": f"{pilot['macros'][f'{steps}:last_h']['latency_ms_p50']:.1f}",
+            }
+            for steps in PILOT_STEPS
+        ]
+        write_csv(
+            TABLES / "experiment_h_reduced_step.csv",
+            h_rows,
+            ["steps", "base_success", "memory_success", "base_p50_ms", "memory_p50_ms"],
+        )
+        figure_reduced_step(pilot)
     print(f"wrote {PAPER}", flush=True)
     if e100 and e100.get("macro") is not None:
         print(f"PCA-8 E100 macro {e100['macro']:.3f}", flush=True)
@@ -354,6 +464,10 @@ def main() -> int:
         f"second500 {acq['second_500_attempts']}",
         flush=True,
     )
+    if pilot.get("complete"):
+        print(f"reduced-step pilot {pilot['n_rollouts']} rollouts", flush=True)
+    else:
+        print("reduced-step pilot incomplete; fig6 omitted", flush=True)
     return 0
 
 

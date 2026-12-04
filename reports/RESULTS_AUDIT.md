@@ -17,7 +17,7 @@ Numbers below are recomputed from jsonl where those files exist. They are not si
 
 4. **E100 vs E10+A100 size.** Expert E100 stores 100 demos. E10+A100 stores 10 expert demos plus 100 autonomous successes (110 episodes) and 1,685 acquisition attempts. Do not treat them as the same memory size.
 
-5. **Siri reduced-step pilot.** Spec cites commit `c26b6069b2a06ead7b9435c9ecc7ae742458fc29` and branches `siri-diffusion-steps` / `siri-diffusion-steps-pilot-results`. Those refs are not in this clone or `origin`. Figure 6 is omitted until the 1,600 rollouts are present. Do not report the planned 28,000-rollout study as done.
+5. **Siri reduced-step pilot.** Present from `c26b6069b2a06ead7b9435c9ecc7ae742458fc29` (`origin/siri-diffusion-steps-pilot-results`). 1,600 jsonl rows, 8 tasks × 25 episodes × 4 step counts × 2 arms. Protocol is learned Last-H compressor, cosine top-1, shared M50 — not PCA-8 intention. Duplicate per-episode `.json` dumps and the smoke run were not copied onto `paper-final` (jsonl + `analysis.json` are the evidence). The 28,000-rollout study is not done.
 
 6. **3-task diagnostic vs 35-task benchmark.** Diffusion-ablation macros (Base 0.477, ours 0.430, ...) are only dial-turn, hammer, and reach. The 35-task t≤0.1-off macro is 0.539. Do not mix them.
 
@@ -27,7 +27,6 @@ Numbers below are recomputed from jsonl where those files exist. They are not si
 
 ## Missing assets
 
-- Siri 1,600-rollout jsonl and commit `c26b606`.
 - Nested PCA-8 E1/E5 (not launched; spec forbids extra size runs).
-- PCA-8 E100 is complete (1,000 jsonl rows, macro 0.702). Expert banks stay as ignored `.npz`.
 - Learned-compressor 8-D / 16-D / 32-D holdout E50 (reported as dashes).
+- Full 28,000-rollout reduced-step benchmark (not run).

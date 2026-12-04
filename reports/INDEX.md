@@ -15,6 +15,7 @@ Canonical pointers. Historical files stay in place.
 | PCA-8 E100 | `reports/general_task_benchmark/pca8_e100_holdout.md` | `results/general_task_benchmark/pca8_e100_holdout/` |
 | RtS-adapted | `reports/general_task_benchmark/holdout10_retrieve_then_steer.md` | `results/general_task_benchmark/holdout10_retrieve_then_steer/` |
 | 3-task diffusion diagnostic | `reports/general_task_benchmark/holdout10_diffusion_ablation.md` | `results/general_task_benchmark/holdout10_diffusion_ablation/` |
+| Reduced-step pilot (Last-H top-1, shared M50; not PCA-8) | `reports/diffusion_steps_pilot.md` | `results/diffusion_steps/pilot/` (`c26b606`) |
 | Generated tables/figures | `reports/paper/` | from `scripts/generate_paper_results.py` |
 
 ## Preserved, not headline

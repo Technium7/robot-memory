@@ -14,7 +14,7 @@ python -m pytest tests/test_pca8_e100_holdout.py tests/test_generate_paper_resul
 python scripts/generate_paper_results.py
 ```
 
-`generate_paper_results.py` reads jsonl only. It does not use a GPU and does not rerun rollouts.
+`generate_paper_results.py` reads jsonl only. It does not use a GPU and does not rerun rollouts. Figure 6 is rebuilt from `results/diffusion_steps/pilot/` (1,600 Last-H top-1 shared-M50 rollouts, not PCA-8).
 
 ## PCA-8 E100 (the only new full GPU eval on `paper-final`)
 
