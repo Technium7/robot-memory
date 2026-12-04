@@ -324,6 +324,21 @@ def main() -> int:
         ["Split", "Base A20", "Intention k3", "Top-1", r"t$\leq$0.1 off"],
         [[r.replace("_", r"\_") for r in row.values()] for row in rows],
     )
+    if e100 and e100.get("complete"):
+        e100_rows = [
+            {
+                "task": row["task"],
+                "base": f"{row['base_a20']['success_rate']:.3f}",
+                "e50": f"{row['e50']['success_rate']:.3f}",
+                "e100": f"{row['e100']['success_rate']:.3f}",
+            }
+            for row in e100["tasks"]
+        ]
+        write_csv(
+            TABLES / "experiment_d_pca8_e100.csv",
+            e100_rows,
+            ["task", "base", "e50", "e100"],
+        )
     figure_architecture()
     figure_35task(compare)
     figure_representation()

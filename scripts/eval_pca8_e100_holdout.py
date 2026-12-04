@@ -222,6 +222,20 @@ def write_report(held_out: list[str]) -> Path:
             parts.append(f"{name} {value:.3f}")
     if parts:
         lines.append("Macro: " + ", ".join(parts) + ".")
+    continual_path = results_dir() / "general_task_benchmark" / "holdout10_pca8_continual" / "ours" / "summary.json"
+    if continual_path.exists():
+        continual = json.loads(continual_path.read_text())["tasks"]
+
+        def continual_macro(key: str) -> float:
+            return sum(float(row[key]["success_rate"]) for row in continual) / len(continual)
+
+        lines.append(
+            "Continual macros on the same ten tasks: "
+            f"E10 {continual_macro('E10'):.3f}, "
+            f"E10+A50 {continual_macro('E10+A50'):.3f} (60 stored episodes), "
+            f"E10+A100 {continual_macro('E10+A100'):.3f} (110 stored). "
+            "E100 stores 100 expert demos and is not the same size as E10+A100."
+        )
     lines.append("")
     report = reports_dir() / "general_task_benchmark" / "pca8_e100_holdout.md"
     report.parent.mkdir(parents=True, exist_ok=True)

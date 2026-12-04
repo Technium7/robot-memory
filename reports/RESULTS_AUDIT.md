@@ -29,4 +29,5 @@ Numbers below are recomputed from jsonl where those files exist. They are not si
 
 - Siri 1,600-rollout jsonl and commit `c26b606`.
 - Nested PCA-8 E1/E5 (not launched; spec forbids extra size runs).
+- PCA-8 E100 is complete (1,000 jsonl rows, macro 0.702). Expert banks stay as ignored `.npz`.
 - Learned-compressor 8-D / 16-D / 32-D holdout E50 (reported as dashes).

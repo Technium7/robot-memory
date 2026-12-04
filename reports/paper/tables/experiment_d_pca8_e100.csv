@@ -1,0 +1,11 @@
+task,base,e50,e100
+dial-turn-v3,0.330,0.270,0.200
+disassemble-v3,0.460,0.720,0.760
+drawer-open-v3,0.850,0.870,0.950
+hammer-v3,0.660,0.750,0.690
+handle-pull-v3,0.070,0.590,0.610
+plate-slide-back-v3,0.920,1.000,1.000
+plate-slide-v3,1.000,1.000,1.000
+push-wall-v3,0.790,0.910,0.870
+reach-v3,0.440,0.270,0.350
+sweep-into-v3,0.290,0.520,0.590

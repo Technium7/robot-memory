@@ -19,7 +19,10 @@
       "t01": 0.5394285714285714
     }
   },
-  "e100": null,
+  "e100": {
+    "macro": 0.702,
+    "complete": true
+  },
   "acquisition": {
     "attempts_to_a50": 887,
     "attempts_to_a100": 1685,

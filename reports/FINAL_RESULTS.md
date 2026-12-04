@@ -26,11 +26,11 @@ Source: `holdout10_representation_ablation.md`. Random/PCA/learned: 2-D 42.5/52.
 
 ## 4. Experiment D — expert sizes
 
-Learned compressor n=1,5,10,50,100: `ema_holdout10_memory_sizes.md` (n=50 0.684, n=100 0.696). Last-H E50 0.690 (`ema_holdout10_e50_full_h.md`). PCA-8 E1/E5 were not launched. PCA-8 E100 is the new eval (`pca8_e100_holdout.md`).
+Learned compressor n=1,5,10,50,100: `ema_holdout10_memory_sizes.md` (n=50 0.684, n=100 0.696). Last-H E50 0.690 (`ema_holdout10_e50_full_h.md`). PCA-8 E1/E5 were not launched. PCA-8 E100 (this branch): 0.702 on the ten held-out tasks (`pca8_e100_holdout.md`, 1,000 jsonl rows).
 
 ## 5. Experiment E — continual plus E100
 
-PCA-8 continual (`holdout10_pca8_continual_ours.md`): Base 0.581, E10 0.549, E50 0.690, E10+A50 0.670, E10+A100 0.695. Acquisition attempts to 500 then 1000 autonomous successes: 887 and 1685 (second 500 in 798). E100 (100 expert demos) is not the same size as E10+A100 (110 stored episodes).
+PCA-8 continual (`holdout10_pca8_continual_ours.md`): Base 0.581, E10 0.549, E50 0.690, E10+A50 0.670, E10+A100 0.695. Acquisition attempts to 500 then 1000 autonomous successes: 887 and 1685 (second 500 in 798). PCA-8 E100 is 0.702 vs E10+A50 0.670 and E10+A100 0.695. E100 (100 expert demos) is not the same size as E10+A100 (110 stored episodes). Per-task E100: dial-turn 20, disassemble 76, drawer-open 95, hammer 69, handle-pull 61, plate-slide-back 100, plate-slide 100, push-wall 87, reach 35, sweep-into 59 (all /100).
 
 ## 6. Experiment F — RtS-adapted
 
@@ -46,7 +46,7 @@ Not in this clone (missing `c26b606` / `siri-diffusion-steps-pilot-results`). Sp
 
 ## 9. Figures
 
-`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig5_competing.{pdf,png}`. Fig4 includes E100 once `pca8_e100_holdout/summary.json` is complete. Fig6 omitted (H missing).
+`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig5_competing.{pdf,png}`. Fig4 includes E100 (0.702). Fig6 omitted (H missing).
 
 ## 10. Audit
 
@@ -58,4 +58,4 @@ No claim that memory uniquely accelerates flow convergence. No statistical equiv
 
 ## 12. Remaining submission work
 
-See the end of the `paper-final` report-back: Siri rollouts, camera-ready text, and any editor figure polish after E100 lands.
+Siri 1,600-rollout jsonl (commit `c26b606`) is still missing, so figure 6 is omitted. Camera-ready prose, IROS/RA-L formatting, and any editor polish remain. Do not launch extra GPU size sweeps.
