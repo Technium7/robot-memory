@@ -1,0 +1,572 @@
+{
+  "protocol": "pca8-e50-remaining-eval",
+  "complete": true,
+  "encoder": "pca8",
+  "memory_size": 50,
+  "held_out": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "remaining_tasks": [
+    "hand-insert-v3",
+    "stick-push-v3",
+    "bin-picking-v3",
+    "coffee-push-v3",
+    "push-v3",
+    "sweep-v3",
+    "window-open-v3",
+    "assembly-v3",
+    "door-lock-v3",
+    "reach-wall-v3",
+    "push-back-v3",
+    "box-close-v3",
+    "peg-insert-side-v3",
+    "stick-pull-v3",
+    "basketball-v3",
+    "faucet-close-v3",
+    "shelf-place-v3",
+    "coffee-pull-v3",
+    "peg-unplug-side-v3",
+    "pick-place-wall-v3",
+    "handle-pull-side-v3",
+    "pick-out-of-hole-v3",
+    "soccer-v3",
+    "lever-pull-v3",
+    "pick-place-v3"
+  ],
+  "tasks": [
+    {
+      "task": "hand-insert-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "ours": {
+        "n_success": 48,
+        "n_episodes": 100,
+        "success_rate": 0.48
+      }
+    },
+    {
+      "task": "plate-slide-v3",
+      "split": "holdout-reuse",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      },
+      "ours": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      }
+    },
+    {
+      "task": "stick-push-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26
+      },
+      "ours": {
+        "n_success": 37,
+        "n_episodes": 100,
+        "success_rate": 0.37
+      }
+    },
+    {
+      "task": "sweep-into-v3",
+      "split": "holdout-reuse",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "ours": {
+        "n_success": 52,
+        "n_episodes": 100,
+        "success_rate": 0.52
+      }
+    },
+    {
+      "task": "drawer-open-v3",
+      "split": "holdout-reuse",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 85,
+        "n_episodes": 100,
+        "success_rate": 0.85
+      },
+      "ours": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      }
+    },
+    {
+      "task": "bin-picking-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 63,
+        "n_episodes": 100,
+        "success_rate": 0.63
+      },
+      "ours": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      }
+    },
+    {
+      "task": "coffee-push-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 67,
+        "n_episodes": 100,
+        "success_rate": 0.67
+      },
+      "ours": {
+        "n_success": 82,
+        "n_episodes": 100,
+        "success_rate": 0.82
+      }
+    },
+    {
+      "task": "disassemble-v3",
+      "split": "holdout-reuse",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      },
+      "ours": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      }
+    },
+    {
+      "task": "push-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      },
+      "ours": {
+        "n_success": 65,
+        "n_episodes": 100,
+        "success_rate": 0.65
+      }
+    },
+    {
+      "task": "sweep-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 73,
+        "n_episodes": 100,
+        "success_rate": 0.73
+      },
+      "ours": {
+        "n_success": 87,
+        "n_episodes": 100,
+        "success_rate": 0.87
+      }
+    },
+    {
+      "task": "window-open-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 83,
+        "n_episodes": 100,
+        "success_rate": 0.83
+      },
+      "ours": {
+        "n_success": 81,
+        "n_episodes": 100,
+        "success_rate": 0.81
+      }
+    },
+    {
+      "task": "assembly-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "ours": {
+        "n_success": 72,
+        "n_episodes": 100,
+        "success_rate": 0.72
+      }
+    },
+    {
+      "task": "door-lock-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 57,
+        "n_episodes": 100,
+        "success_rate": 0.57
+      },
+      "ours": {
+        "n_success": 55,
+        "n_episodes": 100,
+        "success_rate": 0.55
+      }
+    },
+    {
+      "task": "reach-wall-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 82,
+        "n_episodes": 100,
+        "success_rate": 0.82
+      },
+      "ours": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      }
+    },
+    {
+      "task": "push-back-v3",
+      "split": "remaining",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 26,
+        "n_episodes": 100,
+        "success_rate": 0.26
+      },
+      "ours": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      }
+    },
+    {
+      "task": "push-wall-v3",
+      "split": "holdout-reuse",
+      "tier": "medium",
+      "base_a20": {
+        "n_success": 79,
+        "n_episodes": 100,
+        "success_rate": 0.79
+      },
+      "ours": {
+        "n_success": 91,
+        "n_episodes": 100,
+        "success_rate": 0.91
+      }
+    },
+    {
+      "task": "box-close-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 51,
+        "n_episodes": 100,
+        "success_rate": 0.51
+      },
+      "ours": {
+        "n_success": 47,
+        "n_episodes": 100,
+        "success_rate": 0.47
+      }
+    },
+    {
+      "task": "handle-pull-v3",
+      "split": "holdout-reuse",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 7,
+        "n_episodes": 100,
+        "success_rate": 0.07
+      },
+      "ours": {
+        "n_success": 59,
+        "n_episodes": 100,
+        "success_rate": 0.59
+      }
+    },
+    {
+      "task": "peg-insert-side-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 48,
+        "n_episodes": 100,
+        "success_rate": 0.48
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      }
+    },
+    {
+      "task": "stick-pull-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18
+      },
+      "ours": {
+        "n_success": 46,
+        "n_episodes": 100,
+        "success_rate": 0.46
+      }
+    },
+    {
+      "task": "basketball-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21
+      },
+      "ours": {
+        "n_success": 31,
+        "n_episodes": 100,
+        "success_rate": 0.31
+      }
+    },
+    {
+      "task": "dial-turn-v3",
+      "split": "holdout-reuse",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      }
+    },
+    {
+      "task": "faucet-close-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 90,
+        "n_episodes": 100,
+        "success_rate": 0.9
+      },
+      "ours": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "split": "holdout-reuse",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "ours": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      }
+    },
+    {
+      "task": "shelf-place-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "ours": {
+        "n_success": 20,
+        "n_episodes": 100,
+        "success_rate": 0.2
+      }
+    },
+    {
+      "task": "coffee-pull-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 30,
+        "n_episodes": 100,
+        "success_rate": 0.3
+      },
+      "ours": {
+        "n_success": 35,
+        "n_episodes": 100,
+        "success_rate": 0.35
+      }
+    },
+    {
+      "task": "peg-unplug-side-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 64,
+        "n_episodes": 100,
+        "success_rate": 0.64
+      },
+      "ours": {
+        "n_success": 81,
+        "n_episodes": 100,
+        "success_rate": 0.81
+      }
+    },
+    {
+      "task": "pick-place-wall-v3",
+      "split": "remaining",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 22,
+        "n_episodes": 100,
+        "success_rate": 0.22
+      },
+      "ours": {
+        "n_success": 50,
+        "n_episodes": 100,
+        "success_rate": 0.5
+      }
+    },
+    {
+      "task": "plate-slide-back-v3",
+      "split": "holdout-reuse",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 92,
+        "n_episodes": 100,
+        "success_rate": 0.92
+      },
+      "ours": {
+        "n_success": 100,
+        "n_episodes": 100,
+        "success_rate": 1.0
+      }
+    },
+    {
+      "task": "handle-pull-side-v3",
+      "split": "remaining",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 4,
+        "n_episodes": 100,
+        "success_rate": 0.04
+      },
+      "ours": {
+        "n_success": 21,
+        "n_episodes": 100,
+        "success_rate": 0.21
+      }
+    },
+    {
+      "task": "pick-out-of-hole-v3",
+      "split": "remaining",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 4,
+        "n_episodes": 100,
+        "success_rate": 0.04
+      },
+      "ours": {
+        "n_success": 81,
+        "n_episodes": 100,
+        "success_rate": 0.81
+      }
+    },
+    {
+      "task": "soccer-v3",
+      "split": "remaining",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 3,
+        "n_episodes": 100,
+        "success_rate": 0.03
+      },
+      "ours": {
+        "n_success": 18,
+        "n_episodes": 100,
+        "success_rate": 0.18
+      }
+    },
+    {
+      "task": "lever-pull-v3",
+      "split": "remaining",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 10,
+        "n_episodes": 100,
+        "success_rate": 0.1
+      },
+      "ours": {
+        "n_success": 3,
+        "n_episodes": 100,
+        "success_rate": 0.03
+      }
+    },
+    {
+      "task": "pick-place-v3",
+      "split": "remaining",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 24,
+        "n_episodes": 100,
+        "success_rate": 0.24
+      },
+      "ours": {
+        "n_success": 35,
+        "n_episodes": 100,
+        "success_rate": 0.35
+      }
+    },
+    {
+      "task": "reach-v3",
+      "split": "holdout-reuse",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      }
+    }
+  ]
+}
