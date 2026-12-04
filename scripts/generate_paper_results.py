@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Rebuild paper tables and figures from committed jsonl. No GPU, no rerun."""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results" / "general_task_benchmark"
+REPORTS = ROOT / "reports"
+PAPER = REPORTS / "paper"
+TABLES = PAPER / "tables"
+FIGURES = PAPER / "figures"
+HOLDOUT = [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3",
+]
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text().splitlines():
+        if line.strip():
+            rows.append(json.loads(line))
+    return rows
+
+
+def rate(path: Path) -> dict | None:
+    rows = read_jsonl(path)
+    if not rows:
+        return None
+    n = len(rows)
+    s = sum(bool(row["success"]) for row in rows)
+    return {"n_success": s, "n_episodes": n, "success_rate": s / n}
+
+
+def successes(path: Path) -> dict[str, bool]:
+    return {str(row["episode_id"]): bool(row["success"]) for row in read_jsonl(path)}
+
+
+def wilson(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n < 1:
+        return (float("nan"), float("nan"))
+    p = successes / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    spread = z * math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / denom
+    return (center - spread, center + spread)
+
+
+def write_csv(path: Path, rows: list[dict], fieldnames: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+
+
+def write_tex(path: Path, caption: str, header: list[str], rows: list[list[str]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cols = "l" + "r" * (len(header) - 1)
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        rf"\caption{{{caption}}}",
+        rf"\begin{{tabular}}{{{cols}}}",
+        r"\toprule",
+        " & ".join(header) + r" \\",
+        r"\midrule",
+    ]
+    for row in rows:
+        lines.append(" & ".join(row) + r" \\")
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+    path.write_text("\n".join(lines))
+
+
+def method_compare() -> dict:
+    summary = json.loads((RESULTS / "pca8_e50_method_compare" / "summary.json").read_text())
+    remaining = [row for row in summary["tasks"] if row["split"] == "remaining"]
+    holdout = [row for row in summary["tasks"] if row["split"] == "holdout-reuse"]
+    all_rows = summary["tasks"]
+
+    def macro(rows: list[dict], key: str) -> float:
+        return sum(row[key]["success_rate"] for row in rows) / len(rows)
+
+    return {
+        "tasks": all_rows,
+        "macros": {
+            "remaining25": {key: macro(remaining, key) for key in ("base_a20", "default", "top1", "t01")},
+            "holdout10": {key: macro(holdout, key) for key in ("base_a20", "default", "top1", "t01")},
+            "all35": {key: macro(all_rows, key) for key in ("base_a20", "default", "top1", "t01")},
+        },
+    }
+
+
+def paired(ours: dict[str, bool], other: dict[str, bool]) -> tuple[int, int, int]:
+    ids = sorted(set(ours) & set(other))
+    rescue = sum(1 for i in ids if ours[i] and not other[i])
+    lost = sum(1 for i in ids if other[i] and not ours[i])
+    return rescue, lost, len(ids)
+
+
+def save_fig(fig, name: str) -> list[Path]:
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    pdf = FIGURES / f"{name}.pdf"
+    png = FIGURES / f"{name}.png"
+    fig.savefig(pdf, bbox_inches="tight")
+    fig.savefig(png, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return [pdf, png]
+
+
+def figure_architecture() -> list[Path]:
+    fig, ax = plt.subplots(figsize=(8.5, 3.2))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3)
+    ax.axis("off")
+    boxes = [
+        (0.2, 1.1, "Frozen SmolVLA"),
+        (2.5, 1.1, "Pooled Last-H\n960-D"),
+        (4.8, 1.1, "PCA-8 keys"),
+        (7.1, 1.1, "Intention top-3\nvelocity mix"),
+    ]
+    for x, y, text in boxes:
+        ax.add_patch(plt.Rectangle((x, y), 2.0, 1.2, fill=False, linewidth=1.2))
+        ax.text(x + 1.0, y + 0.6, text, ha="center", va="center", fontsize=9)
+    for x in (2.2, 4.5, 6.8):
+        ax.annotate("", xy=(x + 0.3, 1.7), xytext=(x, 1.7), arrowprops=dict(arrowstyle="->"))
+    ax.set_title("Default PCA-8 intention steering")
+    return save_fig(fig, "fig1_architecture")
+
+
+def figure_35task(compare: dict) -> list[Path]:
+    macros = compare["macros"]["all35"]
+    labels = ["Base A20", "t≤0.1 off", "Top-1", "Intention k3"]
+    values = [macros["base_a20"], macros["t01"], macros["top1"], macros["default"]]
+    fig, ax = plt.subplots(figsize=(5.5, 3.4))
+    ax.bar(labels, [100 * v for v in values], color=["#9aa0a6", "#c5b0d5", "#8da0cb", "#1b9e77"])
+    ax.set_ylabel("Success rate (%)")
+    ax.set_ylim(0, 80)
+    ax.set_title("35-task PCA-8 nested E50")
+    for i, v in enumerate(values):
+        ax.text(i, 100 * v + 1.2, f"{100 * v:.1f}", ha="center", fontsize=8)
+    return save_fig(fig, "fig2_35task")
+
+
+def figure_representation() -> list[Path]:
+    widths = json.loads(
+        (RESULTS / "holdout10_representation_ablation" / "summary.json").read_text()
+    )["e50_width_macros"]
+    dims = [2, 4, 8, 16, 32, 64]
+    random = [widths[str(d)]["random"] for d in dims]
+    pca = [widths[str(d)]["pca"] for d in dims]
+    learned = [widths[str(d)]["compressor"] for d in dims]
+    fig, ax = plt.subplots(figsize=(6.0, 3.6))
+    ax.plot(dims, [100 * v for v in random], marker="o", label="Random")
+    ax.plot(dims, [100 * v for v in pca], marker="s", label="PCA")
+    ax.plot(
+        [d for d, v in zip(dims, learned) if v is not None],
+        [100 * v for v in learned if v is not None],
+        marker="^",
+        label="Learned compressor",
+    )
+    ax.axhline(69.0, linestyle="--", color="gray", linewidth=1, label="Raw Last-H")
+    ax.axhline(58.1, linestyle=":", color="gray", linewidth=1, label="Base A20")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(dims)
+    ax.set_xticklabels([str(d) for d in dims])
+    ax.set_xlabel("Retrieval-key dimension")
+    ax.set_ylabel("Holdout-10 success (%)")
+    ax.set_title("Representation efficiency (nested E50)")
+    ax.legend(fontsize=8)
+    return save_fig(fig, "fig3_representation")
+
+
+def figure_expert_autonomous(e100: dict | None) -> list[Path]:
+    continual = json.loads((RESULTS / "holdout10_pca8_continual" / "ours" / "summary.json").read_text())
+
+    def mean_key(key: str) -> float:
+        rates = [float(row[key]["success_rate"]) for row in continual["tasks"]]
+        return sum(rates) / len(rates)
+
+    labels = ["Base", "E10", "E50", "E10+A50\n(60)", "E10+A100\n(110)"]
+    values = [
+        mean_key("base_a20"),
+        mean_key("E10"),
+        mean_key("E50"),
+        mean_key("E10+A50"),
+        mean_key("E10+A100"),
+    ]
+    if e100 and e100.get("macro") is not None:
+        labels.insert(3, "E100\n(100)")
+        values.insert(3, e100["macro"])
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.bar(labels, [100 * v for v in values])
+    ax.set_ylabel("Holdout-10 success (%)")
+    ax.set_ylim(0, 85)
+    ax.set_title("Expert vs autonomous memory (PCA-8)")
+    return save_fig(fig, "fig4_expert_autonomous")
+
+
+def rts_macro() -> float:
+    rates = []
+    for task in HOLDOUT:
+        item = rate(RESULTS / "holdout10_retrieve_then_steer" / "eval" / "E50" / f"{task}.jsonl")
+        if item is None or item["n_episodes"] != 100:
+            raise SystemExit(f"missing RtS jsonl for {task}")
+        rates.append(item["success_rate"])
+    return sum(rates) / len(rates)
+
+
+def figure_competing(compare: dict) -> list[Path]:
+    labels = ["Base", "RtS-adapted", "Top-1", "Intention k3"]
+    hold = compare["macros"]["holdout10"]
+    values = [
+        100 * hold["base_a20"],
+        100 * rts_macro(),
+        100 * hold["top1"],
+        100 * hold["default"],
+    ]
+    fig, ax = plt.subplots(figsize=(5.5, 3.4))
+    ax.bar(labels, values)
+    ax.set_ylabel("Holdout-10 success (%)")
+    ax.set_title("Competing retrieval on nested E50")
+    ax.set_ylim(0, 85)
+    return save_fig(fig, "fig5_competing")
+
+
+def load_e100() -> dict | None:
+    path = RESULTS / "pca8_e100_holdout" / "summary.json"
+    if not path.exists():
+        return None
+    payload = json.loads(path.read_text())
+    if not payload.get("complete"):
+        return payload | {"macro": None}
+    rates = [row["e100"]["success_rate"] for row in payload["tasks"]]
+    return payload | {"macro": sum(rates) / len(rates)}
+
+
+def acquisition_counts() -> dict:
+    total50 = 0
+    total100 = 0
+    for task in HOLDOUT:
+        path = RESULTS / "holdout10_pca8_continual" / "ours" / "summary.json"
+        payload = json.loads(path.read_text())
+        row = next(item for item in payload["tasks"] if item["task"] == task)
+        total50 += int(row["attempts_to_a50"])
+        total100 += int(row["attempts_to_a100"])
+    return {
+        "attempts_to_a50": total50,
+        "attempts_to_a100": total100,
+        "second_500_attempts": total100 - total50,
+    }
+
+
+def main() -> int:
+    TABLES.mkdir(parents=True, exist_ok=True)
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    compare = method_compare()
+    e100 = load_e100()
+    acq = acquisition_counts()
+    rescue = lost = n = 0
+    for task in HOLDOUT:
+        ours = successes(
+            RESULTS / "holdout10_representation_ablation" / "eval" / "pca8" / "n50" / f"{task}.jsonl"
+        )
+        rts = successes(RESULTS / "holdout10_retrieve_then_steer" / "eval" / "E50" / f"{task}.jsonl")
+        r, l, k = paired(ours, rts)
+        rescue += r
+        lost += l
+        n += k
+    (PAPER / "generated_macros.json").write_text(
+        json.dumps(
+            {
+                "method_compare": compare["macros"],
+                "e100": None if not e100 else {"macro": e100.get("macro"), "complete": e100.get("complete")},
+                "acquisition": acq,
+                "rts_paired": {
+                    "ours_rescues": rescue,
+                    "ours_loses": lost,
+                    "n": n,
+                    "report_said": "ours rescues 91, loses 129",
+                },
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    rows = []
+    for split, macros in compare["macros"].items():
+        rows.append(
+            {
+                "split": split,
+                "base": f"{macros['base_a20']:.3f}",
+                "default_k3": f"{macros['default']:.3f}",
+                "top1": f"{macros['top1']:.3f}",
+                "t01": f"{macros['t01']:.3f}",
+            }
+        )
+    write_csv(TABLES / "experiment_b_35task.csv", rows, ["split", "base", "default_k3", "top1", "t01"])
+    write_tex(
+        TABLES / "experiment_b_35task.tex",
+        "PCA-8 nested E50 on the 35-task roster. Original shared-memory compressor benchmark excluded.",
+        ["Split", "Base A20", "Intention k3", "Top-1", r"t$\leq$0.1 off"],
+        [[r.replace("_", r"\_") for r in row.values()] for row in rows],
+    )
+    figure_architecture()
+    figure_35task(compare)
+    figure_representation()
+    figure_expert_autonomous(e100)
+    figure_competing(compare)
+    print(f"wrote {PAPER}", flush=True)
+    if e100 and e100.get("macro") is not None:
+        print(f"PCA-8 E100 macro {e100['macro']:.3f}", flush=True)
+    else:
+        print("PCA-8 E100 incomplete; fig4 omits E100 pending jsonl", flush=True)
+    print(
+        f"acquisition A50 {acq['attempts_to_a50']} A100 {acq['attempts_to_a100']} "
+        f"second500 {acq['second_500_attempts']}",
+        flush=True,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
