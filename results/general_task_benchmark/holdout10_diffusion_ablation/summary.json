@@ -1,0 +1,130 @@
+{
+  "protocol": "holdout10-diffusion-ablation",
+  "complete": true,
+  "encoder": "pca8",
+  "tasks": [
+    {
+      "task": "dial-turn-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "rts": {
+        "n_success": 34,
+        "n_episodes": 100,
+        "success_rate": 0.34
+      },
+      "intention_rts_init": {
+        "n_success": 31,
+        "n_episodes": 100,
+        "success_rate": 0.31
+      },
+      "intention_steer_t02": {
+        "n_success": 29,
+        "n_episodes": 100,
+        "success_rate": 0.29
+      },
+      "intention_steer_t01": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "rts_top10_dtw": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      }
+    },
+    {
+      "task": "hammer-v3",
+      "tier": "hard",
+      "base_a20": {
+        "n_success": 66,
+        "n_episodes": 100,
+        "success_rate": 0.66
+      },
+      "ours": {
+        "n_success": 75,
+        "n_episodes": 100,
+        "success_rate": 0.75
+      },
+      "rts": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
+      },
+      "intention_rts_init": {
+        "n_success": 60,
+        "n_episodes": 100,
+        "success_rate": 0.6
+      },
+      "intention_steer_t02": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
+      },
+      "intention_steer_t01": {
+        "n_success": 65,
+        "n_episodes": 100,
+        "success_rate": 0.65
+      },
+      "rts_top10_dtw": {
+        "n_success": 62,
+        "n_episodes": 100,
+        "success_rate": 0.62
+      }
+    },
+    {
+      "task": "reach-v3",
+      "tier": "very_hard",
+      "base_a20": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "ours": {
+        "n_success": 27,
+        "n_episodes": 100,
+        "success_rate": 0.27
+      },
+      "rts": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "intention_rts_init": {
+        "n_success": 44,
+        "n_episodes": 100,
+        "success_rate": 0.44
+      },
+      "intention_steer_t02": {
+        "n_success": 37,
+        "n_episodes": 100,
+        "success_rate": 0.37
+      },
+      "intention_steer_t01": {
+        "n_success": 39,
+        "n_episodes": 100,
+        "success_rate": 0.39
+      },
+      "rts_top10_dtw": {
+        "n_success": 33,
+        "n_episodes": 100,
+        "success_rate": 0.33
+      }
+    }
+  ],
+  "steer_time_min": {
+    "intention_steer_t02": 0.2,
+    "intention_steer_t01": 0.1
+  },
+  "flow_init_t0": 0.6,
+  "steer_steps": 25
+}

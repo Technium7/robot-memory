@@ -1,0 +1,26 @@
+{
+  "protocol": "pca8-e100-holdout",
+  "defaults": "pca8_intention_k3",
+  "encoder": "pca8",
+  "tasks": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "nested_sizes": [
+    10,
+    50,
+    100
+  ],
+  "memory": "nested same-task E100 seed 0",
+  "replan": 20,
+  "online_insertion": false,
+  "path_invariant_scale": false
+}

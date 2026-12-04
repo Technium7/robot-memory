@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Closed-loop continual learning with default PCA-8 keys.
+"""Closed-loop continual learning with PCA-8 keys.
 
 Frozen SmolVLA. Frozen 40-task PCA-8 projection (no compressor). Target-task
 memory only. Starts from nested expert E10 (seed 0) and inserts successful
-autonomous 50-step replan-span windows until A50, then A100. Retrieval is
-intention_k3. Replan 20, chunk 50, steer 25, memory weight 1.0.
+autonomous 50-step replan-span windows until A50, then A100. The steering
+method is default intention_k3, intention t<=0.1-off, or RtS-adapted, chosen
+by ``--method`` or by the best 10-task E50 macro among those three.
+Replan 20, chunk 50, steer 25, memory weight 1.0.
 Do not pass --path-invariant-scale.
 """
 
@@ -44,6 +46,12 @@ from eval_cross_task_smoothness import _silence_rollout_progress  # noqa: E402
 from eval_ema_holdout10_e50_full_h import _base_a20  # noqa: E402
 from eval_ema_holdout10_one_memory import _held_out, _mean, _rate  # noqa: E402
 from eval_ema_intention_m50 import CANDIDATES, CHUNK, HORIZON, MEMORY_SCALE, STEER_STEPS, _plans  # noqa: E402
+from eval_holdout10_diffusion_ablation import _make_steerer as _make_diffusion_steerer  # noqa: E402
+from eval_holdout10_intention_t01 import (  # noqa: E402
+    candidate_eval_path,
+    load_steering_macros,
+    select_best_steering,
+)
 from eval_holdout10_representation_ablation import (  # noqa: E402
     SIZES,
     _hidden_pool,
@@ -54,10 +62,13 @@ from eval_holdout10_representation_ablation import (  # noqa: E402
 )
 from eval_kv_steering import _rollout  # noqa: E402
 from eval_schedule_grid import _complete  # noqa: E402
+from robot_memory.rts_steering import RetrieveThenSteerAdapter  # noqa: E402
 from run_ema_compressor_task_holdout import holdout_root  # noqa: E402
 
 PROTOCOL = "holdout10-pca8-continual"
 ENCODER = f"pca{DEFAULT_PROJECTION_WIDTH}"
+METHODS = ("ours", "t01", "rts")
+METHOD = "ours"
 ACQUISITION_SEED = 0
 EXPERT_SIZE = 10
 EVAL_EPISODES = 100
@@ -99,7 +110,7 @@ class _QueryRecorder:
 
 
 def _output() -> Path:
-    return results_dir() / "general_task_benchmark" / "holdout10_pca8_continual"
+    return results_dir() / "general_task_benchmark" / "holdout10_pca8_continual" / METHOD
 
 
 def _transform():
@@ -243,16 +254,64 @@ def _steerer_bank(view: dict, *, expert_only: bool = False) -> dict:
     }
 
 
-def _make_steerer(runtime, view: dict, rate: float):
-    steerer = _make_projected_steerer(runtime, view, rate, _transform(), exponent="adaptive")
+def _timesteps(view: dict) -> list[int]:
+    stamps = view["timestep"]
+    if hasattr(stamps, "tolist"):
+        stamps = stamps.tolist()
+    return [int(value) for value in stamps]
+
+
+def _numpy_bank(view: dict):
+    z = view["z"]
+    actions = view["action_chunk"]
+    if hasattr(z, "detach"):
+        z = z.detach().cpu().numpy()
+        actions = actions.detach().cpu().numpy()
+    return z, actions
+
+
+def _make_steerer(runtime, view: dict, rate: float, method: str = METHOD):
+    if int(view["z"].shape[-1]) != DEFAULT_PROJECTION_WIDTH:
+        raise SystemExit(f"steerer bank is {tuple(view['z'].shape)}")
+    if method == "rts":
+        z, actions = _numpy_bank(view)
+        adapter = RetrieveThenSteerAdapter(
+            runtime["policy"],
+            z,
+            actions,
+            key_transform=_transform(),
+            episode_ids=list(view["episode_id"]),
+            timesteps=_timesteps(view),
+        )
+        return adapter
+    if method == "t01":
+        steerer = _make_diffusion_steerer(runtime, view, rate, "intention_steer_t01")
+    elif method == "ours":
+        steerer = _make_projected_steerer(runtime, view, rate, _transform(), exponent="adaptive")
+    else:
+        raise SystemExit(method)
     if steerer.encoder != "projected_h" or steerer.compressor is not None:
         raise SystemExit("PCA-8 continual steerer is not projected_h")
     inner = getattr(steerer.retriever, "retriever", steerer.retriever)
     if getattr(inner, "center_mean", None) is not None:
         raise SystemExit("PCA-8 continual applied an embedding center")
-    if int(view["z"].shape[-1]) != DEFAULT_PROJECTION_WIDTH:
-        raise SystemExit(f"steerer bank is {tuple(view['z'].shape)}")
+    if method == "t01" and float(steerer.steer_time_min) != 0.1:
+        raise SystemExit(f"t01 steer_time_min is {steerer.steer_time_min}")
+    if method == "ours" and getattr(steerer, "steer_time_min", None) not in (None, 0.0):
+        raise SystemExit("default PCA-8 should not cut off late steering")
     return steerer
+
+
+def _mean_selected_cosine(steerer) -> float | None:
+    if isinstance(steerer, RetrieveThenSteerAdapter):
+        values = []
+        for plan in steerer.plan_log:
+            top = plan.get("top10_cosine") or []
+            if top:
+                values.append(float(top[0]))
+        return _mean(values)
+    plans = _plans(steerer)
+    return _mean([float(row["selected_cosine"]) for row in plans if row.get("selected_cosine") is not None])
 
 
 def _eval_path(condition: str, task: str) -> Path:
@@ -267,16 +326,8 @@ def _acquisition_path(task: str) -> Path:
     return _output() / "acquisition" / f"{task}.jsonl"
 
 
-def _pca8_e50(task: str) -> dict:
-    path = (
-        results_dir()
-        / "general_task_benchmark"
-        / "holdout10_representation_ablation"
-        / "eval"
-        / ENCODER
-        / "n50"
-        / f"{task}.jsonl"
-    )
+def _reference_e50(task: str) -> dict:
+    path = candidate_eval_path(METHOD, task)
     if not path.exists():
         return {"n_episodes": 0, "n_success": 0, "success_rate": 0.0}
     return _rate(read_jsonl(path))
@@ -288,12 +339,14 @@ def write_report(held_out: list[str]) -> Path:
         "# Holdout PCA-8 closed-loop continual learning",
         "",
         f"Frozen SmolVLA and frozen 40-task PCA-{DEFAULT_PROJECTION_WIDTH} projection. "
-        "No compressor. Target-task memory only. Retrieval is `intention_k3` "
-        "(cosine top-3, five-step direction, steer 25, weight 1.0, "
-        "exponent `clip(r / selected_cosine, 0.05, 4)`). Replan 20. Starts from nested "
+        "No compressor. Target-task memory only. "
+        f"Steering method `{METHOD}` "
+        "(ours = default intention_k3 velocity mix; t01 = same with gamma=0 at t≤0.1; "
+        "rts = cosine top-10 + DTW elite + t0=0.6, not a published VLAC reproduction). "
+        "Replan 20. Starts from nested "
         f"expert E{EXPERT_SIZE} (seed 0) and inserts successful autonomous 50-step "
         "replan-span windows. No eviction. Baseline is unsteered replan-20 (Base A20). "
-        f"E50 is the existing nested expert PCA-{DEFAULT_PROJECTION_WIDTH} size-sweep arm.",
+        f"E50 is that method's nested expert PCA-{DEFAULT_PROJECTION_WIDTH} eval (100 online_eval).",
         "",
         "| Task | Tier | Base A20 | E10 | E50 | E10+A50 | E10+A100 | Attempts to A50 | Attempts to A100 |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -306,7 +359,7 @@ def write_report(held_out: list[str]) -> Path:
             "n_success": 0,
             "success_rate": 0.0,
         }
-        e50 = _pca8_e50(task)
+        e50 = _reference_e50(task)
         a50 = _rate(read_jsonl(_eval_path("E10+A50", task))) if _eval_path("E10+A50", task).exists() else {
             "n_episodes": 0,
             "n_success": 0,
@@ -375,7 +428,7 @@ def write_report(held_out: list[str]) -> Path:
         if parts:
             lines.append("Macro: " + ", ".join(parts) + ".")
             lines.append("")
-    report = reports_dir() / "general_task_benchmark" / "holdout10_pca8_continual.md"
+    report = reports_dir() / "general_task_benchmark" / f"holdout10_pca8_continual_{METHOD}.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(lines) + "\n")
     (output / "summary.json").write_text(
@@ -383,6 +436,7 @@ def write_report(held_out: list[str]) -> Path:
             {
                 "protocol": PROTOCOL,
                 "encoder": ENCODER,
+                "method": METHOD,
                 "complete": complete,
                 "replan": REPLAN_INTERVAL,
                 "chunk_size": CHUNK,
@@ -421,8 +475,8 @@ def _evaluate(
         if episode_id in done:
             continue
         record = manifest["episodes"][episode_id]
-        steerer = _make_steerer(runtime, view, rates[task])
-        if not isinstance(steerer, RetrievedActionSteerer):
+        steerer = _make_steerer(runtime, view, rates[task], METHOD)
+        if not isinstance(steerer, (RetrievedActionSteerer, RetrieveThenSteerAdapter)):
             raise SystemExit(f"{condition} {task} did not build a retrieved steerer")
         steerer.install()
         try:
@@ -437,12 +491,13 @@ def _evaluate(
                 ),
                 task=task,
             )
-            plans = _plans(steerer)
+            cosine = _mean_selected_cosine(steerer)
         finally:
             steerer.uninstall()
         stored = {
             "protocol": PROTOCOL,
             "condition": condition,
+            "method": METHOD,
             "encoder": ENCODER,
             "task": task,
             "episode_id": episode_id,
@@ -453,9 +508,7 @@ def _evaluate(
             "n_memory_windows": len(view["episode_id"]),
             "embedding_dim": DEFAULT_PROJECTION_WIDTH,
             "n_steered_chunks": steerer.n_chunks,
-            "mean_selected_cosine": _mean(
-                [float(row["selected_cosine"]) for row in plans if row.get("selected_cosine") is not None]
-            ),
+            "mean_selected_cosine": cosine,
         }
         append_unique_jsonl(path, stored, "episode_id")
         print(
@@ -477,8 +530,10 @@ def _acquire_one(
 ) -> dict:
     record = manifest["episodes"][candidate]
     view = _steerer_bank(bank.as_bank())
-    steerer = _make_steerer(runtime, view, rates[task])
-    recorder = _QueryRecorder(steerer.retriever)
+    steerer = _make_steerer(runtime, view, rates[task], METHOD)
+    recorder = None
+    if not isinstance(steerer, RetrieveThenSteerAdapter):
+        recorder = _QueryRecorder(steerer.retriever)
     steerer.install()
     try:
         episode = _rollout(
@@ -492,12 +547,17 @@ def _acquire_one(
             ),
             task=task,
         )
-        plan_actions = [_squeeze_plan(plan["actions"]) for plan in steerer.plan_log]
+        if isinstance(steerer, RetrieveThenSteerAdapter):
+            plan_actions = [_squeeze_plan(chunk) for chunk in steerer.executed_actions]
+            queries = torch.stack(steerer.query_embeddings, dim=0)
+        else:
+            plan_actions = [_squeeze_plan(plan["actions"]) for plan in steerer.plan_log]
+            queries = recorder.stacked()
         n_windows = 0
         if episode["success"]:
             windows = replan_span_windows(
                 plan_actions,
-                recorder.stacked(),
+                queries,
                 int(episode["n_steps"]),
                 chunk_size=CHUNK,
                 replan=REPLAN_INTERVAL,
@@ -518,10 +578,12 @@ def _acquire_one(
             )
             bank.save(_bank_path(task))
     finally:
-        recorder.uninstall()
+        if recorder is not None:
+            recorder.uninstall()
         steerer.uninstall()
     return {
         "protocol": PROTOCOL,
+        "method": METHOD,
         "encoder": ENCODER,
         "task": task,
         "episode_id": candidate,
@@ -657,11 +719,23 @@ def main() -> int:
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--max-attempts", type=int, default=MAX_ATTEMPTS)
     parser.add_argument("--tasks", nargs="*", default=None)
+    parser.add_argument("--method", choices=METHODS, default=None)
+    parser.add_argument("--select-best", action="store_true")
     args = parser.parse_args()
     apply_default_env()
+    global METHOD
+    held_out = _held_out()
+    macros = None
+    if args.select_best and args.method:
+        raise SystemExit("pass --select-best or --method, not both")
+    if args.select_best:
+        macros = load_steering_macros(held_out)
+        METHOD = select_best_steering(macros)
+        print(f"SELECT_BEST method={METHOD} macros={macros}", flush=True)
+    elif args.method:
+        METHOD = args.method
     output = _output()
     output.mkdir(parents=True, exist_ok=True)
-    held_out = _held_out()
     if args.report_only:
         write_report(held_out)
         return 0
@@ -681,7 +755,8 @@ def main() -> int:
             {
                 "protocol": PROTOCOL,
                 "held_out": held_out,
-                "method": "intention_k3",
+                "method": METHOD,
+                "e50_macros": macros,
                 "encoder": ENCODER,
                 "replan": REPLAN_INTERVAL,
                 "chunk_size": CHUNK,

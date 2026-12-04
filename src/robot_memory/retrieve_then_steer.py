@@ -268,3 +268,72 @@ def expected_euler_steps(start_time: float, num_steps: int) -> int:
         if steps > num_steps + 2:
             raise RuntimeError("expected_euler_steps exceeded the step budget")
     return steps
+
+
+class EliteDTWRetriever:
+    """PCA-key cosine top-10, DTW drop, softmax elite prior. No velocity mix."""
+
+    def __init__(
+        self,
+        keys: np.ndarray | Tensor,
+        actions: np.ndarray | Tensor,
+        *,
+        episode_ids: list[str] | None = None,
+        task_ids: list[str] | None = None,
+        timesteps: list[int] | None = None,
+        config: dict[str, Any] | None = None,
+    ) -> None:
+        self.embeddings = torch.as_tensor(keys, dtype=torch.float32).detach().cpu().contiguous()
+        self.action_chunks = torch.as_tensor(actions, dtype=torch.float32).detach().cpu().contiguous()
+        self.episode_ids = None if episode_ids is None else [str(value) for value in episode_ids]
+        self.task_ids = None if task_ids is None else [str(value) for value in task_ids]
+        self.timesteps = None if timesteps is None else [int(value) for value in timesteps]
+        self.config = {**HOLDOUT_RTS, **(config or {})}
+        self.center_mean = None
+        self.last_embedding: Tensor | None = None
+        self.last_diagnostics: dict[str, Any] | None = None
+        self.last_selected_chunks: Tensor | None = None
+        self.last_weights: Tensor | None = None
+
+    def retrieve(self, embedding: Tensor) -> Tensor:
+        query = embedding.detach().float().cpu().reshape(-1).numpy()
+        prior, info = plan_elite_action(
+            query,
+            self.embeddings.numpy(),
+            self.action_chunks.numpy(),
+            config=self.config,
+        )
+        kept = np.asarray(info["kept_shortlist_index"], dtype=np.int64)
+        kept_sim = np.asarray(info["kept_similarities"], dtype=np.float32)
+        if kept.size < 1:
+            raise RuntimeError("DTW elite retrieval kept no candidates")
+        order = np.argsort(-kept_sim)
+        kept = kept[order]
+        kept_sim = kept_sim[order]
+        weights = np.asarray(info["weights"], dtype=np.float32)[order]
+        prior_tensor = torch.as_tensor(prior, dtype=torch.float32)
+        self.last_embedding = self.embeddings[int(kept[0])]
+        self.last_selected_chunks = self.action_chunks.index_select(0, torch.as_tensor(kept, dtype=torch.long))
+        self.last_weights = torch.as_tensor(weights, dtype=torch.float32)
+        scores = [float(value) for value in kept_sim.tolist()]
+        episode_ids = None if self.episode_ids is None else [self.episode_ids[int(index)] for index in kept.tolist()]
+        source_tasks = None if self.task_ids is None else [self.task_ids[int(index)] for index in kept.tolist()]
+        chosen_times = None if self.timesteps is None else [self.timesteps[int(index)] for index in kept.tolist()]
+        self.last_diagnostics = {
+            "scores": scores,
+            "indices": [int(index) for index in kept.tolist()],
+            "episode_ids": episode_ids,
+            "source_tasks": source_tasks,
+            "timesteps": chosen_times,
+            "weights": [float(value) for value in weights.tolist()],
+            "n_distinct_episodes": None if episode_ids is None else len(set(episode_ids)),
+            "mode": "elite_dtw",
+            "top_k": int(self.config["top_k"]),
+            "selected_cosine": scores[0],
+            "top1_cosine": scores[0],
+            "dtw": info["dtw"],
+            "selected_source_task": None if not source_tasks else source_tasks[0],
+            "selected_episode_id": None if not episode_ids else episode_ids[0],
+            "selected_timestep": None if not chosen_times else chosen_times[0],
+        }
+        return prior_tensor

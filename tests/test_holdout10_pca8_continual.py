@@ -12,6 +12,19 @@ def test_default_encoder_is_pca8():
     assert DEFAULT_PROJECTION_WIDTH == 8
 
 
+def test_continual_methods_are_ours_t01_and_rts():
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    scripts = root / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from run_holdout10_pca8_continual import METHODS
+
+    assert METHODS == ("ours", "t01", "rts")
+
+
 def test_dynamic_bank_accepts_pca8_without_ema(tmp_path):
     signature = '{"mean":[0,0,0,0],"std":[1,1,1,1]}'
     bank = DynamicMemoryBank(

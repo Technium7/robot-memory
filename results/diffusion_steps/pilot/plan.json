@@ -1,0 +1,1512 @@
+{
+  "schema": 2,
+  "stage": "pilot",
+  "tasks": [
+    "assembly-v3",
+    "push-wall-v3",
+    "dial-turn-v3",
+    "basketball-v3",
+    "handle-pull-v3",
+    "lever-pull-v3",
+    "pick-out-of-hole-v3",
+    "reach-v3"
+  ],
+  "steps": [
+    10,
+    8,
+    6,
+    4
+  ],
+  "arms": [
+    "base",
+    "last_h"
+  ],
+  "offset": 0,
+  "limit": 25,
+  "device": "cuda",
+  "episodes": {
+    "assembly-v3": {
+      "assembly-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.045796, 0.840801, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50580
+      },
+      "assembly-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.076804, 0.757638, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50581
+      },
+      "assembly-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.060564, 0.760876, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50582
+      },
+      "assembly-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.082466, 0.75029, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50583
+      },
+      "assembly-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.030374, 0.775071, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50584
+      },
+      "assembly-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.002857, 0.762253, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50585
+      },
+      "assembly-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.007519, 0.84364, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50586
+      },
+      "assembly-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.047661, 0.793215, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50587
+      },
+      "assembly-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.037378, 0.847446, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50588
+      },
+      "assembly-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.067306, 0.764859, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50589
+      },
+      "assembly-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.085733, 0.814218, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50590
+      },
+      "assembly-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.008483, 0.839065, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50591
+      },
+      "assembly-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.012981, 0.806725, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50592
+      },
+      "assembly-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.08455, 0.835568, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50593
+      },
+      "assembly-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.055691, 0.813574, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50594
+      },
+      "assembly-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.05, 0.818207, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50595
+      },
+      "assembly-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.070999, 0.780589, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50596
+      },
+      "assembly-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.001287, 0.779235, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50597
+      },
+      "assembly-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.070151, 0.848393, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50598
+      },
+      "assembly-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.085623, 0.845736, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50599
+      },
+      "assembly-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(-0.016452, 0.802877, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50600
+      },
+      "assembly-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.089723, 0.82113, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50601
+      },
+      "assembly-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.013582, 0.813012, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50602
+      },
+      "assembly-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.049819, 0.820455, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50603
+      },
+      "assembly-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.061662, 0.812226, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50604
+      }
+    },
+    "push-wall-v3": {
+      "pw-000330": {
+        "seed": 50330,
+        "config_fingerprint": "obj=(0.047154, 0.641382, 0.019405)|target=(0.048716, 0.881067, 0.019405)",
+        "noise_seed": 50330
+      },
+      "pw-000331": {
+        "seed": 50331,
+        "config_fingerprint": "obj=(0.015076, 0.612146, 0.019405)|target=(0.039254, 0.897039, 0.019405)",
+        "noise_seed": 50331
+      },
+      "pw-000332": {
+        "seed": 50332,
+        "config_fingerprint": "obj=(0.035047, 0.60334, 0.019405)|target=(-0.015654, 0.876917, 0.019405)",
+        "noise_seed": 50332
+      },
+      "pw-000333": {
+        "seed": 50333,
+        "config_fingerprint": "obj=(0.045179, 0.614487, 0.019405)|target=(-0.039403, 0.862489, 0.019405)",
+        "noise_seed": 50333
+      },
+      "pw-000334": {
+        "seed": 50334,
+        "config_fingerprint": "obj=(-0.045333, 0.64221, 0.019405)|target=(0.020761, 0.858938, 0.019405)",
+        "noise_seed": 50334
+      },
+      "pw-000335": {
+        "seed": 50335,
+        "config_fingerprint": "obj=(-0.039487, 0.623854, 0.019405)|target=(-0.008614, 0.894332, 0.019405)",
+        "noise_seed": 50335
+      },
+      "pw-000336": {
+        "seed": 50336,
+        "config_fingerprint": "obj=(0.032456, 0.603884, 0.019405)|target=(0.033064, 0.883113, 0.019405)",
+        "noise_seed": 50336
+      },
+      "pw-000337": {
+        "seed": 50337,
+        "config_fingerprint": "obj=(0.031791, 0.621007, 0.019405)|target=(0.026837, 0.871349, 0.019405)",
+        "noise_seed": 50337
+      },
+      "pw-000338": {
+        "seed": 50338,
+        "config_fingerprint": "obj=(0.021761, 0.610632, 0.019405)|target=(0.013277, 0.85119, 0.019405)",
+        "noise_seed": 50338
+      },
+      "pw-000339": {
+        "seed": 50339,
+        "config_fingerprint": "obj=(-0.003639, 0.614305, 0.019405)|target=(0.006319, 0.882799, 0.019405)",
+        "noise_seed": 50339
+      },
+      "pw-000340": {
+        "seed": 50340,
+        "config_fingerprint": "obj=(-0.041531, 0.610524, 0.019405)|target=(0.014832, 0.858712, 0.019405)",
+        "noise_seed": 50340
+      },
+      "pw-000341": {
+        "seed": 50341,
+        "config_fingerprint": "obj=(-0.011434, 0.633804, 0.019405)|target=(-0.044428, 0.882134, 0.019405)",
+        "noise_seed": 50341
+      },
+      "pw-000342": {
+        "seed": 50342,
+        "config_fingerprint": "obj=(0.022968, 0.630812, 0.019405)|target=(0.021048, 0.857639, 0.019405)",
+        "noise_seed": 50342
+      },
+      "pw-000343": {
+        "seed": 50343,
+        "config_fingerprint": "obj=(5.1e-05, 0.601086, 0.019405)|target=(-0.036101, 0.874662, 0.019405)",
+        "noise_seed": 50343
+      },
+      "pw-000344": {
+        "seed": 50344,
+        "config_fingerprint": "obj=(-0.011806, 0.605626, 0.019405)|target=(0.04237, 0.869046, 0.019405)",
+        "noise_seed": 50344
+      },
+      "pw-000345": {
+        "seed": 50345,
+        "config_fingerprint": "obj=(-0.040492, 0.644285, 0.019405)|target=(-0.00967, 0.890106, 0.019405)",
+        "noise_seed": 50345
+      },
+      "pw-000346": {
+        "seed": 50346,
+        "config_fingerprint": "obj=(-0.003136, 0.605513, 0.019405)|target=(0.00549, 0.888288, 0.019405)",
+        "noise_seed": 50346
+      },
+      "pw-000347": {
+        "seed": 50347,
+        "config_fingerprint": "obj=(0.035858, 0.617087, 0.019405)|target=(-0.025946, 0.89878, 0.019405)",
+        "noise_seed": 50347
+      },
+      "pw-000348": {
+        "seed": 50348,
+        "config_fingerprint": "obj=(-0.024746, 0.620497, 0.019405)|target=(0.018864, 0.861291, 0.019405)",
+        "noise_seed": 50348
+      },
+      "pw-000349": {
+        "seed": 50349,
+        "config_fingerprint": "obj=(-0.032625, 0.64676, 0.019405)|target=(0.016157, 0.894599, 0.019405)",
+        "noise_seed": 50349
+      },
+      "pw-000350": {
+        "seed": 50350,
+        "config_fingerprint": "obj=(0.023892, 0.604874, 0.019405)|target=(-0.031991, 0.863037, 0.019405)",
+        "noise_seed": 50350
+      },
+      "pw-000351": {
+        "seed": 50351,
+        "config_fingerprint": "obj=(0.04337, 0.632678, 0.019405)|target=(0.028542, 0.899133, 0.019405)",
+        "noise_seed": 50351
+      },
+      "pw-000352": {
+        "seed": 50352,
+        "config_fingerprint": "obj=(-0.022083, 0.620305, 0.019405)|target=(0.046459, 0.893771, 0.019405)",
+        "noise_seed": 50352
+      },
+      "pw-000353": {
+        "seed": 50353,
+        "config_fingerprint": "obj=(-0.026988, 0.627698, 0.019405)|target=(0.025206, 0.894591, 0.019405)",
+        "noise_seed": 50353
+      },
+      "pw-000354": {
+        "seed": 50354,
+        "config_fingerprint": "obj=(-0.019517, 0.631104, 0.019405)|target=(0.043314, 0.883642, 0.019405)",
+        "noise_seed": 50354
+      }
+    },
+    "dial-turn-v3": {
+      "dial-turn-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.006763, 0.764447, 0.0)|target=(0.006763, 0.794447, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50580
+      },
+      "dial-turn-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.054328, 0.73255, 0.0)|target=(0.054328, 0.76255, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50581
+      },
+      "dial-turn-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.005228, 0.755481, 0.0)|target=(-0.005228, 0.785481, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50582
+      },
+      "dial-turn-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.077578, 0.749346, 0.0)|target=(0.077578, 0.779346, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50583
+      },
+      "dial-turn-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.026076, 0.717665, 0.0)|target=(0.026076, 0.747665, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50584
+      },
+      "dial-turn-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.018564, 0.796245, 0.0)|target=(0.018564, 0.826245, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50585
+      },
+      "dial-turn-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.069641, 0.759786, 0.0)|target=(0.069641, 0.789786, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50586
+      },
+      "dial-turn-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.024683, 0.701805, 0.0)|target=(0.024683, 0.731805, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50587
+      },
+      "dial-turn-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.006867, 0.768708, 0.0)|target=(0.006867, 0.798708, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50588
+      },
+      "dial-turn-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.032126, 0.766047, 0.0)|target=(0.032126, 0.796047, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50589
+      },
+      "dial-turn-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.059194, 0.735202, 0.0)|target=(-0.059194, 0.765202, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50590
+      },
+      "dial-turn-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.020512, 0.763186, 0.0)|target=(-0.020512, 0.793186, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50591
+      },
+      "dial-turn-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.000788, 0.77231, 0.0)|target=(0.000788, 0.80231, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50592
+      },
+      "dial-turn-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.053386, 0.758041, 0.0)|target=(-0.053386, 0.788041, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50593
+      },
+      "dial-turn-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.04747, 0.770569, 0.0)|target=(0.04747, 0.800569, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50594
+      },
+      "dial-turn-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.024653, 0.757706, 0.0)|target=(0.024653, 0.787706, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50595
+      },
+      "dial-turn-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.072239, 0.720921, 0.0)|target=(-0.072239, 0.750921, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50596
+      },
+      "dial-turn-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.035886, 0.796039, 0.0)|target=(-0.035886, 0.826039, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50597
+      },
+      "dial-turn-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.017673, 0.783201, 0.0)|target=(-0.017673, 0.813201, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50598
+      },
+      "dial-turn-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.016841, 0.779183, 0.0)|target=(0.016841, 0.809183, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50599
+      },
+      "dial-turn-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.086801, 0.714612, 0.0)|target=(-0.086801, 0.744612, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50600
+      },
+      "dial-turn-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.073001, 0.797785, 0.0)|target=(0.073001, 0.827785, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50601
+      },
+      "dial-turn-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.056506, 0.788119, 0.0)|target=(0.056506, 0.818119, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50602
+      },
+      "dial-turn-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.055969, 0.793041, 0.0)|target=(0.055969, 0.823041, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50603
+      },
+      "dial-turn-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.051801, 0.789009, 0.0)|target=(-0.051801, 0.819009, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50604
+      }
+    },
+    "basketball-v3": {
+      "basketball-v3-000580": {
+        "seed": 50607,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.002222, 0.68465, 0.03)|target=(-0.072721, 0.798626, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50607
+      },
+      "basketball-v3-000581": {
+        "seed": 50608,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.021174, 0.624747, 0.03)|target=(0.066935, 0.809266, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50608
+      },
+      "basketball-v3-000582": {
+        "seed": 50609,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.085938, 0.641366, 0.03)|target=(-0.024758, 0.802355, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50609
+      },
+      "basketball-v3-000583": {
+        "seed": 50610,
+        "config_fingerprint": "task=basketball-v3|obj=(0.052275, 0.617745, 0.03)|target=(0.056619, 0.774428, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50610
+      },
+      "basketball-v3-000584": {
+        "seed": 50611,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.049593, 0.633975, 0.03)|target=(0.045444, 0.814818, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50611
+      },
+      "basketball-v3-000585": {
+        "seed": 50612,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.035912, 0.689054, 0.03)|target=(-0.007324, 0.769774, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50612
+      },
+      "basketball-v3-000586": {
+        "seed": 50613,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.040189, 0.686559, 0.03)|target=(0.041021, 0.794537, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50613
+      },
+      "basketball-v3-000587": {
+        "seed": 50614,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.044459, 0.638122, 0.03)|target=(-0.063936, 0.814115, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50614
+      },
+      "basketball-v3-000588": {
+        "seed": 50615,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.01011, 0.611328, 0.03)|target=(-0.01117, 0.815002, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50615
+      },
+      "basketball-v3-000589": {
+        "seed": 50616,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.074506, 0.674829, 0.03)|target=(0.050643, 0.800265, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50616
+      },
+      "basketball-v3-000590": {
+        "seed": 50617,
+        "config_fingerprint": "task=basketball-v3|obj=(0.036619, 0.688083, 0.03)|target=(0.003176, 0.793155, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50617
+      },
+      "basketball-v3-000591": {
+        "seed": 50618,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.037326, 0.645894, 0.03)|target=(-0.046897, 0.776339, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50618
+      },
+      "basketball-v3-000592": {
+        "seed": 50619,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.075221, 0.690957, 0.03)|target=(0.083666, 0.807397, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50619
+      },
+      "basketball-v3-000593": {
+        "seed": 50620,
+        "config_fingerprint": "task=basketball-v3|obj=(0.082213, 0.655093, 0.03)|target=(0.060791, 0.794008, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50620
+      },
+      "basketball-v3-000594": {
+        "seed": 50621,
+        "config_fingerprint": "task=basketball-v3|obj=(0.099589, 0.640198, 0.03)|target=(0.02742, 0.799262, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50621
+      },
+      "basketball-v3-000595": {
+        "seed": 50622,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.031, 0.69051, 0.03)|target=(-0.047036, 0.782334, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50622
+      },
+      "basketball-v3-000596": {
+        "seed": 50623,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.063487, 0.659861, 0.03)|target=(0.076635, 0.791435, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50623
+      },
+      "basketball-v3-000597": {
+        "seed": 50624,
+        "config_fingerprint": "task=basketball-v3|obj=(0.054175, 0.668789, 0.03)|target=(0.010324, 0.804994, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50624
+      },
+      "basketball-v3-000598": {
+        "seed": 50625,
+        "config_fingerprint": "task=basketball-v3|obj=(0.036811, 0.636558, 0.03)|target=(-0.032249, 0.788742, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50625
+      },
+      "basketball-v3-000599": {
+        "seed": 50626,
+        "config_fingerprint": "task=basketball-v3|obj=(0.023349, 0.610247, 0.03)|target=(0.092741, 0.795902, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50626
+      },
+      "basketball-v3-000600": {
+        "seed": 50627,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.06167, 0.609078, 0.03)|target=(-0.022809, 0.767266, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50627
+      },
+      "basketball-v3-000601": {
+        "seed": 50628,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.066644, 0.60503, 0.03)|target=(0.099594, 0.775939, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50628
+      },
+      "basketball-v3-000602": {
+        "seed": 50629,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.084102, 0.613668, 0.03)|target=(0.095317, 0.808815, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50629
+      },
+      "basketball-v3-000603": {
+        "seed": 50630,
+        "config_fingerprint": "task=basketball-v3|obj=(-0.064988, 0.648121, 0.03)|target=(0.040403, 0.78897, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50630
+      },
+      "basketball-v3-000604": {
+        "seed": 50631,
+        "config_fingerprint": "task=basketball-v3|obj=(0.038733, 0.666772, 0.03)|target=(-0.020361, 0.77347, 0.25)|goal=(0.0, 0.9, 0.0)",
+        "noise_seed": 50631
+      }
+    },
+    "handle-pull-v3": {
+      "handle-pull-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.006763, 0.864447, -0.000964)|target=(0.006763, 0.648447, 0.171036)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50580
+      },
+      "handle-pull-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.054328, 0.83255, 0.000969)|target=(0.054328, 0.61655, 0.172969)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50581
+      },
+      "handle-pull-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.005228, 0.855481, 0.00048)|target=(-0.005228, 0.639481, 0.17248)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50582
+      },
+      "handle-pull-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.077578, 0.849346, 0.000924)|target=(0.077578, 0.633346, 0.172924)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50583
+      },
+      "handle-pull-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.026076, 0.817665, 0.000299)|target=(0.026076, 0.601665, 0.172299)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50584
+      },
+      "handle-pull-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.018564, 0.896245, 0.000616)|target=(0.018564, 0.680245, 0.172616)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50585
+      },
+      "handle-pull-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.069641, 0.859786, -2.3e-05)|target=(0.069641, 0.643786, 0.171977)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50586
+      },
+      "handle-pull-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.024683, 0.801805, 0.000792)|target=(0.024683, 0.585805, 0.172792)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50587
+      },
+      "handle-pull-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.006867, 0.868708, 0.000657)|target=(0.006867, 0.652708, 0.172657)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50588
+      },
+      "handle-pull-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.032126, 0.866047, 0.000512)|target=(0.032126, 0.650047, 0.172512)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50589
+      },
+      "handle-pull-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.059194, 0.835202, -0.000279)|target=(-0.059194, 0.619202, 0.171721)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50590
+      },
+      "handle-pull-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.020512, 0.863186, 0.000581)|target=(-0.020512, 0.647186, 0.172581)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50591
+      },
+      "handle-pull-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.000788, 0.87231, 9e-06)|target=(0.000788, 0.65631, 0.172009)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50592
+      },
+      "handle-pull-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.053386, 0.858041, 0.000867)|target=(-0.053386, 0.642041, 0.172867)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50593
+      },
+      "handle-pull-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.04747, 0.870569, 0.000476)|target=(0.04747, 0.654569, 0.172476)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50594
+      },
+      "handle-pull-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.024653, 0.857706, 0.000843)|target=(0.024653, 0.641706, 0.172843)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50595
+      },
+      "handle-pull-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.072239, 0.820921, 1.2e-05)|target=(-0.072239, 0.604921, 0.172012)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50596
+      },
+      "handle-pull-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.035886, 0.896039, 0.000111)|target=(-0.035886, 0.680039, 0.172111)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50597
+      },
+      "handle-pull-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.017673, 0.883201, -0.001)|target=(-0.017673, 0.667201, 0.171)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50598
+      },
+      "handle-pull-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.016841, 0.879183, 0.000263)|target=(0.016841, 0.663183, 0.172263)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50599
+      },
+      "handle-pull-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.086801, 0.814612, -0.000731)|target=(-0.086801, 0.598612, 0.171269)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50600
+      },
+      "handle-pull-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.073001, 0.897785, 0.000979)|target=(0.073001, 0.681785, 0.172979)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50601
+      },
+      "handle-pull-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.056506, 0.888119, 0.00079)|target=(0.056506, 0.672119, 0.17279)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50602
+      },
+      "handle-pull-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=handle-pull-v3|obj=(0.055969, 0.893041, 0.000578)|target=(0.055969, 0.677041, 0.172578)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50603
+      },
+      "handle-pull-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=handle-pull-v3|obj=(-0.051801, 0.889009, 0.000336)|target=(-0.051801, 0.673009, 0.172336)|goal=(0.0, 0.8, 0.14)",
+        "noise_seed": 50604
+      }
+    },
+    "lever-pull-v3": {
+      "lever-pull-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.006763, 0.764447, 0.0)|target=(0.126763, 0.764447, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50580
+      },
+      "lever-pull-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.054328, 0.73255, 0.0)|target=(0.174328, 0.73255, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50581
+      },
+      "lever-pull-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.005228, 0.755481, 0.0)|target=(0.114772, 0.755481, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50582
+      },
+      "lever-pull-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.077578, 0.749346, 0.0)|target=(0.197578, 0.749346, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50583
+      },
+      "lever-pull-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.026076, 0.717665, 0.0)|target=(0.146076, 0.717665, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50584
+      },
+      "lever-pull-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.018564, 0.796245, 0.0)|target=(0.138564, 0.796245, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50585
+      },
+      "lever-pull-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.069641, 0.759786, 0.0)|target=(0.189641, 0.759786, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50586
+      },
+      "lever-pull-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.024683, 0.701805, 0.0)|target=(0.144683, 0.701805, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50587
+      },
+      "lever-pull-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.006867, 0.768708, 0.0)|target=(0.126867, 0.768708, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50588
+      },
+      "lever-pull-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.032126, 0.766047, 0.0)|target=(0.152126, 0.766047, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50589
+      },
+      "lever-pull-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.059194, 0.735202, 0.0)|target=(0.060806, 0.735202, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50590
+      },
+      "lever-pull-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.020512, 0.763186, 0.0)|target=(0.099488, 0.763186, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50591
+      },
+      "lever-pull-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.000788, 0.77231, 0.0)|target=(0.120788, 0.77231, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50592
+      },
+      "lever-pull-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.053386, 0.758041, 0.0)|target=(0.066614, 0.758041, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50593
+      },
+      "lever-pull-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.04747, 0.770569, 0.0)|target=(0.16747, 0.770569, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50594
+      },
+      "lever-pull-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.024653, 0.757706, 0.0)|target=(0.144653, 0.757706, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50595
+      },
+      "lever-pull-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.072239, 0.720921, 0.0)|target=(0.047761, 0.720921, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50596
+      },
+      "lever-pull-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.035886, 0.796039, 0.0)|target=(0.084114, 0.796039, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50597
+      },
+      "lever-pull-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.017673, 0.783201, 0.0)|target=(0.102327, 0.783201, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50598
+      },
+      "lever-pull-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.016841, 0.779183, 0.0)|target=(0.136841, 0.779183, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50599
+      },
+      "lever-pull-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.086801, 0.714612, 0.0)|target=(0.033199, 0.714612, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50600
+      },
+      "lever-pull-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.073001, 0.797785, 0.0)|target=(0.193001, 0.797785, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50601
+      },
+      "lever-pull-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.056506, 0.788119, 0.0)|target=(0.176506, 0.788119, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50602
+      },
+      "lever-pull-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=lever-pull-v3|obj=(0.055969, 0.793041, 0.0)|target=(0.175969, 0.793041, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50603
+      },
+      "lever-pull-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=lever-pull-v3|obj=(-0.051801, 0.789009, 0.0)|target=(0.068199, 0.789009, 0.45)|goal=(0.12, 0.88, 0.05)",
+        "noise_seed": 50604
+      }
+    },
+    "pick-out-of-hole-v3": {
+      "pick-out-of-hole-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.045796, 0.590801, 0.215239)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50580
+      },
+      "pick-out-of-hole-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.076804, 0.507638, 0.24788)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50581
+      },
+      "pick-out-of-hole-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.060564, 0.510876, 0.200229)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50582
+      },
+      "pick-out-of-hole-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.082466, 0.50029, 0.189803)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50583
+      },
+      "pick-out-of-hole-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.030374, 0.525071, 0.210056)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50584
+      },
+      "pick-out-of-hole-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.002857, 0.512253, 0.275017)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50585
+      },
+      "pick-out-of-hole-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.007519, 0.59364, 0.274258)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50586
+      },
+      "pick-out-of-hole-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.047661, 0.543215, 0.199048)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50587
+      },
+      "pick-out-of-hole-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.037378, 0.597446, 0.199338)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50588
+      },
+      "pick-out-of-hole-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.067306, 0.514859, 0.205386)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50589
+      },
+      "pick-out-of-hole-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.085733, 0.564218, 0.190263)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50590
+      },
+      "pick-out-of-hole-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.008483, 0.589065, 0.236525)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50591
+      },
+      "pick-out-of-hole-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.012981, 0.556725, 0.19188)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50592
+      },
+      "pick-out-of-hole-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.08455, 0.585568, 0.238283)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50593
+      },
+      "pick-out-of-hole-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.055691, 0.563574, 0.280653)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50594
+      },
+      "pick-out-of-hole-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.05, 0.568207, 0.178153)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50595
+      },
+      "pick-out-of-hole-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.070999, 0.530589, 0.295523)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50596
+      },
+      "pick-out-of-hole-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.001287, 0.529235, 0.210102)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50597
+      },
+      "pick-out-of-hole-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.070151, 0.598393, 0.164957)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50598
+      },
+      "pick-out-of-hole-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.085623, 0.595736, 0.293957)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50599
+      },
+      "pick-out-of-hole-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(-0.016452, 0.552877, 0.161559)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50600
+      },
+      "pick-out-of-hole-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.089723, 0.57113, 0.267347)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50601
+      },
+      "pick-out-of-hole-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.013582, 0.563012, 0.187295)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50602
+      },
+      "pick-out-of-hole-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.049819, 0.570455, 0.296103)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50603
+      },
+      "pick-out-of-hole-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=pick-out-of-hole-v3|obj=(0.0, 0.75, 0.02)|target=(0.061662, 0.562226, 0.207139)|goal=(0.0, 0.6, 0.2)",
+        "noise_seed": 50604
+      }
+    },
+    "reach-v3": {
+      "reach-v3-000580": {
+        "seed": 50580,
+        "config_fingerprint": "task=reach-v3|obj=(0.025321, 0.60352, 0.02)|target=(0.045796, 0.890801, 0.158731)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50580
+      },
+      "reach-v3-000581": {
+        "seed": 50581,
+        "config_fingerprint": "task=reach-v3|obj=(0.013921, 0.631483, 0.02)|target=(-0.055533, 0.892767, 0.243005)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50581
+      },
+      "reach-v3-000582": {
+        "seed": 50582,
+        "config_fingerprint": "task=reach-v3|obj=(0.099358, 0.699237, 0.02)|target=(-0.064333, 0.816978, 0.216646)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50582
+      },
+      "reach-v3-000583": {
+        "seed": 50583,
+        "config_fingerprint": "task=reach-v3|obj=(0.05073, 0.640807, 0.02)|target=(-0.082466, 0.80029, 0.116338)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50583
+      },
+      "reach-v3-000584": {
+        "seed": 50584,
+        "config_fingerprint": "task=reach-v3|obj=(0.057632, 0.68651, 0.02)|target=(-0.058955, 0.886553, 0.226894)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50584
+      },
+      "reach-v3-000585": {
+        "seed": 50585,
+        "config_fingerprint": "task=reach-v3|obj=(0.064499, 0.665004, 0.02)|target=(-0.010574, 0.887699, 0.091749)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50585
+      },
+      "reach-v3-000586": {
+        "seed": 50586,
+        "config_fingerprint": "task=reach-v3|obj=(-0.024171, 0.67091, 0.02)|target=(0.007519, 0.89364, 0.257097)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50586
+      },
+      "reach-v3-000587": {
+        "seed": 50587,
+        "config_fingerprint": "task=reach-v3|obj=(0.046129, 0.617634, 0.02)|target=(-0.095395, 0.820872, 0.229186)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50587
+      },
+      "reach-v3-000588": {
+        "seed": 50588,
+        "config_fingerprint": "task=reach-v3|obj=(0.079076, 0.627177, 0.02)|target=(0.037378, 0.897446, 0.132231)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50588
+      },
+      "reach-v3-000589": {
+        "seed": 50589,
+        "config_fingerprint": "task=reach-v3|obj=(-0.074841, 0.610046, 0.02)|target=(-0.067306, 0.814859, 0.142311)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50589
+      },
+      "reach-v3-000590": {
+        "seed": 50590,
+        "config_fingerprint": "task=reach-v3|obj=(-0.021828, 0.687313, 0.02)|target=(-0.085733, 0.864218, 0.117104)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50590
+      },
+      "reach-v3-000591": {
+        "seed": 50591,
+        "config_fingerprint": "task=reach-v3|obj=(0.025578, 0.689666, 0.02)|target=(-0.008483, 0.889065, 0.194208)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50591
+      },
+      "reach-v3-000592": {
+        "seed": 50592,
+        "config_fingerprint": "task=reach-v3|obj=(0.027744, 0.685073, 0.02)|target=(0.012981, 0.856725, 0.1198)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50592
+      },
+      "reach-v3-000593": {
+        "seed": 50593,
+        "config_fingerprint": "task=reach-v3|obj=(-0.012331, 0.655664, 0.02)|target=(0.08455, 0.885568, 0.197138)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50593
+      },
+      "reach-v3-000594": {
+        "seed": 50594,
+        "config_fingerprint": "task=reach-v3|obj=(-0.005149, 0.649688, 0.02)|target=(0.055691, 0.863574, 0.267756)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50594
+      },
+      "reach-v3-000595": {
+        "seed": 50595,
+        "config_fingerprint": "task=reach-v3|obj=(-0.063919, 0.69032, 0.02)|target=(-0.05, 0.868207, 0.096922)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50595
+      },
+      "reach-v3-000596": {
+        "seed": 50596,
+        "config_fingerprint": "task=reach-v3|obj=(-0.025378, 0.628784, 0.02)|target=(0.070999, 0.830589, 0.292538)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50596
+      },
+      "reach-v3-000597": {
+        "seed": 50597,
+        "config_fingerprint": "task=reach-v3|obj=(0.039654, 0.611518, 0.02)|target=(-0.001287, 0.829235, 0.15017)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50597
+      },
+      "reach-v3-000598": {
+        "seed": 50598,
+        "config_fingerprint": "task=reach-v3|obj=(0.01671, 0.681283, 0.02)|target=(0.070151, 0.898393, 0.074929)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50598
+      },
+      "reach-v3-000599": {
+        "seed": 50599,
+        "config_fingerprint": "task=reach-v3|obj=(0.066246, 0.644516, 0.02)|target=(0.085623, 0.895736, 0.289928)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50599
+      },
+      "reach-v3-000600": {
+        "seed": 50600,
+        "config_fingerprint": "task=reach-v3|obj=(-0.028429, 0.646336, 0.02)|target=(-0.016452, 0.852877, 0.069265)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50600
+      },
+      "reach-v3-000601": {
+        "seed": 50601,
+        "config_fingerprint": "task=reach-v3|obj=(-0.002154, 0.616258, 0.02)|target=(0.089723, 0.87113, 0.245579)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50601
+      },
+      "reach-v3-000602": {
+        "seed": 50602,
+        "config_fingerprint": "task=reach-v3|obj=(0.02321, 0.644584, 0.02)|target=(0.013582, 0.863012, 0.112158)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50602
+      },
+      "reach-v3-000603": {
+        "seed": 50603,
+        "config_fingerprint": "task=reach-v3|obj=(0.021977, 0.667687, 0.02)|target=(0.049819, 0.870455, 0.293505)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50603
+      },
+      "reach-v3-000604": {
+        "seed": 50604,
+        "config_fingerprint": "task=reach-v3|obj=(-0.090661, 0.663805, 0.02)|target=(0.061662, 0.862226, 0.145231)|goal=(-0.1, 0.8, 0.2)",
+        "noise_seed": 50604
+      }
+    }
+  },
+  "planned_conditions": 64,
+  "planned_episodes": 1600,
+  "execution_order": [
+    [
+      "assembly-v3",
+      10,
+      "base"
+    ],
+    [
+      "assembly-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "assembly-v3",
+      8,
+      "base"
+    ],
+    [
+      "assembly-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "assembly-v3",
+      6,
+      "base"
+    ],
+    [
+      "assembly-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "assembly-v3",
+      4,
+      "base"
+    ],
+    [
+      "assembly-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "push-wall-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "push-wall-v3",
+      8,
+      "base"
+    ],
+    [
+      "push-wall-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "push-wall-v3",
+      6,
+      "base"
+    ],
+    [
+      "push-wall-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "push-wall-v3",
+      4,
+      "base"
+    ],
+    [
+      "push-wall-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "push-wall-v3",
+      10,
+      "base"
+    ],
+    [
+      "dial-turn-v3",
+      8,
+      "base"
+    ],
+    [
+      "dial-turn-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "dial-turn-v3",
+      6,
+      "base"
+    ],
+    [
+      "dial-turn-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "dial-turn-v3",
+      4,
+      "base"
+    ],
+    [
+      "dial-turn-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "dial-turn-v3",
+      10,
+      "base"
+    ],
+    [
+      "dial-turn-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "basketball-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "basketball-v3",
+      6,
+      "base"
+    ],
+    [
+      "basketball-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "basketball-v3",
+      4,
+      "base"
+    ],
+    [
+      "basketball-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "basketball-v3",
+      10,
+      "base"
+    ],
+    [
+      "basketball-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "basketball-v3",
+      8,
+      "base"
+    ],
+    [
+      "handle-pull-v3",
+      6,
+      "base"
+    ],
+    [
+      "handle-pull-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "handle-pull-v3",
+      4,
+      "base"
+    ],
+    [
+      "handle-pull-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "handle-pull-v3",
+      10,
+      "base"
+    ],
+    [
+      "handle-pull-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "handle-pull-v3",
+      8,
+      "base"
+    ],
+    [
+      "handle-pull-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "lever-pull-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "lever-pull-v3",
+      4,
+      "base"
+    ],
+    [
+      "lever-pull-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "lever-pull-v3",
+      10,
+      "base"
+    ],
+    [
+      "lever-pull-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "lever-pull-v3",
+      8,
+      "base"
+    ],
+    [
+      "lever-pull-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "lever-pull-v3",
+      6,
+      "base"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      4,
+      "base"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      10,
+      "base"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      8,
+      "base"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      6,
+      "base"
+    ],
+    [
+      "pick-out-of-hole-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "reach-v3",
+      4,
+      "last_h"
+    ],
+    [
+      "reach-v3",
+      10,
+      "base"
+    ],
+    [
+      "reach-v3",
+      10,
+      "last_h"
+    ],
+    [
+      "reach-v3",
+      8,
+      "base"
+    ],
+    [
+      "reach-v3",
+      8,
+      "last_h"
+    ],
+    [
+      "reach-v3",
+      6,
+      "base"
+    ],
+    [
+      "reach-v3",
+      6,
+      "last_h"
+    ],
+    [
+      "reach-v3",
+      4,
+      "base"
+    ]
+  ],
+  "tiers": {
+    "assembly-v3": "medium",
+    "push-wall-v3": "medium",
+    "handle-pull-v3": "hard",
+    "basketball-v3": "hard",
+    "dial-turn-v3": "hard",
+    "pick-out-of-hole-v3": "very_hard",
+    "lever-pull-v3": "very_hard",
+    "reach-v3": "very_hard"
+  },
+  "calibration": {
+    "assembly-v3": "0.51666667",
+    "push-wall-v3": "0.80000000",
+    "dial-turn-v3": "0.03333333",
+    "basketball-v3": "0.08333333",
+    "handle-pull-v3": "0.05000000",
+    "lever-pull-v3": "0.05000000",
+    "pick-out-of-hole-v3": "0.06666667",
+    "reach-v3": "0.23333333"
+  },
+  "protocol": {
+    "policy": "lerobot/smolvla_metaworld",
+    "chunk": 50,
+    "execute": 20,
+    "mask": 25,
+    "beta": 1,
+    "retrieval": "top1",
+    "bank": "shared_m50",
+    "schedule": "t^clip(calibration/cosine,0.05,4)",
+    "noise": "noise_at_one",
+    "audit_noise": false
+  },
+  "artifacts": {
+    "results/general_task_benchmark/summary.json": "994db56c64ad86181def299f313acadeeb0c94170baaf1d0a0b3781650edd42e",
+    "configs/general_task_benchmark.yaml": "7a8960e78ce35254ea9df2dc5de5870d9566d4ee0291e2134681d55a362d20b5",
+    "results/general_task_benchmark/steering_manifest.json": "857000747bbee20f72fb418f0181ff06e7034cee2e1b84c47f7c1932d74b5d09",
+    "results/general_task_benchmark/compressor/checkpoints/general_last_h.pt": "8ac7e5179796b19763505926c90a4fcf02314f64e498430d784f7c254d298dae",
+    "results/general_task_benchmark/compressor/checkpoints/general_last_h.json": "07b8d793544b668be8b275d458d7730697c55995d0b21b31b81315561b233e2d",
+    "results/general_task_benchmark/banks/shared_m50.npz": "4345d8ace0710eaaab362736216e4d047e4b25f4c36802c729d396e85d009584",
+    "results/general_task_benchmark/banks/shared_m50.json": "3f42308639d2306875820ad95187129d0495d9f23b19b60ff4b1a0e311720234",
+    "data/tasks/hand-insert-v3/manifest.json": "463a72fcc630ce63c33ef70fc89233e813af218d952269617edaf819fc82242c",
+    "data/tasks/plate-slide-v3/manifest.json": "50348b1ac479c0fe77c12ca0cc40e2356a6bd06a91596356f941ef62f2b2ff21",
+    "data/tasks/stick-push-v3/manifest.json": "dd27fc736f443bf7e1caac2ca33839f332dca34a541c332dc529c38e7a8aa975",
+    "data/tasks/sweep-into-v3/manifest.json": "bff9b31094839b7636cb05a759b735747cc061c51dab2b668cba570c4f0c6f09",
+    "data/tasks/drawer-open-v3/manifest.json": "e139ef2382d907bfd76d1617d321ad09d57782385ad9aee1d4b939dd26c8e8e5",
+    "data/tasks/bin-picking-v3/manifest.json": "7c5e189a701e94c199016fbe61e296783ad2be6cfbe998d72323179c8a8eacc5",
+    "data/tasks/coffee-push-v3/manifest.json": "e74ad746e90d25c099f0ab4dd6bd8897d51e4ed2b5cdabb56c16dd7f5a00e36b",
+    "data/tasks/disassemble-v3/manifest.json": "6660e85be1bc533d493fdcd8aa5a178b72eb59f0c7bed922521aba5ca0c6d956",
+    "data/tasks/push-v3/manifest.json": "0a0ae7fa301643bd6cdeab683804e99e2685518737682d3da6ff3145320784b0",
+    "data/tasks/sweep-v3/manifest.json": "cf5387ef3eca7474a8165e0eae8ca99a42b6f1bd17f1a437127cad0fbf549f97",
+    "data/tasks/window-open-v3/manifest.json": "49823c08d0d63dbb289691a60208f9837c85b13b0a53a73ac877b641089a8fef",
+    "data/tasks/assembly-v3/manifest.json": "062b1468b9023afd7c39b15458296bd49a49bbbd67f152ecd0b3f6bfe20f47ca",
+    "data/tasks/door-lock-v3/manifest.json": "d0a67a563cecb3bf6873974684ae641e95487f4e33a231b1092ed37b3810e6bb",
+    "data/tasks/reach-wall-v3/manifest.json": "8539fca936f9ee6b42e5476690f1065a25a4492df6a3be28ae3ebbbdc433c26c",
+    "data/tasks/push-back-v3/manifest.json": "0a7a29eceff9a9adc9a9fdc43d7e1be64ef5f23eb2917c0a1c3561eca6f341e7",
+    "data/kv_push_wall/manifest.json": "a4f56dd69b483f0157673c2ccd2d217830823b2db8d8e72725cd3b0fd320853c",
+    "data/tasks/box-close-v3/manifest.json": "6d65e23946cfef1353b6318359a97e7936bdfc0a1f30b93906ef9f8a63417351",
+    "data/tasks/handle-pull-v3/manifest.json": "abb8dac9709b125a75a2a578e4813028d43cf92f1aa448b68deff73f4e397319",
+    "data/tasks/peg-insert-side-v3/manifest.json": "70a48168066a3ad6d28e7d973b54f5b826fdaea03756a80e0553cb617eb03646",
+    "data/tasks/stick-pull-v3/manifest.json": "8bdc969101986ffd66ad3e4d1a96d36afb4b25b6976636132c718e5747bb82bd",
+    "data/tasks/basketball-v3/manifest.json": "76c9704741ca18881d4d3c9d5a774662e6d6bbbea063419c114d7c9a8de7ef60",
+    "data/tasks/dial-turn-v3/manifest.json": "b1f09129a6e93889e2e388ce0c2607a85248a2a73f414d2c93a5aaa3119053f7",
+    "data/tasks/faucet-close-v3/manifest.json": "ecf78cfbdcc657c6da802afdd4b167204779405d5b66911aa1e12bf5875efcf4",
+    "data/tasks/hammer-v3/manifest.json": "db78f36c5e705415ac53555dbbf32377bdbc12677f66288fc0e16f1dc7fbeb18",
+    "data/tasks/shelf-place-v3/manifest.json": "f7a563668025a9568780c2eaf0d0824129708875b8c5babba1d682cf1fd0964c",
+    "data/tasks/coffee-pull-v3/manifest.json": "7457ebb03006def04d5063ed18c3538876efdb35e7a8f42fd63c925f1e1e4529",
+    "data/tasks/peg-unplug-side-v3/manifest.json": "f5ca07c83a603d9d0220d55a95afb030dc78d75791711ba36cc46209e160806b",
+    "data/tasks/pick-place-wall-v3/manifest.json": "ed119adc45dc143a37a0c58f7e55324135d2738bb97ecd4fbc137458e48238cf",
+    "data/tasks/plate-slide-back-v3/manifest.json": "6f1ae7561813510d06cf05da2fd4e2220f90d4acf28a4f9c694e562a3e78379b",
+    "data/tasks/handle-pull-side-v3/manifest.json": "ef1c09995a26de205e384752db0f5a24e976f9c206cacbf291a3b8d36ac4d280",
+    "data/tasks/pick-out-of-hole-v3/manifest.json": "74fbe51e4a4fd514036e7c67d0d4d88fae32a963a1259559d6d2742a088b8a5a",
+    "data/tasks/soccer-v3/manifest.json": "9944584d3f46862a6d72e70e9210a88dbd8bc4a3f4de2d5640e338654a74e20a",
+    "data/tasks/lever-pull-v3/manifest.json": "05cd9ae83272dca32722da6477d153a308954fc103c5211639de16d933277ead",
+    "data/tasks/pick-place-v3/manifest.json": "e45e36e34ccdc1a83a3afbdf98b1c74734fe634fcccdfbca99d464f8273c75fc",
+    "data/tasks/reach-v3/manifest.json": "12d10df4676f04013ea5d8ef735d8cfd263c54ca756a995c30f2a26f3d188d91"
+  },
+  "sources": {
+    "scripts/run_diffusion_steps.py": "a49183b5db1f63b71ac90b394338f0839ba4877e45ab5d7886380c3a04d23f77",
+    "scripts/eval_kv_steering.py": "c65907bfa5270f24f06aa6788bd53a53018ce05bdbe99af497a8f729f42ba022",
+    "src/robot_memory/__init__.py": "1371b7ccfb6e1dcbecee53eb616ed031dcf9837b5f9992301088529cf75f89a1",
+    "src/robot_memory/action_blend.py": "9afa764ec3cd1cd1ff6524f30f5a25294cb225490f06b61f5f5e5582f3e391fd",
+    "src/robot_memory/action_clip.py": "2a47f16a21a39efc630acb7b2d586d586d5bb02fa15b13359a3dc2b1b7c1cb19",
+    "src/robot_memory/action_conditioned.py": "7e4d016fb592218e35cd4c3be08570a017bde386e895daa0993bfb69a0d0cbd0",
+    "src/robot_memory/action_invariant.py": "afc9ab99d88a552f7661991a57c70b8e81b2b8fc6e76eee9e2f57c56c0db8763",
+    "src/robot_memory/action_metrics.py": "6e2ddf97a598021b6e1d500895a63f9053cedf723574a996b94c3063ef2d72b3",
+    "src/robot_memory/adaptive_steering.py": "3a27c7eb2d162e9526d3db2ad923b96e56dd6ada62bf6c0bec55af19687b74b0",
+    "src/robot_memory/analysis.py": "4c463184a35658601011fa10119f653b131d6d053e27d08206145373bf4a06c8",
+    "src/robot_memory/autonomous_memory.py": "4337779aca6648dcb3dca22f070542303e68db37b98bee35eeaeb5dac962e9db",
+    "src/robot_memory/bounds_report.py": "6b434178c3b82919502255a4be3aa8e1de2215d39ea168f9eb8461e24dd8db34",
+    "src/robot_memory/broad_protocol.py": "95d3c7cef797ddad8d3af7e1472e9e4d044e69191d18fea03d1b20ae8c5fd8fa",
+    "src/robot_memory/broad_report.py": "873850d5950eb08257e685f9a4de3b84ed8d856f326e69145df0d9a138412e0f",
+    "src/robot_memory/command_correction.py": "37ce597253ee485c29396634705dcb2f61efc78c62a3980683d8af28c7d3c4ea",
+    "src/robot_memory/compare_videos.py": "97117d8998d4571bc8cd2a78fe4978f511d3c6404e0f96dc86b98e5572769987",
+    "src/robot_memory/compressor.py": "5da4692572864ee92b912266513cc97686c572e4e6ffbe65c628c3a4aa46fa0a",
+    "src/robot_memory/compressors.py": "fd6668b79df09bc1467ca8d98d2ced701a0c281a2d0571aa995ae7d1bfe66dd4",
+    "src/robot_memory/continual.py": "a4f75ecf773523dc0f09eeb011e76a1b050025d4f062e31b973351ebf562c9c6",
+    "src/robot_memory/continual_report.py": "bd40cecd0a9f46aa0134fd5d1920d0930b882d298c55ff0868e1a43b2223aa67",
+    "src/robot_memory/contrastive.py": "14e0520477314868512b49b8b40071b3c7909a2524ba4978e2398b2be1fdb734",
+    "src/robot_memory/dtw.py": "0482aee38740769412e6641ba37ce06b7bc4823129ab89c9d15b28eb4e5e7292",
+    "src/robot_memory/embedding_geometry.py": "20b26b195b0f13a470ca8728308472e61da60713e4eaca1c96060557e988c225",
+    "src/robot_memory/episodes.py": "4e62b97a4641b90eb631ed945f003d377a160d41b26e298189d8581c02b24252",
+    "src/robot_memory/expert_demo.py": "6be346172b00e5f817edc8c09ccf0206376d52d1d33ad6b0ab449ad94a73fa28",
+    "src/robot_memory/features.py": "7ec14902d81de84a0a41f45c12f3f8a7a9edad64c48ed9a8964a1be432949cdc",
+    "src/robot_memory/flow_probe.py": "cfb900886f868bed7b8049eb8b8e53ed387c6ae01ed0425de8b73ac1685a5e9b",
+    "src/robot_memory/flow_steering.py": "be3a246e84aa06b191d34c4ee715f6c79b6f1e551dde68ac5799f7fbcda54537",
+    "src/robot_memory/general_benchmark.py": "191c85616d20d7e45e24e97988325daece7536222627adc7cc8b75db8ac0b56c",
+    "src/robot_memory/general_report.py": "498496d7f6557c23e538b1d62805a9553cdd407640b83a1e8285f9229f406697",
+    "src/robot_memory/geometric_alignment.py": "fe6d3cd6856f27e7804c4241dbd9b531d4b4085e582814e1c652271e455e2eac",
+    "src/robot_memory/heldout.py": "84f64688a9649b348e031618c24e7b41ae986357fbc12b502bcd6ef7710d855b",
+    "src/robot_memory/hidden_states.py": "a39302e4af575dc768f8f61cfff05ef7141f34b90239e1270dad1a86bc3b9945",
+    "src/robot_memory/intent_retrieval.py": "40c3df7c41a30154e1c031a2849bece88f7c9cd0683b7b26516e6666babe0aa3",
+    "src/robot_memory/intent_steering.py": "2f093a98a5711df53886049eb8d577f80eb0c0dcfad55bc743da9320ebef57b7",
+    "src/robot_memory/kv_cache.py": "418817812470dea30035ed82006494bf7e08b21b72a87b493d0affd7ef420b14",
+    "src/robot_memory/manifest.py": "87c83945c33191b1dac5b5af2643b7d73946486acff9c93038644d93f267d441",
+    "src/robot_memory/memory_bank.py": "acf71275ac651e1938ef1f5dc63c75d7d1725ece63c17523e289dda680850e5e",
+    "src/robot_memory/motion_metrics.py": "fa76be8c8e7ba8324fa96dc6cffd0b3ebd28cab54a49bb0ae5ce7bef34bbdaa3",
+    "src/robot_memory/motion_trace.py": "7266ce09fc257a2efffe8d68d4df2b653cb271d2600269077c13c3614aaad058",
+    "src/robot_memory/multitask.py": "cb88311dd243879bd443a68ad7b217b0c400f180fb625969e6890347c532a414",
+    "src/robot_memory/online_oracle.py": "ee5d3ff681f52abeaa025c105b496a36cca86d801bb5dcda232bec6ebfddea67",
+    "src/robot_memory/oracle_retrieval.py": "923d0d710ee2450e83338657d1964989a7a50afa2a1af627ac11039527aea0c0",
+    "src/robot_memory/oracle_selector.py": "fbdc8c4e61c5f6521be7db6eeadea98bd307478cd7a038d61f95042aba9ce342",
+    "src/robot_memory/paths.py": "8f816229594e6d1793efc2c7c40b0d0562775494fe0f2f93138097915476e6ec",
+    "src/robot_memory/policy_runtime.py": "01ddc12aab5c63af821f723c6c1334cd6812e13cceed7e3d27f764e5a08d53cb",
+    "src/robot_memory/prefix_store.py": "c61046f029e608e0aa071e93a86836300a758512d5272e42ea4b78213abfff22",
+    "src/robot_memory/reporting.py": "bed7696b11dab5c6951826368de61db1982bebc3fdfe55ddaa5537921052285b",
+    "src/robot_memory/residual_memory.py": "4ab8c379614961c19e2f4dbda17a274983683f32f1fb0602b4fe9aba7edf893a",
+    "src/robot_memory/retrieval_eval.py": "a8c61c65bc249046d159c6bdba55b942eb61d227a645a81fc060b25997488b2b",
+    "src/robot_memory/retrieval_steering.py": "35149836bb263726ec41e8bb2fbf08ea3a94d5405800e8efb0a11edf66638d9f",
+    "src/robot_memory/retrieved_steering.py": "ffeb84dc1bf513e3a2092770a830ad690e7192a501fc3c4f5b8fbd062e41dc61",
+    "src/robot_memory/rollout_state.py": "44f498a07469cb611aba0e74da4309abc3d0f52d1d07606d400e73b72482a81c",
+    "src/robot_memory/scene.py": "ad88ce7822204d1774b2b84ada813aeca572d76d415591e9502bee93239ba4a8",
+    "src/robot_memory/shared_memory.py": "7c0df666a7ec3fc3bb2e1da605ab580e4ec5f3cba1f0a60874fe6fd5d8bc9ed7",
+    "src/robot_memory/sim_state.py": "8201b71705d7e60ed0ba0c34b7fc8567360ee14b6b70b6426c4021257d0361e5",
+    "src/robot_memory/smoothness_protocol.py": "928b21f564e50d78569a7c4224d7ea18d54d8f3f34664d75a7b9cffa254695c0",
+    "src/robot_memory/survey.py": "5a9e168a914de756f0aa22dcc05b961f71c4061d36d986ebe47c057368e900e2",
+    "src/robot_memory/task_roster.py": "9f709cb9291410295c8d8d0becec69a698732bd1077456ff8f4f3d09e40bf0f8",
+    "src/robot_memory/tasks.py": "960299243754f75d31e7927ad8e211f30f5d395362105fe930d4c823febda129",
+    "src/robot_memory/topk_report.py": "ef56b78134f10afb2e94e1a35177468437d789de83cf45f3d54047d91c8a3343",
+    "src/robot_memory/train_loop.py": "be1c2b28d60180b11c273fc14a771fa6761823158f80963e399556d131a4c9b7",
+    "src/robot_memory/trajectory_correction.py": "9e5ec5abf20cfc9c1e8b10e87e492cc0e93635f8f6c3a6e92acaf44f0e0c472c",
+    "src/robot_memory/transfer_stats.py": "f0a068ee43e47b3499992dbaa6a9533122ddbe3b2b13384e2e5961831237f8c4",
+    "src/robot_memory/versions.py": "8db8c203040701498082166ceeca748ccd60f43e2455f94ce30596818c8ec028"
+  }
+}

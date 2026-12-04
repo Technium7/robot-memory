@@ -1,0 +1,53 @@
+{
+  "protocol": "pca8-e50-method-compare",
+  "encoder": "pca8",
+  "default_retrieval_encoder": "pca8",
+  "methods": [
+    "top1",
+    "t01"
+  ],
+  "tasks": [
+    "hand-insert-v3",
+    "plate-slide-v3",
+    "stick-push-v3",
+    "sweep-into-v3",
+    "drawer-open-v3",
+    "bin-picking-v3",
+    "coffee-push-v3",
+    "disassemble-v3",
+    "push-v3",
+    "sweep-v3",
+    "window-open-v3",
+    "assembly-v3",
+    "door-lock-v3",
+    "reach-wall-v3",
+    "push-back-v3",
+    "push-wall-v3",
+    "box-close-v3",
+    "handle-pull-v3",
+    "peg-insert-side-v3",
+    "stick-pull-v3",
+    "basketball-v3",
+    "dial-turn-v3",
+    "faucet-close-v3",
+    "hammer-v3",
+    "shelf-place-v3",
+    "coffee-pull-v3",
+    "peg-unplug-side-v3",
+    "pick-place-wall-v3",
+    "plate-slide-back-v3",
+    "handle-pull-side-v3",
+    "pick-out-of-hole-v3",
+    "soccer-v3",
+    "lever-pull-v3",
+    "pick-place-v3",
+    "reach-v3"
+  ],
+  "memory": "nested same-task E50 seed 0",
+  "replan": 20,
+  "steer_time_min": 0.1,
+  "reuse": {
+    "default": "pca8_e50_remaining and holdout10_representation_ablation eval/pca8/n50",
+    "t01_holdout": "holdout10_intention_t01 / holdout10_diffusion_ablation intention_steer_t01"
+  }
+}

@@ -1,0 +1,36 @@
+# Authoritative default for PCA-8 intention velocity steering.
+# Historical experiment configs are not derived from this file.
+# Retrieval keys are an 8-D PCA of pooled Last-H, not a learned compressor.
+
+name: pca8_intention_k3
+policy: lerobot/smolvla_metaworld
+frozen_smolvla: true
+encoder: pca8
+pca_path: results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz
+pca_n_train_tasks: 40
+pca_n_train_rows: 125386
+pca_n_components: 8
+pca_whiten: false
+pca_l2_normalize: true
+input: pooled_last_h
+input_dim: 960
+retrieval: intention_k3
+retrieval_k: 3
+intention_horizon: 5
+intention_signal: direction
+selected_chunks: 1
+memory_weight: 1.0
+exponent: clip(r / cosine, 0.05, 4.0)
+exponent_floor: 0.05
+exponent_cap: 4.0
+similarity_threshold: null
+late_stage_cutoff: disabled
+steer_time_min: null
+chunk_size: 50
+steer_steps: 25
+replan: 20
+flow_steps: 10
+online_insertion: successful_executed_trajectories_only
+nested_acquisition_seed: 0
+eval_episodes: 100
+path_invariant_scale: false
