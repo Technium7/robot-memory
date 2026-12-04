@@ -8,7 +8,11 @@ if str(SCRIPTS) not in sys.path:
 
 from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH
 from robot_memory.task_roster import EVAL_TASKS
-from eval_pca8_e50_remaining import remaining_eval_tasks
+from eval_pca8_e50_remaining import (
+    EXPECTED_PCA_TRAIN_ROWS,
+    EXPECTED_PCA_TRAIN_TASKS,
+    remaining_eval_tasks,
+)
 
 
 HOLDOUT = [
@@ -37,3 +41,5 @@ def test_remaining_eval_tasks_are_eval_roster_minus_holdout():
 
 def test_default_projection_is_pca8():
     assert DEFAULT_PROJECTION_WIDTH == 8
+    assert EXPECTED_PCA_TRAIN_ROWS == 125386
+    assert EXPECTED_PCA_TRAIN_TASKS == 40
