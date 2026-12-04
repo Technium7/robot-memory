@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "protocol": "pca8-e50-reduced-step",
+  "starting_commit": "006d21550b5d9f4925bacd3c1ef718cd2940fe4b",
+  "stage": "smoke",
+  "tasks": [
+    "push-wall-v3",
+    "reach-v3"
+  ],
+  "budgets": [
+    10,
+    4
+  ],
+  "arms": [
+    "base",
+    "pca8"
+  ],
+  "episodes_per_task": 3,
+  "planned_episodes": 24,
+  "execution_order": [
+    [
+      "push-wall-v3",
+      10,
+      "base"
+    ],
+    [
+      "push-wall-v3",
+      10,
+      "pca8"
+    ],
+    [
+      "push-wall-v3",
+      4,
+      "base"
+    ],
+    [
+      "push-wall-v3",
+      4,
+      "pca8"
+    ],
+    [
+      "reach-v3",
+      10,
+      "pca8"
+    ],
+    [
+      "reach-v3",
+      4,
+      "base"
+    ],
+    [
+      "reach-v3",
+      4,
+      "pca8"
+    ],
+    [
+      "reach-v3",
+      10,
+      "base"
+    ]
+  ],
+  "episodes": {
+    "push-wall-v3": [
+      {
+        "episode_id": "pw-000330",
+        "seed": 50330,
+        "config_fingerprint": "obj=(0.047154, 0.641382, 0.019405)|target=(0.048716, 0.881067, 0.019405)",
+        "fingerprint_version": 1
+      },
+      {
+        "episode_id": "pw-000331",
+        "seed": 50331,
+        "config_fingerprint": "obj=(0.015076, 0.612146, 0.019405)|target=(0.039254, 0.897039, 0.019405)",
+        "fingerprint_version": 1
+      },
+      {
+        "episode_id": "pw-000332",
+        "seed": 50332,
+        "config_fingerprint": "obj=(0.035047, 0.60334, 0.019405)|target=(-0.015654, 0.876917, 0.019405)",
+        "fingerprint_version": 1
+      }
+    ],
+    "reach-v3": [
+      {
+        "episode_id": "reach-v3-000580",
+        "seed": 50580,
+        "config_fingerprint": "task=reach-v3|obj=(0.025321, 0.60352, 0.02)|target=(0.045796, 0.890801, 0.158731)|goal=(-0.1, 0.8, 0.2)",
+        "fingerprint_version": 2
+      },
+      {
+        "episode_id": "reach-v3-000581",
+        "seed": 50581,
+        "config_fingerprint": "task=reach-v3|obj=(0.013921, 0.631483, 0.02)|target=(-0.055533, 0.892767, 0.243005)|goal=(-0.1, 0.8, 0.2)",
+        "fingerprint_version": 2
+      },
+      {
+        "episode_id": "reach-v3-000582",
+        "seed": 50582,
+        "config_fingerprint": "task=reach-v3|obj=(0.099358, 0.699237, 0.02)|target=(-0.064333, 0.816978, 0.216646)|goal=(-0.1, 0.8, 0.2)",
+        "fingerprint_version": 2
+      }
+    ]
+  },
+  "calibration": {
+    "push-wall-v3": "0.80000000",
+    "reach-v3": "0.23333333"
+  },
+  "banks": {
+    "push-wall-v3": {
+      "path": "results/general_task_benchmark/holdout10_representation_ablation/banks/pca8/push-wall-v3_e50.npz",
+      "sha256": "dc57e5d35cb8821a5be78cbf18d25005de53f092fc6aa2cff63ec48d6af871bb",
+      "n_windows": 835,
+      "n_episodes": 50,
+      "key_dim": 8
+    },
+    "reach-v3": {
+      "path": "results/general_task_benchmark/holdout10_representation_ablation/banks/pca8/reach-v3_e50.npz",
+      "sha256": "ef765b9cfa1aa0a83e6bf8eeca06c23d0ffde04622fe608e8e96ead3956c482a",
+      "n_windows": 411,
+      "n_episodes": 50,
+      "key_dim": 8
+    }
+  },
+  "assets": {
+    "policy": "lerobot/smolvla_metaworld",
+    "pca8.npz": "72efb77d2804ab51de55d23676bb0ac3d16efa50c2ce196e92f9f88547239cb0",
+    "pca8_default.yaml": "4925dd8686dcebf341f115a93ae3854a6c0ccd61ea49cb8314b35085c6a42256",
+    "steering_manifest.json": "857000747bbee20f72fb418f0181ff06e7034cee2e1b84c47f7c1932d74b5d09",
+    "lerobot": "2b8aeee410753fcfaa44ec259707474bf6141b62",
+    "flow_probe.py": "cfb900886f868bed7b8049eb8b8e53ed387c6ae01ed0425de8b73ac1685a5e9b",
+    "eval_pca8_reduced_steps.py": "04170727c7badf10814055219ada7114be48ea2933495acff87eb5cb7f292001"
+  },
+  "controller": {
+    "chunk": 50,
+    "execute": 20,
+    "steer_steps": 25,
+    "memory_weight": 1.0,
+    "retrieval": "intention_k3",
+    "exponent": "clip(r_q / cosine, 0.05, 4.0)",
+    "late_cutoff": false,
+    "noise": "gaussian_at_t1",
+    "grid": "1, 1-1/S, ..., 1/S",
+    "encoder": "pca8",
+    "memory": "nested same-task E50 seed 0"
+  }
+}

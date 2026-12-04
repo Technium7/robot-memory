@@ -7,6 +7,7 @@ import csv
 import json
 import math
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -545,6 +546,44 @@ def main() -> int:
         print(f"reduced-step pilot {pilot['n_rollouts']} rollouts", flush=True)
     else:
         print("reduced-step pilot incomplete; fig6 omitted", flush=True)
+    pca8_root = ROOT / "results" / "diffusion_steps" / "pca8_e50_holdout10" / "sweep"
+    if (pca8_root / "plan.json").exists():
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from report_pca8_reduced_steps import write_report
+
+        pca8 = write_report(pca8_root)
+        if pca8.get("complete"):
+            pca8_rows = []
+            for steps in (10, 8, 6, 4):
+                base = next(row for row in pca8["cells"] if row["flow_steps"] == steps and row["arm"] == "base")
+                memory = next(row for row in pca8["cells"] if row["flow_steps"] == steps and row["arm"] == "pca8")
+                pca8_rows.append(
+                    {
+                        "flow_evaluations": steps,
+                        "base_success": f"{base['macro_success']:.3f}",
+                        "memory_success": f"{memory['macro_success']:.3f}",
+                        "base_p50_ms": f"{base['latency_ms_p50']:.1f}",
+                        "base_p95_ms": f"{base['latency_ms_p95']:.1f}",
+                        "memory_p50_ms": f"{memory['latency_ms_p50']:.1f}",
+                        "memory_p95_ms": f"{memory['latency_ms_p95']:.1f}",
+                    }
+                )
+            write_csv(
+                TABLES / "experiment_h_pca8_reduced_step.csv",
+                pca8_rows,
+                [
+                    "flow_evaluations",
+                    "base_success",
+                    "memory_success",
+                    "base_p50_ms",
+                    "base_p95_ms",
+                    "memory_p50_ms",
+                    "memory_p95_ms",
+                ],
+            )
+            print("PCA-8 reduced-step sweep complete; wrote fig6_reduced_step_pca8", flush=True)
+        else:
+            print("PCA-8 reduced-step sweep incomplete; fig6_reduced_step_pca8 omitted", flush=True)
     return 0
 
 
