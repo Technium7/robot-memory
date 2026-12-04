@@ -75,6 +75,11 @@ results/general_task_benchmark/compressor/checkpoints/*
 !results/general_task_benchmark/calibration/**
 !results/general_task_benchmark/online/
 !results/general_task_benchmark/online/**
+!results/general_task_benchmark/sync20_mask25/
+!results/general_task_benchmark/sync20_mask25/**
+!results/general_task_benchmark/ema_intention_m50/
+!results/general_task_benchmark/ema_intention_m50/**
+results/general_task_benchmark/ema_intention_m50/run.log
 !results/general_task_benchmark/exponent_sweep/
 !results/general_task_benchmark/exponent_sweep/**
 !results/general_task_benchmark/low_success_memory/
