@@ -1,0 +1,843 @@
+{
+  "stage": "smoke",
+  "coverage": {
+    "assembly-v3": {
+      "tier": "medium",
+      "expected": 3,
+      "common": 3,
+      "completed": {
+        "10:base": 3,
+        "10:last_h": 3,
+        "4:base": 3,
+        "4:last_h": 3,
+        "1:base": 3,
+        "1:last_h": 3
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "4:base": [],
+        "4:last_h": [],
+        "1:base": [],
+        "1:last_h": []
+      },
+      "paired_episode_ids": [
+        "assembly-v3-000580",
+        "assembly-v3-000581",
+        "assembly-v3-000582"
+      ]
+    },
+    "dial-turn-v3": {
+      "tier": "hard",
+      "expected": 3,
+      "common": 3,
+      "completed": {
+        "10:base": 3,
+        "10:last_h": 3,
+        "4:base": 3,
+        "4:last_h": 3,
+        "1:base": 3,
+        "1:last_h": 3
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "4:base": [],
+        "4:last_h": [],
+        "1:base": [],
+        "1:last_h": []
+      },
+      "paired_episode_ids": [
+        "dial-turn-v3-000580",
+        "dial-turn-v3-000581",
+        "dial-turn-v3-000582"
+      ]
+    }
+  },
+  "tier_coverage": {
+    "hard": {
+      "tasks_with_pairs": 1,
+      "tasks_planned": 1,
+      "common_episode_ids": 3,
+      "planned_episode_ids": 3
+    },
+    "medium": {
+      "tasks_with_pairs": 1,
+      "tasks_planned": 1,
+      "common_episode_ids": 3,
+      "planned_episode_ids": 3
+    }
+  },
+  "arms": {
+    "10:base": {
+      "task_macro_success": 0.5,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 0.6666666666666666,
+        "dial-turn-v3": 0.3333333333333333
+      },
+      "latency_samples": 86,
+      "episode_wall_seconds_mean": 22.835874640998856,
+      "episode_wall_seconds_total": 137.01524784599314,
+      "environment_reset_seconds_mean": 0.48122938433274004,
+      "environment_step_seconds_mean": 10.308111183073683,
+      "replans": 92,
+      "denoiser_calls": 920,
+      "prefix_calls": 92,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 341.63476100366097,
+      "latency_ms_p95": 422.5196204970416,
+      "denoiser_ms_p50": 272.90896129608154,
+      "denoiser_ms_p95": 356.7323658466339,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "10:last_h": {
+      "task_macro_success": 0.5,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 1,
+        "dial-turn-v3": 0
+      },
+      "latency_samples": 84,
+      "episode_wall_seconds_mean": 22.383504177996656,
+      "episode_wall_seconds_total": 134.30102506797994,
+      "environment_reset_seconds_mean": 0.446179919000618,
+      "environment_step_seconds_mean": 10.028556876859511,
+      "replans": 90,
+      "denoiser_calls": 900,
+      "prefix_calls": 90,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 351.7903319952893,
+      "latency_ms_p95": 453.3012354571838,
+      "denoiser_ms_p50": 280.68915271759033,
+      "denoiser_ms_p95": 348.7993306159973,
+      "retrieval_ms_p50": 4.212848994939122,
+      "retrieval_ms_p95": 8.269819403358268
+    },
+    "4:base": {
+      "task_macro_success": 0.5,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 0.6666666666666666,
+        "dial-turn-v3": 0.3333333333333333
+      },
+      "latency_samples": 87,
+      "episode_wall_seconds_mean": 22.081812516829814,
+      "episode_wall_seconds_total": 132.49087510097888,
+      "environment_reset_seconds_mean": 0.4565810698380422,
+      "environment_step_seconds_mean": 11.058170925292265,
+      "replans": 93,
+      "denoiser_calls": 372,
+      "prefix_calls": 93,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 204.80627000506502,
+      "latency_ms_p95": 267.92235410248395,
+      "denoiser_ms_p50": 121.83833694458008,
+      "denoiser_ms_p95": 168.7802391052246,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "4:last_h": {
+      "task_macro_success": 0.5,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 1,
+        "dial-turn-v3": 0
+      },
+      "latency_samples": 84,
+      "episode_wall_seconds_mean": 20.370360597832285,
+      "episode_wall_seconds_total": 122.2221635869937,
+      "environment_reset_seconds_mean": 0.49050566816489055,
+      "environment_step_seconds_mean": 10.240583316422999,
+      "replans": 90,
+      "denoiser_calls": 360,
+      "prefix_calls": 90,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 203.01383600599365,
+      "latency_ms_p95": 276.34457879757974,
+      "denoiser_ms_p50": 115.59569454193115,
+      "denoiser_ms_p95": 171.1379277229309,
+      "retrieval_ms_p50": 4.357393001555465,
+      "retrieval_ms_p95": 10.252525545365641
+    },
+    "1:base": {
+      "task_macro_success": 0,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 0,
+        "dial-turn-v3": 0
+      },
+      "latency_samples": 144,
+      "episode_wall_seconds_mean": 31.691261449166632,
+      "episode_wall_seconds_total": 190.1475686949998,
+      "environment_reset_seconds_mean": 0.5321525464993707,
+      "environment_step_seconds_mean": 17.262385939289135,
+      "replans": 150,
+      "denoiser_calls": 150,
+      "prefix_calls": 150,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 117.49888649501372,
+      "latency_ms_p95": 170.88878490030766,
+      "denoiser_ms_p50": 31.793167114257816,
+      "denoiser_ms_p95": 46.901189422607416,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "1:last_h": {
+      "task_macro_success": 0.3333333333333333,
+      "episodes": 6,
+      "per_task_success": {
+        "assembly-v3": 0.6666666666666666,
+        "dial-turn-v3": 0
+      },
+      "latency_samples": 104,
+      "episode_wall_seconds_mean": 22.992727421500604,
+      "episode_wall_seconds_total": 137.95636452900362,
+      "environment_reset_seconds_mean": 0.4935599534971213,
+      "environment_step_seconds_mean": 12.277618808582096,
+      "replans": 110,
+      "denoiser_calls": 110,
+      "prefix_calls": 110,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 125.25296500098193,
+      "latency_ms_p95": 177.00049400737043,
+      "denoiser_ms_p50": 32.07729530334473,
+      "denoiser_ms_p95": 45.845629882812496,
+      "retrieval_ms_p50": 4.535175510682166,
+      "retrieval_ms_p95": 10.213523899437858
+    }
+  },
+  "comparisons": {
+    "1:base_step_cost": {
+      "macro": {
+        "difference": -0.5,
+        "ci95": [
+          -0.8333333333333333,
+          -0.16666666666666666
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.6666666666666666,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "1:memory_step_cost": {
+      "macro": {
+        "difference": -0.16666666666666666,
+        "ci95": [
+          -0.5,
+          0.0
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "1:memory_gain": {
+      "macro": {
+        "difference": 0.3333333333333333,
+        "ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.6666666666666666,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "1:practical_tradeoff": {
+      "macro": {
+        "difference": -0.16666666666666666,
+        "ci95": [
+          -0.5,
+          0.0
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        }
+      },
+      "median_latency_ratio_to_base10": 0.3666282805444371
+    },
+    "1:sensitivity_interaction": {
+      "macro": {
+        "difference": 0.3333333333333333,
+        "ci95": [
+          -0.33333333333333337,
+          0.8333333333333333
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.3333333333333333,
+          "ci95": [
+            -1.0,
+            1.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.3333333333333333,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "4:base_step_cost": {
+      "macro": {
+        "difference": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "4:memory_step_cost": {
+      "macro": {
+        "difference": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "4:memory_gain": {
+      "macro": {
+        "difference": 0.0,
+        "ci95": [
+          -0.33333333333333337,
+          0.33333333333333337
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.3333333333333333,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "4:practical_tradeoff": {
+      "macro": {
+        "difference": 0.0,
+        "ci95": [
+          -0.33333333333333337,
+          0.3333333333333333
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.3333333333333333,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1.0,
+            0.0
+          ]
+        }
+      },
+      "median_latency_ratio_to_base10": 0.5942423288823884
+    },
+    "4:sensitivity_interaction": {
+      "macro": {
+        "difference": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 6758,
+  "coverage_complete": true,
+  "completed_rollouts": 36,
+  "planned_rollouts": 36,
+  "progress": {
+    "status": "complete",
+    "active_condition": null,
+    "completed_episodes": 36,
+    "planned_episodes": 36,
+    "elapsed_seconds": 1466.3261120820098,
+    "active_elapsed_seconds": 1466.3261120820098,
+    "eta_seconds": 0.0,
+    "condition_attempts": [
+      {
+        "task": "assembly-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/assembly-v3/base_a20_flow10.log",
+        "elapsed_seconds": 100.41412044101162,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/assembly-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 72.43329964501027,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/assembly-v3/base_a20_flow4.log",
+        "elapsed_seconds": 112.66214717499679,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/assembly-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 68.80089003700414,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 1,
+        "arm": "base",
+        "log": "flow1/base/assembly-v3/base_a20_flow1.log",
+        "elapsed_seconds": 144.08695135200105,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 1,
+        "arm": "last_h",
+        "log": "flow1/last_h/assembly-v3/last_h_m50_a20_s25_flow1.log",
+        "elapsed_seconds": 100.96234243699291,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/dial-turn-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 160.1986418239976,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/dial-turn-v3/base_a20_flow4.log",
+        "elapsed_seconds": 124.50584971299395,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/dial-turn-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 151.25919079101004,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 1,
+        "arm": "base",
+        "log": "flow1/base/dial-turn-v3/base_a20_flow1.log",
+        "elapsed_seconds": 146.60784561799665,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 1,
+        "arm": "last_h",
+        "log": "flow1/last_h/dial-turn-v3/last_h_m50_a20_s25_flow1.log",
+        "elapsed_seconds": 150.58202174399048,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/dial-turn-v3/base_a20_flow10.log",
+        "elapsed_seconds": 133.64229686600447,
+        "completed_episodes": 3,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      }
+    ]
+  },
+  "failed_conditions": [],
+  "unresolved_failures": [],
+  "preflight_failure": null,
+  "smoke_checks": {
+    "fully_paired_first_replans": 6,
+    "noise_mismatches": [],
+    "published_10_step_comparison": [
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000580",
+        "differences": {}
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000581",
+        "differences": {}
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000582",
+        "differences": {
+          "n_steps": [
+            102,
+            99
+          ]
+        }
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000580",
+        "differences": {}
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000581",
+        "differences": {}
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000582",
+        "differences": {
+          "n_steps": [
+            89,
+            87
+          ]
+        }
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000580",
+        "differences": {}
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000581",
+        "differences": {}
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000582",
+        "differences": {
+          "success": [
+            false,
+            true
+          ],
+          "n_steps": [
+            500,
+            132
+          ]
+        }
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000580",
+        "differences": {}
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000581",
+        "differences": {}
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000582",
+        "differences": {}
+      }
+    ],
+    "published_10_step_subset": [
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000580",
+        "success": true,
+        "length": 98,
+        "seed": 50580,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.045796, 0.840801, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50580
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000581",
+        "success": false,
+        "length": 500,
+        "seed": 50581,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.076804, 0.757638, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50581
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "base",
+        "episode_id": "assembly-v3-000582",
+        "success": true,
+        "length": 102,
+        "seed": 50582,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.060564, 0.760876, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50582
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000580",
+        "success": true,
+        "length": 98,
+        "seed": 50580,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.045796, 0.840801, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50580
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000581",
+        "success": true,
+        "length": 83,
+        "seed": 50581,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.076804, 0.757638, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50581
+      },
+      {
+        "task": "assembly-v3",
+        "arm": "last_h",
+        "episode_id": "assembly-v3-000582",
+        "success": true,
+        "length": 89,
+        "seed": 50582,
+        "config_fingerprint": "task=assembly-v3|obj=(0.0, 0.6, 0.02)|target=(0.060564, 0.760876, 0.1)|goal=(0.1, 0.8, 0.1)",
+        "noise_seed": 50582
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000580",
+        "success": false,
+        "length": 500,
+        "seed": 50580,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.006763, 0.764447, 0.0)|target=(0.006763, 0.794447, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50580
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000581",
+        "success": false,
+        "length": 500,
+        "seed": 50581,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.054328, 0.73255, 0.0)|target=(0.054328, 0.76255, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50581
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "base",
+        "episode_id": "dial-turn-v3-000582",
+        "success": false,
+        "length": 500,
+        "seed": 50582,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.005228, 0.755481, 0.0)|target=(-0.005228, 0.785481, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50582
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000580",
+        "success": false,
+        "length": 500,
+        "seed": 50580,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.006763, 0.764447, 0.0)|target=(0.006763, 0.794447, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50580
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000581",
+        "success": false,
+        "length": 500,
+        "seed": 50581,
+        "config_fingerprint": "task=dial-turn-v3|obj=(0.054328, 0.73255, 0.0)|target=(0.054328, 0.76255, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50581
+      },
+      {
+        "task": "dial-turn-v3",
+        "arm": "last_h",
+        "episode_id": "dial-turn-v3-000582",
+        "success": false,
+        "length": 500,
+        "seed": 50582,
+        "config_fingerprint": "task=dial-turn-v3|obj=(-0.005228, 0.755481, 0.0)|target=(-0.005228, 0.785481, 0.03)|goal=(0.0, 0.73, 0.08)",
+        "noise_seed": 50582
+      }
+    ],
+    "passed": true
+  },
+  "full_runtime_projection": null
+}

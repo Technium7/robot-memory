@@ -1,0 +1,6846 @@
+{
+  "method": "base",
+  "memory_episodes": null,
+  "n_success": 13,
+  "n_episodes": 25,
+  "success_rate": 0.52,
+  "wilson_low": 0.334982179531473,
+  "wilson_high": 0.6996899607103998,
+  "episodes": [
+    {
+      "seed": 50580,
+      "success": true,
+      "n_steps": 65,
+      "sum_reward": 448.7072723586227,
+      "max_reward": 10.0,
+      "wall_seconds": 6.954727265998372,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 4,
+      "denoiser_calls": 16,
+      "prefix_calls": 4,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.1491495704650879,
+          "inference_seconds": 1.4608754530054284,
+          "extra_backbone_calls": 0,
+          "warmup": true,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1694128303527832,
+          "inference_seconds": 0.25920449499972165,
+          "extra_backbone_calls": 0,
+          "warmup": true,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1090305290222168,
+          "inference_seconds": 0.22245125799963716,
+          "extra_backbone_calls": 0,
+          "warmup": true,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10975376129150391,
+          "inference_seconds": 0.15692306400160305,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 1.306792053001118,
+      "environment_step_seconds": 2.215738529965165,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000580",
+      "noise_seed": 50580,
+      "config_fingerprint": "task=reach-v3|obj=(0.025321, 0.60352, 0.02)|target=(0.045796, 0.890801, 0.158731)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50581,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 2839.376095613822,
+      "max_reward": 8.761298148315388,
+      "wall_seconds": 31.081912338006077,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.10037222290039062,
+          "inference_seconds": 0.14840413500496652,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1380978240966797,
+          "inference_seconds": 0.208309604000533,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09029974365234375,
+          "inference_seconds": 0.14194949400553014,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10381139183044434,
+          "inference_seconds": 0.18317627100623213,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14905728149414063,
+          "inference_seconds": 0.19833345799997915,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.144929536819458,
+          "inference_seconds": 0.1930106700019678,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11276326370239258,
+          "inference_seconds": 0.20563953300006688,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13359161758422852,
+          "inference_seconds": 0.18274155299877748,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09746812629699707,
+          "inference_seconds": 0.16386646599858068,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.15196486473083495,
+          "inference_seconds": 0.22983564100286458,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07611974334716796,
+          "inference_seconds": 0.12760494400572497,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10807567977905273,
+          "inference_seconds": 0.19054029599647038,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13822467231750488,
+          "inference_seconds": 0.21162047600955702,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11808028984069824,
+          "inference_seconds": 0.19594041499658488,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11665833473205567,
+          "inference_seconds": 0.19918348001374397,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11575004768371581,
+          "inference_seconds": 0.20148066799447406,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1184840316772461,
+          "inference_seconds": 0.21793931600404903,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08110815811157226,
+          "inference_seconds": 0.12383133701223414,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12099017524719238,
+          "inference_seconds": 0.17310711200116202,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16945705795288085,
+          "inference_seconds": 0.2515056839911267,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11677868843078613,
+          "inference_seconds": 0.17082374499295838,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11283341026306153,
+          "inference_seconds": 0.16026772400073241,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10829459381103515,
+          "inference_seconds": 0.19031476799864322,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10794825649261475,
+          "inference_seconds": 0.18969525799911935,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11554124641418458,
+          "inference_seconds": 0.20629128100699745,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.04652382800122723,
+      "environment_step_seconds": 17.163368550958694,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000581",
+      "noise_seed": 50581,
+      "config_fingerprint": "task=reach-v3|obj=(0.013921, 0.631483, 0.02)|target=(-0.055533, 0.892767, 0.243005)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50582,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 1108.5022918340624,
+      "max_reward": 6.143339977223618,
+      "wall_seconds": 31.13176677399315,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.10068182373046874,
+          "inference_seconds": 0.18578365500434302,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1095975685119629,
+          "inference_seconds": 0.20753640700422693,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10058678436279297,
+          "inference_seconds": 0.14782027699402533,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1195844783782959,
+          "inference_seconds": 0.17525246999866795,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14415942764282227,
+          "inference_seconds": 0.2195611239876598,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11115228652954101,
+          "inference_seconds": 0.1613931999891065,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13973395156860352,
+          "inference_seconds": 0.2176112830056809,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08034054470062256,
+          "inference_seconds": 0.12957287300378084,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09340092658996582,
+          "inference_seconds": 0.14344234600139316,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1011471996307373,
+          "inference_seconds": 0.19002894799632486,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14812761688232423,
+          "inference_seconds": 0.23384489999443758,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1049072608947754,
+          "inference_seconds": 0.1505722150031943,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11669807815551758,
+          "inference_seconds": 0.16815534599300008,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1110788173675537,
+          "inference_seconds": 0.19546782701218035,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09921622276306152,
+          "inference_seconds": 0.1453975260083098,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1443859519958496,
+          "inference_seconds": 0.19464625300315674,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13411008071899413,
+          "inference_seconds": 0.21415821800474077,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14418048286437987,
+          "inference_seconds": 0.22225334600079805,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1336624641418457,
+          "inference_seconds": 0.2466020449937787,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08119302368164062,
+          "inference_seconds": 0.12920810999639798,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10894268798828124,
+          "inference_seconds": 0.18967813199560624,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08453721618652343,
+          "inference_seconds": 0.13280767599644605,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13792793464660644,
+          "inference_seconds": 0.2265054820018122,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0939388484954834,
+          "inference_seconds": 0.14106576300400775,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10933705711364747,
+          "inference_seconds": 0.15671014400140848,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05475687301077414,
+      "environment_step_seconds": 17.58930094074458,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000582",
+      "noise_seed": 50582,
+      "config_fingerprint": "task=reach-v3|obj=(0.099358, 0.699237, 0.02)|target=(-0.064333, 0.816978, 0.216646)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50583,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 1407.541992144145,
+      "max_reward": 3.447857573956321,
+      "wall_seconds": 31.340495892989566,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.11098300743103028,
+          "inference_seconds": 0.1919299800065346,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12655827140808104,
+          "inference_seconds": 0.20443676300055813,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10875254249572754,
+          "inference_seconds": 0.1832403590087779,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10749219131469727,
+          "inference_seconds": 0.21259159100009128,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10309209632873535,
+          "inference_seconds": 0.18799669700092636,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14490284824371338,
+          "inference_seconds": 0.18970302699017338,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07853584003448487,
+          "inference_seconds": 0.1249248799867928,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10092668914794922,
+          "inference_seconds": 0.1917590449884301,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0993745288848877,
+          "inference_seconds": 0.14487836600164883,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.15501209449768066,
+          "inference_seconds": 0.23496934500872158,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08446473693847656,
+          "inference_seconds": 0.13322820999019314,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14152278518676759,
+          "inference_seconds": 0.22749632099294104,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09409714889526367,
+          "inference_seconds": 0.13638421198993456,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08546182250976563,
+          "inference_seconds": 0.14267686000675894,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10231766510009765,
+          "inference_seconds": 0.18190185699495487,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08600563240051269,
+          "inference_seconds": 0.13876226800493896,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0978446102142334,
+          "inference_seconds": 0.14913214000989683,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11907257652282714,
+          "inference_seconds": 0.19992083399847616,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11160310554504395,
+          "inference_seconds": 0.21032621500489768,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14502431678771974,
+          "inference_seconds": 0.22499980400607456,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12570470237731934,
+          "inference_seconds": 0.24365893099457026,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09841474914550781,
+          "inference_seconds": 0.15299259099992923,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06464492702484131,
+          "inference_seconds": 0.11307936400407925,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.18617087936401366,
+          "inference_seconds": 0.2667169859923888,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13845423889160155,
+          "inference_seconds": 0.19308367499615997,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.055504389994894154,
+      "environment_step_seconds": 17.543392875013524,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000583",
+      "noise_seed": 50583,
+      "config_fingerprint": "task=reach-v3|obj=(0.05073, 0.640807, 0.02)|target=(-0.082466, 0.80029, 0.116338)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50584,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 2319.172647772351,
+      "max_reward": 8.746697471565977,
+      "wall_seconds": 31.91045576700708,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.12251270294189454,
+          "inference_seconds": 0.20595985899853986,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11510124588012695,
+          "inference_seconds": 0.16761359800875653,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10406559944152832,
+          "inference_seconds": 0.15560581099998672,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16981801605224608,
+          "inference_seconds": 0.2529517270013457,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09389196968078613,
+          "inference_seconds": 0.14848194499791134,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08091612815856934,
+          "inference_seconds": 0.1462700279953424,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.123560640335083,
+          "inference_seconds": 0.20329475600738078,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11516108703613281,
+          "inference_seconds": 0.191884376006783,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12207954978942871,
+          "inference_seconds": 0.2022980949986959,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13673119735717773,
+          "inference_seconds": 0.21837531500204932,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12940214538574218,
+          "inference_seconds": 0.21179607999511063,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12392877006530761,
+          "inference_seconds": 0.21315439700265415,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12768511962890625,
+          "inference_seconds": 0.17801385300117545,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1266288661956787,
+          "inference_seconds": 0.1809585830051219,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09986163139343261,
+          "inference_seconds": 0.18554667600255925,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07911814498901368,
+          "inference_seconds": 0.12577199899533298,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1403831024169922,
+          "inference_seconds": 0.22891263000201434,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12229958343505859,
+          "inference_seconds": 0.20470494800247252,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14383187103271483,
+          "inference_seconds": 0.19061816000612453,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13173782348632812,
+          "inference_seconds": 0.21681207900110167,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09639529609680175,
+          "inference_seconds": 0.15356692299246788,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16833129501342772,
+          "inference_seconds": 0.24280654299946036,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08383465576171875,
+          "inference_seconds": 0.13824230500904378,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14143273735046386,
+          "inference_seconds": 0.22782822798762936,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1143499526977539,
+          "inference_seconds": 0.2064395479974337,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05498171200451907,
+      "environment_step_seconds": 17.94057248388708,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000584",
+      "noise_seed": 50584,
+      "config_fingerprint": "task=reach-v3|obj=(0.057632, 0.68651, 0.02)|target=(-0.058955, 0.886553, 0.226894)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50585,
+      "success": true,
+      "n_steps": 146,
+      "sum_reward": 1061.42483777212,
+      "max_reward": 10.0,
+      "wall_seconds": 9.225099973991746,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 8,
+      "denoiser_calls": 32,
+      "prefix_calls": 8,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.11470550537109375,
+          "inference_seconds": 0.20292183999845292,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08525772857666016,
+          "inference_seconds": 0.13661921200400684,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08868208122253418,
+          "inference_seconds": 0.13487586000701413,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.107063232421875,
+          "inference_seconds": 0.18988736299797893,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09671811294555664,
+          "inference_seconds": 0.15485569699376356,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07858831977844238,
+          "inference_seconds": 0.13205741500132717,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11624038314819336,
+          "inference_seconds": 0.2068597100005718,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10758547019958496,
+          "inference_seconds": 0.18317653200938366,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05230816199036781,
+      "environment_step_seconds": 5.256103897103458,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000585",
+      "noise_seed": 50585,
+      "config_fingerprint": "task=reach-v3|obj=(0.064499, 0.665004, 0.02)|target=(-0.010574, 0.887699, 0.091749)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50586,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 2009.590492486174,
+      "max_reward": 8.405695515142504,
+      "wall_seconds": 31.629241719987476,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.160830078125,
+          "inference_seconds": 0.23726884300413076,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09018121719360352,
+          "inference_seconds": 0.13875005900627002,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.113070463180542,
+          "inference_seconds": 0.17551192399696447,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12803001594543456,
+          "inference_seconds": 0.20669044800160918,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11178639984130859,
+          "inference_seconds": 0.19088856100279372,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16080012512207031,
+          "inference_seconds": 0.21454417999484576,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09681494522094726,
+          "inference_seconds": 0.15041016999748535,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1009648323059082,
+          "inference_seconds": 0.1777763989957748,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08322857666015625,
+          "inference_seconds": 0.12943329100380652,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11781139183044434,
+          "inference_seconds": 0.19641675699676853,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1477710418701172,
+          "inference_seconds": 0.20620599400717765,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09846393775939942,
+          "inference_seconds": 0.15340134799771477,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12491228866577149,
+          "inference_seconds": 0.1990245579945622,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12796182250976562,
+          "inference_seconds": 0.20580723400053103,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16158681678771972,
+          "inference_seconds": 0.2397441219945904,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08935907173156739,
+          "inference_seconds": 0.1354944709892152,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10430361557006836,
+          "inference_seconds": 0.18075583499739878,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10704630088806152,
+          "inference_seconds": 0.15462584000488278,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11306067085266114,
+          "inference_seconds": 0.1946182690007845,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10670822238922119,
+          "inference_seconds": 0.15955970399954822,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06746406364440918,
+          "inference_seconds": 0.12182887300150469,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10600320053100586,
+          "inference_seconds": 0.19484311099222396,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12787632179260253,
+          "inference_seconds": 0.20788215000357013,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10901360130310059,
+          "inference_seconds": 0.1912664359988412,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1564263687133789,
+          "inference_seconds": 0.28424240699678194,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.0448331849911483,
+      "environment_step_seconds": 17.82882566015178,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000586",
+      "noise_seed": 50586,
+      "config_fingerprint": "task=reach-v3|obj=(-0.024171, 0.67091, 0.02)|target=(0.007519, 0.89364, 0.257097)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50587,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 1162.1152564496165,
+      "max_reward": 4.197642518474537,
+      "wall_seconds": 31.521537187989452,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.11422150421142578,
+          "inference_seconds": 0.18057368299923837,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09387100791931152,
+          "inference_seconds": 0.1504408579930896,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07418313694000245,
+          "inference_seconds": 0.12792884900409263,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14382563018798827,
+          "inference_seconds": 0.23151060499367304,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0661692476272583,
+          "inference_seconds": 0.11751057401124854,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12216659355163574,
+          "inference_seconds": 0.2080704539985163,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1343085117340088,
+          "inference_seconds": 0.21920564598985948,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10956380653381348,
+          "inference_seconds": 0.18814892999944277,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06376783847808838,
+          "inference_seconds": 0.1853992139949696,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10923616027832031,
+          "inference_seconds": 0.1884434140083613,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06805459213256836,
+          "inference_seconds": 0.1171001049951883,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08159718322753906,
+          "inference_seconds": 0.13502107100794092,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10973801422119141,
+          "inference_seconds": 0.19493599799170624,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07377414321899414,
+          "inference_seconds": 0.12320334000105504,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12517808151245116,
+          "inference_seconds": 0.20324938000703696,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11942374420166016,
+          "inference_seconds": 0.17868879699381068,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1846129264831543,
+          "inference_seconds": 0.2583154900057707,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14484537506103515,
+          "inference_seconds": 0.2323662360140588,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09010864067077637,
+          "inference_seconds": 0.13620198899297975,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09137599945068359,
+          "inference_seconds": 0.17244877300981898,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09394524765014649,
+          "inference_seconds": 0.15053060700302012,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10837177658081054,
+          "inference_seconds": 0.18733412500296254,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10672646141052246,
+          "inference_seconds": 0.15708964299119543,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07881334495544434,
+          "inference_seconds": 0.12941119399329182,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14690745544433595,
+          "inference_seconds": 0.22508964699227363,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05518609000137076,
+      "environment_step_seconds": 17.98315035799169,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000587",
+      "noise_seed": 50587,
+      "config_fingerprint": "task=reach-v3|obj=(0.046129, 0.617634, 0.02)|target=(-0.095395, 0.820872, 0.229186)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50588,
+      "success": true,
+      "n_steps": 62,
+      "sum_reward": 385.8382205421986,
+      "max_reward": 10.0,
+      "wall_seconds": 4.114036866012611,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 4,
+      "denoiser_calls": 16,
+      "prefix_calls": 4,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.14432812881469725,
+          "inference_seconds": 0.22597229899838567,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10523555183410645,
+          "inference_seconds": 0.17760429000190925,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11265103721618652,
+          "inference_seconds": 0.1646988269931171,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08464688110351562,
+          "inference_seconds": 0.15022944800148252,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.04865502499160357,
+      "environment_step_seconds": 2.2414219769707415,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000588",
+      "noise_seed": 50588,
+      "config_fingerprint": "task=reach-v3|obj=(0.079076, 0.627177, 0.02)|target=(0.037378, 0.897446, 0.132231)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50589,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 1493.7500217651968,
+      "max_reward": 5.313750506018705,
+      "wall_seconds": 31.651702821007348,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.07803167915344238,
+          "inference_seconds": 0.14011518699408043,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10339427185058593,
+          "inference_seconds": 0.1474431429960532,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1355333137512207,
+          "inference_seconds": 0.21704666200093925,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12534771537780762,
+          "inference_seconds": 0.2014838719915133,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13404460525512696,
+          "inference_seconds": 0.2574772939988179,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09120416069030762,
+          "inference_seconds": 0.14768036699388176,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10785878372192383,
+          "inference_seconds": 0.15495675000420306,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14635094451904296,
+          "inference_seconds": 0.2005593729991233,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12795782661437988,
+          "inference_seconds": 0.2088311870029429,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08299788856506347,
+          "inference_seconds": 0.1302197610057192,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13926457595825195,
+          "inference_seconds": 0.18993949300784152,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10551961517333984,
+          "inference_seconds": 0.1971328029903816,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10060726547241211,
+          "inference_seconds": 0.18578955600969493,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09320960235595703,
+          "inference_seconds": 0.1745190539950272,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12932925033569337,
+          "inference_seconds": 0.2536692680005217,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11682502555847168,
+          "inference_seconds": 0.16974453900184017,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09750511741638183,
+          "inference_seconds": 0.1792513649998,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09388015937805176,
+          "inference_seconds": 0.14427731699834112,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12371446418762207,
+          "inference_seconds": 0.22715838099247776,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1067123851776123,
+          "inference_seconds": 0.15969779300212394,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07064717102050781,
+          "inference_seconds": 0.11813242299831472,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09731632041931153,
+          "inference_seconds": 0.17576357600046322,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10929996681213379,
+          "inference_seconds": 0.19363186000555288,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1588437099456787,
+          "inference_seconds": 0.2838732939999318,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09103033638000488,
+          "inference_seconds": 0.14166547999775503,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05278541101142764,
+      "environment_step_seconds": 17.856903992957086,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000589",
+      "noise_seed": 50589,
+      "config_fingerprint": "task=reach-v3|obj=(-0.074841, 0.610046, 0.02)|target=(-0.067306, 0.814859, 0.142311)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50590,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 4361.126964132713,
+      "max_reward": 9.98513541689347,
+      "wall_seconds": 31.894751414991333,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.09634121704101563,
+          "inference_seconds": 0.14596977400651667,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08199078369140625,
+          "inference_seconds": 0.13862313599383924,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.15105023956298827,
+          "inference_seconds": 0.23472804499033373,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10516067123413086,
+          "inference_seconds": 0.1859204650099855,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11940070724487305,
+          "inference_seconds": 0.2139276990055805,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10761430549621583,
+          "inference_seconds": 0.2304110650002258,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08476566505432129,
+          "inference_seconds": 0.13669752299028914,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08968739318847656,
+          "inference_seconds": 0.14290002299821936,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13199625396728515,
+          "inference_seconds": 0.21229915600270033,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09965302276611328,
+          "inference_seconds": 0.16213973199774045,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14048463821411133,
+          "inference_seconds": 0.2208818350045476,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14756563186645508,
+          "inference_seconds": 0.2247772559931036,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08200428771972657,
+          "inference_seconds": 0.12951576999330427,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10190962982177734,
+          "inference_seconds": 0.18545826499757823,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.17473161506652832,
+          "inference_seconds": 0.22249052100232802,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1250402240753174,
+          "inference_seconds": 0.1808190469891997,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11169667434692383,
+          "inference_seconds": 0.1891693479992682,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09624575805664062,
+          "inference_seconds": 0.18025406199740246,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10583040046691894,
+          "inference_seconds": 0.19084346799354535,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12185673713684082,
+          "inference_seconds": 0.2041708530014148,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08005974388122558,
+          "inference_seconds": 0.1360522590111941,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08979827117919922,
+          "inference_seconds": 0.14786699900287203,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13204125022888183,
+          "inference_seconds": 0.2112004320078995,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09165267181396484,
+          "inference_seconds": 0.1476975730038248,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08061033439636231,
+          "inference_seconds": 0.13244290799775627,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.051470291989971884,
+      "environment_step_seconds": 17.96755419987312,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000590",
+      "noise_seed": 50590,
+      "config_fingerprint": "task=reach-v3|obj=(-0.021828, 0.687313, 0.02)|target=(-0.085733, 0.864218, 0.117104)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50591,
+      "success": true,
+      "n_steps": 62,
+      "sum_reward": 425.95440106106247,
+      "max_reward": 10.0,
+      "wall_seconds": 4.046315619998495,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 4,
+      "denoiser_calls": 16,
+      "prefix_calls": 4,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.12241171073913575,
+          "inference_seconds": 0.20777252200059593,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09899769592285156,
+          "inference_seconds": 0.1731730760075152,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12022342300415038,
+          "inference_seconds": 0.20936573899234645,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0798708782196045,
+          "inference_seconds": 0.20568843600631226,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05965936998836696,
+      "environment_step_seconds": 2.1393473199859727,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000591",
+      "noise_seed": 50591,
+      "config_fingerprint": "task=reach-v3|obj=(0.025578, 0.689666, 0.02)|target=(-0.008483, 0.889065, 0.194208)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50592,
+      "success": true,
+      "n_steps": 42,
+      "sum_reward": 250.58342903722485,
+      "max_reward": 10.0,
+      "wall_seconds": 2.896423528989544,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.14980492782592775,
+          "inference_seconds": 0.2357124910049606,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08299465560913086,
+          "inference_seconds": 0.12844556198979262,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16316944122314453,
+          "inference_seconds": 0.2142446630023187,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05228040099609643,
+      "environment_step_seconds": 1.5335913610470016,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000592",
+      "noise_seed": 50592,
+      "config_fingerprint": "task=reach-v3|obj=(0.027744, 0.685073, 0.02)|target=(0.012981, 0.856725, 0.1198)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50593,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 2241.612469425809,
+      "max_reward": 8.993327185511607,
+      "wall_seconds": 31.976969051989727,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.08704966354370117,
+          "inference_seconds": 0.14983807200042065,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12625024223327636,
+          "inference_seconds": 0.2051253160025226,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1103697624206543,
+          "inference_seconds": 0.1577239140024176,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13770735931396486,
+          "inference_seconds": 0.19181835200288333,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14860710525512696,
+          "inference_seconds": 0.2248779669898795,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10427545547485352,
+          "inference_seconds": 0.18521238000539597,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11469606590270996,
+          "inference_seconds": 0.19189962100062985,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10518956756591796,
+          "inference_seconds": 0.18408243500743993,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1468220806121826,
+          "inference_seconds": 0.264517704010359,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07232684707641601,
+          "inference_seconds": 0.12485721999837551,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11962166404724121,
+          "inference_seconds": 0.19835689499450382,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10310233879089356,
+          "inference_seconds": 0.15032986098958645,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11805119895935058,
+          "inference_seconds": 0.20285712099575903,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08379516792297363,
+          "inference_seconds": 0.13418593299866188,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.140048095703125,
+          "inference_seconds": 0.20371101499767974,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16595500564575194,
+          "inference_seconds": 0.24400550000427756,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11772947311401367,
+          "inference_seconds": 0.20087417399918195,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.160090238571167,
+          "inference_seconds": 0.27592336799716577,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11546892929077149,
+          "inference_seconds": 0.17170097801135853,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0936030101776123,
+          "inference_seconds": 0.1644452569889836,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11203264236450196,
+          "inference_seconds": 0.1758279659989057,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13962668991088867,
+          "inference_seconds": 0.22013706200232264,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07325216293334962,
+          "inference_seconds": 0.1355770149966702,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13285030364990236,
+          "inference_seconds": 0.18611418399086688,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10744012832641602,
+          "inference_seconds": 0.1933797640085686,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05382569499488454,
+      "environment_step_seconds": 17.74809975308017,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000593",
+      "noise_seed": 50593,
+      "config_fingerprint": "task=reach-v3|obj=(-0.012331, 0.655664, 0.02)|target=(0.08455, 0.885568, 0.197138)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50594,
+      "success": true,
+      "n_steps": 38,
+      "sum_reward": 210.4963416328572,
+      "max_reward": 10.0,
+      "wall_seconds": 2.49281660199631,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 2,
+      "denoiser_calls": 8,
+      "prefix_calls": 2,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.11954716873168945,
+          "inference_seconds": 0.18179553700610995,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13554173088073732,
+          "inference_seconds": 0.21539134001068305,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.04458014000556432,
+      "environment_step_seconds": 1.3706745549716288,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000594",
+      "noise_seed": 50594,
+      "config_fingerprint": "task=reach-v3|obj=(-0.005149, 0.649688, 0.02)|target=(0.055691, 0.863574, 0.267756)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50595,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 4387.311053042486,
+      "max_reward": 9.856785150966633,
+      "wall_seconds": 31.871217449006508,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.10483644676208496,
+          "inference_seconds": 0.18449017699458636,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10715260887145996,
+          "inference_seconds": 0.22497922599723097,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11163801383972168,
+          "inference_seconds": 0.19066128600388765,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0876832332611084,
+          "inference_seconds": 0.1328803320066072,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09613996887207031,
+          "inference_seconds": 0.15806252499169204,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12983350372314453,
+          "inference_seconds": 0.2247365980001632,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09913359832763671,
+          "inference_seconds": 0.1468799919966841,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07774825668334961,
+          "inference_seconds": 0.12854166500619613,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11363702392578125,
+          "inference_seconds": 0.1922617059899494,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09959612655639648,
+          "inference_seconds": 0.15629501399234869,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.15404963111877443,
+          "inference_seconds": 0.23606206198746804,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10277231788635253,
+          "inference_seconds": 0.16750933400180656,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10151619148254394,
+          "inference_seconds": 0.18404749300680123,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10801321601867676,
+          "inference_seconds": 0.18945161398733035,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06878819274902344,
+          "inference_seconds": 0.12248414200439584,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06971007919311524,
+          "inference_seconds": 0.11842058900219854,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11957670593261718,
+          "inference_seconds": 0.21161370200570673,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08367529678344726,
+          "inference_seconds": 0.13464223399932962,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08160473823547364,
+          "inference_seconds": 0.15096708800410852,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.16037731170654296,
+          "inference_seconds": 0.24970930100244004,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08963391876220703,
+          "inference_seconds": 0.14887737898970954,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11265724945068359,
+          "inference_seconds": 0.19301066698972136,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08777555084228515,
+          "inference_seconds": 0.14020627000718378,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08070079803466797,
+          "inference_seconds": 0.13326003099791706,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13452326393127442,
+          "inference_seconds": 0.23690957699727733,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.054355676998966374,
+      "environment_step_seconds": 17.593704250917654,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000595",
+      "noise_seed": 50595,
+      "config_fingerprint": "task=reach-v3|obj=(-0.063919, 0.69032, 0.02)|target=(-0.05, 0.868207, 0.096922)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50596,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 819.4170335927524,
+      "max_reward": 4.875797479454191,
+      "wall_seconds": 31.797264433000237,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.14664086532592774,
+          "inference_seconds": 0.23383629201271106,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0997752628326416,
+          "inference_seconds": 0.14902877100394107,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.089650239944458,
+          "inference_seconds": 0.1459978650091216,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12628124618530273,
+          "inference_seconds": 0.21776575299736578,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09740451240539551,
+          "inference_seconds": 0.1632566619955469,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0990100154876709,
+          "inference_seconds": 0.1871478289976949,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12511308860778808,
+          "inference_seconds": 0.21261346399842296,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10094038391113282,
+          "inference_seconds": 0.1814640320080798,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07936262321472168,
+          "inference_seconds": 0.13364514999557287,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10606985473632813,
+          "inference_seconds": 0.15882805999717675,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13683161544799805,
+          "inference_seconds": 0.21868649900716264,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09860077095031738,
+          "inference_seconds": 0.15300562100310344,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11287519836425781,
+          "inference_seconds": 0.19020120598725043,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12759190368652343,
+          "inference_seconds": 0.20601953699951991,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12007942390441895,
+          "inference_seconds": 0.24904339099884965,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08209843254089355,
+          "inference_seconds": 0.12549385099555366,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07960969543457032,
+          "inference_seconds": 0.13505791299394332,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08683814430236816,
+          "inference_seconds": 0.14008440599718597,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10721855926513672,
+          "inference_seconds": 0.18457899999339134,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10731046295166016,
+          "inference_seconds": 0.15246570800081827,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08341721725463867,
+          "inference_seconds": 0.13528802600922063,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10432060813903808,
+          "inference_seconds": 0.18677226699946914,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09785929679870606,
+          "inference_seconds": 0.17821518100390676,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12656114959716797,
+          "inference_seconds": 0.20480365899857134,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11341686248779297,
+          "inference_seconds": 0.19847025600029156,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.04558994699618779,
+      "environment_step_seconds": 17.538765526071074,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000596",
+      "noise_seed": 50596,
+      "config_fingerprint": "task=reach-v3|obj=(-0.025378, 0.628784, 0.02)|target=(0.070999, 0.830589, 0.292538)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50597,
+      "success": true,
+      "n_steps": 32,
+      "sum_reward": 186.49561086390221,
+      "max_reward": 10.0,
+      "wall_seconds": 2.23847937300161,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 2,
+      "denoiser_calls": 8,
+      "prefix_calls": 2,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.1449094696044922,
+          "inference_seconds": 0.2676552589982748,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1039964771270752,
+          "inference_seconds": 0.15475667899590917,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05268535201321356,
+      "environment_step_seconds": 1.1624499509780435,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000597",
+      "noise_seed": 50597,
+      "config_fingerprint": "task=reach-v3|obj=(0.039654, 0.611518, 0.02)|target=(-0.001287, 0.829235, 0.15017)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50598,
+      "success": true,
+      "n_steps": 55,
+      "sum_reward": 330.8046602161773,
+      "max_reward": 10.0,
+      "wall_seconds": 3.558240607002517,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.09396828842163087,
+          "inference_seconds": 0.15265506200375967,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08396633720397949,
+          "inference_seconds": 0.14342346299963538,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1005584945678711,
+          "inference_seconds": 0.15499201000784524,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.06416153701138683,
+      "environment_step_seconds": 2.033898509995197,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000598",
+      "noise_seed": 50598,
+      "config_fingerprint": "task=reach-v3|obj=(0.01671, 0.681283, 0.02)|target=(0.070151, 0.898393, 0.074929)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50599,
+      "success": true,
+      "n_steps": 57,
+      "sum_reward": 356.34801610503735,
+      "max_reward": 10.0,
+      "wall_seconds": 3.7399338709947187,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.14810147285461425,
+          "inference_seconds": 0.2299033919989597,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1222743682861328,
+          "inference_seconds": 0.20049064299382735,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10247331237792968,
+          "inference_seconds": 0.15542736800853163,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.045690090002608486,
+      "environment_step_seconds": 2.0456662889773725,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000599",
+      "noise_seed": 50599,
+      "config_fingerprint": "task=reach-v3|obj=(0.066246, 0.644516, 0.02)|target=(0.085623, 0.895736, 0.289928)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50600,
+      "success": true,
+      "n_steps": 45,
+      "sum_reward": 266.58821693993116,
+      "max_reward": 10.0,
+      "wall_seconds": 3.0023310069955187,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.10076620864868165,
+          "inference_seconds": 0.1520130010030698,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12061395263671874,
+          "inference_seconds": 0.18113961898779962,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11503695869445801,
+          "inference_seconds": 0.19062698900233954,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05425340199144557,
+      "environment_step_seconds": 1.6567515939095756,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000600",
+      "noise_seed": 50600,
+      "config_fingerprint": "task=reach-v3|obj=(-0.028429, 0.646336, 0.02)|target=(-0.016452, 0.852877, 0.069265)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50601,
+      "success": true,
+      "n_steps": 42,
+      "sum_reward": 243.21924672039472,
+      "max_reward": 10.0,
+      "wall_seconds": 2.827937242007465,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.08635548973083496,
+          "inference_seconds": 0.14173338399268687,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.07696694564819336,
+          "inference_seconds": 0.12647582999488804,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.17383241653442383,
+          "inference_seconds": 0.2216531759913778,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.04874825201113708,
+      "environment_step_seconds": 1.548168788984185,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000601",
+      "noise_seed": 50601,
+      "config_fingerprint": "task=reach-v3|obj=(-0.002154, 0.616258, 0.02)|target=(0.089723, 0.87113, 0.245579)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50602,
+      "success": true,
+      "n_steps": 75,
+      "sum_reward": 465.8158253451372,
+      "max_reward": 10.0,
+      "wall_seconds": 4.7706219569954555,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 4,
+      "denoiser_calls": 16,
+      "prefix_calls": 4,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.0955870704650879,
+          "inference_seconds": 0.15047258499544114,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1111699504852295,
+          "inference_seconds": 0.1623048689943971,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13793695831298827,
+          "inference_seconds": 0.2171186299965484,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10809254455566407,
+          "inference_seconds": 0.18909807899035513,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05130892799934372,
+      "environment_step_seconds": 2.6755459700216306,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000602",
+      "noise_seed": 50602,
+      "config_fingerprint": "task=reach-v3|obj=(0.02321, 0.644584, 0.02)|target=(0.013582, 0.863012, 0.112158)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50603,
+      "success": true,
+      "n_steps": 53,
+      "sum_reward": 338.4731067655882,
+      "max_reward": 10.0,
+      "wall_seconds": 3.6102915340015898,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 3,
+      "denoiser_calls": 12,
+      "prefix_calls": 3,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.10807596588134766,
+          "inference_seconds": 0.2404954399971757,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.12301113510131836,
+          "inference_seconds": 0.20430583899724297,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1633547821044922,
+          "inference_seconds": 0.2942414529970847,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.05770748300710693,
+      "environment_step_seconds": 1.860860577042331,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000603",
+      "noise_seed": 50603,
+      "config_fingerprint": "task=reach-v3|obj=(0.021977, 0.667687, 0.02)|target=(0.049819, 0.870455, 0.293505)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    },
+    {
+      "seed": 50604,
+      "success": false,
+      "n_steps": 500,
+      "sum_reward": 1945.9706823268305,
+      "max_reward": 8.651806543967108,
+      "wall_seconds": 31.718239984009415,
+      "video_path": null,
+      "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+      "num_flow_steps": 4,
+      "n_replans": 25,
+      "denoiser_calls": 100,
+      "prefix_calls": 25,
+      "extra_backbone_calls": 0,
+      "flow_time_grid": [
+        1.0,
+        0.75,
+        0.5,
+        0.25
+      ],
+      "flow_plans": [
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "times": [
+            1.0,
+            0.75,
+            0.5,
+            0.25
+          ],
+          "denoise_seconds": 0.09342480087280274,
+          "inference_seconds": 0.1476169800007483,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08033062362670898,
+          "inference_seconds": 0.1274586340005044,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08779734420776367,
+          "inference_seconds": 0.15213159199629445,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10478447723388672,
+          "inference_seconds": 0.1914246619999176,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11694720077514649,
+          "inference_seconds": 0.19409981100761797,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.152806303024292,
+          "inference_seconds": 0.23541485400346573,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0805263671875,
+          "inference_seconds": 0.14059637900209054,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11717699432373047,
+          "inference_seconds": 0.16615734399238136,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14408835220336913,
+          "inference_seconds": 0.23033985000802204,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.0859666576385498,
+          "inference_seconds": 0.1366612999991048,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08363513374328613,
+          "inference_seconds": 0.1462894149881322,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.15181344413757325,
+          "inference_seconds": 0.23544450699409936,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.10854947090148925,
+          "inference_seconds": 0.18765908500063233,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.080714111328125,
+          "inference_seconds": 0.12725823400251102,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.13880364608764648,
+          "inference_seconds": 0.2160538349999115,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09267328071594239,
+          "inference_seconds": 0.16365204600151628,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.17852156829833984,
+          "inference_seconds": 0.2617904180078767,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09108297729492187,
+          "inference_seconds": 0.14192849698883947,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14123145484924315,
+          "inference_seconds": 0.21725925798818935,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.14143504142761232,
+          "inference_seconds": 0.21889410499716178,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.11105699157714843,
+          "inference_seconds": 0.19056252000154927,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.09156041717529297,
+          "inference_seconds": 0.14830634200188797,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.08764345550537109,
+          "inference_seconds": 0.14291923299606424,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.1288844814300537,
+          "inference_seconds": 0.20953525899676606,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "noise_draws": 1,
+          "denoiser_calls": 4,
+          "backbone_calls": 5,
+          "prefix_calls": 1,
+          "denoise_seconds": 0.06948540687561035,
+          "inference_seconds": 0.11340848899271805,
+          "extra_backbone_calls": 0,
+          "warmup": false,
+          "retrieval_seconds": 0.0,
+          "prefix_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "environment_reset_seconds": 0.0566640860051848,
+      "environment_step_seconds": 18.112428512977203,
+      "peak_cuda_allocated_bytes": 963404288,
+      "episode_id": "reach-v3-000604",
+      "noise_seed": 50604,
+      "config_fingerprint": "task=reach-v3|obj=(-0.090661, 0.663805, 0.02)|target=(0.061662, 0.862226, 0.145231)|goal=(-0.1, 0.8, 0.2)",
+      "expert_success": null,
+      "n_steered_chunks": null
+    }
+  ],
+  "beta": null,
+  "schedule": null,
+  "gamma": null,
+  "n_entries": null,
+  "bank_role": null,
+  "variant": null,
+  "task": "reach-v3",
+  "allowed_tasks": null,
+  "mean_wall_seconds": 17.320112411278533,
+  "policy": "lerobot/smolvla_metaworld",
+  "num_flow_steps": 4,
+  "steer_steps": null,
+  "n_action_steps": 20,
+  "flow_run_id": "15a3dc0cca1bc847a686c756d02335b3e26dee5308e34d21d0a0576786f651ad",
+  "inference_runtime": {
+    "policy_parameter_dtypes": [
+      "torch.bfloat16",
+      "torch.float32"
+    ],
+    "policy_parameter_devices": [
+      "cuda:0"
+    ],
+    "noise_dtype": "torch.float32",
+    "policy_mode": "eval",
+    "gradient_mode": "inference_mode",
+    "autocast": false,
+    "compressor_parameter_dtypes": []
+  }
+}
