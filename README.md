@@ -1,8 +1,8 @@
 # Memory-augmented SmolVLA
 
-This repository is the reproducible baseline for research on memory-augmented vision-language-action control. The current stage evaluates a frozen pretrained policy, `lerobot/smolvla_metaworld`, on Meta-World tasks through the official LeRobot evaluator. It does not train the policy, change the action expert, or implement memory retrieval.
+This repository studies compact episodic memory for a frozen Meta-World SmolVLA policy. The paper-default retrieval encoder is PCA-8 of pooled Last-H (`configs/pca8_default.yaml`), not a learned compressor. Branch `paper-final` consolidates verified results. See `reports/INDEX.md`, `reports/FINAL_RESULTS.md`, and `reports/REPRODUCIBILITY.md`.
 
-The same tree is meant to run on this Ubuntu workstation (RTX A2000 12GB), Google Colab, a Google Cloud GPU VM, and another Linux machine. Paths come from environment variables. Collaborators reproduce the run from the Git submodule pin and `scripts/setup.sh`, not by copying a conda environment.
+The same tree is meant to run on a Linux GPU workstation, Google Colab, a cloud GPU VM, and another Linux machine. Paths come from environment variables. Collaborators reproduce the run from the Git submodule pin and `scripts/setup.sh`, not by copying a conda environment.
 
 ## Research objective
 

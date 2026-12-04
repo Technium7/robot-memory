@@ -208,6 +208,20 @@ results/general_task_benchmark/pca8_e50_remaining/run.log
 !results/general_task_benchmark/pca8_e50_method_compare/**
 results/general_task_benchmark/pca8_e50_method_compare/**/*.npz
 results/general_task_benchmark/pca8_e50_method_compare/run.log
+!results/general_task_benchmark/pca8_e100_holdout/
+!results/general_task_benchmark/pca8_e100_holdout/**
+results/general_task_benchmark/pca8_e100_holdout/**/*.npz
+results/general_task_benchmark/pca8_e100_holdout/run.log
+
+# Reduced-step pilot (1,600 jsonl). Trajectory .json dumps stay untracked.
+!results/diffusion_steps/
+results/diffusion_steps/*
+!results/diffusion_steps/pilot/
+results/diffusion_steps/pilot/**
+results/diffusion_steps/pilot/**/*.json
+!results/diffusion_steps/pilot/analysis.json
+!results/diffusion_steps/pilot/plan.json
+!results/diffusion_steps/pilot/report.md
 !results/general_task_benchmark/ema_e50_remaining/
 !results/general_task_benchmark/ema_e50_remaining/**
 results/general_task_benchmark/ema_e50_remaining/**/*.npz

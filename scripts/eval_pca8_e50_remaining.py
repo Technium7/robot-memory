@@ -20,7 +20,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from robot_memory.continual import REPLAN_INTERVAL, assert_episode_roles_disjoint  # noqa: E402
 from robot_memory.general_benchmark import append_unique_jsonl, read_jsonl  # noqa: E402
-from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH, load_pca  # noqa: E402
+from robot_memory.linear_projections import DEFAULT_PROJECTION_WIDTH  # noqa: E402
+from robot_memory.pca8_defaults import (  # noqa: E402
+    EXPECTED_PCA_TRAIN_ROWS,
+    EXPECTED_PCA_TRAIN_TASKS,
+    require_pca8_fit,
+)
 from robot_memory.manifest import load_manifest  # noqa: E402
 from robot_memory.memory_bank import load_bank  # noqa: E402
 from robot_memory.paths import apply_default_env, reports_dir, results_dir  # noqa: E402
@@ -310,13 +315,7 @@ def main() -> int:
     args = parser.parse_args()
     apply_default_env()
     _output().mkdir(parents=True, exist_ok=True)
-    if not _pca_path(DEFAULT_PROJECTION_WIDTH).exists():
-        raise SystemExit(f"missing PCA-{DEFAULT_PROJECTION_WIDTH}")
-    projection = load_pca(_pca_path(DEFAULT_PROJECTION_WIDTH))
-    if int(projection["n_components"]) != DEFAULT_PROJECTION_WIDTH or bool(projection.get("whiten")):
-        raise SystemExit(f"PCA-{DEFAULT_PROJECTION_WIDTH} is not an unwhitened {DEFAULT_PROJECTION_WIDTH}-D slice")
-    if DEFAULT_PROJECTION_WIDTH != 8:
-        raise SystemExit("default projection is not PCA-8")
+    require_pca8_fit()
     if args.mode == "report":
         write_report(_held_out())
         return 0

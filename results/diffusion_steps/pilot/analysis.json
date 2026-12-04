@@ -1,0 +1,2422 @@
+{
+  "stage": "pilot",
+  "coverage": {
+    "assembly-v3": {
+      "tier": "medium",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "assembly-v3-000580",
+        "assembly-v3-000581",
+        "assembly-v3-000582",
+        "assembly-v3-000583",
+        "assembly-v3-000584",
+        "assembly-v3-000585",
+        "assembly-v3-000586",
+        "assembly-v3-000587",
+        "assembly-v3-000588",
+        "assembly-v3-000589",
+        "assembly-v3-000590",
+        "assembly-v3-000591",
+        "assembly-v3-000592",
+        "assembly-v3-000593",
+        "assembly-v3-000594",
+        "assembly-v3-000595",
+        "assembly-v3-000596",
+        "assembly-v3-000597",
+        "assembly-v3-000598",
+        "assembly-v3-000599",
+        "assembly-v3-000600",
+        "assembly-v3-000601",
+        "assembly-v3-000602",
+        "assembly-v3-000603",
+        "assembly-v3-000604"
+      ]
+    },
+    "push-wall-v3": {
+      "tier": "medium",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "pw-000330",
+        "pw-000331",
+        "pw-000332",
+        "pw-000333",
+        "pw-000334",
+        "pw-000335",
+        "pw-000336",
+        "pw-000337",
+        "pw-000338",
+        "pw-000339",
+        "pw-000340",
+        "pw-000341",
+        "pw-000342",
+        "pw-000343",
+        "pw-000344",
+        "pw-000345",
+        "pw-000346",
+        "pw-000347",
+        "pw-000348",
+        "pw-000349",
+        "pw-000350",
+        "pw-000351",
+        "pw-000352",
+        "pw-000353",
+        "pw-000354"
+      ]
+    },
+    "dial-turn-v3": {
+      "tier": "hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "dial-turn-v3-000580",
+        "dial-turn-v3-000581",
+        "dial-turn-v3-000582",
+        "dial-turn-v3-000583",
+        "dial-turn-v3-000584",
+        "dial-turn-v3-000585",
+        "dial-turn-v3-000586",
+        "dial-turn-v3-000587",
+        "dial-turn-v3-000588",
+        "dial-turn-v3-000589",
+        "dial-turn-v3-000590",
+        "dial-turn-v3-000591",
+        "dial-turn-v3-000592",
+        "dial-turn-v3-000593",
+        "dial-turn-v3-000594",
+        "dial-turn-v3-000595",
+        "dial-turn-v3-000596",
+        "dial-turn-v3-000597",
+        "dial-turn-v3-000598",
+        "dial-turn-v3-000599",
+        "dial-turn-v3-000600",
+        "dial-turn-v3-000601",
+        "dial-turn-v3-000602",
+        "dial-turn-v3-000603",
+        "dial-turn-v3-000604"
+      ]
+    },
+    "basketball-v3": {
+      "tier": "hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "basketball-v3-000580",
+        "basketball-v3-000581",
+        "basketball-v3-000582",
+        "basketball-v3-000583",
+        "basketball-v3-000584",
+        "basketball-v3-000585",
+        "basketball-v3-000586",
+        "basketball-v3-000587",
+        "basketball-v3-000588",
+        "basketball-v3-000589",
+        "basketball-v3-000590",
+        "basketball-v3-000591",
+        "basketball-v3-000592",
+        "basketball-v3-000593",
+        "basketball-v3-000594",
+        "basketball-v3-000595",
+        "basketball-v3-000596",
+        "basketball-v3-000597",
+        "basketball-v3-000598",
+        "basketball-v3-000599",
+        "basketball-v3-000600",
+        "basketball-v3-000601",
+        "basketball-v3-000602",
+        "basketball-v3-000603",
+        "basketball-v3-000604"
+      ]
+    },
+    "handle-pull-v3": {
+      "tier": "hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "handle-pull-v3-000580",
+        "handle-pull-v3-000581",
+        "handle-pull-v3-000582",
+        "handle-pull-v3-000583",
+        "handle-pull-v3-000584",
+        "handle-pull-v3-000585",
+        "handle-pull-v3-000586",
+        "handle-pull-v3-000587",
+        "handle-pull-v3-000588",
+        "handle-pull-v3-000589",
+        "handle-pull-v3-000590",
+        "handle-pull-v3-000591",
+        "handle-pull-v3-000592",
+        "handle-pull-v3-000593",
+        "handle-pull-v3-000594",
+        "handle-pull-v3-000595",
+        "handle-pull-v3-000596",
+        "handle-pull-v3-000597",
+        "handle-pull-v3-000598",
+        "handle-pull-v3-000599",
+        "handle-pull-v3-000600",
+        "handle-pull-v3-000601",
+        "handle-pull-v3-000602",
+        "handle-pull-v3-000603",
+        "handle-pull-v3-000604"
+      ]
+    },
+    "lever-pull-v3": {
+      "tier": "very_hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "lever-pull-v3-000580",
+        "lever-pull-v3-000581",
+        "lever-pull-v3-000582",
+        "lever-pull-v3-000583",
+        "lever-pull-v3-000584",
+        "lever-pull-v3-000585",
+        "lever-pull-v3-000586",
+        "lever-pull-v3-000587",
+        "lever-pull-v3-000588",
+        "lever-pull-v3-000589",
+        "lever-pull-v3-000590",
+        "lever-pull-v3-000591",
+        "lever-pull-v3-000592",
+        "lever-pull-v3-000593",
+        "lever-pull-v3-000594",
+        "lever-pull-v3-000595",
+        "lever-pull-v3-000596",
+        "lever-pull-v3-000597",
+        "lever-pull-v3-000598",
+        "lever-pull-v3-000599",
+        "lever-pull-v3-000600",
+        "lever-pull-v3-000601",
+        "lever-pull-v3-000602",
+        "lever-pull-v3-000603",
+        "lever-pull-v3-000604"
+      ]
+    },
+    "pick-out-of-hole-v3": {
+      "tier": "very_hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "pick-out-of-hole-v3-000580",
+        "pick-out-of-hole-v3-000581",
+        "pick-out-of-hole-v3-000582",
+        "pick-out-of-hole-v3-000583",
+        "pick-out-of-hole-v3-000584",
+        "pick-out-of-hole-v3-000585",
+        "pick-out-of-hole-v3-000586",
+        "pick-out-of-hole-v3-000587",
+        "pick-out-of-hole-v3-000588",
+        "pick-out-of-hole-v3-000589",
+        "pick-out-of-hole-v3-000590",
+        "pick-out-of-hole-v3-000591",
+        "pick-out-of-hole-v3-000592",
+        "pick-out-of-hole-v3-000593",
+        "pick-out-of-hole-v3-000594",
+        "pick-out-of-hole-v3-000595",
+        "pick-out-of-hole-v3-000596",
+        "pick-out-of-hole-v3-000597",
+        "pick-out-of-hole-v3-000598",
+        "pick-out-of-hole-v3-000599",
+        "pick-out-of-hole-v3-000600",
+        "pick-out-of-hole-v3-000601",
+        "pick-out-of-hole-v3-000602",
+        "pick-out-of-hole-v3-000603",
+        "pick-out-of-hole-v3-000604"
+      ]
+    },
+    "reach-v3": {
+      "tier": "very_hard",
+      "expected": 25,
+      "common": 25,
+      "completed": {
+        "10:base": 25,
+        "10:last_h": 25,
+        "8:base": 25,
+        "8:last_h": 25,
+        "6:base": 25,
+        "6:last_h": 25,
+        "4:base": 25,
+        "4:last_h": 25
+      },
+      "missing": {
+        "10:base": [],
+        "10:last_h": [],
+        "8:base": [],
+        "8:last_h": [],
+        "6:base": [],
+        "6:last_h": [],
+        "4:base": [],
+        "4:last_h": []
+      },
+      "paired_episode_ids": [
+        "reach-v3-000580",
+        "reach-v3-000581",
+        "reach-v3-000582",
+        "reach-v3-000583",
+        "reach-v3-000584",
+        "reach-v3-000585",
+        "reach-v3-000586",
+        "reach-v3-000587",
+        "reach-v3-000588",
+        "reach-v3-000589",
+        "reach-v3-000590",
+        "reach-v3-000591",
+        "reach-v3-000592",
+        "reach-v3-000593",
+        "reach-v3-000594",
+        "reach-v3-000595",
+        "reach-v3-000596",
+        "reach-v3-000597",
+        "reach-v3-000598",
+        "reach-v3-000599",
+        "reach-v3-000600",
+        "reach-v3-000601",
+        "reach-v3-000602",
+        "reach-v3-000603",
+        "reach-v3-000604"
+      ]
+    }
+  },
+  "tier_coverage": {
+    "hard": {
+      "tasks_with_pairs": 3,
+      "tasks_planned": 3,
+      "common_episode_ids": 75,
+      "planned_episode_ids": 75
+    },
+    "medium": {
+      "tasks_with_pairs": 2,
+      "tasks_planned": 2,
+      "common_episode_ids": 50,
+      "planned_episode_ids": 50
+    },
+    "very_hard": {
+      "tasks_with_pairs": 3,
+      "tasks_planned": 3,
+      "common_episode_ids": 75,
+      "planned_episode_ids": 75
+    }
+  },
+  "arms": {
+    "10:base": {
+      "task_macro_success": 0.335,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.56,
+        "push-wall-v3": 0.88,
+        "dial-turn-v3": 0.24,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0.08,
+        "lever-pull-v3": 0.08,
+        "pick-out-of-hole-v3": 0,
+        "reach-v3": 0.52
+      },
+      "latency_samples": 3654,
+      "episode_wall_seconds_mean": 26.273840463640443,
+      "episode_wall_seconds_total": 5254.768092728089,
+      "environment_reset_seconds_mean": 0.10752972080459586,
+      "environment_step_seconds_mean": 13.122461537933631,
+      "replans": 3678,
+      "denoiser_calls": 36780,
+      "prefix_calls": 3678,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 335.0444165043882,
+      "latency_ms_p95": 427.2186652458913,
+      "denoiser_ms_p50": 272.12398386001587,
+      "denoiser_ms_p95": 355.1985734939575,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "10:last_h": {
+      "task_macro_success": 0.525,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.84,
+        "push-wall-v3": 0.8,
+        "dial-turn-v3": 0.16,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0.72,
+        "lever-pull-v3": 0,
+        "pick-out-of-hole-v3": 1,
+        "reach-v3": 0.36
+      },
+      "latency_samples": 2909,
+      "episode_wall_seconds_mean": 20.8870917992053,
+      "episode_wall_seconds_total": 4177.41835984106,
+      "environment_reset_seconds_mean": 0.09952955198503333,
+      "environment_step_seconds_mean": 10.418281079055523,
+      "replans": 2933,
+      "denoiser_calls": 29330,
+      "prefix_calls": 2933,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 338.5157309967326,
+      "latency_ms_p95": 433.9788472017972,
+      "denoiser_ms_p50": 269.90275382995605,
+      "denoiser_ms_p95": 355.1622890472412,
+      "retrieval_ms_p50": 2.1535220002988353,
+      "retrieval_ms_p95": 5.719745001988485
+    },
+    "8:base": {
+      "task_macro_success": 0.34,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.64,
+        "push-wall-v3": 0.8,
+        "dial-turn-v3": 0.16,
+        "basketball-v3": 0.36,
+        "handle-pull-v3": 0.08,
+        "lever-pull-v3": 0.16,
+        "pick-out-of-hole-v3": 0,
+        "reach-v3": 0.52
+      },
+      "latency_samples": 3621,
+      "episode_wall_seconds_mean": 24.885686038419955,
+      "episode_wall_seconds_total": 4977.137207683991,
+      "environment_reset_seconds_mean": 0.1046934313444217,
+      "environment_step_seconds_mean": 12.969467795200398,
+      "replans": 3645,
+      "denoiser_calls": 29160,
+      "prefix_calls": 3645,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 279.95302400086075,
+      "latency_ms_p95": 361.233004994574,
+      "denoiser_ms_p50": 214.0401268005371,
+      "denoiser_ms_p95": 287.3078079223633,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "8:last_h": {
+      "task_macro_success": 0.525,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.8,
+        "push-wall-v3": 0.8,
+        "dial-turn-v3": 0.28,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0.64,
+        "lever-pull-v3": 0,
+        "pick-out-of-hole-v3": 1,
+        "reach-v3": 0.36
+      },
+      "latency_samples": 2905,
+      "episode_wall_seconds_mean": 20.11430924984954,
+      "episode_wall_seconds_total": 4022.861849969908,
+      "environment_reset_seconds_mean": 0.09672369657950185,
+      "environment_step_seconds_mean": 10.400346933503387,
+      "replans": 2929,
+      "denoiser_calls": 23432,
+      "prefix_calls": 2929,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 289.6733560046414,
+      "latency_ms_p95": 370.7233432040084,
+      "denoiser_ms_p50": 217.5897922515869,
+      "denoiser_ms_p95": 291.51818809509274,
+      "retrieval_ms_p50": 2.1863470028620213,
+      "retrieval_ms_p95": 5.82696700002998
+    },
+    "6:base": {
+      "task_macro_success": 0.33,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.68,
+        "push-wall-v3": 0.84,
+        "dial-turn-v3": 0.2,
+        "basketball-v3": 0.28,
+        "handle-pull-v3": 0.04,
+        "lever-pull-v3": 0.08,
+        "pick-out-of-hole-v3": 0.04,
+        "reach-v3": 0.48
+      },
+      "latency_samples": 3646,
+      "episode_wall_seconds_mean": 24.379376505729887,
+      "episode_wall_seconds_total": 4875.875301145978,
+      "environment_reset_seconds_mean": 0.10658782658960263,
+      "environment_step_seconds_mean": 13.110279923800118,
+      "replans": 3670,
+      "denoiser_calls": 22020,
+      "prefix_calls": 3670,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 236.41499050427228,
+      "latency_ms_p95": 304.3823282532685,
+      "denoiser_ms_p50": 164.59195137023926,
+      "denoiser_ms_p95": 224.11062860488892,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "6:last_h": {
+      "task_macro_success": 0.545,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.8,
+        "push-wall-v3": 0.8,
+        "dial-turn-v3": 0.24,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0.72,
+        "lever-pull-v3": 0.04,
+        "pick-out-of-hole-v3": 1,
+        "reach-v3": 0.44
+      },
+      "latency_samples": 2840,
+      "episode_wall_seconds_mean": 19.18850358538577,
+      "episode_wall_seconds_total": 3837.700717077154,
+      "environment_reset_seconds_mean": 0.09716074352065335,
+      "environment_step_seconds_mean": 10.212270880619325,
+      "replans": 2864,
+      "denoiser_calls": 17184,
+      "prefix_calls": 2864,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 246.8301769986283,
+      "latency_ms_p95": 316.5924083914433,
+      "denoiser_ms_p50": 169.2867832183838,
+      "denoiser_ms_p95": 228.73969440460203,
+      "retrieval_ms_p50": 3.2457780034746975,
+      "retrieval_ms_p95": 6.369352453475584
+    },
+    "4:base": {
+      "task_macro_success": 0.365,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.8,
+        "push-wall-v3": 0.84,
+        "dial-turn-v3": 0.28,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0,
+        "lever-pull-v3": 0.12,
+        "pick-out-of-hole-v3": 0.04,
+        "reach-v3": 0.52
+      },
+      "latency_samples": 3512,
+      "episode_wall_seconds_mean": 22.603896761469876,
+      "episode_wall_seconds_total": 4520.7793522939755,
+      "environment_reset_seconds_mean": 0.10608947023007204,
+      "environment_step_seconds_mean": 12.611488709976838,
+      "replans": 3536,
+      "denoiser_calls": 14144,
+      "prefix_calls": 3536,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 963404288,
+      "latency_ms_p50": 188.08352750784252,
+      "latency_ms_p95": 254.36214539950015,
+      "denoiser_ms_p50": 110.79009628295898,
+      "denoiser_ms_p95": 157.5407464981079,
+      "retrieval_ms_p50": 0.0,
+      "retrieval_ms_p95": 0.0
+    },
+    "4:last_h": {
+      "task_macro_success": 0.545,
+      "episodes": 200,
+      "per_task_success": {
+        "assembly-v3": 0.8,
+        "push-wall-v3": 0.88,
+        "dial-turn-v3": 0.2,
+        "basketball-v3": 0.32,
+        "handle-pull-v3": 0.68,
+        "lever-pull-v3": 0.04,
+        "pick-out-of-hole-v3": 1,
+        "reach-v3": 0.44
+      },
+      "latency_samples": 2818,
+      "episode_wall_seconds_mean": 18.271306023759827,
+      "episode_wall_seconds_total": 3654.261204751965,
+      "environment_reset_seconds_mean": 0.10052860266485368,
+      "environment_step_seconds_mean": 10.125220164848216,
+      "replans": 2842,
+      "denoiser_calls": 11368,
+      "prefix_calls": 2842,
+      "extra_backbone_calls": 0,
+      "peak_cuda_allocated_bytes": 964469760,
+      "latency_ms_p50": 197.75702350307256,
+      "latency_ms_p95": 263.2341419914155,
+      "denoiser_ms_p50": 113.5061445236206,
+      "denoiser_ms_p95": 159.5121991157532,
+      "retrieval_ms_p50": 4.344116001448128,
+      "retrieval_ms_p95": 7.748263057874283
+    }
+  },
+  "comparisons": {
+    "4:base_step_cost": {
+      "macro": {
+        "difference": 0.03,
+        "ci95": [
+          -0.015,
+          0.07500000000000001
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.24,
+          "ci95": [
+            0.08,
+            0.4
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.12
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.08,
+            0.16
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.16,
+            0.16
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "reach-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        }
+      }
+    },
+    "4:memory_step_cost": {
+      "macro": {
+        "difference": 0.02,
+        "ci95": [
+          -0.015,
+          0.055
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.08,
+            0.2
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        }
+      }
+    },
+    "4:memory_gain": {
+      "macro": {
+        "difference": 0.18,
+        "ci95": [
+          0.115,
+          0.24000000000000002
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.16,
+            0.16
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.12,
+            0.2
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.28,
+            0.12
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.2,
+            0.2
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.68,
+          "ci95": [
+            0.48,
+            0.84
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.24,
+            0.08
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0.96,
+          "ci95": [
+            0.88,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.32,
+            0.16
+          ]
+        }
+      }
+    },
+    "4:practical_tradeoff": {
+      "macro": {
+        "difference": 0.21,
+        "ci95": [
+          0.145,
+          0.275
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.24,
+          "ci95": [
+            0.0,
+            0.48
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.2,
+            0.2
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.28,
+            0.2
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.2,
+            0.2
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.6,
+          "ci95": [
+            0.4,
+            0.8
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.08
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 1,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.32,
+            0.16
+          ]
+        }
+      },
+      "median_latency_ratio_to_base10": 0.5902412150792623
+    },
+    "4:sensitivity_interaction": {
+      "macro": {
+        "difference": -0.010000000000000004,
+        "ci95": [
+          -0.065,
+          0.045
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.28,
+          "ci95": [
+            -0.48,
+            -0.08
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0.12,
+          "ci95": [
+            -0.04,
+            0.28
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.16,
+            0.16
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.16,
+            0.16
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.08,
+            0.16
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0.08,
+          "ci95": [
+            -0.08,
+            0.24
+          ]
+        }
+      }
+    },
+    "6:base_step_cost": {
+      "macro": {
+        "difference": -0.005000000000000001,
+        "ci95": [
+          -0.045,
+          0.030000000000000002
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.12,
+          "ci95": [
+            0.0,
+            0.28
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.08
+          ]
+        },
+        "basketball-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        }
+      }
+    },
+    "6:memory_step_cost": {
+      "macro": {
+        "difference": 0.02,
+        "ci95": [
+          -0.005,
+          0.049999999999999996
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.08
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        }
+      }
+    },
+    "6:memory_gain": {
+      "macro": {
+        "difference": 0.215,
+        "ci95": [
+          0.145,
+          0.28
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.12,
+          "ci95": [
+            -0.08,
+            0.32
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.12
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.2,
+            0.28
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.16,
+            0.24
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.68,
+          "ci95": [
+            0.48,
+            0.84
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0.96,
+          "ci95": [
+            0.88,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.28,
+            0.24
+          ]
+        }
+      }
+    },
+    "6:practical_tradeoff": {
+      "macro": {
+        "difference": 0.21,
+        "ci95": [
+          0.14,
+          0.2751249999999982
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.24,
+          "ci95": [
+            0.0,
+            0.48
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.24,
+            0.08
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.24,
+            0.24
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.2,
+            0.2
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.64,
+          "ci95": [
+            0.44,
+            0.8009999999999855
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 1,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.32,
+            0.16
+          ]
+        }
+      },
+      "median_latency_ratio_to_base10": 0.7367088208001683
+    },
+    "6:sensitivity_interaction": {
+      "macro": {
+        "difference": 0.024999999999999998,
+        "ci95": [
+          -0.02,
+          0.07
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.16,
+          "ci95": [
+            -0.36,
+            0.0
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.12,
+          "ci95": [
+            -0.04,
+            0.28
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.08,
+            0.16
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.08,
+            0.16
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0.12,
+          "ci95": [
+            0.0,
+            0.24
+          ]
+        }
+      }
+    },
+    "8:base_step_cost": {
+      "macro": {
+        "difference": 0.005,
+        "ci95": [
+          -0.034999999999999996,
+          0.045
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.08,
+          "ci95": [
+            -0.12,
+            0.28
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0.04,
+          "ci95": [
+            0.0,
+            0.12
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        }
+      }
+    },
+    "8:memory_step_cost": {
+      "macro": {
+        "difference": -8.673617379884035e-19,
+        "ci95": [
+          -0.025,
+          0.025
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.12,
+          "ci95": [
+            0.0,
+            0.24
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "8:memory_gain": {
+      "macro": {
+        "difference": 0.185,
+        "ci95": [
+          0.12,
+          0.25
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.16,
+          "ci95": [
+            -0.04,
+            0.36
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.16,
+            0.16
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.12,
+          "ci95": [
+            -0.12,
+            0.36
+          ]
+        },
+        "basketball-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.2,
+            0.12
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.56,
+          "ci95": [
+            0.36,
+            0.76
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.16,
+          "ci95": [
+            -0.32,
+            -0.04
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 1,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.16,
+          "ci95": [
+            -0.4,
+            0.08
+          ]
+        }
+      }
+    },
+    "8:practical_tradeoff": {
+      "macro": {
+        "difference": 0.19,
+        "ci95": [
+          0.125,
+          0.255
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": 0.24,
+          "ci95": [
+            0.04,
+            0.44
+          ]
+        },
+        "push-wall-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.24,
+            0.08
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.04,
+          "ci95": [
+            -0.2,
+            0.28
+          ]
+        },
+        "basketball-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.2,
+            0.2
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": 0.56,
+          "ci95": [
+            0.36,
+            0.76
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 1,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "reach-v3": {
+          "difference": -0.16,
+          "ci95": [
+            -0.4,
+            0.08
+          ]
+        }
+      },
+      "median_latency_ratio_to_base10": 0.8645819531239597
+    },
+    "8:sensitivity_interaction": {
+      "macro": {
+        "difference": -0.004999999999999998,
+        "ci95": [
+          -0.055,
+          0.04
+        ]
+      },
+      "per_task": {
+        "assembly-v3": {
+          "difference": -0.12,
+          "ci95": [
+            -0.4,
+            0.12
+          ]
+        },
+        "push-wall-v3": {
+          "difference": 0.08,
+          "ci95": [
+            0.0,
+            0.2
+          ]
+        },
+        "dial-turn-v3": {
+          "difference": 0.2,
+          "ci95": [
+            0.04,
+            0.36
+          ]
+        },
+        "basketball-v3": {
+          "difference": -0.04,
+          "ci95": [
+            -0.12,
+            0.0
+          ]
+        },
+        "handle-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.24,
+            0.08
+          ]
+        },
+        "lever-pull-v3": {
+          "difference": -0.08,
+          "ci95": [
+            -0.2,
+            0.0
+          ]
+        },
+        "pick-out-of-hole-v3": {
+          "difference": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "reach-v3": {
+          "difference": 0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        }
+      }
+    }
+  },
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 6758,
+  "coverage_complete": true,
+  "completed_rollouts": 1600,
+  "planned_rollouts": 1600,
+  "progress": {
+    "status": "complete",
+    "active_condition": null,
+    "completed_episodes": 1600,
+    "planned_episodes": 1600,
+    "elapsed_seconds": 38576.58187074201,
+    "active_elapsed_seconds": 38576.58187074201,
+    "eta_seconds": 0.0,
+    "condition_attempts": [
+      {
+        "task": "assembly-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/assembly-v3/base_a20_flow10.log",
+        "elapsed_seconds": 579.4601545339974,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/assembly-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 353.74066128599225,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/assembly-v3/base_a20_flow8.log",
+        "elapsed_seconds": 479.6254725980107,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/assembly-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 362.8188821149961,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/assembly-v3/base_a20_flow6.log",
+        "elapsed_seconds": 430.219629498999,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/assembly-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 350.36028982799326,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/assembly-v3/base_a20_flow4.log",
+        "elapsed_seconds": 339.3575716339983,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "assembly-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/assembly-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 336.6582993280026,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/push-wall-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 355.0572977720003,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/push-wall-v3/base_a20_flow8.log",
+        "elapsed_seconds": 339.5633340659988,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/push-wall-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 354.47963476300356,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/push-wall-v3/base_a20_flow6.log",
+        "elapsed_seconds": 300.46096464499715,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/push-wall-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 338.0799719450006,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/push-wall-v3/base_a20_flow4.log",
+        "elapsed_seconds": 290.74662845899,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/push-wall-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 282.5088130420045,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "push-wall-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/push-wall-v3/base_a20_flow10.log",
+        "elapsed_seconds": 307.1313494909991,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/dial-turn-v3/base_a20_flow8.log",
+        "elapsed_seconds": 819.6010712080024,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/dial-turn-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 718.7673044149997,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/dial-turn-v3/base_a20_flow6.log",
+        "elapsed_seconds": 796.034082084996,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/dial-turn-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 784.0827660140058,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/dial-turn-v3/base_a20_flow4.log",
+        "elapsed_seconds": 739.3740897340031,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/dial-turn-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 760.146775797999,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/dial-turn-v3/base_a20_flow10.log",
+        "elapsed_seconds": 813.2346510450006,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "dial-turn-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/dial-turn-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 842.9485238920024,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/basketball-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 701.0746267290087,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/basketball-v3/base_a20_flow6.log",
+        "elapsed_seconds": 692.2743122719985,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/basketball-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 668.0898907829978,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/basketball-v3/base_a20_flow4.log",
+        "elapsed_seconds": 638.2040590050019,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/basketball-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 647.9224819939991,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/basketball-v3/base_a20_flow10.log",
+        "elapsed_seconds": 727.0668751820049,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/basketball-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 714.2319266249979,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "basketball-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/basketball-v3/base_a20_flow8.log",
+        "elapsed_seconds": 658.0068966830004,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/handle-pull-v3/base_a20_flow6.log",
+        "elapsed_seconds": 857.3355549410044,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/handle-pull-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 427.47598690199084,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/handle-pull-v3/base_a20_flow4.log",
+        "elapsed_seconds": 852.3653090870066,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/handle-pull-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 433.01133796900103,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/handle-pull-v3/base_a20_flow10.log",
+        "elapsed_seconds": 904.2955795010057,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/handle-pull-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 455.0773324019974,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/handle-pull-v3/base_a20_flow8.log",
+        "elapsed_seconds": 860.2494841890002,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "handle-pull-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/handle-pull-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 482.4111771519965,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/lever-pull-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 876.8728555779962,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/lever-pull-v3/base_a20_flow4.log",
+        "elapsed_seconds": 754.7913557169959,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/lever-pull-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 832.7208206399955,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/lever-pull-v3/base_a20_flow10.log",
+        "elapsed_seconds": 859.3982537099946,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/lever-pull-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 948.3531188969937,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/lever-pull-v3/base_a20_flow8.log",
+        "elapsed_seconds": 783.3555469569983,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/lever-pull-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 920.6975495270017,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "lever-pull-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/lever-pull-v3/base_a20_flow6.log",
+        "elapsed_seconds": 810.091983137987,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/pick-out-of-hole-v3/base_a20_flow4.log",
+        "elapsed_seconds": 821.3977592349984,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/pick-out-of-hole-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 242.517954859999,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/pick-out-of-hole-v3/base_a20_flow10.log",
+        "elapsed_seconds": 936.0182518780057,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/pick-out-of-hole-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 265.8653150149912,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/pick-out-of-hole-v3/base_a20_flow8.log",
+        "elapsed_seconds": 912.7110431379988,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/pick-out-of-hole-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 262.0170888499997,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/pick-out-of-hole-v3/base_a20_flow6.log",
+        "elapsed_seconds": 858.9187830779993,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "pick-out-of-hole-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/pick-out-of-hole-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 255.92016815299576,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 4,
+        "arm": "last_h",
+        "log": "flow4/last_h/reach-v3/last_h_m50_a20_s25_flow4.log",
+        "elapsed_seconds": 539.5193078290031,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 10,
+        "arm": "base",
+        "log": "flow10/base/reach-v3/base_a20_flow10.log",
+        "elapsed_seconds": 529.6629995240073,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 10,
+        "arm": "last_h",
+        "log": "flow10/last_h/reach-v3/last_h_m50_a20_s25_flow10.log",
+        "elapsed_seconds": 655.5217547849898,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 8,
+        "arm": "base",
+        "log": "flow8/base/reach-v3/base_a20_flow8.log",
+        "elapsed_seconds": 509.94969979500456,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 8,
+        "arm": "last_h",
+        "log": "flow8/last_h/reach-v3/last_h_m50_a20_s25_flow8.log",
+        "elapsed_seconds": 636.4494833359931,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 6,
+        "arm": "base",
+        "log": "flow6/base/reach-v3/base_a20_flow6.log",
+        "elapsed_seconds": 524.7053408909997,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 6,
+        "arm": "last_h",
+        "log": "flow6/last_h/reach-v3/last_h_m50_a20_s25_flow6.log",
+        "elapsed_seconds": 557.9123602220061,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      },
+      {
+        "task": "reach-v3",
+        "steps": 4,
+        "arm": "base",
+        "log": "flow4/base/reach-v3/base_a20_flow4.log",
+        "elapsed_seconds": 486.52029533399036,
+        "completed_episodes": 25,
+        "exit_code": 0,
+        "interrupted": false,
+        "error": null
+      }
+    ]
+  },
+  "failed_conditions": [],
+  "unresolved_failures": [],
+  "preflight_failure": null,
+  "smoke_checks": null,
+  "full_runtime_projection": {
+    "rollout_hours": 171.69834347114227,
+    "worker_overhead_hours": 3.9552893032027443,
+    "total_hours": 175.653632774345
+  }
+}
