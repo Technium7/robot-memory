@@ -249,3 +249,23 @@ not to the VLA.
 - `scripts/eval_borrow_gate.py` (this branch): the gate, with `--rerank-k`, `--fixed-rate`, `--compressor`,
   `--skip-first`, `--offset`, and per-chunk plan logging.
 - `code/gate_and_tier_tables.py`: recomputes the gating and tier tables.
+
+## Follow-up: the first-50-steps rule did not replicate
+
+35 held-out tasks, 30 scenes each, replan 25. Each arm is compared with no memory on the same episodes (paired McNemar).
+This section updates the "queued" notes and the 0.461 result above.
+
+| Scenes | Arm | Success | No memory | Rescued / lost | p |
+|---|---|---:|---:|---:|---:|
+| 1–30 | Gated, skip first 50 steps | 46.1% | 44.7% | 31 / 16 | 0.04 |
+| **31–60 (fresh)** | **Gated, skip first 50 steps** | **43.9% (461/1050)** | **43.6% (458/1050)** | **16 / 13** | **0.71** |
+| 1–30 | Skip + fixed rate 0.3266 | 45.5% | 44.7% | 27 / 18 | 0.23 |
+| 1–30 | Skip + prefix 5, beta 0.5 | 44.8% | 44.7% | 10 / 9 | 1.0 |
+| 1–30 | Gated, no skip | 40.5% | 44.7% | 62 / 106 | 0.001 |
+
+- The skip rule was chosen after trying several things on scenes 1–30.
+- On scenes 31–60 the task-bootstrap 95% interval for the difference is −1.1 to +1.5 points. It did not replicate.
+- **Conclusion:** borrowed memory gives no reliable gain on held-out tasks.
+- **Per-episode files:** `results/general_task_benchmark/ema_conditions_raw/borrow_gate/`. The no-memory rows for scenes
+  1–60 are in `raw_rb_cap4_gate1.01_replan25`. The new skip-arm rows (including scenes 31–60) are not committed yet
+  because they record a local checkpoint path.
