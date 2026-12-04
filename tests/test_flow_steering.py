@@ -193,3 +193,69 @@ def test_action_chunk_repeats_the_last_action():
     assert torch.equal(chunk[0], actions[2])
     assert torch.equal(chunk[1], actions[2])
     assert torch.equal(chunk[-1], actions[2])
+
+
+def test_steer_time_min_matches_unsteered_velocity_at_and_below_cutoff():
+    x_t = torch.zeros(1, 2, 1)
+    prior = torch.ones(1, 2, 1)
+    v_base = torch.full((1, 2, 1), 3.0)
+    late = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.2]), beta=1.0, schedule="constant", steer_time_min=0.2
+    )
+    earlier = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.3]), beta=1.0, schedule="constant", steer_time_min=0.2
+    )
+    assert torch.allclose(late, v_base)
+    assert not torch.allclose(earlier, v_base)
+
+
+def test_steer_time_min_leaves_the_last_two_euler_evals_unsteered():
+    noise = torch.zeros(1, 4, 1)
+    prior = torch.ones(1, 4, 1)
+    times = []
+
+    def denoise(x, time):
+        times.append(round(float(time[0]), 5))
+        return torch.zeros_like(x)
+
+    guided = integrate_noise_at_one(
+        denoise, noise, prior, num_steps=10, beta=1.0, schedule="constant", steer_time_min=0.2
+    )
+    unguided = integrate_noise_at_one(denoise, noise, prior, num_steps=10, beta=0.0, schedule="constant")
+    full = integrate_noise_at_one(denoise, noise, prior, num_steps=10, beta=1.0, schedule="constant")
+    assert times[:10] == [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]
+    assert not torch.allclose(guided, full)
+    assert not torch.allclose(guided, unguided)
+
+
+def test_steer_time_min_one_tenth_unsteers_only_the_last_euler_eval():
+    x_t = torch.zeros(1, 2, 1)
+    prior = torch.ones(1, 2, 1)
+    v_base = torch.full((1, 2, 1), 3.0)
+    last = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.1]), beta=1.0, schedule="constant", steer_time_min=0.1
+    )
+    previous = guided_velocity(
+        v_base, x_t, prior, torch.tensor([0.2]), beta=1.0, schedule="constant", steer_time_min=0.1
+    )
+    assert torch.allclose(last, v_base)
+    assert not torch.allclose(previous, v_base)
+
+
+def test_rts_init_takes_six_unsteered_steps_from_t0():
+    from robot_memory.retrieve_then_steer import expected_euler_steps, integrate_from_start_time, mix_start_state
+
+    noise = torch.zeros(1, 3, 1)
+    prior = torch.ones(1, 3, 1)
+    start = mix_start_state(prior, noise, 0.6)
+    assert torch.allclose(start, torch.full_like(start, 0.4))
+    times = []
+
+    def denoise(x, time):
+        times.append(round(float(time[0]), 5))
+        return torch.zeros_like(x)
+
+    actions, steps = integrate_from_start_time(denoise, start, 0.6, 10)
+    assert steps == expected_euler_steps(0.6, 10) == 6
+    assert times == [0.6, 0.5, 0.4, 0.3, 0.2, 0.1]
+    assert torch.allclose(actions, start)

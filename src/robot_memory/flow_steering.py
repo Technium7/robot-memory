@@ -79,6 +79,7 @@ def guided_velocity(
     cosine: float | None = None,
     mask: Tensor | None = None,
     memory_scale: float = 1.0,
+    steer_time_min: float | None = None,
 ) -> Tensor:
     """Mix the policy velocity with the field pointing at ``prior``.
 
@@ -86,8 +87,11 @@ def guided_velocity(
     (batch, chunk, action_dim). When ``cosine`` is set, ``gamma(t) = t **
     (1 + max(0, cosine))`` and ``beta`` is not applied. ``mask`` broadcasts
     over the chunk and is multiplied into gamma, so a prefix of ones steers
-    only those action steps. ``memory_scale`` multiplies that prior weight.
+    only those action steps.     ``memory_scale`` multiplies that prior weight.
     Zero leaves the base field. One is the existing masked schedule.
+    ``steer_time_min`` turns guidance off at ``t <= cutoff`` so late Euler
+    steps follow ``v_base``. With 10 steps, cutoff 0.2 leaves t=0.2 and t=0.1
+    unsteered; cutoff 0.1 leaves only t=0.1. The chain then lands at t=0.
     """
     if beta < 0:
         raise ValueError(f"beta must be >= 0, got {beta}")
@@ -112,7 +116,14 @@ def guided_velocity(
         gamma = gamma * mask.to(device=gamma.device, dtype=gamma.dtype)
     if memory_scale != 1.0:
         gamma = gamma * float(memory_scale)
-    return (1.0 - gamma) * v_base + gamma * v_prior
+    mixed = (1.0 - gamma) * v_base + gamma * v_prior
+    if steer_time_min is None:
+        return mixed
+    cutoff = float(steer_time_min)
+    if cutoff < 0.0 or cutoff > 1.0 or not math.isfinite(cutoff):
+        raise ValueError(f"steer_time_min must be in [0, 1], got {steer_time_min}")
+    inactive = time <= cutoff
+    return torch.where(inactive[:, None, None], v_base, mixed)
 
 
 def prepare_masked_prior(
@@ -299,6 +310,7 @@ def integrate_noise_at_one(
     on_first_velocity: FirstVelocityFn | None = None,
     memory_scale: float = 1.0,
     schedule_holder: list[str] | None = None,
+    steer_time_min: float | None = None,
 ) -> Tensor:
     """Euler integration from t = 1 to t = 0 with the guided velocity.
 
@@ -312,6 +324,7 @@ def integrate_noise_at_one(
     ``on_first_velocity`` runs after the ``t = 1`` evaluation and may replace
     the prior. That evaluation is not repeated. When ``schedule_holder`` is
     set, the first-step hook may replace its schedule before any guided step.
+    ``steer_time_min`` is forwarded to ``guided_velocity``.
     """
     if num_steps < 1:
         raise ValueError(f"num_steps must be positive, got {num_steps}")
@@ -342,6 +355,7 @@ def integrate_noise_at_one(
             cosine=cosine,
             mask=mask,
             memory_scale=memory_scale,
+            steer_time_min=steer_time_min,
         )
         x_t = x_t + dt * v_guided
     return x_t

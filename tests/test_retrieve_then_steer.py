@@ -4,6 +4,7 @@ import torch
 from robot_memory.retrieve_then_steer import (
     HOLDOUT_RTS,
     UPSTREAM_DEFAULTS,
+    EliteDTWRetriever,
     adaptive_t0,
     dtw_consistency,
     elite_prior,
@@ -142,3 +143,18 @@ def test_identical_candidates_make_the_same_elite():
     assert np.allclose(first, second)
     assert abs(float(info["weights"].sum()) - 1.0) < 1e-6
     assert first.shape == (5, 32)
+
+
+def test_elite_dtw_retriever_returns_the_softmax_prior_and_cosine_scores():
+    keys = np.eye(8, dtype=np.float32)[:6]
+    actions = np.zeros((6, 5, 32), dtype=np.float32)
+    for index in range(6):
+        actions[index, :, 0] = float(index)
+    retriever = EliteDTWRetriever(keys, actions, episode_ids=[f"e{index}" for index in range(6)])
+    prior = retriever.retrieve(torch.tensor(keys[0]))
+    planned, info = plan_elite_action(keys[0], keys, actions, config=HOLDOUT_RTS)
+    assert torch.allclose(prior, torch.as_tensor(planned))
+    assert retriever.last_diagnostics["scores"]
+    assert retriever.last_diagnostics["top1_cosine"] == retriever.last_diagnostics["scores"][0]
+    assert retriever.last_diagnostics["mode"] == "elite_dtw"
+    assert info["dtw"]["after"] >= HOLDOUT_RTS["dtw_min_candidates"]
