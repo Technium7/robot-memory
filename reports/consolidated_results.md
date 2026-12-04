@@ -1,7 +1,10 @@
 # Consolidated experiments and results
 
-Status as of November 30, 2026. This page collects the results from every branch in one place. Each section names the
-branch and report that hold the full tables, per-episode logs and commands.
+Status as of November 30, 2026. This page is a snapshot of the earlier learned-compressor branches. It is not the paper default.
+
+The paper default is frozen SmolVLA with PCA-8 intention top-3 velocity steering. Numbers, sources, and re-run commands: `reports/FINAL_RESULTS.md`, `reports/REPRODUCIBILITY.md`, `configs/pca8_default.yaml`. Two protocol differences matter if you compare a number on this page with a paper table: this snapshot clips the steering exponent at 2 and often replans every 50 steps; the paper default clips at 4 and replans every 20. The original shared-memory compressor benchmark stays here and is not a headline result.
+
+Each section below names the branch and report that hold the full tables, per-episode logs, and commands.
 
 | Branch | What lives there |
 |---|---|
@@ -11,7 +14,7 @@ branch and report that hold the full tables, per-episode logs and commands.
 | `raw-prefix-retrieval` | Raw-prefix key, cosine cutoff and direction gate |
 | `nidhi-dev` | Action-invariant compressors (cMass, path-invariant), reranking and rotation |
 
-## 1. Experimental setup
+## 1. Setup used by the branches below
 
 **Policy.** SmolVLA (`lerobot/smolvla_metaworld`), frozen throughout. No fine-tuning and no gradient steps at test time.
 
