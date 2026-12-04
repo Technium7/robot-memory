@@ -186,14 +186,17 @@ def figure_representation() -> list[Path]:
     pca = [widths[str(d)]["pca"] for d in dims]
     learned = [widths[str(d)]["compressor"] for d in dims]
     fig, ax = plt.subplots(figsize=(6.0, 3.6))
-    ax.plot(dims, [100 * v for v in random], marker="o", label="Random")
-    ax.plot(dims, [100 * v for v in pca], marker="s", label="PCA")
-    ax.plot(
-        [d for d, v in zip(dims, learned) if v is not None],
-        [100 * v for v in learned if v is not None],
-        marker="^",
-        label="Learned compressor",
-    )
+
+    def _series(values: list) -> tuple[list[int], list[float]]:
+        kept = [(d, v) for d, v in zip(dims, values) if v is not None]
+        return [d for d, _ in kept], [100 * v for _, v in kept]
+
+    rx, ry = _series(random)
+    px, py = _series(pca)
+    lx, ly = _series(learned)
+    ax.plot(rx, ry, marker="o", label="Random")
+    ax.plot(px, py, marker="s", label="PCA")
+    ax.plot(lx, ly, marker="^", label="Learned compressor")
     ax.axhline(69.0, linestyle="--", color="gray", linewidth=1, label="Raw Last-H")
     ax.axhline(58.1, linestyle=":", color="gray", linewidth=1, label="Base A20")
     ax.set_xscale("log", base=2)
@@ -353,6 +356,79 @@ def acquisition_counts() -> dict:
     }
 
 
+def _near(value: float, expected: float, places: int = 3) -> bool:
+    return round(value, places) == expected
+
+
+def assert_descriptions_match(compare: dict, e100: dict | None, acq: dict, pilot: dict, rescue: int, lost: int, n: int) -> None:
+    """Fail if committed jsonl no longer supports the numbers in the paper write-up."""
+    macros = compare["macros"]
+    expected = {
+        ("remaining25", "base_a20"): 0.415,
+        ("remaining25", "default"): 0.526,
+        ("remaining25", "top1"): 0.518,
+        ("remaining25", "t01"): 0.484,
+        ("holdout10", "base_a20"): 0.581,
+        ("holdout10", "default"): 0.690,
+        ("holdout10", "top1"): 0.672,
+        ("holdout10", "t01"): 0.678,
+        ("all35", "base_a20"): 0.463,
+        ("all35", "default"): 0.573,
+        ("all35", "top1"): 0.562,
+        ("all35", "t01"): 0.539,
+    }
+    for (split, key), target in expected.items():
+        got = macros[split][key]
+        if not _near(got, target):
+            raise SystemExit(f"{split} {key} is {got}, write-up says {target}")
+    if e100 is None or not e100.get("complete") or not _near(float(e100["macro"]), 0.702):
+        raise SystemExit(f"PCA-8 E100 macro {None if not e100 else e100.get('macro')} does not match 0.702")
+    if acq["attempts_to_a50"] != 887 or acq["attempts_to_a100"] != 1685 or acq["second_500_attempts"] != 798:
+        raise SystemExit(f"acquisition counts {acq} do not match 887 / 1685")
+    if rescue != 129 or lost != 91 or n != 1000:
+        raise SystemExit(f"RtS paired counts rescues={rescue} loses={lost} n={n}")
+    widths = json.loads(
+        (RESULTS / "holdout10_representation_ablation" / "summary.json").read_text()
+    )["e50_width_macros"]
+    width_expected = {
+        "2": (0.425, 0.524, 0.519),
+        "4": (0.627, 0.636, 0.582),
+        "8": (0.689, 0.690, None),
+        "16": (0.681, 0.699, None),
+        "32": (0.705, 0.686, None),
+        "64": (0.688, 0.692, 0.684),
+    }
+    for dim, (random, pca, learned) in width_expected.items():
+        row = widths[dim]
+        for key, target in (("random", random), ("pca", pca), ("compressor", learned)):
+            got = row[key]
+            if target is None:
+                if got is not None:
+                    raise SystemExit(f"width {dim} {key} is {got}, write-up leaves it blank")
+            elif got is None or not _near(got, target):
+                raise SystemExit(f"width {dim} {key} is {got}, write-up says {target}")
+    sentence = f"Paired n={n}: ours rescues {rescue}, loses {lost}."
+    report = (REPORTS / "general_task_benchmark" / "holdout10_retrieve_then_steer.md").read_text()
+    if sentence not in report:
+        raise SystemExit(f"RtS report is missing {sentence!r}")
+    if not pilot.get("complete") or pilot.get("n_rollouts") != 1600:
+        raise SystemExit("reduced-step pilot is not the completed 1,600-rollout set")
+    pilot_expected = {
+        "10:base": (0.335, 335.0),
+        "10:last_h": (0.525, 338.5),
+        "8:base": (0.340, 280.0),
+        "8:last_h": (0.525, 289.7),
+        "6:base": (0.330, 236.4),
+        "6:last_h": (0.545, 246.8),
+        "4:base": (0.365, 188.1),
+        "4:last_h": (0.545, 197.8),
+    }
+    for key, (success, p50) in pilot_expected.items():
+        got = pilot["macros"][key]
+        if not _near(got["success"], success) or abs(got["latency_ms_p50"] - p50) >= 0.05:
+            raise SystemExit(f"pilot {key} is {got}, write-up says {success} / {p50} ms")
+
+
 def main() -> int:
     TABLES.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
@@ -370,6 +446,7 @@ def main() -> int:
         rescue += r
         lost += l
         n += k
+    assert_descriptions_match(compare, e100, acq, pilot, rescue, lost, n)
     (PAPER / "generated_macros.json").write_text(
         json.dumps(
             {
@@ -380,7 +457,7 @@ def main() -> int:
                     "ours_rescues": rescue,
                     "ours_loses": lost,
                     "n": n,
-                    "report_said": "ours rescues 91, loses 129",
+                    "report_sentence": f"Paired n={n}: ours rescues {rescue}, loses {lost}.",
                 },
                 "reduced_step_pilot": {
                     "complete": pilot.get("complete"),

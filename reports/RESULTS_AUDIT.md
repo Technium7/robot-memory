@@ -9,7 +9,7 @@ Numbers below are recomputed from jsonl where those files exist. They are not si
 
 ## Inconsistencies
 
-1. **RtS rescued/lost counts.** `reports/general_task_benchmark/holdout10_retrieve_then_steer.md` says paired n=1000, "ours rescues 91, loses 129." Recompute from jsonl (`reports/paper/generated_macros.json` `rts_paired`): ours succeeds and RtS fails on 129 episodes; ours fails and RtS succeeds on 91. The report wording is the swap of those two counts. Do not rewrite the original report; cite both.
+1. **RtS rescued/lost counts.** An earlier draft of `reports/general_task_benchmark/holdout10_retrieve_then_steer.md` said "ours rescues 91, loses 129." That sentence passed the jsonl rows to `paired_counts` in the wrong order: `rescued` counts successes of the second argument. The writer now passes RtS as the baseline and intention as the method. Recomputed from jsonl, ours succeeds where RtS fails on 129 episodes and fails where RtS succeeds on 91. The report and `reports/paper/generated_macros.json` use those counts. `scripts/generate_paper_results.py` exits if the report sentence drifts.
 
 2. **Original 50-task compressor shared-memory benchmark.** 35-task top-1 / intention numbers exist (`sync20_mask25`, `ema_intention_m50`) but use a shared 50×35 bank and a compressor trained on all 50 tasks, including eval tasks. They are preserved on disk and excluded from default paper tables, abstract, highlights, and figures.
 

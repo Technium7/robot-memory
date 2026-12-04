@@ -32,7 +32,7 @@
     "ours_rescues": 129,
     "ours_loses": 91,
     "n": 1000,
-    "report_said": "ours rescues 91, loses 129"
+    "report_sentence": "Paired n=1000: ours rescues 129, loses 91."
   },
   "reduced_step_pilot": {
     "complete": true,

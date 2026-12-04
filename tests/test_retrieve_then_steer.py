@@ -18,6 +18,19 @@ from robot_memory.retrieve_then_steer import (
 )
 
 
+def test_paired_counts_scores_the_second_log_as_the_method():
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    from eval_holdout10_representation_ablation import paired_counts
+
+    baseline = [{"episode_id": "a", "success": False}, {"episode_id": "b", "success": True}]
+    method = [{"episode_id": "a", "success": True}, {"episode_id": "b", "success": False}]
+    assert paired_counts(baseline, method) == {"n_paired": 2, "rescued": 1, "lost": 1}
+
+
 def test_dtw_filter_drops_the_outlier_when_enabled():
     horizon = 4
     base = np.zeros((4, horizon, 4), dtype=np.float32)

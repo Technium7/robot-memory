@@ -18,7 +18,7 @@ Adaptations: SmolVLA instead of π0.5; PCA-8 instead of the original retrieval f
 | `sweep-into-v3` | 29/100 | 52/100 | 46/100 | +0.060 |
 
 Macro: base 0.581, ours PCA-8 0.690, RtS PCA-8 0.652, ours − RtS +0.038.
-Paired n=1000: ours rescues 91, loses 129.
+Paired n=1000: ours rescues 129, loses 91.
 
 | Method | Success | Retrieval latency | Planning latency | Flow evaluations / replan |
 |---|---:|---:|---:|---:|

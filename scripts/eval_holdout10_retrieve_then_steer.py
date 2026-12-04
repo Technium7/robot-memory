@@ -240,7 +240,8 @@ def write_report(held_out: list[str]) -> Path:
             f"| `{task}` | {cell(base)} | {cell(ours)} | {cell(rts)} | {delta_cell} |"
         )
     complete = all(tasks[task]["rts"]["n_episodes"] == EPISODES for task in held_out)
-    paired = paired_counts(ours_rows, rts_rows) if complete else {"n_paired": 0, "rescued": 0, "lost": 0}
+    # left is the baseline (RtS); rescued is an ours-only success.
+    paired = paired_counts(rts_rows, ours_rows) if complete else {"n_paired": 0, "rescued": 0, "lost": 0}
     macros = None
     if complete:
         macros = {

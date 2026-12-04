@@ -416,6 +416,12 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float | No
 
 
 def paired_counts(left: list[dict], right: list[dict]) -> dict:
+    """Discordant episodes of ``right`` against ``left``.
+
+    ``rescued`` counts episodes that ``right`` solves and ``left`` misses.
+    ``lost`` counts the opposite. Pass the baseline as ``left`` and the
+    method being described as ``right``.
+    """
     by_left = {row["episode_id"]: bool(row["success"]) for row in left}
     by_right = {row["episode_id"]: bool(row["success"]) for row in right}
     shared = sorted(set(by_left) & set(by_right))

@@ -34,7 +34,7 @@ PCA-8 continual (`holdout10_pca8_continual_ours.md`): Base 0.581, E10 0.549, E50
 
 ## 6. Experiment F — RtS-adapted
 
-`holdout10_retrieve_then_steer.md`: Base 0.581, RtS-adapted 0.652 (retrieval 7.9 ms, planning 87.3 ms), ours 0.690 (0.3 ms, 116.6 ms). Adapted fixed-guidance baseline, not a published VLAC reproduction. Jsonl paired discordant (n=1000): ours-only success 129, RtS-only success 91; the markdown report lists those two numbers swapped.
+`holdout10_retrieve_then_steer.md`: Base 0.581, RtS-adapted 0.652 (retrieval 7.9 ms, planning 87.3 ms), ours 0.690 (0.3 ms, 116.6 ms). Adapted fixed-guidance baseline, not a published VLAC reproduction. Paired discordant episodes (n=1000), recomputed from jsonl: ours-only success 129, RtS-only success 91. The report uses those counts.
 
 ## 7. Experiment G — diagnostics
 

@@ -9,8 +9,8 @@
   },
   "paired": {
     "n_paired": 1000,
-    "rescued": 91,
-    "lost": 129
+    "rescued": 129,
+    "lost": 91
   },
   "tasks": {
     "dial-turn-v3": {
