@@ -17,7 +17,19 @@ python -m pytest tests/test_pca8_e100_holdout.py tests/test_generate_paper_resul
 python scripts/generate_paper_results.py
 ```
 
-`generate_paper_results.py` reads jsonl only. It does not use a GPU and does not rerun rollouts. It exits if a headline macro, the PCA-8 E100 rate, the acquisition attempt totals, the reduced-step pilot, or the Retrieve-then-Steer paired sentence disagrees with `reports/FINAL_RESULTS.md`. Figure 6 is rebuilt from `results/diffusion_steps/pilot/` (1,600 Last-H top-1 shared-M50 rollouts, not PCA-8).
+`generate_paper_results.py` reads jsonl only. It does not use a GPU and does not rerun rollouts. It exits if a headline macro, the PCA-8 E100 rate, the acquisition attempt totals, the reduced-step pilot, or the Retrieve-then-Steer paired sentence disagrees with `reports/FINAL_RESULTS.md`. Figure 6 is rebuilt from `results/diffusion_steps/pilot/` (1,600 Last-H top-1 shared-M50 rollouts, not PCA-8). Figure `fig6_reduced_step_pca8` is rebuilt from `results/diffusion_steps/pca8_e50_holdout10/sweep/` when that plan exists. The two figures are different experiments.
+
+## PCA-8 reduced-step Experiment H
+
+Starting commit for this run: `006d21550b5d9f4925bacd3c1ef718cd2940fe4b`. One GPU. Do not refit PCA. The Last-H pilot is not an input.
+
+```bash
+python -u scripts/eval_pca8_reduced_steps.py --stage smoke --device cuda
+python -u scripts/eval_pca8_reduced_steps.py --stage sweep --device cuda
+python scripts/report_pca8_reduced_steps.py
+```
+
+Smoke is 24 rollouts (push-wall and reach, three episodes, 10 and 4 steps, both arms) and must pass before the sweep. The sweep is 8,000 rollouts. Pass `--resume` to continue a frozen `plan.json`. `--report-only` rewrites the CSV, figure, and markdown from the jsonl.
 
 These commands rewrite the experiment markdown from the same jsonl. They load the PCA fit and do not start rollouts:
 

@@ -222,6 +222,9 @@ results/diffusion_steps/pilot/**/*.json
 !results/diffusion_steps/pilot/analysis.json
 !results/diffusion_steps/pilot/plan.json
 !results/diffusion_steps/pilot/report.md
+!results/diffusion_steps/pca8_e50_holdout10/
+!results/diffusion_steps/pca8_e50_holdout10/**
+results/diffusion_steps/pca8_e50_holdout10/**/*.log
 !results/general_task_benchmark/ema_e50_remaining/
 !results/general_task_benchmark/ema_e50_remaining/**
 results/general_task_benchmark/ema_e50_remaining/**/*.npz
