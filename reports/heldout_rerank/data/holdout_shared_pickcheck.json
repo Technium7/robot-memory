@@ -1,0 +1,182 @@
+{
+ "dial-turn-v3": {
+  "heldout_ema_key": {
+   "windows": 590,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 590,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "disassemble-v3": {
+  "heldout_ema_key": {
+   "windows": 1124,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 1124,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "drawer-open-v3": {
+  "heldout_ema_key": {
+   "windows": 751,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 751,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "hammer-v3": {
+  "heldout_ema_key": {
+   "windows": 513,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 513,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "handle-pull-v3": {
+  "heldout_ema_key": {
+   "windows": 931,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 931,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "plate-slide-back-v3": {
+  "heldout_ema_key": {
+   "windows": 431,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 431,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "plate-slide-v3": {
+  "heldout_ema_key": {
+   "windows": 379,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": null,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 379,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": null,
+   "main_wrong": []
+  }
+ },
+ "push-wall-v3": {
+  "heldout_ema_key": {
+   "windows": 671,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 671,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "reach-v3": {
+  "heldout_ema_key": {
+   "windows": 358,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 358,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": 1.0,
+   "main_wrong": []
+  }
+ },
+ "sweep-into-v3": {
+  "heldout_ema_key": {
+   "windows": 402,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": null,
+   "main_wrong": []
+  },
+  "raw_last_h": {
+   "windows": 402,
+   "top1_own": 1.0,
+   "top3_own": 1.0,
+   "top1_own_first50": 1.0,
+   "top1_own_later": null,
+   "main_wrong": []
+  }
+ }
+}

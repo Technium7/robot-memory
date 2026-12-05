@@ -175,7 +175,7 @@ chunk (agreement < 0.4). Same 1,050 episodes; the baseline is no steering at rep
   and 552 of them end exactly as with no steering. In the 497 steered episodes, where no steering succeeds only 29%
   of the time, the arm gains 30 and loses 16.
 - b-only ≈ r/b (29 / 36, p = 0.46), so the task's own base rate is not needed once the gate is on.
-- The 50-step cutoff was chosen after seeing the failures. A confirmation on fresh episodes 31–60 is queued.
+- The 50-step cutoff was chosen after seeing the failures. Done: it did not replicate on fresh episodes 31–60 (see the follow-up below).
 
 ### Plan-level checks that do not separate good borrows from bad
 
@@ -222,7 +222,7 @@ not to the VLA.
 |---|---|
 | Twin v2 key with own memories in the bank (35 × 50, `code/eval_own_twin2.py`) | Do cross-task keys still use the task's own memories? Offline, yes (below); online is queued. |
 | Gated, no early steering, b-only (episodes 1–30) | Novel-task version of the best arm |
-| No steering + gated no-early-steering on fresh episodes 31–60 | Confirms the 50-step cutoff |
+| No steering + gated no-early-steering on fresh episodes 31–60 | Done: the 50-step cutoff gain did not replicate |
 
 ## Finished since
 
@@ -267,5 +267,11 @@ This section updates the "queued" notes and the 0.461 result above.
 - On scenes 31–60 the task-bootstrap 95% interval for the difference is −1.1 to +1.5 points. It did not replicate.
 - **Conclusion:** borrowed memory gives no reliable gain on held-out tasks.
 - **Per-episode files:** `results/general_task_benchmark/ema_conditions_raw/borrow_gate/`. The no-memory rows for scenes
-  1–60 are in `raw_rb_cap4_gate1.01_replan25`. The new skip-arm rows (including scenes 31–60) are not committed yet
-  because they record a local checkpoint path.
+  1–60 are in `raw_rb_cap4_gate1.01_replan25`. The new skip-arm rows (including scenes 31–60) are committed
+  (commit `3116fce`), in the `*_skip2*rerank5` directories there.
+
+## Held-out key with a shared 35-task bank
+
+A related test with the own task's memories **in** the bank: Xing's key trained without 10 tasks, searching all 35
+tasks. It scored 69.7% vs 58.1% with no memory and 68.4% own-task only (10 tasks x 100 scenes), with 91.6% of picks from
+the own task. Details and limits: [holdout_key_shared_bank.md](holdout_key_shared_bank.md).

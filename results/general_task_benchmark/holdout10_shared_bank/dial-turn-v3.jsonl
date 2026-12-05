@@ -1,0 +1,100 @@
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000580", "seed": 50580, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000581", "seed": 50581, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000582", "seed": 50582, "success": true, "n_steps": 180, "n_plans": 9, "n_own": 8, "sources": {"dial-turn-v3": 8, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000583", "seed": 50583, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000584", "seed": 50584, "success": true, "n_steps": 89, "n_plans": 5, "n_own": 5, "sources": {"dial-turn-v3": 5}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000585", "seed": 50585, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000586", "seed": 50586, "success": true, "n_steps": 68, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000587", "seed": 50587, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000588", "seed": 50588, "success": true, "n_steps": 158, "n_plans": 8, "n_own": 8, "sources": {"dial-turn-v3": 8}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000589", "seed": 50589, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000590", "seed": 50590, "success": true, "n_steps": 130, "n_plans": 7, "n_own": 7, "sources": {"dial-turn-v3": 7}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000591", "seed": 50591, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000592", "seed": 50592, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000593", "seed": 50593, "success": true, "n_steps": 158, "n_plans": 8, "n_own": 7, "sources": {"dial-turn-v3": 7, "pick-place-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000594", "seed": 50594, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000595", "seed": 50595, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000596", "seed": 50596, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000597", "seed": 50597, "success": true, "n_steps": 106, "n_plans": 6, "n_own": 6, "sources": {"dial-turn-v3": 6}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000598", "seed": 50598, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000599", "seed": 50599, "success": true, "n_steps": 168, "n_plans": 9, "n_own": 9, "sources": {"dial-turn-v3": 9}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000600", "seed": 50600, "success": true, "n_steps": 136, "n_plans": 7, "n_own": 7, "sources": {"dial-turn-v3": 7}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000601", "seed": 50601, "success": true, "n_steps": 69, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000602", "seed": 50602, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000603", "seed": 50603, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000604", "seed": 50604, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000605", "seed": 50605, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000606", "seed": 50606, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000607", "seed": 50607, "success": true, "n_steps": 67, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000608", "seed": 50608, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "pick-place-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000609", "seed": 50609, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000610", "seed": 50610, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000611", "seed": 50611, "success": true, "n_steps": 87, "n_plans": 5, "n_own": 5, "sources": {"dial-turn-v3": 5}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000612", "seed": 50612, "success": true, "n_steps": 70, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000613", "seed": 50613, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000614", "seed": 50614, "success": true, "n_steps": 130, "n_plans": 7, "n_own": 7, "sources": {"dial-turn-v3": 7}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000615", "seed": 50615, "success": true, "n_steps": 101, "n_plans": 6, "n_own": 6, "sources": {"dial-turn-v3": 6}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000616", "seed": 50616, "success": true, "n_steps": 154, "n_plans": 8, "n_own": 8, "sources": {"dial-turn-v3": 8}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000617", "seed": 50617, "success": true, "n_steps": 73, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000618", "seed": 50618, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000619", "seed": 50619, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000620", "seed": 50620, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000621", "seed": 50621, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000622", "seed": 50622, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000623", "seed": 50623, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000624", "seed": 50624, "success": true, "n_steps": 91, "n_plans": 5, "n_own": 5, "sources": {"dial-turn-v3": 5}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000625", "seed": 50625, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 19, "sources": {"dial-turn-v3": 19, "disassemble-v3": 6}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000626", "seed": 50626, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000627", "seed": 50627, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000628", "seed": 50628, "success": true, "n_steps": 120, "n_plans": 6, "n_own": 6, "sources": {"dial-turn-v3": 6}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000629", "seed": 50629, "success": true, "n_steps": 80, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000630", "seed": 50630, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000631", "seed": 50631, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000632", "seed": 50632, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000633", "seed": 50633, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000634", "seed": 50634, "success": true, "n_steps": 68, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000635", "seed": 50635, "success": true, "n_steps": 94, "n_plans": 5, "n_own": 5, "sources": {"dial-turn-v3": 5}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000636", "seed": 50636, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000637", "seed": 50637, "success": true, "n_steps": 68, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000638", "seed": 50638, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000639", "seed": 50639, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000640", "seed": 50640, "success": true, "n_steps": 102, "n_plans": 6, "n_own": 6, "sources": {"dial-turn-v3": 6}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000641", "seed": 50641, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000642", "seed": 50642, "success": true, "n_steps": 100, "n_plans": 5, "n_own": 5, "sources": {"dial-turn-v3": 5}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000643", "seed": 50643, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000644", "seed": 50644, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000645", "seed": 50645, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "sweep-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000646", "seed": 50646, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000647", "seed": 50647, "success": true, "n_steps": 62, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000648", "seed": 50648, "success": true, "n_steps": 68, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000649", "seed": 50649, "success": true, "n_steps": 80, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000650", "seed": 50650, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000651", "seed": 50651, "success": true, "n_steps": 138, "n_plans": 7, "n_own": 6, "sources": {"dial-turn-v3": 6, "pick-place-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000652", "seed": 50652, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000653", "seed": 50653, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000654", "seed": 50654, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000655", "seed": 50655, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "disassemble-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000656", "seed": 50656, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000657", "seed": 50657, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000658", "seed": 50658, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000659", "seed": 50659, "success": true, "n_steps": 65, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000660", "seed": 50660, "success": true, "n_steps": 78, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000661", "seed": 50661, "success": true, "n_steps": 138, "n_plans": 7, "n_own": 7, "sources": {"dial-turn-v3": 7}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000662", "seed": 50662, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000663", "seed": 50663, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000664", "seed": 50664, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000665", "seed": 50665, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000666", "seed": 50666, "success": true, "n_steps": 154, "n_plans": 8, "n_own": 8, "sources": {"dial-turn-v3": 8}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000667", "seed": 50667, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 24, "sources": {"dial-turn-v3": 24, "disassemble-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000668", "seed": 50668, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000669", "seed": 50669, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000670", "seed": 50670, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 23, "sources": {"dial-turn-v3": 23, "stick-pull-v3": 2}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000671", "seed": 50671, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000672", "seed": 50672, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000673", "seed": 50673, "success": true, "n_steps": 209, "n_plans": 11, "n_own": 11, "sources": {"dial-turn-v3": 11}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000674", "seed": 50674, "success": true, "n_steps": 79, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000675", "seed": 50675, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000676", "seed": 50676, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000677", "seed": 50677, "success": true, "n_steps": 173, "n_plans": 9, "n_own": 8, "sources": {"dial-turn-v3": 8, "stick-pull-v3": 1}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000678", "seed": 50678, "success": true, "n_steps": 75, "n_plans": 4, "n_own": 4, "sources": {"dial-turn-v3": 4}, "bank_windows": 31185}
+{"task": "dial-turn-v3", "episode_id": "dial-turn-v3-000679", "seed": 50679, "success": false, "n_steps": 500, "n_plans": 25, "n_own": 25, "sources": {"dial-turn-v3": 25}, "bank_windows": 31185}
