@@ -216,16 +216,15 @@ not to the VLA.
   over 25 steps, own task 1.5 → 1.8 cm. Across tasks, "the object" is a different thing in each scene.
   `code/warp_offline.py`.
 
-## Runs in progress
-
-| Run | Why |
-|---|---|
-| Twin v2 key with own memories in the bank (35 × 50, `code/eval_own_twin2.py`) | Do cross-task keys still use the task's own memories? Offline, yes (below); online is queued. |
-| Gated, no early steering, b-only (episodes 1–30) | Novel-task version of the best arm |
-| No steering + gated no-early-steering on fresh episodes 31–60 | Done: the 50-step cutoff gain did not replicate |
-
 ## Finished since
 
+- **Gated, no early steering, fixed rate 0.3266** (b-only, episodes 1–30): 45.5% vs 44.7% with no memory (rescued 27 /
+  lost 18, p = 0.23).
+- **Fresh-scene check of the first-50-steps rule** (episodes 31–60): did not replicate; see the follow-up section below.
+- **Twin v2 key with own memories in the bank, online** (`code/eval_own_twin2.py`; 33 of the 35 tasks × 30 = 990
+  episodes, `drawer-open` and `plate-slide-back` not run): 51.5% vs 52.5% with the default key (rescued 99 / lost 109,
+  p = 0.53) and 53.7% with the cross-task key (89 / 111, p = 0.14), same episodes; no memory 31.7%. In rollouts the twin
+  v2 key picked the task's own memories 81% of the time (offline: 99.9%). The per-episode files are not committed.
 - **Own-task random memory** (35 × 50, `code/eval_own_random.py`): at the default arm's steering strength, a random
   own-task memory scores 8.3% and a random own-task episode at the matched timestep 24.7%, both below no steering
   (33.3%). The learned key scores 55.0%. Write-up: `reports/general_task_benchmark/random_memory_control.md` on
