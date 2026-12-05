@@ -1,0 +1,5 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA RTX A2000 12GB",
+  "policy_id": "lerobot/smolvla_metaworld"
+}

@@ -443,6 +443,19 @@ def write_latex(root: Path, summary: dict) -> None:
         )
     else:
         task_sentence = "At four steps every holdout task has a non-negative paired memory-minus-base difference."
+    by_task: dict[str, list[int]] = {}
+    for row in summary["comparisons"]:
+        if row.get("contrast") != "memory_minus_base":
+            continue
+        for task_row in row.get("tasks") or []:
+            if task_row["mean"] < 0:
+                by_task.setdefault(task_row["task"], []).append(int(row["flow_steps"]))
+    if by_task:
+        details = "; ".join(
+            f"\\texttt{{{task}}} at {', '.join(str(step) for step in sorted(steps, reverse=True))} steps"
+            for task, steps in by_task.items()
+        )
+        task_sentence += f" Across budgets, memory is below unsteered on {details}."
     ten_base = _cell(summary, 10, "base")["macro_success"]
     ten_memory = _cell(summary, 10, "pca8")["macro_success"]
     paragraph = " ".join(

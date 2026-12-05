@@ -51,11 +51,30 @@ Source: `c26b6069b2a06ead7b9435c9ecc7ae742458fc29` on `siri-diffusion-steps-pilo
 | 6 | 33.0% | 54.5% | 236.4 | 246.8 |
 | 4 | 36.5% | 54.5% | 188.1 | 197.8 |
 
-Main comparison: 4-step memory 54.5% / 197.8 ms vs 10-step base 33.5% / 335.0 ms. The planned 28,000-rollout study is not completed. Do not claim memory uniquely accelerates flow convergence.
+Main comparison: 4-step memory 54.5% / 197.8 ms vs 10-step base 33.5% / 335.0 ms. The planned 28,000-rollout Last-H study is not completed. Do not claim memory uniquely accelerates flow convergence.
+
+### PCA-8 E50, 8,000 rollouts
+
+Source: `results/diffusion_steps/pca8_e50_holdout10/sweep/`, starting commit `006d21550b5d9f4925bacd3c1ef718cd2940fe4b`. Frozen SmolVLA, one GPU, existing nested seed-0 PCA-8 E50 banks, no PCA refit. Fresh ten-step macros are base 59.0% and PCA-8 68.7%, against the published 58.1% and 69.0% (47 and 51 episode-level success mismatches out of 1,000). Paired tests use the fresh rows.
+
+| Flow evaluations | Base success | Memory success | Base p50 / p95 (ms) | Memory p50 / p95 (ms) |
+|---:|---:|---:|---:|---:|
+| 10 | 59.0% | 68.7% | 113.6 / 127.5 | 116.9 / 131.0 |
+| 8 | 60.2% | 69.9% | 95.9 / 110.0 | 98.6 / 112.9 |
+| 6 | 58.8% | 70.4% | 78.1 / 92.2 | 80.4 / 94.2 |
+| 4 | 61.8% | 71.7% | 60.0 / 73.9 | 62.3 / 75.9 |
+
+Paragraph:
+
+> Frozen SmolVLA was rolled out for 1,000 episodes on each of ten holdout tasks, with and without the published PCA-8 E50 intention controller, at 10, 8, 6, and 4 Euler steps (8,000 rollouts on one GPU). At 10 flow evaluations, unsteered success is 59.0% with planning p50/p95 113.6/127.5 ms, and PCA-8 E50 intention is 68.7% at 116.9/131.0 ms. At 8 flow evaluations, unsteered success is 60.2% with planning p50/p95 95.9/110.0 ms, and PCA-8 E50 intention is 69.9% at 98.6/112.9 ms. At 6 flow evaluations, unsteered success is 58.8% with planning p50/p95 78.1/92.2 ms, and PCA-8 E50 intention is 70.4% at 80.4/94.2 ms. At 4 flow evaluations, unsteered success is 61.8% with planning p50/p95 60.0/73.9 ms, and PCA-8 E50 intention is 71.7% at 62.3/75.9 ms. The fresh ten-step macros are base 59.0% and PCA-8 68.7%, compared with the published 58.1% and 69.0%; paired tests below use the fresh rows. Four-step PCA-8 minus the fresh ten-step base is 12.7 percentage points (95% CI 9.7 to 15.8). At four steps, PCA-8 minus unsteered is 9.9 points (95% CI 7.2 to 12.7; memory-only successes 167, base-only 68). The interaction (memory_4 − memory_10) − (base_4 − base_10) is 0.2 points (95% CI −2.6 to 2.9). The paired interaction intervals do not sit above zero, so this sweep does not support a claim that memory improves tolerance to step reduction. No acceptable loss was prespecified, so a point estimate near the ten-step rate is not noninferiority. At four steps the paired memory-minus-base difference is negative on reach-v3. Across budgets, memory is below unsteered on dial-turn-v3 at 10, 8, and 6 steps, drawer-open-v3 at 10 steps, and reach-v3 at 10, 8, 6, and 4 steps. The learned Last-H top-1 shared-M50 pilot is a separate experiment and is unchanged.
+
+Caption:
+
+> PCA-8 E50 intention versus unsteered SmolVLA as the flow budget falls from 10 to 4 evaluations. Left: task-macro success on ten holdout tasks, 100 episodes each. Right: the same rates against steady-state planning latency (median), measured from observation preprocessing through the filled action queue and excluding each condition's first three replans. This figure is not the learned Last-H pilot.
 
 ## 9. Figures
 
-`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig6_reduced_step.{pdf,png}`. Fig4 includes E100 (0.702). Fig6 is the 1,600-rollout Last-H top-1 shared-memory pilot, not PCA-8.
+`reports/paper/figures/fig1_architecture.{pdf,png}` through `fig6_reduced_step.{pdf,png}`, plus `fig6_reduced_step_pca8.{pdf,png}`. Fig4 includes E100 (0.702). Fig6 is the 1,600-rollout Last-H top-1 shared-memory pilot, not PCA-8. `fig6_reduced_step_pca8` is the 8,000-rollout PCA-8 E50 sweep.
 
 ## 10. Audit
 
@@ -63,8 +82,8 @@ Main comparison: 4-step memory 54.5% / 197.8 ms vs 10-step base 33.5% / 335.0 ms
 
 ## 11. Claims we do not make
 
-No claim that memory uniquely accelerates flow convergence. No statistical equivalence from matching aggregates. No whole-bank 120× storage reduction. Autonomous insertions are not free: 1,000 successes took 1,685 attempts.
+No claim that memory uniquely accelerates flow convergence. The PCA-8 reduced-step interaction intervals include zero, so this sweep does not show that memory improves tolerance to fewer flow steps, and it is not a noninferiority result. No statistical equivalence from matching aggregates. No whole-bank 120× storage reduction. Autonomous insertions are not free: 1,000 successes took 1,685 attempts.
 
 ## 12. Remaining submission work
 
-Camera-ready prose, IROS 2027 / RA-L formatting, and editor polish remain. Experiment H is the 1,600-rollout pilot only; do not report the 28,000-rollout study as done. Do not launch extra GPU size sweeps.
+Camera-ready prose, IROS 2027 / RA-L formatting, and editor polish remain. The 1,600-rollout Last-H pilot and the 8,000-rollout PCA-8 sweep are both recorded. Do not report the 28,000-rollout Last-H study as done. Do not launch extra GPU size sweeps.

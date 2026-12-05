@@ -1,0 +1,2034 @@
+{
+  "protocol": "pca8-e50-reduced-step",
+  "stage": "sweep",
+  "starting_commit": "006d21550b5d9f4925bacd3c1ef718cd2940fe4b",
+  "complete": true,
+  "partial": false,
+  "paired_episodes_per_task": {
+    "dial-turn-v3": 100,
+    "disassemble-v3": 100,
+    "drawer-open-v3": 100,
+    "hammer-v3": 100,
+    "handle-pull-v3": 100,
+    "plate-slide-back-v3": 100,
+    "plate-slide-v3": 100,
+    "push-wall-v3": 100,
+    "reach-v3": 100,
+    "sweep-into-v3": 100
+  },
+  "cells": [
+    {
+      "arm": "base",
+      "flow_steps": 10,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 590,
+      "macro_success": 0.59,
+      "latency_ms_p50": 113.59730595722795,
+      "latency_ms_p95": 127.45647067204118,
+      "latency_samples": 13428,
+      "fallback_replans": 0,
+      "replans": 13458,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 32,
+          "success": 0.32
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 51,
+          "success": 0.51
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 91,
+          "success": 0.91
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 66,
+          "success": 0.66
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 9,
+          "success": 0.09
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 94,
+          "success": 0.94
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 79,
+          "success": 0.79
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 43,
+          "success": 0.43
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 25,
+          "success": 0.25
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.0
+    },
+    {
+      "arm": "pca8",
+      "flow_steps": 10,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 687,
+      "macro_success": 0.687,
+      "latency_ms_p50": 116.85017868876457,
+      "latency_ms_p95": 130.99451484158635,
+      "latency_samples": 11199,
+      "fallback_replans": 0,
+      "replans": 11229,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 24,
+          "success": 0.24
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 75,
+          "success": 0.75
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 84,
+          "success": 0.84
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 76,
+          "success": 0.76
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 58,
+          "success": 0.58
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 91,
+          "success": 0.91
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 28,
+          "success": 0.28
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 51,
+          "success": 0.51
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.0
+    },
+    {
+      "arm": "base",
+      "flow_steps": 8,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 602,
+      "macro_success": 0.602,
+      "latency_ms_p50": 95.90791026130319,
+      "latency_ms_p95": 109.99034061096609,
+      "latency_samples": 13110,
+      "fallback_replans": 0,
+      "replans": 13140,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 32,
+          "success": 0.32
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 55,
+          "success": 0.55
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 87,
+          "success": 0.87
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 72,
+          "success": 0.72
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 7,
+          "success": 0.07
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 87,
+          "success": 0.87
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 83,
+          "success": 0.83
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 44,
+          "success": 0.44
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 35,
+          "success": 0.35
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.184441467317238
+    },
+    {
+      "arm": "pca8",
+      "flow_steps": 8,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 699,
+      "macro_success": 0.699,
+      "latency_ms_p50": 98.59577473253012,
+      "latency_ms_p95": 112.91558458469808,
+      "latency_samples": 10896,
+      "fallback_replans": 0,
+      "replans": 10926,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 27,
+          "success": 0.27
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 69,
+          "success": 0.69
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 92,
+          "success": 0.92
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 76,
+          "success": 0.76
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 57,
+          "success": 0.57
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 90,
+          "success": 0.9
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 27,
+          "success": 0.27
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 61,
+          "success": 0.61
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.1851438766595714
+    },
+    {
+      "arm": "base",
+      "flow_steps": 6,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 588,
+      "macro_success": 0.588,
+      "latency_ms_p50": 78.10070365667343,
+      "latency_ms_p95": 92.22475960850716,
+      "latency_samples": 13265,
+      "fallback_replans": 0,
+      "replans": 13295,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 31,
+          "success": 0.31
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 52,
+          "success": 0.52
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 80,
+          "success": 0.8
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 62,
+          "success": 0.62
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 6,
+          "success": 0.06
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 94,
+          "success": 0.94
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 83,
+          "success": 0.83
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 43,
+          "success": 0.43
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 37,
+          "success": 0.37
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.4544978551870122
+    },
+    {
+      "arm": "pca8",
+      "flow_steps": 6,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 704,
+      "macro_success": 0.704,
+      "latency_ms_p50": 80.4013442248106,
+      "latency_ms_p95": 94.23440787941217,
+      "latency_samples": 10821,
+      "fallback_replans": 0,
+      "replans": 10851,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 27,
+          "success": 0.27
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 73,
+          "success": 0.73
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 86,
+          "success": 0.86
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 78,
+          "success": 0.78
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 58,
+          "success": 0.58
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 89,
+          "success": 0.89
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 30,
+          "success": 0.3
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 63,
+          "success": 0.63
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.4533361328143868
+    },
+    {
+      "arm": "base",
+      "flow_steps": 4,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 618,
+      "macro_success": 0.618,
+      "latency_ms_p50": 60.03635562956333,
+      "latency_ms_p95": 73.87265618890524,
+      "latency_samples": 12753,
+      "fallback_replans": 0,
+      "replans": 12783,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 27,
+          "success": 0.27
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 72,
+          "success": 0.72
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 86,
+          "success": 0.86
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 64,
+          "success": 0.64
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 1,
+          "success": 0.01
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 96,
+          "success": 0.96
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 89,
+          "success": 0.89
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 42,
+          "success": 0.42
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 41,
+          "success": 0.41
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.8921419324341853
+    },
+    {
+      "arm": "pca8",
+      "flow_steps": 4,
+      "tasks": 10,
+      "paired_episodes": 1000,
+      "successes": 717,
+      "macro_success": 0.7170000000000001,
+      "latency_ms_p50": 62.29105405509472,
+      "latency_ms_p95": 75.85216276347637,
+      "latency_samples": 10585,
+      "fallback_replans": 0,
+      "replans": 10615,
+      "per_task": [
+        {
+          "task": "dial-turn-v3",
+          "episodes": 100,
+          "successes": 28,
+          "success": 0.28
+        },
+        {
+          "task": "disassemble-v3",
+          "episodes": 100,
+          "successes": 81,
+          "success": 0.81
+        },
+        {
+          "task": "drawer-open-v3",
+          "episodes": 100,
+          "successes": 93,
+          "success": 0.93
+        },
+        {
+          "task": "hammer-v3",
+          "episodes": 100,
+          "successes": 81,
+          "success": 0.81
+        },
+        {
+          "task": "handle-pull-v3",
+          "episodes": 100,
+          "successes": 52,
+          "success": 0.52
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "episodes": 100,
+          "successes": 100,
+          "success": 1.0
+        },
+        {
+          "task": "push-wall-v3",
+          "episodes": 100,
+          "successes": 89,
+          "success": 0.89
+        },
+        {
+          "task": "reach-v3",
+          "episodes": 100,
+          "successes": 28,
+          "success": 0.28
+        },
+        {
+          "task": "sweep-into-v3",
+          "episodes": 100,
+          "successes": 65,
+          "success": 0.65
+        }
+      ],
+      "p50_speedup_vs_same_arm_10": 1.875874159801724
+    }
+  ],
+  "comparisons": [
+    {
+      "flow_steps": 10,
+      "contrast": "memory_minus_base",
+      "difference": 0.097,
+      "ci95": [
+        0.066,
+        0.129
+      ],
+      "memory_only": 191,
+      "base_only": 94,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 13,
+          "base_only": 21,
+          "mean": -0.08
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 34,
+          "base_only": 10,
+          "mean": 0.24
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 4,
+          "base_only": 11,
+          "mean": -0.07
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 22,
+          "base_only": 12,
+          "mean": 0.1
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 55,
+          "base_only": 6,
+          "mean": 0.49
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 6,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 15,
+          "base_only": 3,
+          "mean": 0.12
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 8,
+          "base_only": 23,
+          "mean": -0.15
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 34,
+          "base_only": 8,
+          "mean": 0.26
+        }
+      ]
+    },
+    {
+      "flow_steps": 8,
+      "contrast": "memory_minus_base",
+      "difference": 0.097,
+      "ci95": [
+        0.069,
+        0.127
+      ],
+      "memory_only": 184,
+      "base_only": 87,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 15,
+          "base_only": 20,
+          "mean": -0.05
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 28,
+          "base_only": 14,
+          "mean": 0.14
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 8,
+          "base_only": 3,
+          "mean": 0.05
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 15,
+          "base_only": 11,
+          "mean": 0.04
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 55,
+          "base_only": 5,
+          "mean": 0.5
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 13,
+          "base_only": 0,
+          "mean": 0.13
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 11,
+          "base_only": 4,
+          "mean": 0.07
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 5,
+          "base_only": 22,
+          "mean": -0.17
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 34,
+          "base_only": 8,
+          "mean": 0.26
+        }
+      ]
+    },
+    {
+      "flow_steps": 8,
+      "contrast": "memory_vs_memory10",
+      "difference": 0.012,
+      "ci95": [
+        -0.005,
+        0.029024999999999863
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.03
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.06
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.08
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.01
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.01
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.01
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        }
+      ]
+    },
+    {
+      "flow_steps": 8,
+      "contrast": "base_vs_base10",
+      "difference": 0.012,
+      "ci95": [
+        -0.005999999999999999,
+        0.03
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.04
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.07
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.01
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        }
+      ]
+    },
+    {
+      "flow_steps": 8,
+      "contrast": "memory_vs_base10",
+      "difference": 0.109,
+      "ci95": [
+        0.08,
+        0.13802499999999987
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.18
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.01
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.48
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.11
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.16
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.36
+        }
+      ]
+    },
+    {
+      "flow_steps": 8,
+      "contrast": "interaction",
+      "difference": -5.204170427930421e-19,
+      "ci95": [
+        -0.024025,
+        0.026
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.03
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.1
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.12
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.06
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.01
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.07
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "flow_steps": 6,
+      "contrast": "memory_minus_base",
+      "difference": 0.116,
+      "ci95": [
+        0.087,
+        0.147
+      ],
+      "memory_only": 193,
+      "base_only": 77,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 14,
+          "base_only": 18,
+          "mean": -0.04
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 30,
+          "base_only": 9,
+          "mean": 0.21
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 12,
+          "base_only": 6,
+          "mean": 0.06
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 24,
+          "base_only": 8,
+          "mean": 0.16
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 55,
+          "base_only": 3,
+          "mean": 0.52
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 6,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 10,
+          "base_only": 4,
+          "mean": 0.06
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 7,
+          "base_only": 20,
+          "mean": -0.13
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 35,
+          "base_only": 9,
+          "mean": 0.26
+        }
+      ]
+    },
+    {
+      "flow_steps": 6,
+      "contrast": "memory_vs_memory10",
+      "difference": 0.017,
+      "ci95": [
+        0.0010000000000000002,
+        0.034
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.03
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.12
+        }
+      ]
+    },
+    {
+      "flow_steps": 6,
+      "contrast": "base_vs_base10",
+      "difference": -0.0020000000000000005,
+      "ci95": [
+        -0.021,
+        0.016
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.01
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.01
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.11
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.04
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.03
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.12
+        }
+      ]
+    },
+    {
+      "flow_steps": 6,
+      "contrast": "memory_vs_base10",
+      "difference": 0.114,
+      "ci95": [
+        0.086,
+        0.144
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.22
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.12
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.49
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.13
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.38
+        }
+      ]
+    },
+    {
+      "flow_steps": 6,
+      "contrast": "interaction",
+      "difference": 0.019,
+      "ci95": [
+        -0.005999999999999999,
+        0.044000000000000004
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.03
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.13
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.03
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.06
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        }
+      ]
+    },
+    {
+      "flow_steps": 4,
+      "contrast": "memory_minus_base",
+      "difference": 0.099,
+      "ci95": [
+        0.07200000000000001,
+        0.127
+      ],
+      "memory_only": 167,
+      "base_only": 68,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 15,
+          "base_only": 14,
+          "mean": 0.01
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 16,
+          "base_only": 7,
+          "mean": 0.09
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 12,
+          "base_only": 5,
+          "mean": 0.07
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 23,
+          "base_only": 6,
+          "mean": 0.17
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 52,
+          "base_only": 1,
+          "mean": 0.51
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 4,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 6,
+          "base_only": 6,
+          "mean": 0.0
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 6,
+          "base_only": 20,
+          "mean": -0.14
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 33,
+          "base_only": 9,
+          "mean": 0.24
+        }
+      ]
+    },
+    {
+      "flow_steps": 4,
+      "contrast": "memory_vs_memory10",
+      "difference": 0.030000000000000002,
+      "ci95": [
+        0.011,
+        0.049
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.04
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.09
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.05
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.06
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.14
+        }
+      ]
+    },
+    {
+      "flow_steps": 4,
+      "contrast": "base_vs_base10",
+      "difference": 0.028,
+      "ci95": [
+        0.007000000000000001,
+        0.048999999999999995
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.21
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.05
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.08
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.01
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.16
+        }
+      ]
+    },
+    {
+      "flow_steps": 4,
+      "contrast": "memory_vs_base10",
+      "difference": 0.127,
+      "ci95": [
+        0.097,
+        0.158
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.04
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.3
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.15
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.43
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.06
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.1
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.15
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.4
+        }
+      ]
+    },
+    {
+      "flow_steps": 4,
+      "contrast": "interaction",
+      "difference": 0.0020000000000000026,
+      "ci95": [
+        -0.026000000000000002,
+        0.029
+      ],
+      "memory_only": 0,
+      "base_only": 0,
+      "tasks": [
+        {
+          "task": "dial-turn-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.09
+        },
+        {
+          "task": "disassemble-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.15
+        },
+        {
+          "task": "drawer-open-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.14
+        },
+        {
+          "task": "hammer-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.07
+        },
+        {
+          "task": "handle-pull-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.02
+        },
+        {
+          "task": "plate-slide-back-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        },
+        {
+          "task": "plate-slide-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.0
+        },
+        {
+          "task": "push-wall-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.12
+        },
+        {
+          "task": "reach-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": 0.01
+        },
+        {
+          "task": "sweep-into-v3",
+          "n": 100,
+          "memory_only": 0,
+          "base_only": 0,
+          "mean": -0.02
+        }
+      ]
+    }
+  ],
+  "published_ten_step": {
+    "reference_base": 0.581,
+    "reference_pca8": 0.69,
+    "tasks": [
+      {
+        "task": "dial-turn-v3",
+        "base_mismatches": 5,
+        "pca8_mismatches": 7,
+        "n": 100
+      },
+      {
+        "task": "disassemble-v3",
+        "base_mismatches": 7,
+        "pca8_mismatches": 13,
+        "n": 100
+      },
+      {
+        "task": "drawer-open-v3",
+        "base_mismatches": 10,
+        "pca8_mismatches": 7,
+        "n": 100
+      },
+      {
+        "task": "hammer-v3",
+        "base_mismatches": 6,
+        "pca8_mismatches": 1,
+        "n": 100
+      },
+      {
+        "task": "handle-pull-v3",
+        "base_mismatches": 6,
+        "pca8_mismatches": 9,
+        "n": 100
+      },
+      {
+        "task": "plate-slide-back-v3",
+        "base_mismatches": 4,
+        "pca8_mismatches": 0,
+        "n": 100
+      },
+      {
+        "task": "plate-slide-v3",
+        "base_mismatches": 0,
+        "pca8_mismatches": 0,
+        "n": 100
+      },
+      {
+        "task": "push-wall-v3",
+        "base_mismatches": 0,
+        "pca8_mismatches": 2,
+        "n": 100
+      },
+      {
+        "task": "reach-v3",
+        "base_mismatches": 3,
+        "pca8_mismatches": 3,
+        "n": 100
+      },
+      {
+        "task": "sweep-into-v3",
+        "base_mismatches": 6,
+        "pca8_mismatches": 9,
+        "n": 100
+      }
+    ]
+  },
+  "ten_step_macros": {
+    "base": 0.59,
+    "pca8": 0.687
+  },
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 6758,
+  "claim_step_tolerance": "The paired interaction intervals do not sit above zero, so this sweep does not support a claim that memory improves tolerance to step reduction. No acceptable loss was prespecified, so a point estimate near the ten-step rate is not noninferiority.",
+  "latex_paragraph": "Frozen SmolVLA was rolled out for 1{,}000 episodes on each of ten holdout tasks, with and without the published PCA-8 E50 intention controller, at 10, 8, 6, and 4 Euler steps (8{,}000 rollouts on one GPU). At 10 flow evaluations, unsteered success is 59.0\\% with planning p50/p95 113.6/127.5~ms, and PCA-8 E50 intention is 68.7\\% at 116.9/131.0~ms. At 8 flow evaluations, unsteered success is 60.2\\% with planning p50/p95 95.9/110.0~ms, and PCA-8 E50 intention is 69.9\\% at 98.6/112.9~ms. At 6 flow evaluations, unsteered success is 58.8\\% with planning p50/p95 78.1/92.2~ms, and PCA-8 E50 intention is 70.4\\% at 80.4/94.2~ms. At 4 flow evaluations, unsteered success is 61.8\\% with planning p50/p95 60.0/73.9~ms, and PCA-8 E50 intention is 71.7\\% at 62.3/75.9~ms. The fresh ten-step macros are base 59.0\\% and PCA-8 68.7\\%, compared with the published 58.1\\% and 69.0\\%; paired tests below use the fresh rows. Four-step PCA-8 minus the fresh ten-step base is 12.7 percentage points (95\\% CI 9.7 to 15.8). At four steps, PCA-8 minus unsteered is 9.9 points (95\\% CI 7.2 to 12.7; memory-only successes 167, base-only 68). The interaction $(\\mathrm{memory}_4-\\mathrm{memory}_{10})-(\\mathrm{base}_4-\\mathrm{base}_{10})$ is 0.2 points (95\\% CI -2.6 to 2.9). The paired interaction intervals do not sit above zero, so this sweep does not support a claim that memory improves tolerance to step reduction. No acceptable loss was prespecified, so a point estimate near the ten-step rate is not noninferiority. At four steps the paired memory-minus-base difference is negative on \\texttt{reach-v3}. Across budgets, memory is below unsteered on \\texttt{dial-turn-v3} at 10, 8, 6 steps; \\texttt{drawer-open-v3} at 10 steps; \\texttt{reach-v3} at 10, 8, 6, 4 steps. The learned Last-H top-1 shared-M50 pilot is a separate experiment and is unchanged.",
+  "latex_caption": "PCA-8 E50 intention versus unsteered SmolVLA as the flow budget falls from 10 to 4 evaluations. Left: task-macro success on ten holdout tasks, 100 episodes each. Right: the same rates against steady-state planning latency (median), measured from observation preprocessing through the filled action queue and excluding each condition's first three replans. This figure is not the learned Last-H pilot."
+}
