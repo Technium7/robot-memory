@@ -245,6 +245,11 @@ results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/*
 !results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/general_last_h.json
 !results/general_task_benchmark/compressor_holdout10/compressor/checkpoints/general_last_h.pt
 
+# One-scene object-color probe. Does not replace published eval logs.
+!results/color_probe/
+!results/color_probe/**
+results/color_probe/**/*.log
+
 # Editors and OS
 .vscode/
 .idea/
