@@ -1,0 +1,186 @@
+{
+  "task": "push-wall-v3",
+  "episode_id": "pw-000330",
+  "seed": 50330,
+  "policy": "lerobot/smolvla_metaworld",
+  "pca": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "bank": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/banks/pca8/push-wall-v3_e50.npz",
+  "n_bank_windows": 835,
+  "replan": "first frame after reset; cosine top-3, no flow step",
+  "color": {
+    "geom": "objGeom",
+    "geom_id": 36,
+    "rgba_before": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "rgba_after": [
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "material_id": 5,
+    "material_rgba_before": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "pose_unchanged": {
+    "qpos_max_abs": 0.0,
+    "qvel_max_abs": 0.0,
+    "obj_xpos_max_abs": 0.0,
+    "fields_before": {
+      "obj_init_pos": [
+        0.04715430251225666,
+        0.6413815291583528,
+        0.01940468384034252
+      ],
+      "_target_pos": [
+        0.04871604175513809,
+        0.881066541441388,
+        0.01940468384034252
+      ],
+      "goal": [
+        0.05,
+        0.8,
+        0.015
+      ],
+      "_last_rand_vec": [
+        0.04715430251225666,
+        0.6413815291583528,
+        0.015,
+        0.04871604175513809,
+        0.881066541441388,
+        0.013246811834365501
+      ]
+    },
+    "fields_after": {
+      "obj_init_pos": [
+        0.04715430251225666,
+        0.6413815291583528,
+        0.01940468384034252
+      ],
+      "_target_pos": [
+        0.04871604175513809,
+        0.881066541441388,
+        0.01940468384034252
+      ],
+      "goal": [
+        0.05,
+        0.8,
+        0.015
+      ],
+      "_last_rand_vec": [
+        0.04715430251225666,
+        0.6413815291583528,
+        0.015,
+        0.04871604175513809,
+        0.881066541441388,
+        0.013246811834365501
+      ]
+    }
+  },
+  "image": {
+    "shape": [
+      480,
+      480,
+      3
+    ],
+    "mean_abs_diff": 0.07998119212962963,
+    "fraction_pixels_changed": 0.0016710069444444444,
+    "original_mean_rgb": [
+      126.01937065972223,
+      101.96572048611111,
+      94.56649739583334
+    ],
+    "recolored_mean_rgb": [
+      125.89597222222223,
+      102.04432291666667,
+      94.6039453125
+    ]
+  },
+  "last_h_cosine": 0.9929959028540586,
+  "last_h_repeat_cosine": 1.0000000000000002,
+  "pca8_key_cosine": 0.9923667102397392,
+  "pca8_key_repeat_cosine": 1.0000000000000002,
+  "pca8_key_original": [
+    0.6470847129821777,
+    -0.37610065937042236,
+    -0.48999685049057007,
+    -0.11901505291461945,
+    0.05049116164445877,
+    -0.1518443375825882,
+    0.32543522119522095,
+    -0.23249551653862
+  ],
+  "pca8_key_recolored": [
+    0.6217562556266785,
+    -0.4246094822883606,
+    -0.5131548643112183,
+    -0.12329727411270142,
+    -0.018173132091760635,
+    -0.20375531911849976,
+    0.2656897306442261,
+    -0.2053246945142746
+  ],
+  "top3_original": [
+    {
+      "rank": 1,
+      "row": 611,
+      "episode_id": "pw-000589",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9967094659805298
+    },
+    {
+      "rank": 2,
+      "row": 443,
+      "episode_id": "pw-000535",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9960103034973145
+    },
+    {
+      "rank": 3,
+      "row": 290,
+      "episode_id": "pw-000487",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9954717755317688
+    }
+  ],
+  "top3_recolored": [
+    {
+      "rank": 1,
+      "row": 543,
+      "episode_id": "pw-000579",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9863656759262085
+    },
+    {
+      "rank": 2,
+      "row": 611,
+      "episode_id": "pw-000589",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9861314296722412
+    },
+    {
+      "rank": 3,
+      "row": 237,
+      "episode_id": "pw-000470",
+      "timestep": 0,
+      "task_id": "push-wall-v3",
+      "cosine": 0.9856154322624207
+    }
+  ],
+  "neighbor_set_changed": true,
+  "neighbor_order_changed": true,
+  "qpos_drift_during_recolor": 0.0
+}
