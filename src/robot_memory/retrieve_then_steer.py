@@ -7,8 +7,9 @@ Paper: https://arxiv.org/abs/2605.10094
 This module ports retrieval, DTW consistency, elite-prior aggregation, and
 confidence-adaptive sampler initialization. It does not copy the online VLAC
 memory writer. Meta-World actions are 4-D (xyz + gripper), so SO(3) geodesic
-aggregation is unused. Similarity thresholds from LIBERO visual keys are not
-transferred blindly onto Last-H.
+aggregation is unused. ``HOLDOUT_RTS`` leaves the similarity threshold unset.
+``PUBLISHED_RTS`` and ``plan_gated_action`` are the released-json gate used by
+validation calibration, not by the PCA-8 holdout run.
 """
 
 from __future__ import annotations
@@ -59,6 +60,37 @@ HOLDOUT_RTS = dict(
     phase_filter=False,
     threshold=None,
 )
+
+# Released experiments/resources/memory_configs/pi05_memory_dtw.json.
+# Documented adaptations: SmolVLA's schedule has 10 Euler steps, not 8, and
+# 4-D Meta-World actions use the linear mean. The phase filter stays off,
+# matching that json. Keys are still the caller's responsibility.
+PUBLISHED_RTS = dict(
+    top_k=10,
+    threshold=0.9992,
+    tau=0.0002,
+    dtw_filter=True,
+    dtw_drop_fraction=0.3,
+    dtw_min_candidates=3,
+    adaptive_t0=True,
+    t0=0.85,
+    fixed_t0=0.85,
+    t_min=0.42,
+    t_max=1.0,
+    t0_sim_ref=0.9992,
+    t0_sim_scale=0.0005,
+    t0_gamma=2.0,
+    t0_alpha=1.0,
+    t0_beta=0.05,
+    t0_stat="mean",
+    num_steps=10,
+    n_action=4,
+    phase_filter=False,
+    fallback_t0=0.98,
+)
+
+FALLBACK_T0 = 0.98
+THRESHOLD_QUANTILE = 0.10
 
 
 def dtw_consistency(
@@ -197,6 +229,147 @@ def plan_elite_action(
         "dtw": {key: info[key] for key in ("before", "after", "removed", "sigma", "median")},
         "t0": float(settings["t0"]),
     }
+
+
+def plan_gated_action(
+    query: np.ndarray,
+    keys: np.ndarray,
+    actions: np.ndarray,
+    *,
+    config: dict[str, Any],
+) -> tuple[np.ndarray | None, dict[str, Any]]:
+    """Published retrieval gate: threshold, DTW, adaptive start, then fallback.
+
+    A missing prior means the caller should run the original sampler from t=1.
+    That happens when every top-k cosine is below the threshold, or when the
+    chosen start time is at least ``fallback_t0`` (0.98 in the official sampler).
+    ``threshold=None`` keeps the shortlist. This is not the holdout planner.
+    """
+    settings = {**UPSTREAM_DEFAULTS, **config}
+    short_actions, short_sim, order = retrieve_topk(query, keys, actions, top_k=int(settings["top_k"]))
+    top1 = None if short_sim.size < 1 else float(short_sim[0])
+    threshold = settings.get("threshold")
+    if threshold is not None:
+        keep = short_sim >= float(threshold)
+        short_actions = short_actions[keep]
+        short_sim = short_sim[keep]
+        order = order[keep]
+    empty_dtw = {"before": int(short_sim.shape[0]), "after": 0, "removed": 0, "sigma": 0.0, "median": 0.0}
+    rejected = {
+        "rejected": True,
+        "reason": "below_threshold",
+        "top1_cosine": top1,
+        "t0": None,
+        "shortlist_index": order,
+        "shortlist_similarities": short_sim,
+        "dtw_scores": None,
+        "kept_shortlist_index": order[:0],
+        "kept_similarities": short_sim[:0],
+        "weights": np.zeros((0,), dtype=np.float32),
+        "dtw": empty_dtw,
+    }
+    if short_actions.shape[0] < 1:
+        return None, rejected
+    dtw_config = {
+        **UPSTREAM_DEFAULTS,
+        "dtw_filter": bool(settings["dtw_filter"]),
+        "dtw_drop_fraction": float(settings["dtw_drop_fraction"]),
+        "dtw_min_candidates": int(settings["dtw_min_candidates"]),
+    }
+    kept_actions, kept_sim, info = dtw_consistency(
+        short_actions,
+        short_sim,
+        dtw_config,
+        n_action=int(settings["n_action"]),
+    )
+    if kept_actions.shape[0] < 1:
+        rejected["reason"] = "dtw_empty"
+        rejected["dtw"] = {key: info[key] for key in ("before", "after", "removed", "sigma", "median")}
+        return None, rejected
+    dtw_sigma = float(info.get("sigma", 0.0))
+    if bool(settings["adaptive_t0"]):
+        t0 = adaptive_t0(kept_sim, settings, dtw_sigma)
+    else:
+        t0 = float(settings.get("t0", settings["fixed_t0"]))
+    selected = np.asarray(info.get("selected", np.arange(len(kept_sim))), dtype=np.int64)
+    weights = softmax_weights(kept_sim, float(settings["tau"]))
+    diagnostics = {
+        "rejected": False,
+        "reason": None,
+        "top1_cosine": top1,
+        "t0": float(t0),
+        "shortlist_index": order,
+        "shortlist_similarities": short_sim,
+        "dtw_scores": None if "scores" not in info else np.asarray(info["scores"]),
+        "kept_shortlist_index": order[selected],
+        "kept_similarities": kept_sim,
+        "weights": weights,
+        "dtw": {key: info[key] for key in ("before", "after", "removed", "sigma", "median")},
+    }
+    if float(t0) >= float(settings.get("fallback_t0", FALLBACK_T0)):
+        diagnostics["rejected"] = True
+        diagnostics["reason"] = "t0_fallback"
+        return None, diagnostics
+    prior = (kept_actions * weights[:, None, None]).sum(axis=0).astype(np.float32)
+    return prior, diagnostics
+
+
+def favorable_adaptive_t0(similarity: float, config: dict[str, Any] | None = None) -> float:
+    """Earliest adaptive start one cosine can produce.
+
+    The mean of a shortlist is at most its top cosine, and a positive DTW
+    penalty only pushes the start later. If this value is already at the
+    fallback, every shortlist built from cosines this small falls back.
+    """
+    settings = dict(PUBLISHED_RTS if config is None else {**PUBLISHED_RTS, **config})
+    settings["adaptive_t0"] = True
+    return adaptive_t0(np.asarray([similarity], dtype=np.float64), settings, 0.0)
+
+
+def retrieval_cannot_inject(
+    max_top1: float,
+    *,
+    threshold: float | None,
+    adaptive: bool,
+    config: dict[str, Any] | None = None,
+) -> bool:
+    """True when top-1 cosines this small cannot change the sampler.
+
+    The test uses the maximum cosine only. It does not look at success.
+    """
+    settings = PUBLISHED_RTS if config is None else {**PUBLISHED_RTS, **config}
+    if threshold is not None and float(max_top1) < float(threshold):
+        return True
+    fallback = float(settings.get("fallback_t0", FALLBACK_T0))
+    if adaptive and favorable_adaptive_t0(float(max_top1), settings) >= fallback:
+        return True
+    return False
+
+
+def cosine_quantile_threshold(cosines: np.ndarray, quantile: float = THRESHOLD_QUANTILE) -> float:
+    """Success-blind threshold. The caller must not pass rollout success."""
+    values = np.asarray(cosines, dtype=np.float64).reshape(-1)
+    if values.size < 1:
+        raise ValueError("cannot calibrate a threshold from no retrievals")
+    if not 0.0 <= float(quantile) <= 1.0:
+        raise ValueError(f"quantile must be in [0, 1], got {quantile}")
+    return float(np.quantile(values, float(quantile)))
+
+
+def prefer_highest(scores: dict[str, float], preference: tuple[str, ...] | list[str]) -> str:
+    """Highest score wins. An exact tie keeps the earliest preferred name."""
+    order = tuple(preference)
+    if not scores:
+        raise ValueError("no scores to compare")
+    missing = [name for name in order if name not in scores]
+    extra = [name for name in scores if name not in order]
+    if missing or extra:
+        raise ValueError(f"score keys {sorted(scores)} do not match preference {list(order)}")
+    best = max(scores.values())
+    for name in order:
+        if scores[name] == best:
+            return name
+    raise RuntimeError("prefer_highest did not select a name")
 
 
 def retrieve_shortlist(

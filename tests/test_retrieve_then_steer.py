@@ -3,15 +3,21 @@ import torch
 
 from robot_memory.retrieve_then_steer import (
     HOLDOUT_RTS,
+    PUBLISHED_RTS,
     UPSTREAM_DEFAULTS,
     EliteDTWRetriever,
     adaptive_t0,
+    cosine_quantile_threshold,
+    favorable_adaptive_t0,
+    retrieval_cannot_inject,
     dtw_consistency,
     elite_prior,
     expected_euler_steps,
     integrate_from_start_time,
     mix_start_state,
     plan_elite_action,
+    plan_gated_action,
+    prefer_highest,
     retrieve_shortlist,
     retrieve_topk,
     softmax_weights,
@@ -171,3 +177,60 @@ def test_elite_dtw_retriever_returns_the_softmax_prior_and_cosine_scores():
     assert retriever.last_diagnostics["top1_cosine"] == retriever.last_diagnostics["scores"][0]
     assert retriever.last_diagnostics["mode"] == "elite_dtw"
     assert info["dtw"]["after"] >= HOLDOUT_RTS["dtw_min_candidates"]
+
+
+def test_published_gate_rejects_a_cosine_below_the_released_threshold():
+    keys = np.eye(4, dtype=np.float32)
+    actions = np.zeros((4, 4, 4), dtype=np.float32)
+    query = np.array([0.9, 0.1, 0.0, 0.0], dtype=np.float32)
+    prior, info = plan_gated_action(query, keys, actions, config=dict(PUBLISHED_RTS))
+    assert prior is None
+    assert info["rejected"] is True
+    assert info["reason"] == "below_threshold"
+    assert info["top1_cosine"] < PUBLISHED_RTS["threshold"]
+
+
+def test_published_gate_injects_at_a_fixed_time_when_the_threshold_is_off():
+    keys = np.eye(4, dtype=np.float32)
+    actions = np.zeros((4, 4, 4), dtype=np.float32)
+    actions[:, :, 0] = np.arange(4)[:, None]
+    config = dict(PUBLISHED_RTS)
+    config["threshold"] = None
+    config["dtw_filter"] = False
+    config["adaptive_t0"] = False
+    config["t0"] = 0.6
+    prior, info = plan_gated_action(keys[0], keys, actions, config=config)
+    assert prior is not None
+    assert info["rejected"] is False
+    assert info["t0"] == 0.6
+    assert prior.shape == (4, 4)
+
+
+def test_low_similarity_adaptive_start_falls_back_to_the_original_sampler():
+    keys = np.zeros((4, 8), dtype=np.float32)
+    keys[:, 0] = 1
+    query = np.zeros(8, dtype=np.float32)
+    query[1] = 1
+    actions = np.zeros((4, 4, 4), dtype=np.float32)
+    config = dict(PUBLISHED_RTS)
+    config["threshold"] = None
+    config["dtw_filter"] = False
+    prior, info = plan_gated_action(query, keys, actions, config=config)
+    assert prior is None
+    assert info["reason"] == "t0_fallback"
+    assert info["t0"] >= PUBLISHED_RTS["fallback_t0"]
+
+
+def test_threshold_quantile_uses_only_cosines_and_ties_keep_the_published_name():
+    values = np.linspace(0.1, 1.0, 10)
+    assert cosine_quantile_threshold(values, 0.10) == float(np.quantile(values, 0.10))
+    scores = {"gate-none": 12, "gate-published": 12, "gate-calibrated": 11}
+    assert prefer_highest(scores, ("gate-published", "gate-calibrated", "gate-none")) == "gate-published"
+
+
+def test_prefix_cosines_below_the_reference_cannot_inject_under_the_published_schedule():
+    assert favorable_adaptive_t0(0.995) >= PUBLISHED_RTS["fallback_t0"]
+    assert favorable_adaptive_t0(0.9995) < PUBLISHED_RTS["fallback_t0"]
+    assert retrieval_cannot_inject(0.995, threshold=None, adaptive=True) is True
+    assert retrieval_cannot_inject(0.995, threshold=None, adaptive=False) is False
+    assert retrieval_cannot_inject(0.995, threshold=0.9992, adaptive=False) is True

@@ -188,6 +188,11 @@ results/general_task_benchmark/holdout10_representation_ablation/run.log
 !results/general_task_benchmark/holdout10_retrieve_then_steer/**
 results/general_task_benchmark/holdout10_retrieve_then_steer/**/*.npz
 results/general_task_benchmark/holdout10_retrieve_then_steer/run.log
+!results/general_task_benchmark/rts_validation_calibration/
+!results/general_task_benchmark/rts_validation_calibration/**
+results/general_task_benchmark/rts_validation_calibration/**/*.npz
+results/general_task_benchmark/rts_validation_calibration/run.log
+results/general_task_benchmark/rts_validation_calibration/run.lock
 !results/general_task_benchmark/holdout10_diffusion_ablation/
 !results/general_task_benchmark/holdout10_diffusion_ablation/**
 results/general_task_benchmark/holdout10_diffusion_ablation/**/*.npz
