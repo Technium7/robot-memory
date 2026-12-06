@@ -1,0 +1,11 @@
+{
+  "rule": "numpy linear quantile at 0.10 of per-replan top-1 cosine from gate-none; computed before any success comparison",
+  "quantile": 0.1,
+  "threshold": 0.9532681107521057,
+  "n_replans": 12297,
+  "min": 0.80943363904953,
+  "median": 0.9842511415481567,
+  "max": 0.9999834895133972,
+  "adaptive_always_falls_back": false,
+  "published_threshold_rejects_all": false
+}
