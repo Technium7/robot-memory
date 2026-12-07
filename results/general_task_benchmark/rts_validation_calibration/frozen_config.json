@@ -1,0 +1,31 @@
+{
+  "config_name": "dtw-off",
+  "logs": "dtw-off",
+  "config": {
+    "top_k": 5,
+    "threshold": 0.9532681107521057,
+    "tau": 0.0002,
+    "dtw_filter": false,
+    "dtw_drop_fraction": 0.3,
+    "dtw_min_candidates": 3,
+    "adaptive_t0": false,
+    "t0": 0.6,
+    "fixed_t0": 0.6,
+    "t_min": 0.42,
+    "t_max": 1.0,
+    "t0_sim_ref": 0.9992,
+    "t0_sim_scale": 0.0005,
+    "t0_gamma": 2.0,
+    "t0_alpha": 1.0,
+    "t0_beta": 0.05,
+    "t0_stat": "mean",
+    "num_steps": 10,
+    "n_action": 4,
+    "phase_filter": false,
+    "fallback_t0": 0.98
+  },
+  "total_successes": 366,
+  "n_episodes": 750,
+  "macro_success": 0.488,
+  "inert": false
+}

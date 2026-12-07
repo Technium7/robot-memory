@@ -1,0 +1,2328 @@
+{
+  "protocol": "rts-validation-calibration",
+  "complete": true,
+  "upstream_commit": "c65a25f8fdb65345742d657356f60894eaf425da",
+  "held_out_excluded": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "tasks": [
+    "hand-insert-v3",
+    "stick-push-v3",
+    "bin-picking-v3",
+    "coffee-push-v3",
+    "push-v3",
+    "sweep-v3",
+    "window-open-v3",
+    "assembly-v3",
+    "door-lock-v3",
+    "reach-wall-v3",
+    "push-back-v3",
+    "box-close-v3",
+    "peg-insert-side-v3",
+    "stick-pull-v3",
+    "basketball-v3",
+    "faucet-close-v3",
+    "shelf-place-v3",
+    "coffee-pull-v3",
+    "peg-unplug-side-v3",
+    "pick-place-wall-v3",
+    "handle-pull-side-v3",
+    "pick-out-of-hole-v3",
+    "soccer-v3",
+    "lever-pull-v3",
+    "pick-place-v3"
+  ],
+  "split": "compressor_val",
+  "episodes_per_task": 30,
+  "calibrated_threshold": 0.9532681107521057,
+  "n_threshold_cosines": 12297,
+  "cosine_facts": {
+    "rule": "numpy linear quantile at 0.10 of per-replan top-1 cosine from gate-none; computed before any success comparison",
+    "quantile": 0.1,
+    "threshold": 0.9532681107521057,
+    "n_replans": 12297,
+    "min": 0.80943363904953,
+    "median": 0.9842511415481567,
+    "max": 0.9999834895133972,
+    "adaptive_always_falls_back": false,
+    "published_threshold_rejects_all": false
+  },
+  "stage_winners": {
+    "injection": "inject-t060",
+    "gate": "gate-calibrated",
+    "topk": "topk-5",
+    "dtw": "dtw-off"
+  },
+  "stage_successes": {
+    "injection": {
+      "inject-adaptive": 325,
+      "inject-t060": 353,
+      "inject-t075": 340,
+      "inject-t090": 350
+    },
+    "gate": {
+      "gate-none": 353,
+      "gate-published": 348,
+      "gate-calibrated": 354
+    },
+    "topk": {
+      "topk-10": 354,
+      "topk-5": 355,
+      "topk-20": 353
+    },
+    "dtw": {
+      "dtw-published": 355,
+      "dtw-off": 366
+    }
+  },
+  "frozen": {
+    "config_name": "dtw-off",
+    "logs": "dtw-off",
+    "config": {
+      "top_k": 5,
+      "threshold": 0.9532681107521057,
+      "tau": 0.0002,
+      "dtw_filter": false,
+      "dtw_drop_fraction": 0.3,
+      "dtw_min_candidates": 3,
+      "adaptive_t0": false,
+      "t0": 0.6,
+      "fixed_t0": 0.6,
+      "t_min": 0.42,
+      "t_max": 1.0,
+      "t0_sim_ref": 0.9992,
+      "t0_sim_scale": 0.0005,
+      "t0_gamma": 2.0,
+      "t0_alpha": 1.0,
+      "t0_beta": 0.05,
+      "t0_stat": "mean",
+      "num_steps": 10,
+      "n_action": 4,
+      "phase_filter": false,
+      "fallback_t0": 0.98
+    },
+    "total_successes": 366,
+    "n_episodes": 750,
+    "macro_success": 0.488,
+    "inert": false
+  },
+  "configs": [
+    {
+      "config_name": "gate-none",
+      "total_successes": 325,
+      "n_episodes": 750,
+      "macro_success": 0.43333333333333335,
+      "injection_rate": 0.022851101894771082,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "stick-push-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "bin-picking-v3": {
+          "successes": 18,
+          "n": 30,
+          "rate": 0.6
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        },
+        "sweep-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "window-open-v3": {
+          "successes": 27,
+          "n": 30,
+          "rate": 0.9
+        },
+        "assembly-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "door-lock-v3": {
+          "successes": 18,
+          "n": 30,
+          "rate": 0.6
+        },
+        "reach-wall-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "push-back-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "box-close-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "basketball-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "faucet-close-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "shelf-place-v3": {
+          "successes": 9,
+          "n": 30,
+          "rate": 0.3
+        },
+        "coffee-pull-v3": {
+          "successes": 8,
+          "n": 30,
+          "rate": 0.26666666666666666
+        },
+        "peg-unplug-side-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": true,
+        "t0": 0.85,
+        "fixed_t0": 0.85,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "inject-adaptive",
+      "logs": "gate-none",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": true,
+        "t0": 0.85,
+        "fixed_t0": 0.85,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": "gate-none"
+    },
+    {
+      "config_name": "inject-t060",
+      "total_successes": 353,
+      "n_episodes": 750,
+      "macro_success": 0.4706666666666667,
+      "injection_rate": 1.0,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "reach-wall-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "peg-insert-side-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "faucet-close-v3": {
+          "successes": 30,
+          "n": 30,
+          "rate": 1.0
+        },
+        "shelf-place-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "coffee-pull-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "peg-unplug-side-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "inject-t060",
+      "logs": "inject-t060",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "inject-t075",
+      "total_successes": 340,
+      "n_episodes": 750,
+      "macro_success": 0.4533333333333333,
+      "injection_rate": 1.0,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "stick-push-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "bin-picking-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 27,
+          "n": 30,
+          "rate": 0.9
+        },
+        "sweep-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "reach-wall-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "push-back-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "box-close-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "faucet-close-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "shelf-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "coffee-pull-v3": {
+          "successes": 6,
+          "n": 30,
+          "rate": 0.2
+        },
+        "peg-unplug-side-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "pick-place-wall-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "handle-pull-side-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 0,
+          "n": 30,
+          "rate": 0.0
+        },
+        "soccer-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "lever-pull-v3": {
+          "successes": 6,
+          "n": 30,
+          "rate": 0.2
+        },
+        "pick-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.75,
+        "fixed_t0": 0.75,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "inject-t075",
+      "logs": "inject-t075",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.75,
+        "fixed_t0": 0.75,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "inject-t090",
+      "total_successes": 350,
+      "n_episodes": 750,
+      "macro_success": 0.4666666666666667,
+      "injection_rate": 1.0,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "stick-push-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "bin-picking-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        },
+        "sweep-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        },
+        "door-lock-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "reach-wall-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "push-back-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "box-close-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "peg-insert-side-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "stick-pull-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "basketball-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "faucet-close-v3": {
+          "successes": 26,
+          "n": 30,
+          "rate": 0.8666666666666667
+        },
+        "shelf-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "coffee-pull-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "peg-unplug-side-v3": {
+          "successes": 18,
+          "n": 30,
+          "rate": 0.6
+        },
+        "pick-place-wall-v3": {
+          "successes": 8,
+          "n": 30,
+          "rate": 0.26666666666666666
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 8,
+          "n": 30,
+          "rate": 0.26666666666666666
+        },
+        "pick-place-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.9,
+        "fixed_t0": 0.9,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "inject-t090",
+      "logs": "inject-t090",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.9,
+        "fixed_t0": 0.9,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "gate-published",
+      "total_successes": 348,
+      "n_episodes": 750,
+      "macro_success": 0.464,
+      "injection_rate": 0.025387989203778678,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "stick-push-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "bin-picking-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        },
+        "sweep-v3": {
+          "successes": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "reach-wall-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "push-back-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "box-close-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "basketball-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "faucet-close-v3": {
+          "successes": 27,
+          "n": 30,
+          "rate": 0.9
+        },
+        "shelf-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "coffee-pull-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-unplug-side-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "pick-place-wall-v3": {
+          "successes": 6,
+          "n": 30,
+          "rate": 0.2
+        },
+        "handle-pull-side-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "soccer-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "lever-pull-v3": {
+          "successes": 6,
+          "n": 30,
+          "rate": 0.2
+        },
+        "pick-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": 0.9992,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "gate-published",
+      "logs": "gate-published",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": 0.9992,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "gate-calibrated",
+      "total_successes": 354,
+      "n_episodes": 750,
+      "macro_success": 0.472,
+      "injection_rate": 0.8991769547325102,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "reach-wall-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "faucet-close-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "shelf-place-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "coffee-pull-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-unplug-side-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "pick-place-wall-v3": {
+          "successes": 9,
+          "n": 30,
+          "rate": 0.3
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "gate-calibrated",
+      "logs": "gate-calibrated",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "inject-t060",
+      "total_successes": 353,
+      "n_episodes": 750,
+      "macro_success": 0.4706666666666667,
+      "injection_rate": 1.0,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "reach-wall-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "peg-insert-side-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "faucet-close-v3": {
+          "successes": 30,
+          "n": 30,
+          "rate": 1.0
+        },
+        "shelf-place-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "coffee-pull-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "peg-unplug-side-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "gate-none",
+      "logs": "inject-t060",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": null,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": "inject-t060"
+    },
+    {
+      "config_name": "gate-calibrated",
+      "total_successes": 354,
+      "n_episodes": 750,
+      "macro_success": 0.472,
+      "injection_rate": 0.8991769547325102,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "reach-wall-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "faucet-close-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "shelf-place-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "coffee-pull-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-unplug-side-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "pick-place-wall-v3": {
+          "successes": 9,
+          "n": 30,
+          "rate": 0.3
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 10,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "topk-10",
+      "logs": "gate-calibrated",
+      "stored_config": {
+        "top_k": 10,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": "gate-calibrated"
+    },
+    {
+      "config_name": "topk-5",
+      "total_successes": 355,
+      "n_episodes": 750,
+      "macro_success": 0.47333333333333333,
+      "injection_rate": 0.8994509265614276,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "reach-wall-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "peg-insert-side-v3": {
+          "successes": 14,
+          "n": 30,
+          "rate": 0.4666666666666667
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "faucet-close-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "shelf-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "coffee-pull-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-unplug-side-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "topk-5",
+      "logs": "topk-5",
+      "stored_config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "topk-20",
+      "total_successes": 353,
+      "n_episodes": 750,
+      "macro_success": 0.4706666666666667,
+      "injection_rate": 0.904557916381083,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "bin-picking-v3": {
+          "successes": 19,
+          "n": 30,
+          "rate": 0.6333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 23,
+          "n": 30,
+          "rate": 0.7666666666666667
+        },
+        "sweep-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 18,
+          "n": 30,
+          "rate": 0.6
+        },
+        "reach-wall-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "peg-insert-side-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "stick-pull-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "basketball-v3": {
+          "successes": 4,
+          "n": 30,
+          "rate": 0.13333333333333333
+        },
+        "faucet-close-v3": {
+          "successes": 29,
+          "n": 30,
+          "rate": 0.9666666666666667
+        },
+        "shelf-place-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "coffee-pull-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "peg-unplug-side-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 6,
+          "n": 30,
+          "rate": 0.2
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 20,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "topk-20",
+      "logs": "topk-20",
+      "stored_config": {
+        "top_k": 20,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    },
+    {
+      "config_name": "topk-5",
+      "total_successes": 355,
+      "n_episodes": 750,
+      "macro_success": 0.47333333333333333,
+      "injection_rate": 0.8994509265614276,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "bin-picking-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "door-lock-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "reach-wall-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "push-back-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "box-close-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "peg-insert-side-v3": {
+          "successes": 14,
+          "n": 30,
+          "rate": 0.4666666666666667
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "faucet-close-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "shelf-place-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "coffee-pull-v3": {
+          "successes": 10,
+          "n": 30,
+          "rate": 0.3333333333333333
+        },
+        "peg-unplug-side-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "pick-place-wall-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "handle-pull-side-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 3,
+          "n": 30,
+          "rate": 0.1
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "dtw-published",
+      "logs": "topk-5",
+      "stored_config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": true,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": "topk-5"
+    },
+    {
+      "config_name": "dtw-off",
+      "total_successes": 366,
+      "n_episodes": 750,
+      "macro_success": 0.488,
+      "injection_rate": 0.9095986038394416,
+      "per_task": {
+        "hand-insert-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "stick-push-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "bin-picking-v3": {
+          "successes": 22,
+          "n": 30,
+          "rate": 0.7333333333333333
+        },
+        "coffee-push-v3": {
+          "successes": 20,
+          "n": 30,
+          "rate": 0.6666666666666666
+        },
+        "push-v3": {
+          "successes": 24,
+          "n": 30,
+          "rate": 0.8
+        },
+        "sweep-v3": {
+          "successes": 25,
+          "n": 30,
+          "rate": 0.8333333333333334
+        },
+        "window-open-v3": {
+          "successes": 28,
+          "n": 30,
+          "rate": 0.9333333333333333
+        },
+        "assembly-v3": {
+          "successes": 17,
+          "n": 30,
+          "rate": 0.5666666666666667
+        },
+        "door-lock-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "reach-wall-v3": {
+          "successes": 26,
+          "n": 30,
+          "rate": 0.8666666666666667
+        },
+        "push-back-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "box-close-v3": {
+          "successes": 12,
+          "n": 30,
+          "rate": 0.4
+        },
+        "peg-insert-side-v3": {
+          "successes": 16,
+          "n": 30,
+          "rate": 0.5333333333333333
+        },
+        "stick-pull-v3": {
+          "successes": 2,
+          "n": 30,
+          "rate": 0.06666666666666667
+        },
+        "basketball-v3": {
+          "successes": 5,
+          "n": 30,
+          "rate": 0.16666666666666666
+        },
+        "faucet-close-v3": {
+          "successes": 29,
+          "n": 30,
+          "rate": 0.9666666666666667
+        },
+        "shelf-place-v3": {
+          "successes": 13,
+          "n": 30,
+          "rate": 0.43333333333333335
+        },
+        "coffee-pull-v3": {
+          "successes": 11,
+          "n": 30,
+          "rate": 0.36666666666666664
+        },
+        "peg-unplug-side-v3": {
+          "successes": 21,
+          "n": 30,
+          "rate": 0.7
+        },
+        "pick-place-wall-v3": {
+          "successes": 8,
+          "n": 30,
+          "rate": 0.26666666666666666
+        },
+        "handle-pull-side-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "pick-out-of-hole-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "soccer-v3": {
+          "successes": 1,
+          "n": 30,
+          "rate": 0.03333333333333333
+        },
+        "lever-pull-v3": {
+          "successes": 7,
+          "n": 30,
+          "rate": 0.23333333333333334
+        },
+        "pick-place-v3": {
+          "successes": 15,
+          "n": 30,
+          "rate": 0.5
+        }
+      },
+      "config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": false,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "reported_name": "dtw-off",
+      "logs": "dtw-off",
+      "stored_config": {
+        "top_k": 5,
+        "threshold": 0.9532681107521057,
+        "tau": 0.0002,
+        "dtw_filter": false,
+        "dtw_drop_fraction": 0.3,
+        "dtw_min_candidates": 3,
+        "adaptive_t0": false,
+        "t0": 0.6,
+        "fixed_t0": 0.6,
+        "t_min": 0.42,
+        "t_max": 1.0,
+        "t0_sim_ref": 0.9992,
+        "t0_sim_scale": 0.0005,
+        "t0_gamma": 2.0,
+        "t0_alpha": 1.0,
+        "t0_beta": 0.05,
+        "t0_stat": "mean",
+        "num_steps": 10,
+        "n_action": 4,
+        "phase_filter": false,
+        "fallback_t0": 0.98
+      },
+      "inert": false,
+      "reused_from": null
+    }
+  ]
+}

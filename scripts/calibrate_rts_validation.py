@@ -463,7 +463,7 @@ def markdown_report(payload: dict) -> str:
             "A config marked inert reuses another log because the recorded top-1 cosines "
             "already prove that config cannot inject a memory prior."
             if any(row.get("inert") for row in payload["configs"])
-            else "Every listed config was rolled out on its own."
+            else "No cell was inert. Where the log directory differs from the config name, that row is the earlier run of the same settings, not a second sample."
         ),
         "",
         f"Frozen config: `{payload['frozen']['config_name']}` "
