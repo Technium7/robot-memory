@@ -1,0 +1,16 @@
+{
+  "name": "plate-slide-back-v3_seed0_e5_960",
+  "encoder": "full_h",
+  "acquisition_seed": 0,
+  "nested_size": 5,
+  "n_entries": 64,
+  "source_episodes": [
+    "plate-slide-back-v3-000216",
+    "plate-slide-back-v3-000317",
+    "plate-slide-back-v3-000404",
+    "plate-slide-back-v3-000415",
+    "plate-slide-back-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

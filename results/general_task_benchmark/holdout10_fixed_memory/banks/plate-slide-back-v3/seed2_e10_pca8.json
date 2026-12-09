@@ -1,0 +1,22 @@
+{
+  "name": "plate-slide-back-v3_seed2_e10_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 2,
+  "nested_size": 10,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 116,
+  "source_episodes": [
+    "plate-slide-back-v3-000043",
+    "plate-slide-back-v3-000081",
+    "plate-slide-back-v3-000092",
+    "plate-slide-back-v3-000114",
+    "plate-slide-back-v3-000170",
+    "plate-slide-back-v3-000333",
+    "plate-slide-back-v3-000405",
+    "plate-slide-back-v3-000429",
+    "plate-slide-back-v3-000449",
+    "plate-slide-back-v3-000504"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

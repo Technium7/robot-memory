@@ -1,0 +1,12 @@
+{
+  "name": "dial-turn-v3_seed0_e1_960",
+  "encoder": "full_h",
+  "acquisition_seed": 0,
+  "nested_size": 1,
+  "n_entries": 16,
+  "source_episodes": [
+    "dial-turn-v3-000404"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

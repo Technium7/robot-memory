@@ -1,0 +1,21 @@
+{
+  "name": "drawer-open-v3_seed2_e10_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 10,
+  "n_entries": 189,
+  "source_episodes": [
+    "drawer-open-v3-000043",
+    "drawer-open-v3-000081",
+    "drawer-open-v3-000092",
+    "drawer-open-v3-000114",
+    "drawer-open-v3-000170",
+    "drawer-open-v3-000333",
+    "drawer-open-v3-000405",
+    "drawer-open-v3-000429",
+    "drawer-open-v3-000449",
+    "drawer-open-v3-000504"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

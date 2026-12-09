@@ -1,0 +1,17 @@
+{
+  "name": "disassemble-v3_seed0_e5_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 0,
+  "nested_size": 5,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 133,
+  "source_episodes": [
+    "disassemble-v3-000216",
+    "disassemble-v3-000317",
+    "disassemble-v3-000404",
+    "disassemble-v3-000415",
+    "disassemble-v3-000534"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

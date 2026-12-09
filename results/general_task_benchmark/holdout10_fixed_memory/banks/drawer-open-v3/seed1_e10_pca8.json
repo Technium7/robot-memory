@@ -1,0 +1,22 @@
+{
+  "name": "drawer-open-v3_seed1_e10_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 1,
+  "nested_size": 10,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 189,
+  "source_episodes": [
+    "drawer-open-v3-000018",
+    "drawer-open-v3-000021",
+    "drawer-open-v3-000095",
+    "drawer-open-v3-000127",
+    "drawer-open-v3-000143",
+    "drawer-open-v3-000146",
+    "drawer-open-v3-000308",
+    "drawer-open-v3-000440",
+    "drawer-open-v3-000518",
+    "drawer-open-v3-000555"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

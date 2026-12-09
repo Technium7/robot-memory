@@ -1,0 +1,21 @@
+{
+  "name": "sweep-into-v3_seed2_e10_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 10,
+  "n_entries": 111,
+  "source_episodes": [
+    "sweep-into-v3-000043",
+    "sweep-into-v3-000081",
+    "sweep-into-v3-000092",
+    "sweep-into-v3-000114",
+    "sweep-into-v3-000170",
+    "sweep-into-v3-000333",
+    "sweep-into-v3-000405",
+    "sweep-into-v3-000429",
+    "sweep-into-v3-000449",
+    "sweep-into-v3-000504"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

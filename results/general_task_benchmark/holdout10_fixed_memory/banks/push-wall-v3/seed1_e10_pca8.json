@@ -1,0 +1,22 @@
+{
+  "name": "push-wall-v3_seed1_e10_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 1,
+  "nested_size": 10,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 171,
+  "source_episodes": [
+    "pw-000043",
+    "pw-000105",
+    "pw-000137",
+    "pw-000240",
+    "pw-000306",
+    "pw-000467",
+    "pw-000501",
+    "pw-000547",
+    "pw-000564",
+    "pw-000666"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

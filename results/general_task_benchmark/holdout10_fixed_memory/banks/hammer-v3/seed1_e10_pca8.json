@@ -1,0 +1,22 @@
+{
+  "name": "hammer-v3_seed1_e10_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 1,
+  "nested_size": 10,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 131,
+  "source_episodes": [
+    "hammer-v3-000018",
+    "hammer-v3-000021",
+    "hammer-v3-000095",
+    "hammer-v3-000127",
+    "hammer-v3-000143",
+    "hammer-v3-000146",
+    "hammer-v3-000308",
+    "hammer-v3-000440",
+    "hammer-v3-000518",
+    "hammer-v3-000555"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

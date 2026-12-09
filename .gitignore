@@ -198,6 +198,14 @@ results/general_task_benchmark/rts_validation_calibration/run.lock
 results/general_task_benchmark/holdout10_fixed_memory/**/*.npz
 results/general_task_benchmark/holdout10_fixed_memory/run.log
 results/general_task_benchmark/holdout10_fixed_memory/run.lock
+results/general_task_benchmark/holdout10_fixed_memory/run.pid
+!results/general_task_benchmark/visual_shift/
+!results/general_task_benchmark/visual_shift/**
+results/general_task_benchmark/visual_shift/**/*.npz
+results/general_task_benchmark/visual_shift/**/run.log
+results/general_task_benchmark/visual_shift/**/run.lock
+results/general_task_benchmark/visual_shift/run.log
+results/general_task_benchmark/visual_shift/run.lock
 !results/general_task_benchmark/holdout10_diffusion_ablation/
 !results/general_task_benchmark/holdout10_diffusion_ablation/**
 results/general_task_benchmark/holdout10_diffusion_ablation/**/*.npz
