@@ -51,6 +51,7 @@ from robot_memory.tasks import dataset_dir_for  # noqa: E402
 from robot_memory.visual_shift import (  # noqa: E402
     PersistentAppearance,
     image_change,
+    refresh_renderer,
     replace_pixels,
     visual_conditions,
 )
@@ -132,6 +133,7 @@ def _bind(runtime, edit: PersistentAppearance) -> None:
 
     def reset(*args, **kwargs):
         observation, info = original_reset(*args, **kwargs)
+        refresh_renderer(env)
         if edit.condition == "original":
             return observation, info
         return replace_pixels(observation, edit.apply(env)), info
@@ -284,6 +286,7 @@ def evaluate(tasks: list[str], requested: list[str] | None, methods: list[str], 
 
             for condition in task_conditions:
                 runtime["env"]._visual_original_reset(seed=[0], options={NEW_ROLLOUT_OPTION: True})
+                refresh_renderer(runtime["env"])
                 edit.condition = "original"
                 clean = edit.apply(runtime["env"])
                 edit.condition = condition
@@ -291,6 +294,7 @@ def evaluate(tasks: list[str], requested: list[str] | None, methods: list[str], 
                 change = image_change(clean, painted)
                 if change["mean_abs"] < 0.001:
                     runtime["env"]._visual_original_reset(seed=[0], options={NEW_ROLLOUT_OPTION: True})
+                    refresh_renderer(runtime["env"])
                     edit.condition = "original"
                     clean = edit.apply(runtime["env"])
                     edit.condition = condition

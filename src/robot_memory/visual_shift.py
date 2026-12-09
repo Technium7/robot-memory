@@ -268,6 +268,24 @@ def write_appearance(model, saved: dict[str, np.ndarray]) -> None:
     model.light_dir[:] = saved["light_dir"]
 
 
+def refresh_renderer(env: Any) -> None:
+    """Drop the offscreen GL context so the next frame allocates a new one.
+
+    A long Meta-World run can keep returning the previous image. Closing the
+    viewer at each episode reset avoids that without touching the physics.
+    """
+    from robot_memory.scene import find_raw_env
+
+    raw = find_raw_env(env)
+    renderer = getattr(raw, "mujoco_renderer", None)
+    if renderer is None:
+        return
+    renderer.close()
+    viewers = getattr(renderer, "_viewers", None)
+    if isinstance(viewers, dict):
+        viewers.clear()
+
+
 def visual_conditions(model) -> list[str]:
     """Three unseen object colors, then table color and lighting."""
     return [f"object_{name}" for name, _rgba in unseen_object_colors(model)] + ["background", "lighting"]

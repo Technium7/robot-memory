@@ -11,6 +11,7 @@ from robot_memory.visual_shift import (
     PersistentAppearance,
     SceneEditor,
     image_change,
+    refresh_renderer,
     max_abs_diff,
     physics_signature,
     policy_frame,
@@ -156,5 +157,9 @@ def test_persistent_appearance_survives_motion_and_does_not_compound():
         assert visible
         again = edit.apply(env)
         assert image_change(table, again)["mean_abs"] < 1e-4
+        refresh_renderer(env)
+        assert abs(float(raw.data.qpos[0]) - (float(qpos[0]) + 0.01)) < 1e-12
+        restored = edit.apply(env)
+        assert image_change(base, restored)["mean_abs"] > 0.02
     finally:
         env.close()
