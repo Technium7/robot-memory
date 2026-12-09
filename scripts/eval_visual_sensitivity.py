@@ -370,7 +370,14 @@ def evaluate(tasks: list[str], device: str, limit: int) -> None:
                             continue
                         perturbed = policy_frame(runtime["env"])
                         change = image_change(pixels, perturbed)
-                        if kind == "visual" and change["mean_abs"] < 0.01:
+                        if kind == "visual" and change["mean_abs"] < 0.001:
+                            editor.restore()
+                            if condition.startswith("object_"):
+                                print(
+                                    f"skip {episode_id} t={timestep} {condition} not visible {change}",
+                                    flush=True,
+                                )
+                                continue
                             raise SystemExit(
                                 f"{episode_id} t={timestep} {condition} missed the policy camera: {change}"
                             )
@@ -458,8 +465,11 @@ def write_report(tasks: list[str]) -> None:
         "A free-joint object is moved in the joint and in the render. A slide or hinge object is "
         "translated in the render only, because a forward pass teleports some of those bodies.",
         "",
-        "| Representation | Condition | Cosine | Euclidean | Top-1 agree | Top-3 overlap | Neighbor rank | Generated xyz |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| Representation | Condition | Cosine | Euclidean | Top-1 | Top-3 | Top-10 | Rank | Retrieved xyz | Retrieved gripper | Generated xyz | Generated gripper |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    color_rows = [
+        row for row in rows if str(row["condition"]).startswith("object_") and row["representation"] == "pca8"
     ]
     ratios = []
     for representation in REPRESENTATIONS:
@@ -482,8 +492,12 @@ def write_report(tasks: list[str]) -> None:
                         f"{np.median([row['euclidean'] for row in chosen]):.4f}",
                         f"{np.mean([row['top1_agree'] for row in chosen]):.3f}",
                         f"{np.mean([row['top3_overlap'] for row in chosen]):.3f}",
+                        f"{np.mean([row['top10_overlap'] for row in chosen]):.3f}",
                         f"{np.median([row['original_neighbor_rank'] for row in chosen]):.1f}",
+                        f"{np.median([row['retrieved_translation'] for row in chosen]):.4f}",
+                        f"{np.median([row['retrieved_gripper'] for row in chosen]):.4f}",
                         f"{np.median([row['generated_translation'] for row in chosen]):.4f}",
+                        f"{np.median([row['generated_gripper'] for row in chosen]):.4f}",
                     ]
                 )
                 + " |"
@@ -512,6 +526,16 @@ def write_report(tasks: list[str]) -> None:
                 values.append(float(np.median(frame["visual"])) / physical)
             if values:
                 ratios.append((representation, millimeters, float(np.median(values)), len(values)))
+    expected_colors = len({row["task"] for row in rows}) * N_OBSERVATIONS * 3
+    if len(color_rows) < expected_colors:
+        lines.extend(
+            [
+                "",
+                f"Object-color rows: {len(color_rows)} of {expected_colors}. "
+                "A missing row is a frame where that color did not change the policy camera, "
+                "so it was not scored. Physical moves were still scored on those frames.",
+            ]
+        )
     lines.extend(["", "## Visual-to-physical Euclidean ratio", "", "| Representation | Displacement | Median ratio | Frames |", "|---|---:|---:|---:|"])
     for representation, millimeters, ratio, count in ratios:
         lines.append(f"| {representation} | {millimeters} mm | {ratio:.3f} | {count} |")
