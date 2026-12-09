@@ -8,12 +8,14 @@ from lerobot.envs.metaworld import MetaworldEnv
 from robot_memory.visual_shift import (
     BACKGROUND_RGBA,
     PHYSICAL_MM,
+    PersistentAppearance,
     SceneEditor,
     image_change,
     max_abs_diff,
     physics_signature,
     policy_frame,
     unseen_object_colors,
+    visual_conditions,
 )
 
 
@@ -110,5 +112,37 @@ def test_drawer_slide_can_move_about_twenty_millimeters():
         assert shift["feasible"] is True
         assert abs(shift["achieved_m"] - 0.02) < 1e-6
         assert shift["arm_qpos_max_abs"] == 0.0
+    finally:
+        env.close()
+
+
+def test_persistent_appearance_survives_motion_and_does_not_compound():
+    env = _open("push-wall-v3", 50330)
+    try:
+        raw = env._env
+        assert visual_conditions(raw.model) == [
+            "object_cyan",
+            "object_magenta",
+            "object_orange",
+            "background",
+            "lighting",
+        ]
+        base = policy_frame(env)
+        qpos = np.asarray(raw.data.qpos).copy()
+        edit = PersistentAppearance("lighting")
+        changed = edit.apply(env)
+        assert image_change(base, changed)["mean_abs"] > 0.02
+        assert np.array_equal(qpos, np.asarray(raw.data.qpos))
+        lights = np.asarray(raw.model.light_diffuse).copy()
+        raw.data.qpos[0] = qpos[0] + 0.01
+        again = edit.apply(env)
+        assert np.allclose(lights, np.asarray(raw.model.light_diffuse))
+        assert abs(float(raw.data.qpos[0]) - (float(qpos[0]) + 0.01)) < 1e-12
+        assert image_change(changed, again)["mean_abs"] < 1e-4
+        edit.condition = "object_cyan"
+        painted = edit.apply(env)
+        assert image_change(base, painted)["mean_abs"] > 0.02
+        assert abs(float(raw.data.qpos[0]) - (float(qpos[0]) + 0.01)) < 1e-12
+        assert np.allclose(raw.model.light_diffuse, edit._original["light_diffuse"])
     finally:
         env.close()

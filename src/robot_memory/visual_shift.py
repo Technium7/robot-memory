@@ -247,3 +247,95 @@ class SceneEditor:
             "body": str(self.model.body(bodies[0]).name),
             "n_geoms": len(geoms),
         }
+
+
+def appearance_snapshot(model) -> dict[str, np.ndarray]:
+    """Renderer fields only. Joint positions are not included."""
+    return {
+        "geom_rgba": np.asarray(model.geom_rgba).copy(),
+        "geom_matid": np.asarray(model.geom_matid).copy(),
+        "mat_rgba": np.asarray(model.mat_rgba).copy(),
+        "light_diffuse": np.asarray(model.light_diffuse).copy(),
+        "light_dir": np.asarray(model.light_dir).copy(),
+    }
+
+
+def write_appearance(model, saved: dict[str, np.ndarray]) -> None:
+    model.geom_rgba[:] = saved["geom_rgba"]
+    model.geom_matid[:] = saved["geom_matid"]
+    model.mat_rgba[:] = saved["mat_rgba"]
+    model.light_diffuse[:] = saved["light_diffuse"]
+    model.light_dir[:] = saved["light_dir"]
+
+
+def visual_conditions(model) -> list[str]:
+    """Three unseen object colors, then table color and lighting."""
+    return [f"object_{name}" for name, _rgba in unseen_object_colors(model)] + ["background", "lighting"]
+
+
+class PersistentAppearance:
+    """Keep one visual condition on for a whole episode.
+
+    ``SceneEditor`` restores joint positions, so it cannot be reapplied after
+    the robot has moved. This writes only materials and lights, from the
+    appearance captured on the first call. Later calls put that appearance
+    back and write the edit again, so a second call does not compound the
+    light and a reset that keeps the painted model does not leak into the
+    next episode.
+    """
+
+    def __init__(self, condition: str) -> None:
+        self.condition = condition
+        self._original: dict[str, np.ndarray] | None = None
+
+    def apply(self, env: Any) -> np.ndarray:
+        from robot_memory.scene import find_raw_env
+
+        raw = find_raw_env(env)
+        if self._original is None:
+            self._original = appearance_snapshot(raw.model)
+        else:
+            write_appearance(raw.model, self._original)
+        if self.condition != "original":
+            self._edit(raw.model)
+        return policy_frame(env)
+
+    def _edit(self, model) -> None:
+        if self.condition.startswith("object_"):
+            name = self.condition.split("_", 1)[1]
+            colors = dict(unseen_object_colors(model))
+            if name not in colors:
+                raise RuntimeError(f"{name} is not an unseen color of the current object")
+            color = np.asarray(colors[name], dtype=np.float32)
+            for geom_id in object_geom_ids(model):
+                model.geom_matid[geom_id] = -1
+                model.geom_rgba[geom_id] = color
+            return
+        if self.condition == "background":
+            found = False
+            color = np.asarray(BACKGROUND_RGBA, dtype=np.float32)
+            for index in range(int(model.nmat)):
+                if "table" not in str(model.mat(index).name):
+                    continue
+                model.mat_rgba[index] = color
+                found = True
+            if not found:
+                raise RuntimeError("no table material")
+            return
+        if self.condition == "lighting":
+            if self._original is None:
+                raise RuntimeError("lighting edit has no original appearance")
+            model.light_diffuse[:] = np.clip(self._original["light_diffuse"] * LIGHT_DIFFUSE_SCALE, 0.0, 1.0)
+            direction = np.asarray(LIGHT_DIRECTION, dtype=np.float64)
+            model.light_dir[0] = direction / np.linalg.norm(direction)
+            return
+        raise RuntimeError(f"unknown visual condition {self.condition}")
+
+
+def replace_pixels(observation: dict, frame: np.ndarray) -> dict:
+    """Return a copy of ``observation`` whose first camera frame is ``frame``."""
+    updated = dict(observation)
+    pixels = np.array(observation["pixels"], copy=True)
+    pixels[0] = frame
+    updated["pixels"] = pixels
+    return updated
