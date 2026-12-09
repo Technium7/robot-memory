@@ -144,5 +144,17 @@ def test_persistent_appearance_survives_motion_and_does_not_compound():
         assert image_change(base, painted)["mean_abs"] > 0.02
         assert abs(float(raw.data.qpos[0]) - (float(qpos[0]) + 0.01)) < 1e-12
         assert np.allclose(raw.model.light_diffuse, edit._original["light_diffuse"])
+        edit.condition = "background"
+        table = edit.apply(env)
+        assert image_change(base, table)["mean_abs"] > 0.02
+        assert abs(float(raw.data.qpos[0]) - (float(qpos[0]) + 0.01)) < 1e-12
+        visible = [
+            geom_id
+            for geom_id in range(int(raw.model.ngeom))
+            if int(raw.model.geom_group[geom_id]) <= 2 and np.allclose(raw.model.geom_rgba[geom_id], BACKGROUND_RGBA)
+        ]
+        assert visible
+        again = edit.apply(env)
+        assert image_change(table, again)["mean_abs"] < 1e-4
     finally:
         env.close()

@@ -290,7 +290,15 @@ def evaluate(tasks: list[str], requested: list[str] | None, methods: list[str], 
                 painted = edit.apply(runtime["env"])
                 change = image_change(clean, painted)
                 if change["mean_abs"] < 0.001:
+                    runtime["env"]._visual_original_reset(seed=[0], options={NEW_ROLLOUT_OPTION: True})
+                    edit.condition = "original"
+                    clean = edit.apply(runtime["env"])
+                    edit.condition = condition
+                    painted = edit.apply(runtime["env"])
+                    change = image_change(clean, painted)
+                if change["mean_abs"] < 0.001:
                     raise SystemExit(f"{task} {condition} is not on the policy camera: {change}")
+                print(f"{task} {condition} camera mean_abs={change['mean_abs']:.3f}", flush=True)
                 for method in methods:
                     log_path = _log_path(condition, method, task)
                     done = {row["episode_id"] for row in (read_jsonl(log_path) if log_path.exists() else [])}

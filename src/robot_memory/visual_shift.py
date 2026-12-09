@@ -312,12 +312,24 @@ class PersistentAppearance:
                 model.geom_rgba[geom_id] = color
             return
         if self.condition == "background":
+            # Material colors can stop reaching the camera after a long run.
+            # The visible table geoms get the color directly, which is the
+            # path that keeps working for object recoloring.
             found = False
             color = np.asarray(BACKGROUND_RGBA, dtype=np.float32)
             for index in range(int(model.nmat)):
                 if "table" not in str(model.mat(index).name):
                     continue
                 model.mat_rgba[index] = color
+                found = True
+            for geom_id in range(int(model.ngeom)):
+                if int(model.geom_group[geom_id]) > 2:
+                    continue
+                material = int(model.geom_matid[geom_id])
+                if material < 0 or "table" not in str(model.mat(material).name):
+                    continue
+                model.geom_matid[geom_id] = -1
+                model.geom_rgba[geom_id] = color
                 found = True
             if not found:
                 raise RuntimeError("no table material")
