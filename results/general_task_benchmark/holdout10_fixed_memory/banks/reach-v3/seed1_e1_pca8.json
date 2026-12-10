@@ -1,0 +1,13 @@
+{
+  "name": "reach-v3_seed1_e1_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 1,
+  "nested_size": 1,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 10,
+  "source_episodes": [
+    "reach-v3-000308"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

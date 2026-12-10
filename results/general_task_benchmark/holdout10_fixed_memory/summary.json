@@ -1,0 +1,35 @@
+{
+  "protocol": "holdout10-fixed-memory",
+  "primary": {
+    "base": {
+      "successes": 581,
+      "episodes": 1000,
+      "macro": 0.581
+    },
+    "rts_published": {
+      "successes": 599,
+      "episodes": 1000,
+      "macro": 0.599
+    },
+    "rts_calibrated": {
+      "successes": 659,
+      "episodes": 1000,
+      "macro": 0.659
+    },
+    "rts_shared_key": {
+      "successes": 588,
+      "episodes": 1000,
+      "macro": 0.588
+    },
+    "ours_960d": {
+      "successes": 690,
+      "episodes": 1000,
+      "macro": 0.69
+    },
+    "ours_pca8": {
+      "successes": 690,
+      "episodes": 1000,
+      "macro": 0.69
+    }
+  }
+}

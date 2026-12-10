@@ -1,0 +1,21 @@
+{
+  "name": "hammer-v3_seed2_e10_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 10,
+  "n_entries": 130,
+  "source_episodes": [
+    "hammer-v3-000043",
+    "hammer-v3-000081",
+    "hammer-v3-000092",
+    "hammer-v3-000114",
+    "hammer-v3-000170",
+    "hammer-v3-000333",
+    "hammer-v3-000405",
+    "hammer-v3-000429",
+    "hammer-v3-000449",
+    "hammer-v3-000504"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

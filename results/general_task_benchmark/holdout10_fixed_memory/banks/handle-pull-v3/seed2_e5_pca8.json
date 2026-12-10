@@ -1,0 +1,17 @@
+{
+  "name": "handle-pull-v3_seed2_e5_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 2,
+  "nested_size": 5,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 115,
+  "source_episodes": [
+    "handle-pull-v3-000081",
+    "handle-pull-v3-000092",
+    "handle-pull-v3-000114",
+    "handle-pull-v3-000170",
+    "handle-pull-v3-000429"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

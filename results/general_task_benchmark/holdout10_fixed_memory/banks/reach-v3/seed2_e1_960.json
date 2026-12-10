@@ -1,0 +1,12 @@
+{
+  "name": "reach-v3_seed2_e1_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 1,
+  "n_entries": 9,
+  "source_episodes": [
+    "reach-v3-000092"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

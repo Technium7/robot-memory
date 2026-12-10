@@ -1,0 +1,16 @@
+{
+  "name": "handle-pull-v3_seed2_e5_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 5,
+  "n_entries": 115,
+  "source_episodes": [
+    "handle-pull-v3-000081",
+    "handle-pull-v3-000092",
+    "handle-pull-v3-000114",
+    "handle-pull-v3-000170",
+    "handle-pull-v3-000429"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

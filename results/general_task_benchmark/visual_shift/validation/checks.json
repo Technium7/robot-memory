@@ -1,0 +1,223 @@
+{
+  "tasks": [
+    {
+      "task": "push-wall-v3",
+      "conditions": {
+        "object_cyan": {
+          "image": {
+            "mean_abs": 0.24160445601851852,
+            "fraction_changed": 0.0016449652777777777
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "object_magenta": {
+          "image": {
+            "mean_abs": 0.15926359953703703,
+            "fraction_changed": 0.0016449652777777777
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "object_orange": {
+          "image": {
+            "mean_abs": 0.11216869212962963,
+            "fraction_changed": 0.0016449652777777777
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "background": {
+          "image": {
+            "mean_abs": 20.608502604166667,
+            "fraction_changed": 0.3350694444444444
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          }
+        },
+        "lighting": {
+          "image": {
+            "mean_abs": 18.397803819444444,
+            "fraction_changed": 0.7040104166666666
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          }
+        },
+        "physical_20mm": {
+          "image": {
+            "mean_abs": 0.08024884259259259,
+            "fraction_changed": 0.0022222222222222222
+          },
+          "physics_max_abs": {
+            "qpos": 0.020000000000000004,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "move": {
+            "kind": "free",
+            "achieved_m": 0.020000000000000004,
+            "arm_qpos_max_abs": 0.0,
+            "body": "obj"
+          }
+        }
+      }
+    },
+    {
+      "task": "dial-turn-v3",
+      "conditions": {
+        "object_cyan": {
+          "image": {
+            "mean_abs": 0.5613483796296296,
+            "fraction_changed": 0.004401041666666667
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "object_magenta": {
+          "image": {
+            "mean_abs": 0.550658275462963,
+            "fraction_changed": 0.004401041666666667
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "object_orange": {
+          "image": {
+            "mean_abs": 0.4063498263888889,
+            "fraction_changed": 0.004401041666666667
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "qpos_max_abs": 0.0
+        },
+        "background": {
+          "image": {
+            "mean_abs": 21.331626157407406,
+            "fraction_changed": 0.34605902777777775
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          }
+        },
+        "lighting": {
+          "image": {
+            "mean_abs": 18.243058449074073,
+            "fraction_changed": 0.7040928819444444
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          }
+        },
+        "physical_20mm": {
+          "image": {
+            "mean_abs": 0.1258203125,
+            "fraction_changed": 0.0051953125
+          },
+          "physics_max_abs": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "mass": 0.0,
+            "friction": 0.0,
+            "geom_size": 0.0,
+            "cam_pos": 0.0
+          },
+          "move": {
+            "kind": "rendered",
+            "achieved_m": 0.019999999999999997,
+            "arm_qpos_max_abs": 0.0,
+            "body": ""
+          }
+        }
+      }
+    }
+  ],
+  "background_rgba": [
+    0.15,
+    0.35,
+    0.75,
+    1.0
+  ],
+  "policy_pixels": {
+    "task": "push-wall-v3",
+    "repeat_last_h_cosine": 0.9999999999999999,
+    "repeat_pca8_cosine": 1.0,
+    "cyan_last_h_cosine": 0.9825201493430812,
+    "cyan_pca8_cosine": 0.976236308514272,
+    "physical_20mm_last_h_cosine": 0.9983291837856664,
+    "physical_20mm_pca8_cosine": 0.9974453562814153,
+    "cyan_image": {
+      "mean_abs": 0.24160445601851852,
+      "fraction_changed": 0.0016449652777777777
+    },
+    "physical_20mm_image": {
+      "mean_abs": 0.08024884259259259,
+      "fraction_changed": 0.0022222222222222222
+    }
+  }
+}

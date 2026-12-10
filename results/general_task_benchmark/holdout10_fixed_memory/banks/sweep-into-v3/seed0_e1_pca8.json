@@ -1,0 +1,13 @@
+{
+  "name": "sweep-into-v3_seed0_e1_pca8",
+  "encoder": "pca8",
+  "acquisition_seed": 0,
+  "nested_size": 1,
+  "projection": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "n_entries": 9,
+  "source_episodes": [
+    "sweep-into-v3-000404"
+  ],
+  "embedding_bytes": 16,
+  "stores_raw_kv": false
+}

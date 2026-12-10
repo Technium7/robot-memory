@@ -1,0 +1,12 @@
+{
+  "name": "push-wall-v3_seed2_e1_960",
+  "encoder": "full_h",
+  "acquisition_seed": 2,
+  "nested_size": 1,
+  "n_entries": 15,
+  "source_episodes": [
+    "pw-000432"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

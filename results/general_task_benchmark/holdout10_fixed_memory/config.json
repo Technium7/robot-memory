@@ -1,0 +1,83 @@
+{
+  "protocol": "holdout10-fixed-memory",
+  "held_out": [
+    "dial-turn-v3",
+    "disassemble-v3",
+    "drawer-open-v3",
+    "hammer-v3",
+    "handle-pull-v3",
+    "plate-slide-back-v3",
+    "plate-slide-v3",
+    "push-wall-v3",
+    "reach-v3",
+    "sweep-into-v3"
+  ],
+  "replan": 20,
+  "chunk_size": 50,
+  "episodes": 100,
+  "sizes": [
+    1,
+    5,
+    10,
+    50
+  ],
+  "acquisition_seeds": [
+    0,
+    1,
+    2
+  ],
+  "primary_size": 50,
+  "primary_seed": 0,
+  "frozen": {
+    "top_k": 5,
+    "threshold": 0.9532681107521057,
+    "tau": 0.0002,
+    "dtw_filter": false,
+    "dtw_drop_fraction": 0.3,
+    "dtw_min_candidates": 3,
+    "adaptive_t0": false,
+    "t0": 0.6,
+    "fixed_t0": 0.6,
+    "t_min": 0.42,
+    "t_max": 1.0,
+    "t0_sim_ref": 0.9992,
+    "t0_sim_scale": 0.0005,
+    "t0_gamma": 2.0,
+    "t0_alpha": 1.0,
+    "t0_beta": 0.05,
+    "t0_stat": "mean",
+    "num_steps": 10,
+    "n_action": 4,
+    "phase_filter": false,
+    "fallback_t0": 0.98
+  },
+  "published": {
+    "top_k": 10,
+    "threshold": 0.9992,
+    "tau": 0.0002,
+    "dtw_filter": true,
+    "dtw_drop_fraction": 0.3,
+    "dtw_min_candidates": 3,
+    "adaptive_t0": true,
+    "t0": 0.85,
+    "fixed_t0": 0.85,
+    "t_min": 0.42,
+    "t_max": 1.0,
+    "t0_sim_ref": 0.9992,
+    "t0_sim_scale": 0.0005,
+    "t0_gamma": 2.0,
+    "t0_alpha": 1.0,
+    "t0_beta": 0.05,
+    "t0_stat": "mean",
+    "num_steps": 10,
+    "n_action": 4,
+    "phase_filter": false,
+    "fallback_t0": 0.98
+  },
+  "pca": "/home/pqe-gandalf/Documents/zx296_tasks/memory/results/general_task_benchmark/holdout10_representation_ablation/projections/pca8.npz",
+  "reused": {
+    "base": "sync20_mask25/base_a20",
+    "ours_pca8_e50_seed0": "holdout10_representation_ablation/eval/pca8/n50",
+    "ours_960d_seed0": "ema_compressor_holdout10 e50_full_h and e_full_h"
+  }
+}

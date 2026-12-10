@@ -1,0 +1,16 @@
+{
+  "name": "disassemble-v3_seed1_e5_960",
+  "encoder": "full_h",
+  "acquisition_seed": 1,
+  "nested_size": 5,
+  "n_entries": 189,
+  "source_episodes": [
+    "disassemble-v3-000018",
+    "disassemble-v3-000021",
+    "disassemble-v3-000127",
+    "disassemble-v3-000143",
+    "disassemble-v3-000308"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

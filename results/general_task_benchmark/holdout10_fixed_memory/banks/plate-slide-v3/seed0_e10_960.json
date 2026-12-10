@@ -1,0 +1,21 @@
+{
+  "name": "plate-slide-v3_seed0_e10_960",
+  "encoder": "full_h",
+  "acquisition_seed": 0,
+  "nested_size": 10,
+  "n_entries": 93,
+  "source_episodes": [
+    "plate-slide-v3-000016",
+    "plate-slide-v3-000216",
+    "plate-slide-v3-000317",
+    "plate-slide-v3-000337",
+    "plate-slide-v3-000404",
+    "plate-slide-v3-000408",
+    "plate-slide-v3-000415",
+    "plate-slide-v3-000442",
+    "plate-slide-v3-000503",
+    "plate-slide-v3-000534"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}

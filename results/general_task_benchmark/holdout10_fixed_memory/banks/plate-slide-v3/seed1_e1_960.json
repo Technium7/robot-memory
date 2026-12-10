@@ -1,0 +1,12 @@
+{
+  "name": "plate-slide-v3_seed1_e1_960",
+  "encoder": "full_h",
+  "acquisition_seed": 1,
+  "nested_size": 1,
+  "n_entries": 10,
+  "source_episodes": [
+    "plate-slide-v3-000308"
+  ],
+  "embedding_bytes": 1920,
+  "stores_raw_kv": false
+}
