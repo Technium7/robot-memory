@@ -72,6 +72,7 @@ from robot_memory.visual_adaptation import (  # noqa: E402
     learning_curve_auc,
     memory_occupancy,
     representation,
+    seeded_source_ids,
     source_ids_removed,
 )
 from robot_memory.visual_shift import (  # noqa: E402
@@ -408,7 +409,6 @@ def _load_dynamic_bank(
     online_ids: list[str],
     width: int,
     attempts: list[dict],
-    source_ids: set[str],
 ) -> DynamicMemoryBank:
     if not path.exists():
         if attempts:
@@ -427,9 +427,10 @@ def _load_dynamic_bank(
     if set(stored_target) != set(successes) or len(stored_target) != len(successes):
         raise SystemExit(f"{path} target episodes do not match the attempt log")
     stored_source = {episode for _task, episode, policy in _policies(bank) if policy == "expert"}
-    if not stored_source <= source_ids:
-        raise SystemExit(f"{path} has expert episodes outside the source set")
-    evicted = source_ids - stored_source
+    seeded = seeded_source_ids(None if arrays is None else arrays["episode_id"])
+    if not stored_source <= seeded:
+        raise SystemExit(f"{path} has expert episodes that were not seeded")
+    evicted = set(source_ids_removed(seeded, stored_source, seeded))
     logged = {episode for row in attempts for episode in row.get("source_episodes_evicted", [])}
     if evicted != logged:
         raise SystemExit(f"{path} source evictions do not match the attempt log")
@@ -869,7 +870,6 @@ def _run_adapting(
         online_ids,
         width,
         attempts,
-        source_ids,
     )
     limit = min(int(max_attempts), ATTEMPTS)
     edit.condition = condition
