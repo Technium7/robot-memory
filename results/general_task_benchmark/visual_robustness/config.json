@@ -1,0 +1,30 @@
+{
+  "protocol": "visual-robustness-screen",
+  "tasks": [
+    "plate-slide-v3",
+    "handle-pull-v3",
+    "reach-v3",
+    "sweep-into-v3",
+    "drawer-open-v3",
+    "push-wall-v3"
+  ],
+  "selection": {
+    "plate-slide-v3": "medium, slide; first holdout task in the frozen medium roster",
+    "handle-pull-v3": "hard, pull; first holdout task in the frozen hard roster",
+    "reach-v3": "very hard, reach; the only holdout task in the frozen very-hard roster",
+    "sweep-into-v3": "medium, sweep; next holdout task with a new manipulation family",
+    "drawer-open-v3": "medium, drawer; next holdout task with a new manipulation family",
+    "push-wall-v3": "medium, push; diagnostic required in addition to the five"
+  },
+  "episodes": 30,
+  "methods": [
+    "base",
+    "rts_calibrated",
+    "ours_960d",
+    "ours_pca8"
+  ],
+  "memory": "published seed-0 expert 50",
+  "original_logs": "finished fixed-memory logs, first 30 online_eval ids",
+  "rts": "frozen validation winner",
+  "pca": "published pca8.npz"
+}

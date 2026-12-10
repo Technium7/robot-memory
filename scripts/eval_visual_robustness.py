@@ -465,12 +465,16 @@ def write_report(tasks: list[str]) -> None:
             "",
             "Change vs base is this method minus Base on the same appearance. "
             "Change vs original is this appearance minus the same method on the original appearance. "
-            "A negative change vs original is a drop.",
+            "A negative change vs original is a drop. No task or perturbation was dropped.",
             "",
-            "| Task | Appearance | Base | RTS-Calibrated | Ours-960D | Ours-PCA8 | PCA-8 vs base | PCA-8 vs original |",
-            "|---|---|---:|---:|---:|---:|---:|---:|",
+            "## Absolute success",
+            "",
+            "| Task | Appearance | Base | RTS-Calibrated | Ours-960D | Ours-PCA8 |",
+            "|---|---|---:|---:|---:|---:|",
         ]
     )
+    base_lines: list[str] = []
+    drop_lines: list[str] = []
     macros: dict[tuple[str, str], list[float]] = {}
     for task in tasks:
         _manifest, online_ids = _online_ids(task)
@@ -479,11 +483,11 @@ def write_report(tasks: list[str]) -> None:
         sample = _output() / "logs"
         if sample.exists():
             for path in sorted(sample.iterdir()):
-                if path.is_dir() and path.name != "original" and (_rows(task, path.name, "base", online_ids) is not None or any(
-                    (_log_path(path.name, method, task)).exists() for method in METHODS
-                )):
+                if path.is_dir() and path.name != "original" and (
+                    _rows(task, path.name, "base", online_ids) is not None
+                    or any(_log_path(path.name, method, task).exists() for method in METHODS)
+                ):
                     conditions.append(path.name)
-        # Keep a stable order when the run is finished: colors, background, lighting.
         preferred = [f"object_{name}" for name in ("cyan", "magenta", "orange", "yellow", "blue", "green")]
         preferred += ["background", "lighting"]
         ordered = ["original"] + [condition for condition in preferred if condition in conditions]
@@ -491,22 +495,32 @@ def write_report(tasks: list[str]) -> None:
             rates = {method: _rate(_rows(task, condition, method, online_ids)) for method in METHODS}
             if all(value is None for value in rates.values()):
                 continue
-            pca = rates["ours_pca8"]
-            base = rates["base"]
-            versus_base = None if pca is None or base is None else pca - base
-            versus_original = None if pca is None or original["ours_pca8"] is None else pca - original["ours_pca8"]
             lines.append(
                 "| "
                 + " | ".join(
-                    [
-                        f"`{task}`",
-                        condition,
-                        _fmt(rates["base"]),
-                        _fmt(rates["rts_calibrated"]),
-                        _fmt(rates["ours_960d"]),
-                        _fmt(rates["ours_pca8"]),
-                        _fmt(versus_base),
-                        _fmt(versus_original),
+                    [f"`{task}`", condition, *[_fmt(rates[method]) for method in METHODS]]
+                )
+                + " |"
+            )
+            memory = [method for method in METHODS if method != "base"]
+            base_lines.append(
+                "| "
+                + " | ".join(
+                    [f"`{task}`", condition]
+                    + [
+                        _fmt(None if rates[method] is None or rates["base"] is None else rates[method] - rates["base"])
+                        for method in memory
+                    ]
+                )
+                + " |"
+            )
+            drop_lines.append(
+                "| "
+                + " | ".join(
+                    [f"`{task}`", condition]
+                    + [
+                        _fmt(None if rates[method] is None or original[method] is None else rates[method] - original[method])
+                        for method in METHODS
                     ]
                 )
                 + " |"
@@ -514,7 +528,27 @@ def write_report(tasks: list[str]) -> None:
             for method, value in rates.items():
                 if value is not None:
                     macros.setdefault((condition, method), []).append(value)
-    lines.extend(["", "## Macro mean of task rates", "", "| Appearance | Base | RTS-Calibrated | Ours-960D | Ours-PCA8 |", "|---|---:|---:|---:|---:|"])
+    lines.extend(
+        [
+            "",
+            "## Change versus base, same appearance",
+            "",
+            "| Task | Appearance | RTS-Calibrated | Ours-960D | Ours-PCA8 |",
+            "|---|---|---:|---:|---:|",
+            *base_lines,
+            "",
+            "## Change versus the original appearance",
+            "",
+            "| Task | Appearance | Base | RTS-Calibrated | Ours-960D | Ours-PCA8 |",
+            "|---|---|---:|---:|---:|---:|",
+            *drop_lines,
+            "",
+            "## Macro mean of task rates",
+            "",
+            "| Appearance | Base | RTS-Calibrated | Ours-960D | Ours-PCA8 |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
     seen = []
     for condition, _method in macros:
         if condition not in seen:
