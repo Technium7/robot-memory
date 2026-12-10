@@ -1,0 +1,73 @@
+{
+  "protocol": "visual-adaptation-object-color",
+  "tasks": [
+    "plate-slide-v3",
+    "handle-pull-v3",
+    "reach-v3",
+    "sweep-into-v3",
+    "drawer-open-v3"
+  ],
+  "selection": {
+    "plate-slide-v3": "medium, slide; first holdout task in the frozen medium roster",
+    "handle-pull-v3": "hard, pull; first holdout task in the frozen hard roster",
+    "reach-v3": "very hard, reach; the only holdout task in the frozen very-hard roster",
+    "sweep-into-v3": "medium, sweep; next holdout task with a new manipulation family",
+    "drawer-open-v3": "medium, drawer; next holdout task with a new manipulation family"
+  },
+  "colors": [
+    "object_cyan",
+    "object_magenta",
+    "object_orange"
+  ],
+  "checkpoints": [
+    0,
+    5,
+    10,
+    25,
+    50,
+    100
+  ],
+  "checkpoint_unit": "attempted episodes",
+  "attempts": 100,
+  "eval_episodes": 30,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "methods": [
+    "base",
+    "ours_frozen",
+    "ours_continual",
+    "ours_target_only",
+    "rts_frozen",
+    "rts_continual",
+    "ours_960d_continual"
+  ],
+  "pca_methods": [
+    "base",
+    "ours_frozen",
+    "ours_continual",
+    "ours_target_only",
+    "rts_frozen",
+    "rts_continual"
+  ],
+  "repeat_960": "ours_960d_continual",
+  "adapting": [
+    "ours_continual",
+    "ours_target_only",
+    "rts_continual",
+    "ours_960d_continual"
+  ],
+  "frozen": [
+    "base",
+    "ours_frozen",
+    "rts_frozen"
+  ],
+  "capacity": 150,
+  "eviction": "fifo",
+  "success_threshold": 0.5,
+  "rts": "frozen validation winner, verified-success admission, gate not retuned",
+  "pca": "published pca8.npz, not refit",
+  "checkpoint0_seed0": "copied from the visual robustness screen"
+}
