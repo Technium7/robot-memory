@@ -130,3 +130,15 @@ def memory_occupancy(rows: Sequence[tuple[str, str]], source_ids: set[str]) -> d
 
 def source_ids_removed(before: set[str], after: set[str], source_ids: set[str]) -> list[str]:
     return sorted((before - after) & set(source_ids))
+
+
+def seeded_source_ids(episode_ids: Sequence[str] | None) -> set[str]:
+    """Expert episodes that were placed in the bank.
+
+    Target-only memory starts empty. Its acquisition sequence still avoids the
+    source demonstration ids, but those ids were never stored, so their
+    absence is not an eviction.
+    """
+    if not episode_ids:
+        return set()
+    return {str(episode_id) for episode_id in episode_ids}

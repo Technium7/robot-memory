@@ -18,6 +18,7 @@ from robot_memory.visual_adaptation import (
     learning_curve_auc,
     memory_occupancy,
     representation,
+    seeded_source_ids,
     source_ids_removed,
 )
 
@@ -81,3 +82,13 @@ def test_occupancy_and_source_eviction():
     assert counts == {"n_source": 2, "n_target": 1, "n_episodes": 3}
     removed = source_ids_removed({"s1", "s2", "t1"}, {"s2", "t1"}, {"s1", "s2"})
     assert removed == ["s1"]
+
+
+def test_target_only_does_not_treat_unseeded_experts_as_evicted():
+    blocked = {f"expert-{index}" for index in range(50)}
+    seeded = seeded_source_ids(None)
+    stored: set[str] = set()
+    assert source_ids_removed(seeded, stored, seeded) == []
+    assert source_ids_removed(blocked, stored, blocked) == sorted(blocked)
+    seeded_continual = seeded_source_ids(["s1", "s1", "s2"])
+    assert source_ids_removed(seeded_continual, {"s2"}, seeded_continual) == ["s1"]
