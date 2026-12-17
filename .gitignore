@@ -211,6 +211,10 @@ results/general_task_benchmark/visual_shift/run.lock
 results/general_task_benchmark/visual_robustness/**/*.npz
 results/general_task_benchmark/visual_robustness/**/run.log
 results/general_task_benchmark/visual_robustness/**/run.lock
+!results/general_task_benchmark/visual_robustness_n100/
+!results/general_task_benchmark/visual_robustness_n100/**
+results/general_task_benchmark/visual_robustness_n100/**/run.log
+results/general_task_benchmark/visual_robustness_n100/**/run.lock
 !results/general_task_benchmark/visual_adaptation/
 !results/general_task_benchmark/visual_adaptation/**
 results/general_task_benchmark/visual_adaptation/banks/**
